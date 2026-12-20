@@ -4008,6 +4008,7 @@ pre.code {
 
 <div class="toast" id="toast"></div>
 
+<script src="/cloud_demo_engine.js"></script>
 <script>
 /* ==================== DECOUPLED BACKEND API BASE (?api=http://host:18080 or Proxy Mode) ==================== */
 const API_BASE = (() => {
@@ -4031,7 +4032,14 @@ function apiUrl(path) {
 }
 window.addEventListener('DOMContentLoaded', () => {
   const dl = document.getElementById('guideDownloadLink');
-  if (dl) dl.setAttribute('href', apiUrl('/v3/docs/circle-guide?download=1'));
+  if (dl) {
+    if (window.SSINFRA_CLOUD && window.SSINFRA_CLOUD.isActive()) {
+      dl.setAttribute('href', '/results/circle_guide.md');
+      dl.setAttribute('download', 'ssinfra_circle_guide.md');
+    } else {
+      dl.setAttribute('href', apiUrl('/v3/docs/circle-guide?download=1'));
+    }
+  }
 });
 const SIM_COLORS = {
   A: { hex: '#2563EB', ink: '#1D4ED8', glow: '#60A5FA', soft: '#EFF6FF', label: 'A' },
@@ -6532,7 +6540,21 @@ async function apiJson(path, opts={}) {
     const ownerToks = getAllOwnerTokens();
     if (ownerToks.length) headers['X-Owner-Tokens'] = ownerToks.join(',');
   }
-  const r = await fetch(apiUrl(path), Object.assign({}, opts, {headers}));
+  if (window.SSINFRA_CLOUD && window.SSINFRA_CLOUD.isActive()) {
+    return window.SSINFRA_CLOUD.handleApi(path, opts, headers);
+  }
+  let r;
+  try {
+    r = await fetch(apiUrl(path), Object.assign({}, opts, {headers}));
+  } catch (netErr) {
+    if (!API_BASE && window.SSINFRA_CLOUD && window.SSINFRA_CLOUD.activateOnFallback()) {
+      return window.SSINFRA_CLOUD.handleApi(path, opts, headers);
+    }
+    throw netErr;
+  }
+  if (!r.ok && !API_BASE && (r.status === 404 || r.status === 405) && window.SSINFRA_CLOUD && window.SSINFRA_CLOUD.activateOnFallback()) {
+    return window.SSINFRA_CLOUD.handleApi(path, opts, headers);
+  }
   const txt = await r.text();
   let data = {};
   try { data = txt ? JSON.parse(txt) : {}; } catch (_) { data = {raw: txt}; }
@@ -10016,7 +10038,9 @@ async function exportSelectedSim(fmt='csv', explicitSid=null) {
       const ownerToks = getAllOwnerTokens();
       if (ownerToks.length) headers['X-Owner-Tokens'] = ownerToks.join(',');
     }
-    const resp = await fetch(apiUrl(`/v1/sims/${encodeURIComponent(sid)}/export?format=${encodeURIComponent(fmt)}`), { headers });
+    const resp = (window.SSINFRA_CLOUD && window.SSINFRA_CLOUD.isActive())
+      ? await window.SSINFRA_CLOUD.handleExport(sid, fmt, headers)
+      : await fetch(apiUrl(`/v1/sims/${encodeURIComponent(sid)}/export?format=${encodeURIComponent(fmt)}`), { headers });
     if (!resp.ok) {
       let msg = `HTTP ${resp.status}`;
       try { const err = await resp.json(); msg = err.error || err.detail || msg; } catch (_) {}

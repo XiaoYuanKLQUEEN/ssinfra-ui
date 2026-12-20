@@ -1,8 +1,13 @@
 # ssinfra-ui — 社会模拟众包算力平台前端（v13.1 · Silk Glacial）
 
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-ssinfra.pages.dev-2563EB)](https://ssinfra.pages.dev)
 [![UI Build](https://img.shields.io/badge/UI%20Build-v13.1%20Silk%20Glacial-2563EB)](#视觉与交互亮点)
 [![Zero Dependencies](https://img.shields.io/badge/Frontend%20Build-Zero%20NPM%20%2F%20Zero%20CDN-10B981)](#快速启动与后端联动)
 [![Backend Repo](https://img.shields.io/badge/Backend%20Infra-ssinfra--infra-0F766E)](https://github.com/XiaoYuanKLQUEEN/ssinfra-infra)
+
+**在线公开演示（Cloudflare Pages 永久免费托管）**：**[https://ssinfra.pages.dev](https://ssinfra.pages.dev)**
+- **开箱即用**：内置无服务器交互式演示调度引擎（`public/cloud_demo_engine.js`）与真实 `v9` 论文基准图/数据快照，零冷启动、无需后端即可体验 8 节点异构调度、3 并发推演、社会工坊、反事实分叉、匿名脱敏、金丝雀拦截与 CSV/JSON 导出。
+- **随时直连真实后端**：访问 `https://ssinfra.pages.dev/?api=https://<你的ssinfra-infra公网后端>` 即可无缝切换为真实 Python 集群后端。
 
 **`ssinfra-ui`** 是 `ssinfra` 社会模拟众包异构算力平台的**独立前端仓库**，与后端仓库 [**`ssinfra-infra`**](https://github.com/XiaoYuanKLQUEEN/ssinfra-infra) 完全前后端分离，零外部 JS/CSS/CDN 依赖，开箱即用。
 
