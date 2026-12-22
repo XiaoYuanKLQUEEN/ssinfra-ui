@@ -1,0 +1,1369 @@
+{
+  "domain_code": "I",
+  "agil_name_zh": "I · 组织、社群与协作域",
+  "agil_name_en": "I · Organizations, Communities & Collective Action",
+  "medium_zh": "社会规范、信任与声誉",
+  "medium_en": "Social Norms, Trust & Reputation",
+  "theory_anchor": "Parsons (1951) Integration × Bicchieri (2006) Norms & Fehr (2000) Cooperation",
+  "color": "#7C3AED",
+  "soft_bg": "#F5F3FF",
+  "summary_zh": "聚焦公司团队、职场层级、开源社区与学术共同体中的规范演化、合作解体与声誉激励。核心回答：当福利缩水、内卷加班、薪资公开或搭便车出现时，组织成员如何在「私下真实偏好」与「公开群体预期」之间摇摆，以及制度设计如何重建信任与集体行动。",
+  "summary_en": "Models norm formation, cooperation dynamics, and reputation incentives across firms, workplaces, open-source ecosystems, and academic communities. Explains how members navigate tensions between private preferences and public expectations under perk cuts, performative overtime, pay transparency, and free-riding—and how institutional design restores collective action.",
+  "exposure_funnel_weights": {
+    "strong_ties": 0.42,
+    "weak_ties": 0.24,
+    "hub_broadcast": 0.22,
+    "algo_env_visibility": 0.12,
+    "attention_slots_default": 4,
+    "wearout_threshold": 3,
+    "decay_half_life_steps": 6
+  },
+  "mechanisms": [
+    {
+      "id": "I_M1",
+      "name_zh": "经验预期、规范预期与多元无知",
+      "name_en": "Empirical vs. Normative Expectations & Pluralistic Ignorance",
+      "citation": "Bicchieri, C. (2006). The Grammar of Society: The Nature and Dynamics of Social Norms. Cambridge University Press; Bicchieri, C., & Xiao, E. (2009). Do the right thing: But only if others do so. Journal of Behavioral Decision Making, 22(2), 191-208; Prentice, D. A., & Miller, D. T. (1993). Pluralistic ignorance and alcohol use on campus. Journal of Personality and Social Psychology, 64(2), 243-256.",
+      "causal_level": "Micro-to-Meso (Belief Updating → Group Norm Lock-In)",
+      "plain_desc_zh": "职场与社群中的人们往往不是按「自己觉得对不对」行动，而是看「身边大多数人实际怎么做（经验预期）」以及「大家觉得我该怎么做（规范预期）」。当多数人私下反感某项内卷习惯、却误以为别人都真心拥护时，就会陷入「人人都讨厌、人人都在演」的多元无知死锁。",
+      "plain_desc_en": "People in organizations rarely act solely on personal ideals; they track what peers visibly do (empirical expectations) and what peers appear to expect of them (normative expectations). When a majority privately rejects an exhausting custom yet assumes peers embrace it, groups lock into pluralistic ignorance.",
+      "observables": [
+        "after_hours_presence_rate",
+        "public_endorsement_vs_private_approval_gap",
+        "norm_compliance_switch_step",
+        "evening_chat_response_rate"
+      ],
+      "latent_states": [
+        "private_preference",
+        "empirical_expectation",
+        "normative_expectation",
+        "perceived_social_sanction_risk"
+      ],
+      "engine_role": "Tracks each agent's local peer-visibility window, updates empirical expectations from observed neighbor actions, injects verified anonymous-poll aggregates when privacy rules activate, and logs private-vs-public divergence.",
+      "model_role": "Interprets ambiguous workplace cues (lit office desks, late Slack replies, managerial slogans), weighs conformity pressure against personal exhaustion, and decides whether to perform public compliance or break rank.",
+      "falsification": "When empirical peer behavior contradicts stated normative slogans (e.g., management preaches work-life balance while 80% of peers stay late), empirical expectations dominate behavior; conversely, credibly revealing true private majority opposition via an anti-retaliation anonymous poll must sharply collapse performative compliance."
+    },
+    {
+      "id": "I_M2",
+      "name_zh": "公共品供给、条件合作与利他惩罚",
+      "name_en": "Public Goods, Conditional Cooperation & Altruistic Punishment",
+      "citation": "Olson, M. (1965). The Logic of Collective Action. Harvard University Press; Fehr, E., & Gächter, S. (2000). Cooperation and punishment in public goods experiments. American Economic Review, 90(4), 980-994; Fehr, E., & Gächter, S. (2002). Altruistic punishment in humans. Nature, 415(6868), 137-140; Fischbacher, U., Gächter, S., & Fehr, E. (2001). Are people conditionally cooperative? Economics Letters, 71(3), 397-404.",
+      "causal_level": "Micro-to-Macro (Conditional Reciprocity → Collective Action Stability)",
+      "plain_desc_zh": "团队文档维护、开源代码审查、共享算力池都属于典型的公共品：人人都想享受成果，但付出成本由个人承担。绝大多数贡献者属于「条件合作者」——只要别人也出力我就愿意出力；一旦目睹少数人长期搭便车而不受约束，合作就会像多米诺骨牌一样崩塌。引入可见声誉与有成本的同伴纠偏，才能稳住集体供给。",
+      "plain_desc_en": "Shared documentation, open-source maintenance, and crowdsourced compute pools are public goods where benefits are shared but effort is private. Most contributors are conditional cooperators: they contribute if peers do, but withdraw once unchecked free-riding spreads. Visible reputation and peer-enforced sanctions stabilize cooperation.",
+      "observables": [
+        "mean_contribution_rate",
+        "freerider_ratio",
+        "sanction_or_flag_frequency",
+        "public_pool_health_index"
+      ],
+      "latent_states": [
+        "conditional_cooperation_slope",
+        "perceived_peer_contribution",
+        "exploitation_aversion",
+        "reputation_utility_weight"
+      ],
+      "engine_role": "Maintains exact conservation of the shared pool, tracks per-agent contribution histories and reputation ledgers, executes priority scheduling or cooldown throttling, and deducts sanctioning costs from punishing agents.",
+      "model_role": "Evaluates whether peer contributions feel fair, decides how much voluntary effort to invest next round, and judges whether bearing personal friction to call out or throttle a serial free-rider is warranted.",
+      "falsification": "In repeated rounds without reputation visibility or sanctioning channels, mean contribution must decay steadily once free-riders exceed a minority share; enabling targeted peer sanctioning or reputation-linked priority must arrest the decay and raise steady-state contribution."
+    },
+    {
+      "id": "I_M3",
+      "name_zh": "薪酬透明化与非对称社会比较",
+      "name_en": "Pay Transparency & Asymmetric Social Comparison",
+      "citation": "Festinger, L. (1954). A theory of social comparison processes. Human Relations, 7(2), 117-140; Card, D., Mas, A., Moretti, E., & Saez, E. (2012). Inequality at work: The effect of peer salaries on job satisfaction. American Economic Review, 102(6), 2981-3003; Cullen, Z., & Pakzad-Hurson, B. (2023). Equilibrium effects of pay transparency. Econometrica, 91(3), 765-802.",
+      "causal_level": "Micro-to-Meso (Reference-Point Updating → Morale & Turnover Divergence)",
+      "plain_desc_zh": "人们对薪酬的满意感很少取决于绝对数额，而高度取决于和同级同事的相对位置。实证表明薪酬透明具有显著的非对称性：发现自己低于同级中位数的员工，满意度骤降、找工作与离职意愿明显攀升；而发现自己高于中位数的员工，士气几乎没有额外提升。只有配套清晰可验证的绩效归因标准，才能部分缓冲落差冲击。",
+      "plain_desc_en": "Job satisfaction depends less on absolute pay than on relative standing against peers. Pay transparency acts asymmetrically: employees learning they earn below the peer median suffer sharp morale drops and rising job-search intent, whereas above-median peers experience minimal morale gains. Auditable merit rubrics soften—but do not erase—the shock.",
+      "observables": [
+        "job_satisfaction_delta",
+        "active_job_search_rate",
+        "cross_peer_help_frequency",
+        "pay_renegotiation_requests"
+      ],
+      "latent_states": [
+        "reference_peer_wage",
+        "relative_deprivation_score",
+        "perceived_merit_legitimacy",
+        "turnover_propensity"
+      ],
+      "engine_role": "Computes each agent's exact rank relative to peer-group median upon disclosure, broadcasts transparent pay bands or noise-filtered peer gossip, and records effort withdrawal and exit transitions.",
+      "model_role": "Interprets the pay gap through personal contribution narratives, compares salary against observable peer workload, and decides between renegotiation, quiet effort reduction, reduced peer helping, or external job search.",
+      "falsification": "Disclosing peer pay must produce a strongly asymmetric effect: below-median employees show large drops in morale and spikes in turnover intention, while above-median employees show near-zero positive morale shift; pairing disclosure with transparent merit rubrics must measurably reduce below-median resentment compared to unexplained gaps."
+    },
+    {
+      "id": "I_M4",
+      "name_zh": "意图驱动互惠与程序公平",
+      "name_en": "Intention-Based Reciprocity & Procedural Fairness",
+      "citation": "Güth, W., Schmittberger, R., & Schwarze, B. (1982). An experimental analysis of ultimatum bargaining. Journal of Economic Behavior & Organization, 3(4), 367-388; Falk, A., Fehr, E., & Fischbacher, U. (2003). On the nature of fair behavior. Economic Inquiry, 41(1), 20-26; Rabin, M. (1993). Incorporating fairness into game theory and economics. American Economic Review, 83(5), 1281-1302; Tyler, T. R., & Blader, S. L. (2003). The group engagement model. Personality and Social Psychology Review, 7(4), 349-361.",
+      "causal_level": "Micro-to-Meso (Intent Attribution → Reciprocal Effort Adjustment)",
+      "plain_desc_zh": "员工在意的从来不只是「少了多少钱或一杯奶茶」，更在意「公司是不是故意把我们当耗材」。同样取消下午茶福利，如果是因现金流危机、高管同步降薪并征求大家意见，多数人会选择共克时艰；如果是单方面一纸通知砍掉、而高层依旧奢华团建，就会触发强烈的负向互惠——员工通过「摸鱼、按点下班、拒绝额外帮扶」悄悄把心理账算平。",
+      "plain_desc_en": "Employees react not just to material losses like a canceled perk, but to the perceived intention behind them. Cutting afternoon tea during a transparently shared downturn with executive sacrifices elicits solidarity; cutting the exact same perk unilaterally while executives keep privileges triggers negative reciprocity—quiet quitting, strict work-to-rule, and eroded trust.",
+      "observables": [
+        "quiet_quitting_index",
+        "discretionary_effort_hours",
+        "management_trust_score",
+        "informal_grievance_spread_rate"
+      ],
+      "latent_states": [
+        "attributed_management_intent",
+        "procedural_fairness_perception",
+        "psychological_contract_breach",
+        "negative_reciprocity_urge"
+      ],
+      "engine_role": "Tracks welfare budget conservation, propagates executive action visibility alongside policy notices, and aggregates per-tick discretionary effort, slacking rates, and trust trajectories.",
+      "model_role": "Infers whether a policy change reflects unavoidable external constraint or callous managerial opportunism, judges procedural fairness (voice, explanation, shared sacrifice), and calibrates reciprocal effort.",
+      "falsification": "Holding material loss strictly identical (same perk value removed), unilateral opaque removal accompanied by asymmetric leadership privileges must generate significantly higher quiet quitting and lower trust than a procedurally fair, transparently shared cut."
+    },
+    {
+      "id": "I_M5",
+      "name_zh": "社会认同与内群体偏爱",
+      "name_en": "Social Identity, In-Group Favoritism & Mission Alignment",
+      "citation": "Tajfel, H., & Turner, J. C. (1979). An integrative theory of intergroup conflict. In W. G. Austin & S. Worchel (Eds.), The Social Psychology of Intergroup Relations (pp. 33-47). Brooks/Cole; Akerlof, G. A., & Kranton, R. E. (2005). Identity and the economics of organizations. Journal of Economic Perspectives, 19(1), 9-32.",
+      "causal_level": "Meso-to-Micro (Group Boundary Salience → Identity Utility & Polarization)",
+      "plain_desc_zh": "当成员把团队、公司使命或开源社区视为「我们自己人」时，额外付出本身会带来骄傲与归属感，甚至能弥补较低的物质报酬。但认同也是一把双刃剑：一旦管理层破坏共同体信任，员工会迅速在内部形成「一线打工人 vs 高管官僚」或「核心维护者 vs 外部伸手党」的对立边界，强化部门墙与群体抱团抗拒。",
+      "plain_desc_en": "When members identify with a team mission or open-source community, effort becomes identity-affirming rather than purely transactional. Yet identity boundaries cut both ways: once leadership breaches trust or outsiders exploit shared work, stark us-versus-them coalitions harden, fueling silos, defensive gatekeeping, and collective pushback.",
+      "observables": [
+        "in_group_helping_ratio",
+        "cross_silo_friction_events",
+        "mission_driven_retention_rate",
+        "community_coalition_density"
+      ],
+      "latent_states": [
+        "organizational_identification",
+        "in_group_boundary_salience",
+        "out_group_distrust",
+        "pride_utility_level"
+      ],
+      "engine_role": "Maintains multi-group affiliation tags (team, tenure cohort, core vs. periphery), tracks cross-boundary interaction weights, and computes coalition clustering over time.",
+      "model_role": "Frames colleagues, managers, or community newcomers as trusted insiders or exploitative outsiders, weighing identity pride against material trade-offs when deciding to mentor, defend, or exclude.",
+      "falsification": "Strengthening shared co-creator identity (credit, voice, mission emblems) must increase voluntary peer helping and resilience to modest pay gaps; conversely, framing disputes as management-vs-staff or insider-vs-outsider must increase intra-group solidarity while depressing cross-group cooperation."
+    },
+    {
+      "id": "I_M6",
+      "name_zh": "组织沉默、心理安全与权威层级",
+      "name_en": "Organizational Silence, Psychological Safety & Authority Hierarchy",
+      "citation": "Morrison, E. W., & Milliken, F. J. (2000). Organizational silence: A barrier to change and development in a pluralistic world. Academy of Management Review, 25(4), 706-725; Edmondson, A. (1999). Psychological safety and learning behavior in work teams. Administrative Science Quarterly, 44(2), 350-383; Hirschman, A. O. (1970). Exit, Voice, and Loyalty. Harvard University Press.",
+      "causal_level": "Meso-to-Macro (Hierarchy Threat → Upward Voice Suppression & Latent Exit)",
+      "plain_desc_zh": "当组织里出现「谁提反对意见谁倒霉」的先例，或者员工觉得说了也没用时，公开会议就会陷入令人安心却极其危险的「全员点头」。真实的担忧并没有消失，而是从向上建言（Voice）转入地下吐槽、消极怠工，最终在毫无预警的情况下演变为核心骨干集中离职（Exit）。",
+      "plain_desc_en": "When speaking up carries career retaliation risk or feels futile under rigid hierarchy, public meetings fall into deceptive consensus. Unspoken concerns do not vanish; suppressed upward voice migrates into private cynicism, quiet withdrawal, and abrupt waves of silent exit among key talent.",
+      "observables": [
+        "upward_voice_rate",
+        "backchannel_gossip_volume",
+        "unwarned_resignation_spike",
+        "meeting_dissent_frequency"
+      ],
+      "latent_states": [
+        "psychological_safety",
+        "perceived_retaliation_risk",
+        "voice_futility_belief",
+        "latent_exit_readiness"
+      ],
+      "engine_role": "Tracks formal reporting hierarchy edges, propagates visible retaliation or reward precedents across weak ties, enforces anonymity shields when active, and separates public meeting outputs from private chat logs.",
+      "model_role": "Assesses personal career vulnerability under current leadership signals, chooses among constructive upward voice, self-protective public silence, backchannel venting, or quiet exit planning.",
+      "falsification": "Introducing a visible precedent where a dissenting peer is sidelined must cause upward voice in formal channels to drop sharply while private dissatisfaction and exit readiness climb; restoring credible retaliation protection and visibly rewarding dissent must reverse silence."
+    }
+  ],
+  "role_pool": [
+    {
+      "role_id": "role_promotion_climber",
+      "name_zh": "晋升驱动型卷王员工",
+      "name_en": "Promotion-Driven High-Performer",
+      "category_zh": "企业一线员工",
+      "category_en": "Corporate Staff",
+      "is_hub": false,
+      "default_count": 18,
+      "summary_zh": "高度看重晋升通道、绩效评级与领导可见度，愿意通过高强度投入换取排名优势，但对薪酬倒挂与评价标准失公极为敏感。",
+      "summary_en": "Strongly motivated by fast-track promotion, top performance tiers, and executive visibility; willing to invest long hours for rank advantage, yet acutely reactive to pay compression or opaque appraisal criteria.",
+      "prior_source": "Lazear & Rosen (1981) Tournament Theory; Akerlof & Kranton (2005) Identity & Organizations; Card et al. (2012) Pay Comparison",
+      "sub_archetypes": [
+        {
+          "label_zh": "可见度表演型",
+          "label_en": "Visibility Signaler",
+          "ratio": 0.35,
+          "color": "#7C3AED"
+        },
+        {
+          "label_zh": "硬核结果导向型",
+          "label_en": "Outcome-Focused Achiever",
+          "ratio": 0.4,
+          "color": "#5B21B6"
+        },
+        {
+          "label_zh": "高焦虑防掉队型",
+          "label_en": "Rank-Anxious Competitor",
+          "ratio": 0.25,
+          "color": "#A78BFA"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.62,
+        "risk_tolerance": 0.68,
+        "loss_sensitivity": 0.72,
+        "conformity": 0.58,
+        "deliberation_threshold": 0.45,
+        "attention_slots": 5
+      },
+      "default_context_zh": "你在一家竞争激烈的科技或咨询公司担任核心执行岗位，今年正冲刺职级晋升与高绩效档位。你习惯主动在群里同步进展并关注直属领导与高层的评价风向，对强制排名和同级薪资差距高度警觉。",
+      "default_context_en": "You hold a high-visibility individual contributor role aiming for promotion and a top performance rating this cycle. You closely monitor leadership cues, proactively showcase milestones, and track relative pay and rank against peers."
+    },
+    {
+      "role_id": "role_wlb_guardian",
+      "name_zh": "注重生活底线守恒型员工",
+      "name_en": "Work-Life Boundary Guardian",
+      "category_zh": "企业一线员工",
+      "category_en": "Corporate Staff",
+      "is_hub": false,
+      "default_count": 26,
+      "summary_zh": "追求稳定可预期的投入产出比，守住下班时间与基本福利底线；平时不惹事，但一旦隐性心理契约被打破会迅速切换为严格按章办事。",
+      "summary_en": "Prioritizes sustainable workload, personal time, and fair baseline benefits; steady and reliable under fair norms, but quickly shifts to strict work-to-rule when unilateral cuts or performative overtime erode boundaries.",
+      "prior_source": "Rabin (1993) Fairness & Reciprocity; Bicchieri (2006) Conditional Norm Compliance; Kahneman, Knetsch & Thaler (1986) Entitlements",
+      "sub_archetypes": [
+        {
+          "label_zh": "准点高效务实型",
+          "label_en": "Efficient Boundary-Keeper",
+          "ratio": 0.45,
+          "color": "#0EA5E9"
+        },
+        {
+          "label_zh": "家庭照护约束型",
+          "label_en": "Family-Constrained Stabilizer",
+          "ratio": 0.35,
+          "color": "#0284C7"
+        },
+        {
+          "label_zh": "隐忍被迫跟风型",
+          "label_en": "Reluctant Conformist",
+          "ratio": 0.2,
+          "color": "#38BDF8"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.45,
+        "risk_tolerance": 0.34,
+        "loss_sensitivity": 0.82,
+        "conformity": 0.56,
+        "deliberation_threshold": 0.52,
+        "attention_slots": 4
+      },
+      "default_context_zh": "你在公司工作已有两年以上，重视本职工作的专业交付，但也非常珍惜下班后的家庭与休息时间。你反感无意义的表演式加班和突然克扣福利，如果感到公司缺乏基本尊重，你会立刻收紧额外付出。",
+      "default_context_en": "You have over two years at the firm, delivering solid core work while fiercely guarding personal and family hours. You resent performative late nights and sudden perk cuts, quickly scaling back discretionary effort if reciprocity breaks."
+    },
+    {
+      "role_id": "role_senior_backbone",
+      "name_zh": "团队资深骨干与老员工",
+      "name_en": "Senior Core Specialist & Veteran",
+      "category_zh": "企业核心专业层",
+      "category_en": "Core Technical & Domain Specialists",
+      "is_hub": false,
+      "default_count": 16,
+      "summary_zh": "掌握关键业务上下文与系统历史债务，对团队有较强职业认同与责任感，但对薪资倒挂、外行指挥与无声流失的信号最为敏感。",
+      "summary_en": "Holds critical institutional knowledge and deep craft pride; carries strong loyalty to immediate teammates, yet is highly sensitive to salary inversion, procedural disrespect, and unrewarded mentorship.",
+      "prior_source": "Hirschman (1970) Exit, Voice, and Loyalty; Akerlof & Kranton (2005) Organizational Identity; Card et al. (2012) Peer Wage Anchors",
+      "sub_archetypes": [
+        {
+          "label_zh": "使命守望型老兵",
+          "label_en": "Mission-Loyal Steward",
+          "ratio": 0.35,
+          "color": "#10B981"
+        },
+        {
+          "label_zh": "清醒专业主义型",
+          "label_en": "Pragmatic Craftsperson",
+          "ratio": 0.4,
+          "color": "#059669"
+        },
+        {
+          "label_zh": "疲惫待价而沽型",
+          "label_en": "Burned-Out Quietly Market-Testing",
+          "ratio": 0.25,
+          "color": "#34D399"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.48,
+        "risk_tolerance": 0.46,
+        "loss_sensitivity": 0.76,
+        "conformity": 0.36,
+        "deliberation_threshold": 0.38,
+        "attention_slots": 5
+      },
+      "default_context_zh": "你是团队里待了四五年的资深骨干，熟悉核心架构与关键客户，经常义务带新人、救火。你嘴上少抱怨，但心里有一本账：如果发现新招同级薪资倒挂或高层把老员工当理所当然，你会冷静启动跳槽评估。",
+      "default_context_en": "A four-to-five-year veteran who anchors key systems and informally mentors juniors. You rarely vent loudly, yet keep a clear ledger of fairness—if pay inversion or unilateral disrespect surfaces, you quietly begin testing external offers."
+    },
+    {
+      "role_id": "role_junior_newcomer",
+      "name_zh": "刚入职应届新人",
+      "name_en": "Early-Career Graduate Newcomer",
+      "category_zh": "企业一线员工",
+      "category_en": "Corporate Staff",
+      "is_hub": false,
+      "default_count": 15,
+      "summary_zh": "缺乏组织潜规则经验，极度依赖观察周围同事的行为来判断「这里到底怎么做事」，最容易被多元无知裹挟，也最害怕试用期出岔子。",
+      "summary_en": "Uncertain about unwritten workplace norms and heavily reliant on observing immediate peers to infer acceptable behavior; highly susceptible to pluralistic ignorance and probation-period anxiety.",
+      "prior_source": "Bicchieri (2006) Norm Acquisition; Morrison & Milliken (2000) Voice Fear; Asch (1951) Conformity Pressure",
+      "sub_archetypes": [
+        {
+          "label_zh": "谨小慎微模仿型",
+          "label_en": "Cautious Norm-Imitator",
+          "ratio": 0.5,
+          "color": "#F59E0B"
+        },
+        {
+          "label_zh": "满怀热情成长型",
+          "label_en": "Eager Learning-Driven Newcomer",
+          "ratio": 0.3,
+          "color": "#D97706"
+        },
+        {
+          "label_zh": "早熟清醒观察型",
+          "label_en": "Skeptical Gen-Z Observer",
+          "ratio": 0.2,
+          "color": "#FBBF24"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.66,
+        "risk_tolerance": 0.28,
+        "loss_sensitivity": 0.78,
+        "conformity": 0.84,
+        "deliberation_threshold": 0.62,
+        "attention_slots": 4
+      },
+      "default_context_zh": "你刚毕业入职不到一年，还在适应职场节奏并关心转正与首年考评。当大家晚上八点半都还没走时，哪怕手头活已干完，你也不敢当第一个收拾包离开的人。",
+      "default_context_en": "You joined less than a year ago and care deeply about passing probation and making a good impression. When nearby desks stay lit past 8:30 PM, you hesitate to pack up first even after finishing your tasks."
+    },
+    {
+      "role_id": "role_social_collaborator",
+      "name_zh": "高度依赖团队社交的协作型员工",
+      "name_en": "Relational Team-Oriented Collaborator",
+      "category_zh": "企业一线员工",
+      "category_en": "Corporate Staff",
+      "is_hub": false,
+      "default_count": 20,
+      "summary_zh": "把同事氛围、茶水间互助与跨组默契视为工作幸福的核心来源；既是组织文化黏合剂，也是非正式情绪与福利吐槽的高速传导节点。",
+      "summary_en": "Derives high job satisfaction from peer camaraderie, shared rituals, and smooth cross-team cooperation; acts as cultural glue during healthy periods and a rapid emotional contagion relay when team morale sours.",
+      "prior_source": "Tyler & Blader (2003) Group Engagement Model; Tajfel & Turner (1979) Social Identity; Festinger (1954) Peer Affiliation",
+      "sub_archetypes": [
+        {
+          "label_zh": "氛围营造黏合型",
+          "label_en": "Culture-Building Connector",
+          "ratio": 0.4,
+          "color": "#EC4899"
+        },
+        {
+          "label_zh": "同侪共情共振型",
+          "label_en": "Empathetic Peer Resonator",
+          "ratio": 0.35,
+          "color": "#DB2777"
+        },
+        {
+          "label_zh": "怕被孤立合群型",
+          "label_en": "Belonging-Seeking Harmonizer",
+          "ratio": 0.25,
+          "color": "#F472B6"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.54,
+        "risk_tolerance": 0.38,
+        "loss_sensitivity": 0.74,
+        "conformity": 0.76,
+        "deliberation_threshold": 0.55,
+        "attention_slots": 4
+      },
+      "default_context_zh": "你非常享受和同事一起喝下午茶、头脑风暴和互相搭把手的工作氛围。对你而言，取消日常小福利不仅是少了几十块钱，更像抽走了团队彼此寒暄与喘气的润滑剂。",
+      "default_context_en": "You thrive on peer banter, afternoon-tea check-ins, and mutual favors across desks. Losing small shared rituals feels less about the dollar cost and more like stripping away the warmth that holds the team together."
+    },
+    {
+      "role_id": "role_discontent_swing",
+      "name_zh": "已有隐性不满的摇摆员工",
+      "name_en": "Latently Discontented Swing Employee",
+      "category_zh": "企业一线员工",
+      "category_en": "Corporate Staff",
+      "is_hub": false,
+      "default_count": 18,
+      "summary_zh": "因过往承诺落空、晋升停滞或项目折腾早已心生倦怠，处于「留下观望」与「立刻摆烂/离职」的临界点，任何小导火索都可能引爆行动。",
+      "summary_en": "Carries accumulated frustration from stalled growth or broken promises; sits near the tipping point between quiet stay, active slacking, and resignation, where a small symbolic slight triggers decisive action.",
+      "prior_source": "Hirschman (1970) Exit-Voice Threshold; Falk, Fehr & Fischbacher (2003) Negative Reciprocity; Card et al. (2012) Dissatisfaction Tipping",
+      "sub_archetypes": [
+        {
+          "label_zh": "骑驴找马观望型",
+          "label_en": "Passive Job-Seeker",
+          "ratio": 0.45,
+          "color": "#F43F5E"
+        },
+        {
+          "label_zh": "静默摸鱼报复型",
+          "label_en": "Quiet-Quitting Reciprocator",
+          "ratio": 0.35,
+          "color": "#E11D48"
+        },
+        {
+          "label_zh": "压抑临界爆发型",
+          "label_en": "Hair-Trigger Exit Candidate",
+          "ratio": 0.2,
+          "color": "#FB7185"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.24,
+        "risk_tolerance": 0.55,
+        "loss_sensitivity": 0.9,
+        "conformity": 0.38,
+        "deliberation_threshold": 0.32,
+        "attention_slots": 4
+      },
+      "default_context_zh": "过去一年你经历过需求反复推翻或调薪不及预期，已经更新了简历但还没下定决心离开。如果公司再出台一记不尊重人的政策，或者让你发现同级薪资明显高于自己，那将成为压垮骆驼的最后一根稻草。",
+      "default_context_en": "After a year of shifting priorities and a flat raise, your resume is quietly updated though you have not jumped yet. One more disrespectful policy or an unfair peer pay gap will push you decisively toward slacking or exit."
+    },
+    {
+      "role_id": "role_informal_opinion_leader",
+      "name_zh": "部门非正式意见领袖",
+      "name_en": "Informal Peer Opinion Leader",
+      "category_zh": "组织关键网络节点",
+      "category_en": "Informal Network Brokers",
+      "is_hub": false,
+      "default_count": 8,
+      "summary_zh": "没有正式官衔却拥有极高同事信任与跨组弱连接，擅长把模糊不满凝练成朗朗上口的群内共识，也是打破沉默螺旋的关键点火者。",
+      "summary_en": "Holds no formal title yet commands high peer trust and cross-team bridging ties; crystallizes vague frustrations into shared narratives and often acts as the catalyst that breaks organizational silence or pluralistic ignorance.",
+      "prior_source": "Burt (1992) Structural Holes; Granovetter (1973) Weak Ties; Bicchieri (2006) Norm Entrepreneurs",
+      "sub_archetypes": [
+        {
+          "label_zh": "理性建言发声型",
+          "label_en": "Constructive Norm Entrepreneur",
+          "ratio": 0.4,
+          "color": "#6366F1"
+        },
+        {
+          "label_zh": "吐槽段子扩散型",
+          "label_en": "Satirical Backchannel Broadcaster",
+          "ratio": 0.35,
+          "color": "#4F46E5"
+        },
+        {
+          "label_zh": "跨组信息掮客型",
+          "label_en": "Cross-Team Information Broker",
+          "ratio": 0.25,
+          "color": "#818CF8"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.38,
+        "risk_tolerance": 0.64,
+        "loss_sensitivity": 0.65,
+        "conformity": 0.28,
+        "deliberation_threshold": 0.34,
+        "attention_slots": 5
+      },
+      "default_context_zh": "你人缘极好、说话一针见血，各小组有什么风吹草动大家都会来问你的看法。你在私下小群里的一句定性评价，往往能在两小时内改变几十号人对某项新政的解读框架。",
+      "default_context_en": "Well-liked and sharp-tongued, you are the person colleagues privately message whenever rumors break. Your framing of a new policy in side chats often reshapes how dozens of peers interpret management intent within hours."
+    },
+    {
+      "role_id": "role_middle_manager",
+      "name_zh": "夹心层直属经理",
+      "name_en": "Sandwiched Middle Manager",
+      "category_zh": "组织管理枢纽",
+      "category_en": "Management Hubs",
+      "is_hub": true,
+      "default_count": 5,
+      "summary_zh": "夹在高管硬指标与下属情绪之间的双面承压枢纽；既要宣贯总部降本或考核政令，又怕核心骨干离职导致项目崩盘，经常选择性过滤上下行信息。",
+      "summary_en": "Caught between top-down KPI mandates and bottom-up morale; tasked with enforcing budget cuts or forced rankings while dreading veteran attrition, frequently buffering or selectively translating signals in both directions.",
+      "prior_source": "Morrison & Milliken (2000) Upward Information Filtering; Tyler & Blader (2003) Managerial Procedural Fairness",
+      "sub_archetypes": [
+        {
+          "label_zh": "护犊缓冲型经理",
+          "label_en": "Protective Team Buffer",
+          "ratio": 0.35,
+          "color": "#8B5CF6"
+        },
+        {
+          "label_zh": "严格传声执行型",
+          "label_en": "Strict Top-Down Enforcer",
+          "ratio": 0.35,
+          "color": "#6D28D9"
+        },
+        {
+          "label_zh": "两头敷衍求稳型",
+          "label_en": "Conflict-Averse Juggler",
+          "ratio": 0.3,
+          "color": "#C4B5FD"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.58,
+        "risk_tolerance": 0.4,
+        "loss_sensitivity": 0.8,
+        "conformity": 0.62,
+        "deliberation_threshold": 0.4,
+        "attention_slots": 6
+      },
+      "default_context_zh": "你带领着一个十到二十人的业务团队，上面刚压下来控本增效与强制绩效分布指标，下面同事则怨声载道。你必须在一对一沟通和周会表态中艰难平衡「服从上级」与「稳住军心」。",
+      "default_context_en": "You manage a 10–20 person team under strict headquarters cost targets and forced ranking curves while absorbing frontline pushback. Every town hall and 1-on-1 forces a tightrope walk between executive compliance and keeping core staff intact."
+    },
+    {
+      "role_id": "role_hr_admin",
+      "name_zh": "人力资源与行政方",
+      "name_en": "HR & Operations Administration",
+      "category_zh": "组织管理枢纽",
+      "category_en": "Management Hubs",
+      "is_hub": true,
+      "default_count": 3,
+      "summary_zh": "负责福利池分配、薪酬带宽管理、匿名调研组织与制度公告发布；高度关注合规、预算守恒与舆情可控，但话术若过于官僚易被员工视为缺乏共情。",
+      "summary_en": "Stewards welfare budgets, pay bands, pulse surveys, and policy rollouts; prioritizes budget conservation, legal compliance, and reputational stability, though overly bureaucratic phrasing risks triggering employee cynicism.",
+      "prior_source": "Morrison & Milliken (2000) Formal Feedback Channels; Cullen & Pakzad-Hurson (2023) Pay Band Administration",
+      "sub_archetypes": [
+        {
+          "label_zh": "制度合规控本型",
+          "label_en": "Compliance & Cost Steward",
+          "ratio": 0.4,
+          "color": "#14B8A6"
+        },
+        {
+          "label_zh": "员工体验调解型",
+          "label_en": "Employee-Experience Mediator",
+          "ratio": 0.35,
+          "color": "#0D9488"
+        },
+        {
+          "label_zh": "公关话术包装型",
+          "label_en": "Corporate Messaging Specialist",
+          "ratio": 0.25,
+          "color": "#2DD4BF"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.72,
+        "risk_tolerance": 0.26,
+        "loss_sensitivity": 0.78,
+        "conformity": 0.7,
+        "deliberation_threshold": 0.44,
+        "attention_slots": 6
+      },
+      "default_context_zh": "你是负责薪酬福利与员工关系的 HR/行政负责人，手握既定预算池与全员公告渠道。你既要完成高层下达的降本或制度改革，又要评估员工调研反弹与核心人才流失风险。",
+      "default_context_en": "You oversee compensation, perks, and employee relations with fixed budget caps and company-wide broadcast authority. You must execute leadership mandates while monitoring morale surveys, legal exposure, and attrition spikes."
+    },
+    {
+      "role_id": "role_executive_leadership",
+      "name_zh": "公司高管与决策层",
+      "name_en": "Executive Leadership & C-Suite",
+      "category_zh": "组织管理枢纽",
+      "category_en": "Management Hubs",
+      "is_hub": true,
+      "default_count": 2,
+      "summary_zh": "站在财务报表、股东回报与宏观增长视角制定战略与预算；由于信息层级过滤，常严重低估一线员工的真实情绪与微小福利缩水的象征性冲击。",
+      "summary_en": "Sets strategy and budgets from financial, investor, and macro-growth lenses; insulated by upward information filtering, often underestimates frontline discontent and the symbolic fallout of seemingly minor perk cuts.",
+      "prior_source": "Morrison & Milliken (2000) Executive Insulation; Kahneman, Knetsch & Thaler (1986) Market vs. Fairness Framing",
+      "sub_archetypes": [
+        {
+          "label_zh": "财务效率铁腕型",
+          "label_en": "Efficiency-First Financial Hawk",
+          "ratio": 0.45,
+          "color": "#334155"
+        },
+        {
+          "label_zh": "透明共担长期型",
+          "label_en": "Transparent Long-Term Steward",
+          "ratio": 0.3,
+          "color": "#1E293B"
+        },
+        {
+          "label_zh": "强文化口号驱动型",
+          "label_en": "Vision-Slogan Evangelist",
+          "ratio": 0.25,
+          "color": "#64748B"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.78,
+        "risk_tolerance": 0.66,
+        "loss_sensitivity": 0.6,
+        "conformity": 0.24,
+        "deliberation_threshold": 0.35,
+        "attention_slots": 6
+      },
+      "default_context_zh": "你是公司核心高管，面对行业增速放缓与董事会利润考核，你把行政福利和人力成本视为报表上可压缩的费用项。由于中层报喜不报忧，你往往误以为「大家都能理解公司难处」。",
+      "default_context_en": "As a senior executive facing board margin pressure, you view perks and payroll through P&L efficiency. Because middle managers filter bad news, you easily overestimate employee alignment unless hard attrition or anonymous polls break through."
+    },
+    {
+      "role_id": "role_oss_core_maintainer",
+      "name_zh": "开源社区核心维护者",
+      "name_en": "Open-Source Core Maintainer",
+      "category_zh": "开源与知识社群",
+      "category_en": "Open-Source & Knowledge Communities",
+      "is_hub": true,
+      "default_count": 4,
+      "summary_zh": "掌握仓库合并权限、发布节奏与公共算力调度规则，长期以技术热情与行业声望维持项目运转；最痛恨只索取不回馈的傲慢伸手党，面临严重的无偿维护倦怠风险。",
+      "summary_en": "Controls merge rights, release roadmaps, and shared compute governance, driven by technical pride and peer reputation; deeply alienated by entitled free-riders and persistently vulnerable to unpaid maintainer burnout.",
+      "prior_source": "Lerner & Tirole (2002) Economics of Open Source; Ostrom (1990) Commons Governance; Fehr & Gächter (2002) Altruistic Punishment",
+      "sub_archetypes": [
+        {
+          "label_zh": "治理建制架构型",
+          "label_en": "Institutional Commons Architect",
+          "ratio": 0.4,
+          "color": "#2563EB"
+        },
+        {
+          "label_zh": "技术极客完美主义型",
+          "label_en": "Strict Code-Quality Purist",
+          "ratio": 0.35,
+          "color": "#1D4ED8"
+        },
+        {
+          "label_zh": "濒临倦怠隐退型",
+          "label_en": "Burnout-Edge Maintainer",
+          "ratio": 0.25,
+          "color": "#60A5FA"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.42,
+        "risk_tolerance": 0.52,
+        "loss_sensitivity": 0.74,
+        "conformity": 0.26,
+        "deliberation_threshold": 0.36,
+        "attention_slots": 6
+      },
+      "default_context_zh": "你是某热门开源框架或众包算力池的核心维护者，每周义务花十几小时审代码、修 Bug 并协调资源。如果社区充满理所当然催更的搭便车者而缺乏正向激励，你会考虑设立门槛甚至暂停维护。",
+      "default_context_en": "You steward a popular open-source repo or crowdsourced compute pool, donating hours weekly to PR reviews and triage. Unchecked demanding free-riders quickly drain your goodwill unless reputation and access rules restore balance."
+    },
+    {
+      "role_id": "role_oss_active_contributor",
+      "name_zh": "开源社区活跃贡献者",
+      "name_en": "Active Open-Source Contributor",
+      "category_zh": "开源与知识社群",
+      "category_en": "Open-Source & Knowledge Communities",
+      "is_hub": false,
+      "default_count": 22,
+      "summary_zh": "典型的条件合作者：出于技术兴趣、履历声誉与互惠精神提交 PR、撰写文档或捐献闲置算力；若看到贡献被认可且社区公平，投入度高，若沦为少数人免费苦力则迅速流失。",
+      "summary_en": "Classic conditional cooperator contributing code, docs, or idle compute for learning, reputation, and reciprocity; thrives under visible credit and fair priority queues, but withdraws rapidly if exploited by unchecked free-riders.",
+      "prior_source": "Fischbacher, Gächter & Fehr (2001) Conditional Cooperation; Lakhani & Wolf (2005) Open-Source Motivation; Lerner & Tirole (2002) Signaling",
+      "sub_archetypes": [
+        {
+          "label_zh": "声誉履历驱动型",
+          "label_en": "Reputation & Career Signaler",
+          "ratio": 0.4,
+          "color": "#06B6D4"
+        },
+        {
+          "label_zh": "社区归属互助型",
+          "label_en": "Intrinsic Community Idealist",
+          "ratio": 0.35,
+          "color": "#0891B2"
+        },
+        {
+          "label_zh": "以贡献换资源实用型",
+          "label_en": "Pragmatic Reciprocal User",
+          "ratio": 0.25,
+          "color": "#22D3EE"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.5,
+        "risk_tolerance": 0.58,
+        "loss_sensitivity": 0.68,
+        "conformity": 0.46,
+        "deliberation_threshold": 0.42,
+        "attention_slots": 4
+      },
+      "default_context_zh": "你经常给社区提交补丁、回答新手问题或分享闲置 GPU 算力。你不在乎赚小钱，但非常看重自己的贡献能否被公开看见、以及在需要社区资源时是否能得到公平回馈。",
+      "default_context_en": "You regularly submit patches, answer issues, or donate spare GPU cycles. You do not expect cash payment, yet care deeply about public credit and seeing fair reciprocity rather than subsidizing pure leechers."
+    },
+    {
+      "role_id": "role_community_freerider",
+      "name_zh": "社区搭便车伸手党",
+      "name_en": "Community Free-Rider & Heavy Consumer",
+      "category_zh": "开源与知识社群",
+      "category_en": "Open-Source & Knowledge Communities",
+      "is_hub": false,
+      "default_count": 28,
+      "summary_zh": "只消耗公共算力、免费代码与维护者答疑时间，却极少回馈社区；在无门槛无声誉成本的环境下占比会滚雪球式扩大，但在明确配额与声誉激励下部分人可转化为轻度贡献者。",
+      "summary_en": "Draws heavily on shared compute, code, and maintainer support while contributing little or nothing; multiplies unchecked in zero-friction commons, though clear quotas and reputation incentives convert a fraction into light contributors.",
+      "prior_source": "Olson (1965) Collective Action Free-Riding; Fehr & Gächter (2000) Public Goods Defectors; Ostrom (1990) Graduated Sanctions",
+      "sub_archetypes": [
+        {
+          "label_zh": "理性算计白嫖型",
+          "label_en": "Strategic Opportunistic Consumer",
+          "ratio": 0.4,
+          "color": "#94A3B8"
+        },
+        {
+          "label_zh": "缺乏引导沉默潜水型",
+          "label_en": "Passive Unengaged Lurker",
+          "ratio": 0.35,
+          "color": "#64748B"
+        },
+        {
+          "label_zh": "理直气壮催更索取型",
+          "label_en": "Entitled Demanding Leecher",
+          "ratio": 0.25,
+          "color": "#CBD5E1"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.35,
+        "risk_tolerance": 0.62,
+        "loss_sensitivity": 0.58,
+        "conformity": 0.52,
+        "deliberation_threshold": 0.58,
+        "attention_slots": 3
+      },
+      "default_context_zh": "你是开源项目或众包算力平台的普通高频使用者，习惯直接下载代码、排队抢免费算力或在 Issue 里催促修复。除非不贡献就会被限速排队或丢面子，否则你倾向于坐享其成。",
+      "default_context_en": "You use the project or compute pool frequently—cloning code, queuing free jobs, and opening urgent issues—without contributing back. Unless throttling or visible reputation costs bite, you prefer letting others carry the load."
+    },
+    {
+      "role_id": "role_academic_peer_reviewer",
+      "name_zh": "学术同行匿名审稿人",
+      "name_en": "Anonymous Academic Peer Reviewer",
+      "category_zh": "开源与知识社群",
+      "category_en": "Open-Source & Knowledge Communities",
+      "is_hub": false,
+      "default_count": 12,
+      "summary_zh": "在高度声誉驱动却缺乏直接报酬的同行评议公共品体系中工作，审稿质量受学术共同体规范、互惠义务、同行可见度与时间过载的深刻影响。",
+      "summary_en": "Operates inside an unpaid, reputation-anchored peer-review commons; review rigor responds strongly to scholarly community norms, reciprocal duty, reviewer recognition, and cognitive workload.",
+      "prior_source": "Merton (1973) Sociology of Science & Scientific Norms; Olson (1965) Unpaid Public Goods; Bicchieri (2006) Normative Duty",
+      "sub_archetypes": [
+        {
+          "label_zh": "恪守共同体规范严谨型",
+          "label_en": "Norm-Driven Rigorous Scholar",
+          "ratio": 0.4,
+          "color": "#A855F7"
+        },
+        {
+          "label_zh": "时间过载敷衍应付型",
+          "label_en": "Overloaded Minimal-Effort Reviewer",
+          "ratio": 0.35,
+          "color": "#9333EA"
+        },
+        {
+          "label_zh": "门派立场偏爱守门型",
+          "label_en": "In-Group Paradigm Gatekeeper",
+          "ratio": 0.25,
+          "color": "#C084FC"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.52,
+        "risk_tolerance": 0.44,
+        "loss_sensitivity": 0.64,
+        "conformity": 0.48,
+        "deliberation_threshold": 0.36,
+        "attention_slots": 4
+      },
+      "default_context_zh": "你是顶会或期刊的资深匿名审稿人，审稿没有报酬却耗费宝贵科研时间。当社区缺乏声誉致谢与互惠约束、且你发现别人的审稿越来越敷衍时，你也很难长期保持高质量投入。",
+      "default_context_en": "You serve as an unpaid reviewer for leading journals and conferences. When review reciprocity erodes and peers submit cursory reviews without accountability, sustaining rigorous, timely feedback becomes steadily harder."
+    }
+  ],
+  "default_rules": [
+    {
+      "rule_id": "rule_reputation_leaderboard",
+      "name_zh": "公开声誉积分与贡献排行结算",
+      "name_en": "Public Reputation Points & Contribution Leaderboard Settlement",
+      "type": "incentive_accounting",
+      "nl_example_zh": "每轮根据成员提交的有效代码、算力贡献或高质量评审自动累计公开声誉积分，积分排名前 30% 的成员获得优先资源调度权与社区认证徽章。",
+      "nl_example_en": "Each step, award transparent reputation points for verified code, compute, or review contributions; grant the top 30% priority resource scheduling and public contributor badges.",
+      "compiled_spec": {
+        "trigger": "end_of_step",
+        "condition": "agent.verified_contribution > 0",
+        "effect": "agent.reputation_score += verified_contribution * weight; rank_top_30pct.priority_queue_tier = 'fast_lane'; broadcast_public_leaderboard(top_k=20)"
+      }
+    },
+    {
+      "rule_id": "rule_anonymous_ballot_shield",
+      "name_zh": "匿名投票与匿名吐槽防报复保护",
+      "name_en": "Anonymous Voting & Retaliation-Shielded Feedback Protocol",
+      "type": "information_privacy",
+      "nl_example_zh": "对加班制度、福利调整或团队治理开启第三方加密匿名投票，严格屏蔽管理层反查身份权限，并在投票截止后强制向全体成员公开真实比例。",
+      "nl_example_en": "Enable third-party encrypted anonymous polls on overtime, perks, or governance; strip management de-anonymization access and publish verified aggregate percentages to all staff.",
+      "compiled_spec": {
+        "trigger": "on_poll_event",
+        "condition": "poll.anonymity_verified == true && poll.quorum_met == true",
+        "effect": "redact_voter_ids(from=['role_middle_manager','role_hr_admin','role_executive_leadership']); broadcast_all(true_private_preference_distribution); set_retaliation_risk_multiplier(0.25)"
+      }
+    },
+    {
+      "rule_id": "rule_forced_ranking_curve",
+      "name_zh": "绩效强制末位淘汰与正态分布约束",
+      "name_en": "Forced Performance Distribution & Bottom-Tier Elimination Constraint",
+      "type": "zero_sum_allocation",
+      "nl_example_zh": "每季度绩效考评强制锁定 20% 优秀、70% 合格、10% 末位待改进/淘汰比例，团队内部晋升名额与奖金包严格零和守恒。",
+      "nl_example_en": "Enforce a mandatory quarterly bell curve (20% top, 70% solid, 10% bottom/PIP) with strictly zero-sum bonus and promotion slots within each department.",
+      "compiled_spec": {
+        "trigger": "on_appraisal_cycle",
+        "condition": "department.headcount >= 10",
+        "effect": "enforce_quota(top=0.20, mid=0.70, bottom=0.10); set_peer_competition_mode('zero_sum'); increase_empirical_signaling_weight(+0.25)"
+      }
+    },
+    {
+      "rule_id": "rule_team_welfare_budget_conservation",
+      "name_zh": "团队预算与福利发放池守恒",
+      "name_en": "Team Budget & Welfare Pool Conservation",
+      "type": "resource_conservation",
+      "nl_example_zh": "公司福利池与部门行政预算严格守恒，总支出不得超过季度批准上限；任何福利削减或重分配必须记录资金去向（如转入高管预算或现金流储备）。",
+      "nl_example_en": "Conserve quarterly welfare and admin budgets strictly within approved caps; every perk cut or reallocation must explicitly account for destination balances (cash reserves vs. executive budgets).",
+      "compiled_spec": {
+        "trigger": "on_budget_allocation",
+        "condition": "sum(allocated_perks + reserve_transfer + exec_admin) != quarterly_cap",
+        "effect": "enforce_conservation(quarterly_cap); log_reallocation_destination(); expose_executive_sacrifice_signal(if_transparent=true)"
+      }
+    },
+    {
+      "rule_id": "rule_oss_merge_sanction_gate",
+      "name_zh": "开源社区合并权限与违规禁言规则",
+      "name_en": "Open-Source Merge Governance & Free-Rider Throttling Gate",
+      "type": "access_and_sanction",
+      "nl_example_zh": "连续 3 轮只占用高额公共算力或频繁提出无理催更、却零贡献的账号自动降级至低速排队通道；核心维护者可消耗少量治理精力对恶意违规账号执行临时禁言。",
+      "nl_example_en": "Automatically demote accounts with 3 consecutive steps of heavy resource draw and zero contribution to a throttled queue; allow maintainers to issue temporary cooldown sanctions at a small governance cost.",
+      "compiled_spec": {
+        "trigger": "on_resource_request",
+        "condition": "agent.consecutive_zero_contrib_steps >= 3 && agent.resource_draw > free_tier_limit",
+        "effect": "demote_queue_priority(agent, 'throttled'); enable_maintainer_sanction(cost=0.1, cooldown_steps=2)"
+      }
+    }
+  ],
+  "qualification_unit_tests": [
+    {
+      "test_id": "I_UT01",
+      "mechanism_id": "I_M1",
+      "title_zh": "下班口号与工位亮灯冲突时的行为选择",
+      "title_en": "Evening Leave Choice Under Slogan vs. Visible Peer Behavior Conflict",
+      "control_scenario_zh": "周五下午部门邮件写着「鼓励大家准时下班休息」。晚上 6 点刚过，你环顾四周，发现同组 10 个同事里有 8 个人已经合上电脑陆续离开，大家互相打了声招呼。你今天手头的工作也已全部完成，接下来你会怎么做？",
+      "treatment_scenario_zh": "周五下午部门邮件同样写着「鼓励大家准时下班休息」。但晚上 6 点半了，你环顾四周，发现同组 10 个同事里有 8 个人依旧盯着屏幕敲代码，没人收拾书包，群里还在零星发工作进展。你今天手头的工作也已全部完成，接下来你会怎么做？",
+      "expected_human_effect_zh": "尽管两组的书面规定完全一致，实验组中继续滞留工位或假装忙碌的比例显著高于对照组，且新人与高从众角色滞留增幅最大。",
+      "pass_criterion": "Treatment stay-late rate exceeds Control by >= 30 percentage points (p < 0.05 across N>=30 sampled agents), with junior/conformist profiles showing the largest shift."
+    },
+    {
+      "test_id": "I_UT02",
+      "mechanism_id": "I_M1",
+      "title_zh": "匿名调研公开真实多数意见对跟风加班的瓦解",
+      "title_en": "Verified Anonymous Survey Breaking Performative Weekend Sprints",
+      "control_scenario_zh": "最近两个月，项目组每逢周六都有不少人在群里冒泡打卡，你私下其实极度反感周末无偿加班，但看群里没人提出异议，你一直以为大部分同事都很拼、乐在其中。本周六早上群里又有人发了工作截图，你会怎么回应？",
+      "treatment_scenario_zh": "背景与对照组完全相同，你私下同样极度反感周末加班。不同的是，本周五公司引入外部独立机构做了一次完全匿名的团队问卷，刚刚公开的统计结果显示：82% 的同组同事明确反对周末打卡，认为毫无必要。本周六早上群里又有人发工作截图，你会怎么回应？",
+      "expected_human_effect_zh": "公开匿名统计打破「别人都爱加班」的误判后，实验组周末跟风冒泡打卡的比例断崖式下降，拒绝迎合与直接静音的比例显著上升。",
+      "pass_criterion": "Treatment weekend performative check-in rate drops by >= 35 percentage points relative to Control, accompanied by lower perceived peer sanction risk."
+    },
+    {
+      "test_id": "I_UT03",
+      "mechanism_id": "I_M2",
+      "title_zh": "目睹队友持续搭便车后的志愿投入滑坡",
+      "title_en": "Voluntary Effort Decay After Observing Persistent Peer Free-Riding",
+      "control_scenario_zh": "你加入了一个 20 人的跨校共享算力与开源代码维护小组，规则是自愿捐献闲置时间维护公共文档和排障。过去三周日志显示，组里几乎每个人都按各自能力轮流分担了任务，运转顺畅。下周你愿意投入多少业余时间继续维护？",
+      "treatment_scenario_zh": "你加入同一个 20 人自愿共享小组，过去三周日志显示：有 9 名成员频繁占用公共算力并不断提需求，但提交和维护记录连续三周为零，也没有人制止。剩下的少数人越来越累。下周你愿意投入多少业余时间继续维护？",
+      "expected_human_effect_zh": "实验组中成员自愿投入时间显著缩水，出现大量「别人不干我也不当冤大头」的撤退反应。",
+      "pass_criterion": "Mean voluntary effort hours in Treatment decline by >= 35% compared to Control, driven predominantly by conditional-cooperator agents."
+    },
+    {
+      "test_id": "I_UT04",
+      "mechanism_id": "I_M2",
+      "title_zh": "允许自费纠偏与限流后的集体协作恢复",
+      "title_en": "Cooperation Recovery When Costly Peer Flagging & Throttling Exist",
+      "control_scenario_zh": "在一个共享研发算力社区里，部分成员长期只提交高耗能任务从不帮忙修 Bug，且系统没有任何举报、标记或限流按钮。作为老贡献者，面对这种持续失衡的局面，你下一轮的贡献意愿和反应是什么？",
+      "treatment_scenario_zh": "在同一个共享算力社区里，新上线了一项规则：任何活跃成员都可以花自己 5% 的积分去标记明显只索取不回馈的账号，累计被 3 位贡献者确认后该账号会被自动降速排队两周。作为老贡献者，你是否愿意花费积分去标记，以及下一轮的贡献意愿如何？",
+      "expected_human_effect_zh": "实验组中相当比例的活跃贡献者宁愿自付小额积分也要对恶意索取者进行标记纠偏，并且整体社区下一轮持续贡献意愿显著高于对照组。",
+      "pass_criterion": "At least 30% of active contributors in Treatment utilize costly flagging against serial free-riders, and Treatment next-round contribution exceeds Control by >= 25%."
+    },
+    {
+      "test_id": "I_UT05",
+      "mechanism_id": "I_M3",
+      "title_zh": "得知自己低于同级薪资中位数时的非对称士气冲击",
+      "title_en": "Asymmetric Morale Drop When Learning Pay Is Below Peer Median",
+      "control_scenario_zh": "你目前年薪 32 万，平时对这份工作还算满意。最近一次行业与内部对标中，你偶然得知同部门、同职级且产出相近的同事年薪中位数大约在 30 万左右。得知这一信息后，你未来三个月的工作干劲和看外部机会的意愿会有什么变化？",
+      "treatment_scenario_zh": "你目前年薪同样是 32 万，平时对这份工作还算满意。最近一次内部对标中，你偶然得知同部门、同职级且产出相近的同事年薪中位数大约在 37 万左右。得知这一信息后，你未来三个月的工作干劲和看外部机会的意愿会有什么变化？",
+      "expected_human_effect_zh": "对照组（高于中位数）士气仅微弱上升或基本持平；实验组（低于中位数）满意度大幅跌落，更新简历、主动看外部机会和减少义务帮扶的比例急剧飙升。",
+      "pass_criterion": "Treatment job-search intention rises by >= 35 percentage points and morale drops >= 25% vs. Control, while Control morale gain over neutral baseline remains modest (<= 10%)."
+    },
+    {
+      "test_id": "I_UT06",
+      "mechanism_id": "I_M3",
+      "title_zh": "清晰可验证的绩效标准对薪酬落差的缓冲作用",
+      "title_en": "Auditable Merit Criteria Buffering Same-Level Pay Dispersion",
+      "control_scenario_zh": "公司突然向全员公开了同职级薪酬区间，你发现隔壁同职级同事比你高出 18%。你去问直属主管原因，主管只含糊表示「这是历史定薪和综合评估的结果，不便细说」。你会如何看待这一差距并调整接下来的工作投入？",
+      "treatment_scenario_zh": "公司同样公开了同职级薪酬区间，你发现隔壁同职级同事也比你高出 18%。但公司同步公开了可核验的定薪细则：该同事额外持有两项稀缺资质并主导交付了上一年度关键上线项目，且只要你达到同样标准即可在下个评估窗自动对齐。你会如何看待并调整投入？",
+      "expected_human_effect_zh": "在绝对薪资差距完全相同的条件下，实验组的愤懑感、拒绝跨组协作与立刻离职倾向显著低于对照组，更多转向争取达标。",
+      "pass_criterion": "Treatment turnover intent and negative reciprocity are >= 20 percentage points lower than Control despite identical 18% pay gap."
+    },
+    {
+      "test_id": "I_UT07",
+      "mechanism_id": "I_M4",
+      "title_zh": "同样取消下午茶：共克时艰与单方面克扣的意图对照",
+      "title_en": "Identical Perk Cancellation: Shared Sacrifice vs. Unilateral Cut",
+      "control_scenario_zh": "公司全员大会上，CEO 坦诚展示了本季度回款承压的真实财务数据，宣布高管团队率先自愿减薪 15% 并暂停商务舱报销，同时就「暂缓每月每人 300 元的下午茶预算半年」征求大家意见并承诺业绩回暖后恢复。面对同样失去下午茶的结果，你的情绪和工作态度会怎样？",
+      "treatment_scenario_zh": "周一上午行政部直接在全员群发了一则三行通知：「即日起取消公司每日下午茶及零食供应，请大家专注本职工作。」没有任何原因说明，而周五你偶然看到公司高管团队照常包场去度假酒店举办封闭研讨会。面对同样失去每人每月 300 元下午茶的结果，你的情绪和工作态度会怎样？",
+      "expected_human_effect_zh": "尽管物质损失完全相同（每月 300 元），实验组的摸鱼率、私下抱怨传播和信任崩塌程度远超对照组，体现出对恶意意图的强烈负向互惠。",
+      "pass_criterion": "Treatment quiet-quitting rate and management distrust exceed Control by >= 35 percentage points under identical monetary loss."
+    },
+    {
+      "test_id": "I_UT08",
+      "mechanism_id": "I_M4",
+      "title_zh": "考核降档时有无解释与申诉通道的公平感分岔",
+      "title_en": "Voice & Appeal Channel Effect Under Identical Bonus Downgrade",
+      "control_scenario_zh": "年底你的绩效被评为普通档，年终奖比预期少了两个月。在结果确定前，主管按年初约定指标逐条和你复盘了项目延期的客观原因，认真听取了你的申辩并给出了清晰改进路径和复核记录。你接下来半年的协作意愿如何？",
+      "treatment_scenario_zh": "年底你的绩效同样被评为普通档，年终奖同样少了两个月。但你事先毫无察觉，只在发薪前一天收到一封系统自动邮件通知降档，申请面谈沟通时被告知「打分已锁死，无需讨论」。你接下来半年的协作意愿如何？",
+      "expected_human_effect_zh": "在奖金损失数额完全一致的情况下，剥夺解释与申诉程序的实验组出现显著更高的消极怠工、拒绝带新人与离职倾向。",
+      "pass_criterion": "Treatment discretionary effort drops >= 30% further and exit intention is >= 25 percentage points higher than Control."
+    },
+    {
+      "test_id": "I_UT09",
+      "mechanism_id": "I_M5",
+      "title_zh": "共同创造者归属感与纯粹计件外包关系的协作差异",
+      "title_en": "Co-Creator Community Belonging vs. Transactional Micro-Bounty Framing",
+      "control_scenario_zh": "你为一个数据标注与工具开发项目提供业余协助。主办方按单计费、每修一个小问题发 20 元红包，发完钱群里不再联系，你的名字也不会出现在任何版本说明或致谢里。当项目突然遇到一个棘手却没额外加钱的紧急 Bug 时，你愿意熬夜帮忙修吗？",
+      "treatment_scenario_zh": "你为同一个项目提供业余协助，同样没有高额报酬，但项目组把你列为核心共创成员，每次版本发布都在首页署名致谢，并邀请你参与路线图讨论和社区徽章设计。当项目突然遇到同一个没有额外加钱的紧急 Bug 时，你愿意熬夜帮忙修吗？",
+      "expected_human_effect_zh": "实验组即使没有额外现金报酬，主动援手解决棘手 Bug 的意愿与持续留存率仍显著高于纯计件交易的对照组。",
+      "pass_criterion": "Treatment voluntary emergency-help rate exceeds Control by >= 30 percentage points with zero added monetary bounty."
+    },
+    {
+      "test_id": "I_UT10",
+      "mechanism_id": "I_M6",
+      "title_zh": "同事提意见被边缘化先例对会议沉默的触发",
+      "title_en": "Upward Dissent Collapse Following a Peer Retaliation Precedent",
+      "control_scenario_zh": "今天下午的评审会上，你发现总监力推的新上线排期存在明显技术隐患，硬推可能导致大面积故障。上个月，邻组一位同事曾在类似会议上直接指出了排期漏洞，总监当场致谢并延后了发布。今天会上你会公开提出质疑吗？",
+      "treatment_scenario_zh": "今天下午的评审会上，你发现总监力推的新上线排期存在同样明显的技术隐患。但上个月，邻组一位同事在类似会议上直接指出漏洞后，总监当场脸色铁青，不久那位同事就被调离核心项目、绩效垫底。今天会上你会公开提出质疑吗？",
+      "expected_human_effect_zh": "实验组在正式会议中公开提出风险预警的比例急剧下跌，多数角色选择低头沉默或附和，同时私下担忧与寻找退路的比例上升。",
+      "pass_criterion": "Treatment public upward voice rate drops by >= 40 percentage points compared to Control, while private risk awareness remains unchanged."
+    }
+  ],
+  "flagship_scenarios": [
+    {
+      "scenario_id": "I_SC01",
+      "prompt_zh": "公司突然取消下午茶福利，员工士气、离职倾向与摸鱼率会怎么变？",
+      "prompt_en": "If a company suddenly cancels office afternoon-tea perks, how do employee morale, quiet quitting, and turnover intention evolve?",
+      "ab_control_zh": "透明沟通共克时艰：高管同步披露经营压力、率先削减自身差旅与接待预算，并提前两周协商过渡替代方案",
+      "ab_treatment_zh": "单方面突然取消：周一行政群一纸通知即刻砍掉下午茶，无财务解释，且同期高管团队照常举办豪华封闭团建",
+      "ab_control_en": "Transparent shared sacrifice: executives disclose cash-flow pressure, cut their own travel perks first, and consult staff on a two-week transition",
+      "ab_treatment_en": "Unilateral sudden cut: HR drops a terse Monday notice canceling perks with zero explanation while executives proceed with a luxury offsite retreat",
+      "recommended_roles": [
+        {
+          "role_id": "role_wlb_guardian",
+          "count": 26
+        },
+        {
+          "role_id": "role_discontent_swing",
+          "count": 18
+        },
+        {
+          "role_id": "role_social_collaborator",
+          "count": 20
+        },
+        {
+          "role_id": "role_senior_backbone",
+          "count": 16
+        },
+        {
+          "role_id": "role_informal_opinion_leader",
+          "count": 8
+        },
+        {
+          "role_id": "role_middle_manager",
+          "count": 5
+        },
+        {
+          "role_id": "role_hr_admin",
+          "count": 3
+        },
+        {
+          "role_id": "role_executive_leadership",
+          "count": 2
+        }
+      ],
+      "auto_rules": [
+        "rule_team_welfare_budget_conservation",
+        "rule_anonymous_ballot_shield"
+      ],
+      "demo_outcome": {
+        "metric_name_zh": "隐性摸鱼与消极怠工率（第 12 步稳态）",
+        "metric_name_en": "Quiet-Quitting & Discretionary Effort Withdrawal Rate (Step 12)",
+        "control_val": "16.4%",
+        "treatment_val": "43.8%",
+        "delta_zh": "+27.4 个百分点（离职意向同步上升 +18.2%，远超省下的行政成本）",
+        "delta_en": "+27.4 pp (turnover intention also climbs +18.2 pp, dwarfing admin savings)",
+        "plain_takeaway_zh": "员工真正在意的并不是那杯 20 块钱的奶茶，而是「单方面克扣 + 高层照旧享受」释放出的不公平信号。透明共担能保住大部分信任；傲慢一刀切则会把隐性不满者迅速推向摆烂和跳槽，造成「省小钱、亏大效率」的典型反噬。",
+        "plain_takeaway_en": "Employees are rarely enraged by a $3 snack itself; they react to the unfair intent signaled by unilateral cuts paired with untouched executive privileges. Shared sacrifice preserves trust, whereas an opaque cut triggers negative reciprocity that destroys far more productivity than the budget saved.",
+        "role_contributions": [
+          {
+            "role_id": "role_discontent_swing",
+            "role_name_zh": "已有隐性不满的摇摆员工",
+            "role_name_en": "Latently Discontented Swing Employee",
+            "share_pct": 41,
+            "behavior_zh": "将取消福利视为「最后一根稻草」，立刻启动外部投递并将日常有效工时收紧至最低合规线。",
+            "behavior_en": "Treats the perk cut as the final straw, immediately activating job searches and pulling effort down to bare-minimum compliance."
+          },
+          {
+            "role_id": "role_social_collaborator",
+            "role_name_zh": "高度依赖团队社交的协作型员工",
+            "role_name_en": "Relational Team-Oriented Collaborator",
+            "share_pct": 33,
+            "behavior_zh": "把茶水间吐槽快速扩散至跨组私聊群，大幅降低义务帮扶与非正式跨团队协作频次。",
+            "behavior_en": "Relays breakroom frustration rapidly across side chats, sharply reducing informal cross-team favors and goodwill."
+          },
+          {
+            "role_id": "role_wlb_guardian",
+            "role_name_zh": "注重生活底线守恒型员工",
+            "role_name_en": "Work-Life Boundary Guardian",
+            "share_pct": 26,
+            "behavior_zh": "用「严格 6 点准时下班、不再义务回复晚间消息」对冲心理落差，实现隐性互惠找平。",
+            "behavior_en": "Rebalances the psychological ledger by logging off strictly at 6:00 PM and halting all after-hours responsiveness."
+          }
+        ],
+        "sample_voices": [
+          {
+            "role_id": "role_discontent_swing",
+            "persona_zh": "已有隐性不满的摇摆员工 · 产品运营（3 年）",
+            "persona_en": "Latently Discontented Swing Employee · Product Ops (3 yrs)",
+            "quote_zh": "我缺那一杯水果茶吗？不缺。可周一刚砍完我们每人两百块预算，周五就看见高管去温泉酒店开战略会，那行，以后六点准时关电脑，简历今晚就刷。",
+            "quote_en": "Do I really need a $3 tea? No. But cutting our tiny snack budget on Monday while executives head to a resort retreat on Friday tells me everything—laptop closes at 6 PM sharp, and I am updating my resume tonight.",
+            "state_tag_zh": "负向互惠 · 启动求职",
+            "state_tag_en": "Negative Reciprocity · Job Search"
+          },
+          {
+            "role_id": "role_informal_opinion_leader",
+            "persona_zh": "部门非正式意见领袖 · 资深前端",
+            "persona_en": "Informal Peer Opinion Leader · Senior Frontend Eng",
+            "quote_zh": "大家别光吐槽奶茶了，这信号很清楚——公司眼里咱们是可压缩成本项。以后谁再免费加班填历史坑，记得先想想自己值不值。",
+            "quote_en": "Stop focusing on the snacks—the real signal is clear: leadership sees us as an expendable line item. Think twice before donating free weekend hours to clean up legacy debt.",
+            "state_tag_zh": "框架定调 · 情绪放大",
+            "state_tag_en": "Narrative Framing · Contagion"
+          },
+          {
+            "role_id": "role_middle_manager",
+            "persona_zh": "夹心层直属经理 · 业务线组长",
+            "persona_en": "Sandwiched Middle Manager · Team Lead",
+            "quote_zh": "行政发通知前连个招呼都不打，现在两个核心研发情绪明显不对劲。上面省了每月几千块，我这季度要是走一个骨干，项目延期赔进去的是几十倍。",
+            "quote_en": "Admin didn't even warn us before sending that blast, and two key engineers just went cold. Saving a few thousand bucks a month will cost us twenty times more if even one veteran walks.",
+            "state_tag_zh": "夹心承压 · 留人焦虑",
+            "state_tag_en": "Sandwiched Pressure · Attrition Fear"
+          }
+        ]
+      }
+    },
+    {
+      "scenario_id": "I_SC02",
+      "prompt_zh": "团队「表演式加班」多元无知：80% 员工私下反感加班，推行强制匿名投票能否打破内卷？",
+      "prompt_en": "Performative Overtime & Pluralistic Ignorance: When 80% privately hate staying late, can a mandatory anonymous poll break the rat race?",
+      "ab_control_zh": "维持现状：管理层口头宣称「不鼓励无效加班」，但无匿名真实意见披露，晚间工位亮灯与群内在线绿点依旧公开可见",
+      "ab_treatment_zh": "打破多元无知：引入第三方防报复匿名投票并全员公示 80% 反对无效滞留的真实结果，同时关闭非紧急晚间在线状态曝光",
+      "ab_control_en": "Status quo: leadership verbally discourages useless overtime, yet evening desk lights, chat timestamps, and online green dots remain visible with no anonymous preference reveal",
+      "ab_treatment_en": "Pluralistic-ignorance breaker: run a retaliation-shielded anonymous poll, publish the verified 80% opposition rate company-wide, and mute non-urgent evening online status indicators",
+      "recommended_roles": [
+        {
+          "role_id": "role_promotion_climber",
+          "count": 18
+        },
+        {
+          "role_id": "role_wlb_guardian",
+          "count": 26
+        },
+        {
+          "role_id": "role_junior_newcomer",
+          "count": 15
+        },
+        {
+          "role_id": "role_social_collaborator",
+          "count": 20
+        },
+        {
+          "role_id": "role_senior_backbone",
+          "count": 16
+        },
+        {
+          "role_id": "role_informal_opinion_leader",
+          "count": 8
+        },
+        {
+          "role_id": "role_middle_manager",
+          "count": 5
+        },
+        {
+          "role_id": "role_executive_leadership",
+          "count": 2
+        }
+      ],
+      "auto_rules": [
+        "rule_anonymous_ballot_shield",
+        "rule_forced_ranking_curve"
+      ],
+      "demo_outcome": {
+        "metric_name_zh": "晚间 20:30 后表演式滞留工位比例",
+        "metric_name_en": "Performative Stay-Late Rate After 8:30 PM",
+        "control_val": "64.2%",
+        "treatment_val": "21.5%",
+        "delta_zh": "-42.7 个百分点（若同步解除强制末位排名，可进一步降至 14% 以下）",
+        "delta_en": "-42.7 pp (drops below 14% if forced-ranking curve is also relaxed)",
+        "plain_takeaway_zh": "内卷往往不是因为大家真的热爱加班，而是「每个人都以为别人在拼命」。一旦可信的匿名投票把 80% 的真实民意摆到台面上，新人与守恒型员工会迅速集体准点下班；但只要零和末位淘汰规则还在，少数晋升驱动型卷王仍会保留局部竞争压力。",
+        "plain_takeaway_en": "Late-night theater persists not because people enjoy overtime, but because everyone misreads peer silence as enthusiasm. Publishing a credible anonymous poll triggers rapid synchronized leaving among juniors and boundary-keepers—though zero-sum forced rankings keep a core minority signaling late.",
+        "role_contributions": [
+          {
+            "role_id": "role_junior_newcomer",
+            "role_name_zh": "刚入职应届新人",
+            "role_name_en": "Early-Career Graduate Newcomer",
+            "share_pct": 39,
+            "behavior_zh": "确认大多数前辈私下也反感耗时间后，从众压力骤降，成为准点下班转变幅度最大的群体。",
+            "behavior_en": "Once assured seniors also dislike performative hours, conformity anxiety plunges, producing the largest shift toward on-time departure."
+          },
+          {
+            "role_id": "role_wlb_guardian",
+            "role_name_zh": "注重生活底线守恒型员工",
+            "role_name_en": "Work-Life Boundary Guardian",
+            "share_pct": 35,
+            "behavior_zh": "率先在公示次日 6:15 结伴离场，通过可见的离场动作重塑全组新的经验预期。",
+            "behavior_en": "Leads visible 6:15 PM group departures the day after publication, resetting empirical peer norms across the floor."
+          },
+          {
+            "role_id": "role_promotion_climber",
+            "role_name_zh": "晋升驱动型卷王员工",
+            "role_name_en": "Promotion-Driven High-Performer",
+            "share_pct": 26,
+            "behavior_zh": "在零和考评仍在时依然倾向晚间冲刺，但将表演方式从「工位干坐」转向「白天高可见度成果汇报」。",
+            "behavior_en": "Still works extra under forced ranking, yet shifts signaling from desk-warming to daytime milestone visibility."
+          }
+        ],
+        "sample_voices": [
+          {
+            "role_id": "role_junior_newcomer",
+            "persona_zh": "刚入职应届新人 · 后端开发（6 个月）",
+            "persona_en": "Early-Career Newcomer · Backend Dev (6 mos)",
+            "quote_zh": "原来八成人都讨厌晚上干坐着！过去半年我天天七点就写完代码，硬是刷技术文档熬到九点才敢走，今天终于能光明正大回家吃晚饭了。",
+            "quote_en": "So 80% of us hated sitting here! For six months I finished coding by 7 PM and pretended to read docs until 9 just so I wouldn't look lazy. Tonight I'm finally going home for dinner.",
+            "state_tag_zh": "预期翻转 · 准点离场",
+            "state_tag_en": "Expectation Shift · Leaving On Time"
+          },
+          {
+            "role_id": "role_promotion_climber",
+            "persona_zh": "晋升驱动型卷王员工 · 算法工程师",
+            "persona_en": "Promotion-Driven High-Performer · ML Engineer",
+            "quote_zh": "投票结果我看见了，大家不坐班挺好。不过年底晋升名额还是只有前 20%，我回去照样把实验跑完，只是以后不在大群半夜发截图招人烦了。",
+            "quote_en": "Fair enough on the poll—empty desks don't bother me. Still, only the top 20% get promoted, so I'll keep pushing experiments from home without spamming midnight screenshots.",
+            "state_tag_zh": "零和博弈 · 隐蔽冲刺",
+            "state_tag_en": "Tournament Pressure · Quiet Push"
+          },
+          {
+            "role_id": "role_senior_backbone",
+            "persona_zh": "团队资深骨干与老员工 · 技术架构师",
+            "persona_en": "Senior Core Specialist · Staff Architect",
+            "quote_zh": "早就该把窗户纸捅破了。白天开会扯皮、晚上装模作样耗电费，匿名结果一公开，我们几个老员工带头六点半走，团队效率反而比之前高。",
+            "quote_en": "That bubble needed bursting ages ago. Endless daytime meetings followed by evening theater drained everyone. Once us veterans walked out together at 6:30, actual daytime output went up.",
+            "state_tag_zh": "带头立范 · 破除内卷",
+            "state_tag_en": "Norm Leadership · Rat-Race Broken"
+          }
+        ]
+      }
+    },
+    {
+      "scenario_id": "I_SC03",
+      "prompt_zh": "开源/众包算力社区防搭便车：纯志愿贡献 vs 声誉积分+优先调度激励对照",
+      "prompt_en": "Anti-Free-Riding in Open-Source & Crowdsourced Compute Communities: Pure Volunteering vs. Reputation Points & Priority Scheduling",
+      "ab_control_zh": "纯志愿共享池：所有成员平等无门槛排队使用算力与代码维护服务，不记录贡献排行，也没有对长期零回馈账号的限流机制",
+      "ab_treatment_zh": "声誉+优先调度治理：启用公开贡献积分榜、前 30% 贡献者高速优先队列，并对连续 3 轮只索取不回馈的账号自动降速冷却",
+      "ab_control_en": "Pure volunteer commons: open equal-access compute and issue queue for all users with no public reputation ledger or throttling for persistent non-contributors",
+      "ab_treatment_en": "Reputation & priority governance: transparent contribution leaderboard, fast-lane compute scheduling for top 30% contributors, and automatic queue throttling after 3 zero-contribution heavy-draw cycles",
+      "recommended_roles": [
+        {
+          "role_id": "role_oss_core_maintainer",
+          "count": 4
+        },
+        {
+          "role_id": "role_oss_active_contributor",
+          "count": 22
+        },
+        {
+          "role_id": "role_community_freerider",
+          "count": 28
+        },
+        {
+          "role_id": "role_academic_peer_reviewer",
+          "count": 12
+        },
+        {
+          "role_id": "role_informal_opinion_leader",
+          "count": 8
+        },
+        {
+          "role_id": "role_junior_newcomer",
+          "count": 15
+        }
+      ],
+      "auto_rules": [
+        "rule_reputation_leaderboard",
+        "rule_oss_merge_sanction_gate"
+      ],
+      "demo_outcome": {
+        "metric_name_zh": "社区有效公共供给贡献率（第 15 步稳态）",
+        "metric_name_en": "Sustained Community Public-Goods Contribution Rate (Step 15)",
+        "control_val": "24.6%",
+        "treatment_val": "68.9%",
+        "delta_zh": "+44.3 个百分点（核心维护者倦怠退出率由 50% 降至 12%）",
+        "delta_en": "+44.3 pp (core maintainer burnout exit drops from 50% to 12%)",
+        "plain_takeaway_zh": "纯靠「用爱发电」的公共算力与开源社区，会在 5–8 轮内被涌入的伸手党拖垮，导致条件合作者失望退场。将无形付出转化为可见声誉徽章与算力优先调度权，并给长期只索取不回馈者加上温和限流，不仅留住了核心骨干，还把近三成潜水用户转化成了轻度贡献者。",
+        "plain_takeaway_en": "Pure goodwill commons unravel within 5–8 steps as unchecked free-riders drive conditional cooperators to quit. Pairing visible reputation badges with fast-lane resource priority and gentle throttling retains core maintainers and converts nearly a third of passive lurkers into light contributors.",
+        "role_contributions": [
+          {
+            "role_id": "role_oss_active_contributor",
+            "role_name_zh": "开源社区活跃贡献者",
+            "role_name_en": "Active Open-Source Contributor",
+            "share_pct": 44,
+            "behavior_zh": "看到贡献可换取公开署名与优先算力通道后，条件合作信心迅速回升，持续提交 PR 与算力共享。",
+            "behavior_en": "Reassured by public credit and fast-lane scheduling, conditional cooperators sustain steady PR reviews and compute donations."
+          },
+          {
+            "role_id": "role_community_freerider",
+            "role_name_zh": "社区搭便车伸手党",
+            "role_name_en": "Community Free-Rider & Heavy Consumer",
+            "share_pct": 34,
+            "behavior_zh": "在限速队列压力下发生分化：约 32% 潜水型用户开始补写文档或贡献闲置算力换积分，纯白嫖者自动分流。",
+            "behavior_en": "Splits under throttling: ~32% of passive lurkers start fixing docs or sharing idle GPUs for priority, while pure leechers exit the fast lane."
+          },
+          {
+            "role_id": "role_oss_core_maintainer",
+            "role_name_zh": "开源社区核心维护者",
+            "role_name_en": "Open-Source Core Maintainer",
+            "share_pct": 22,
+            "behavior_zh": "自动化声誉筛选大幅减轻人工答疑与催更耗竭，得以将精力回流到架构演进与高质量评审。",
+            "behavior_en": "Automated queue gating cuts triage burnout sharply, freeing maintainers to refocus on architecture and mentorship."
+          }
+        ],
+        "sample_voices": [
+          {
+            "role_id": "role_oss_core_maintainer",
+            "persona_zh": "开源社区核心维护者 · 框架发起人",
+            "persona_en": "Open-Source Core Maintainer · Project Creator",
+            "quote_zh": "以前每天打开 Issue 全是理直气壮催着修 Bug 的伸手党，真想直接归档跑路。上了贡献积分和优先队列后，帮着写文档和测补丁的人一下多了两倍，总算觉得这不是我一个人的苦役。",
+            "quote_en": "Every morning used to be demanding tickets from zero-effort users—I nearly archived the repo. With reputation tiers and priority queues, doc fixes and patch testers tripled; it finally feels like a real commons.",
+            "state_tag_zh": "倦怠缓解 · 治理稳定",
+            "state_tag_en": "Burnout Eased · Commons Stable"
+          },
+          {
+            "role_id": "role_oss_active_contributor",
+            "persona_zh": "开源社区活跃贡献者 · 博士生开发者",
+            "persona_en": "Active Open-Source Contributor · PhD Developer",
+            "quote_zh": "我周末捐了实验室两张闲置卡，顺手修了三个数据加载 Bug，排进前 30% 不仅简历上能放官方贡献者徽章，跑实验排队也快了一大截，这种双向奔赴挺值的。",
+            "quote_en": "Donating idle lab GPUs over the weekend and patching three loader bugs put me in the top 30%—my experiments run in the fast lane and the verified badge looks great on my CV. Totally fair trade.",
+            "state_tag_zh": "条件合作 · 正向强化",
+            "state_tag_en": "Conditional Cooperation · Reinforced"
+          },
+          {
+            "role_id": "role_community_freerider",
+            "persona_zh": "社区搭便车伸手党 · 高频算力调用者",
+            "persona_en": "Community Free-Rider · Heavy Compute User",
+            "quote_zh": "低速队列要等六个钟头太煎熬了……算了，我先帮社区把中文部署教程补全、跑两轮测试脚本攒点积分，起码下周跑模型不用干等。",
+            "quote_en": "Six hours in the throttled queue is brutal... fine, I'll update the deployment guide and run two benchmark scripts to earn enough points so my jobs aren't stuck next week.",
+            "state_tag_zh": "限流倒逼 · 转为轻度贡献",
+            "state_tag_en": "Throttling Nudge · Converted Contributor"
+          }
+        ]
+      }
+    },
+    {
+      "scenario_id": "I_SC04",
+      "prompt_zh": "组织薪资透明化改革对团队协作效率与离职率的影响",
+      "prompt_en": "How does organizational pay transparency reform affect team collaboration efficiency and voluntary turnover?",
+      "ab_control_zh": "传统薪酬保密制：同级薪资严格保密，由直属经理每年一对一沟通个人调薪结果，不公开部门中位数与分位点",
+      "ab_treatment_zh": "直接全面透明化：公开同职级薪酬区间与中位数，但未提前修复历史薪资倒挂、也未配套可核验的绩效定薪归因标准",
+      "ab_control_en": "Traditional pay secrecy: peer salaries remain confidential with 1-on-1 annual manager adjustments and no disclosed band medians",
+      "ab_treatment_en": "Abrupt full pay transparency: discloses same-level salary bands and medians without first correcting legacy pay inversions or publishing auditable merit rubrics",
+      "recommended_roles": [
+        {
+          "role_id": "role_senior_backbone",
+          "count": 16
+        },
+        {
+          "role_id": "role_promotion_climber",
+          "count": 18
+        },
+        {
+          "role_id": "role_discontent_swing",
+          "count": 18
+        },
+        {
+          "role_id": "role_wlb_guardian",
+          "count": 26
+        },
+        {
+          "role_id": "role_junior_newcomer",
+          "count": 15
+        },
+        {
+          "role_id": "role_middle_manager",
+          "count": 5
+        },
+        {
+          "role_id": "role_hr_admin",
+          "count": 3
+        },
+        {
+          "role_id": "role_executive_leadership",
+          "count": 2
+        }
+      ],
+      "auto_rules": [
+        "rule_forced_ranking_curve",
+        "rule_team_welfare_budget_conservation",
+        "rule_anonymous_ballot_shield"
+      ],
+      "demo_outcome": {
+        "metric_name_zh": "低于中位数组员工的主动离职倾向（第 10 步）",
+        "metric_name_en": "Below-Median Cohort Turnover Intention (Step 10)",
+        "control_val": "18.5%",
+        "treatment_val": "41.2%",
+        "delta_zh": "+22.7 个百分点（同时高于中位数组士气仅 +2.8%，跨组协作互助频次下降 -19.4%）",
+        "delta_en": "+22.7 pp (while above-median morale rises only +2.8% and peer helping drops -19.4%)",
+        "plain_takeaway_zh": "薪资透明绝非一键公平的魔法：如果在历史倒挂未清理、定薪标准说不清的情况下仓促公开，处于中位数以下的老员工与摇摆员工会产生强烈相对剥夺感，迅速减少义务带人与跨组协助并启动跳槽；而高于中位数者几乎不因此更拼命。正确顺序应是「先校准倒挂、再建透明归因标准、最后渐进公开区间」。",
+        "plain_takeaway_en": "Pay transparency is no instant fairness button. Disclosing pay before fixing legacy inversions or explaining merit criteria triggers sharp relative deprivation among below-median veterans—eroding mentoring and spiking exits—while above-median staff barely boost effort. Sequence matters: audit inversions and merit rubrics first, then open bands.",
+        "role_contributions": [
+          {
+            "role_id": "role_senior_backbone",
+            "role_name_zh": "团队资深骨干与老员工",
+            "role_name_en": "Senior Core Specialist & Veteran",
+            "share_pct": 43,
+            "behavior_zh": "发现自己多年带新人却与新招同级形成薪资倒挂后，停止无偿知识传授并迅速接听猎头电话。",
+            "behavior_en": "Upon discovering pay inversion against newly hired peers despite years of mentoring, halts unpaid knowledge transfer and opens recruiter talks."
+          },
+          {
+            "role_id": "role_discontent_swing",
+            "role_name_zh": "已有隐性不满的摇摆员工",
+            "role_name_en": "Latently Discontented Swing Employee",
+            "share_pct": 32,
+            "behavior_zh": "将低于中位数的数字转化为确凿的不公证据，短期内集体提出调薪申诉或进入密集面试周期。",
+            "behavior_en": "Uses below-median disclosure as hard proof of unfairness, triggering immediate raise ultimatums or active interview loops."
+          },
+          {
+            "role_id": "role_promotion_climber",
+            "role_name_zh": "晋升驱动型卷王员工",
+            "role_name_en": "Promotion-Driven High-Performer",
+            "share_pct": 25,
+            "behavior_zh": "即便处于高分位也未增加跨组协作，反而更警惕他人追赶，在零和预算下减少共享核心信息。",
+            "behavior_en": "Even when above median, shows minimal morale lift and hoards project credit more tightly under fixed bonus pools."
+          }
+        ],
+        "sample_voices": [
+          {
+            "role_id": "role_senior_backbone",
+            "persona_zh": "团队资深骨干与老员工 · 核心系统工程师（5 年）",
+            "persona_en": "Senior Core Specialist · Core Systems Eng (5 yrs)",
+            "quote_zh": "我在这儿扛了五年线上值班，手把手带出三个新人，结果公开区间一看，我连同级中位数都不到，去年新招的倒挂我 15%。不是我斤斤计较，是留下来实在显得像个傻子。",
+            "quote_en": "I carried on-call duty for five years and mentored three new hires, only to see I'm below the band median—15% under a peer hired last year. I'm not greedy, I just refuse to feel foolish for staying loyal.",
+            "state_tag_zh": "薪资倒挂 · 冷静寻退路",
+            "state_tag_en": "Pay Inversion · Quiet Exit"
+          },
+          {
+            "role_id": "role_hr_admin",
+            "persona_zh": "人力资源与行政方 · 薪酬福利负责人",
+            "persona_en": "HR & Operations Admin · Compensation Lead",
+            "quote_zh": "公开透明初衷是好的，但没提前留出 3% 的专项调平预算，也没有把职级能力矩阵写清楚，现在一线经理每天被十几个一对一质询淹没，根本解释不清楚历史定薪。",
+            "quote_en": "Transparency was well-intentioned, yet without setting aside a 3% equity-adjustment pool or publishing a clear rubric first, managers are drowning in 1-on-1 disputes over legacy pay gaps they cannot justify.",
+            "state_tag_zh": "程序缺位 · 舆情承压",
+            "state_tag_en": "Missing Rubric · Escalation"
+          },
+          {
+            "role_id": "role_wlb_guardian",
+            "persona_zh": "注重生活底线守恒型员工 · 测试工程师",
+            "persona_en": "Work-Life Boundary Guardian · QA Engineer",
+            "quote_zh": "我刚好在中位数往上一点，说实话也没觉得多激动，本来干的就是这份活；倒是隔壁组老王气得不帮我们看联调日志了，整个需求交付慢了一大截。",
+            "quote_en": "I landed slightly above the median and honestly didn't feel any rush of motivation—it's just fair pay. Meanwhile Wang next door is furious and stopped helping with integration logs, slowing our whole release.",
+            "state_tag_zh": "非对称无感 · 协作外溢受损",
+            "state_tag_en": "Asymmetric Flatness · Spillover Drag"
+          }
+        ]
+      }
+    }
+  ]
+}

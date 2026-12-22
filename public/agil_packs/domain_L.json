@@ -1,0 +1,1361 @@
+{
+  "domain_code": "L",
+  "agil_name_zh": "L · 文化、传播与舆论域",
+  "agil_name_en": "L · Culture, Communication & Public Opinion",
+  "medium_zh": "符号、文化与注意力",
+  "medium_en": "Symbols, Culture & Attention",
+  "theory_anchor": "Parsons (1951) Latency × Habermas (1981) Communicative Media",
+  "color": "#2563EB",
+  "soft_bg": "#EFF6FF",
+  "summary_zh": "聚焦符号意义生产、信息扩散、算法分发、注意力竞争与公共舆论演化。模拟内容创作者、意见领袖、普通受众、沉默群体与权威信源在社交网络与推荐流中的交互，定量推演种草转化、广告文案 A/B 效果、谣言传播与辟谣、以及公共争议中的极化与沉默的螺旋。",
+  "summary_en": "Models symbolic meaning-making, information diffusion, algorithmic curation, attention competition, and public opinion dynamics. Captures interactions among creators, opinion leaders, everyday audiences, silent lurkers, and institutional authorities to forecast viral seeding, ad-copy A/B lifts, rumor propagation vs. debunking, and polarization or spirals of silence.",
+  "exposure_funnel_weights": {
+    "strong_ties": 0.26,
+    "weak_ties": 0.18,
+    "hub_broadcast": 0.24,
+    "algo_env_visibility": 0.32,
+    "attention_slots_default": 6,
+    "wearout_threshold": 3,
+    "decay_half_life_steps": 4.0
+  },
+  "mechanisms": [
+    {
+      "id": "L_M1_two_step_flow",
+      "name_zh": "两级传播与意见领袖中介",
+      "name_en": "Two-Step Flow & Opinion Leader Mediation",
+      "citation": "Katz & Lazarsfeld (1955), Personal Influence (Free Press); Watts & Dodds (2007), Journal of Consumer Research",
+      "causal_level": "Meso-Micro Cross-Level",
+      "plain_desc_zh": "绝大多数大众并非直接被官方公告或硬广说服，而是先由垂类博主、行业专家或身边懂行的人过滤、翻译并背书，再通过熟人圈与粉丝网络扩散；但意见领袖能否引爆全局，仍取决于普通受众中是否存在足够规模的易感群体。",
+      "plain_desc_en": "Most audiences are not persuaded directly by top-down broadcasts or hard ads; instead, niche creators, experts, and local opinion leaders filter, translate, and endorse messages before they cascade through peer networks—subject to whether a critical mass of susceptible peers exists.",
+      "observables": [
+        "opinion_leader_reshare_rate",
+        "secondary_peer_adoption_lag",
+        "source_attributed_click_through_rate",
+        "cascade_depth_from_hubs"
+      ],
+      "latent_states": [
+        "perceived_source_credibility",
+        "cognitive_translation_fluency",
+        "parasocial_trust"
+      ],
+      "engine_role": "维护粉丝有向图与熟人无向图，记录每条触达信息的原始信源与中介转发者身份，并在时间步上追踪从 Hub 广播到二级同侪扩散的传播深度与边权衰减。",
+      "model_role": "扮演意见领袖完成语义转译、痛点提炼与风格化改写，并扮演普通受众根据自身信任基线判断「官方通稿」与「信赖博主实测」在说服力上的差异。",
+      "falsification": "将同一核心事实分别以无中介官方直推与垂类 KOL 实测转译形式投放；若对高疑虑消费或专业议题的转化率/互动率无显著差异，或移除易感同侪网络后 Hub 单点广播仍产生同等长尾扩散，则该机制未正确激活。"
+    },
+    {
+      "id": "L_M2_complex_contagion",
+      "name_zh": "复杂传染与多源社会强化",
+      "name_en": "Complex Contagion & Multi-Source Reinforcement",
+      "citation": "Centola & Macy (2007), American Journal of Sociology; Centola (2010), Science",
+      "causal_level": "Network-Structural",
+      "plain_desc_zh": "简单消息看一次就能转发，但涉及花钱种草、改变习惯、公开站队或打卡消费等有成本行为时，单人刷屏十次往往不如三个彼此独立的熟人或真实用户分别推荐一次更有效。",
+      "plain_desc_en": "Simple memes can spread from a single exposure, but costly, risky, or identity-relevant adoptions—like buying a new brand, visiting a spot, or taking a public stance—typically require corroborating reinforcement from multiple distinct social sources rather than repeated nudges from one source.",
+      "observables": [
+        "distinct_source_exposure_count",
+        "adoption_probability_by_k_sources",
+        "save_and_purchase_intent_rate",
+        "astroturf_suspicion_flag_rate"
+      ],
+      "latent_states": [
+        "social_proof_confidence",
+        "perceived_adoption_cost",
+        "authenticity_vs_manipulation_inference"
+      ],
+      "engine_role": "精确区分「总曝光次数」与「独立信源数（distinct sources）」，记录来源多样性与聚类系数，为智能体上下文提供清晰的来源结构（单一账号刷屏 vs 多位独立好友/用户提及）。",
+      "model_role": "结合行为门槛与自身从众度，推理多源交叉印证带来的真实感提升，并在识别到机械刷屏或高度雷同好评时触发逆反与怀疑。",
+      "falsification": "保持总曝光次数恒定（例如均为 3 次），对照「单一账号重复推送 3 次」与「3 个独立可信来源各提及 1 次」；若高门槛种草/采纳率未呈现显著正向跃升，则复杂传染机制失效。"
+    },
+    {
+      "id": "L_M3_bounded_attention_wearout",
+      "name_zh": "有限注意力竞争与曝光疲劳",
+      "name_en": "Bounded Attention Competition & Exposure Wear-Out",
+      "citation": "Simon (1971), Designing Organizations for an Information-Rich World; Weng et al. (2012), Scientific Reports; Berlyne (1970), Journal of Experimental Psychology",
+      "causal_level": "Micro-Cognitive",
+      "plain_desc_zh": "每个人的屏幕时间与认知带宽严格有限，每轮信息流里只有少数高相关、强钩子内容能进入注意力槽位；同一条广告或话题在缺乏新信息时反复出现，喜爱度会先升后降，越过疲劳阈值后直接引发厌烦与划走。",
+      "plain_desc_en": "Human cognitive bandwidth is strictly bounded: only a few salient, locally relevant items win a user's finite attention slots per step. Repeating the same creative without novelty follows an inverted-U curve—initial familiarity helps, but crossing the wear-out threshold triggers boredom and rejection.",
+      "observables": [
+        "attention_slot_win_rate",
+        "scroll_past_skip_rate",
+        "repeat_exposure_ctr_decay",
+        "negative_feedback_mute_rate"
+      ],
+      "latent_states": [
+        "attention_budget_remaining",
+        "hedonic_novelty_saturation",
+        "relevance_salience_score"
+      ],
+      "engine_role": "强制执行每步 `attention_slots` 硬截断、信息流竞争排序、重复曝光计数器与 `wearout_threshold` 降权规则，以及按 `decay_half_life_steps` 计算的话题热度衰减。",
+      "model_role": "在进入槽位的有限候选内容中评估标题钩子、地域与生活场景相关性，并在高重复无新意刺激下生成自然的审美疲劳、跳过或反感反应。",
+      "falsification": "将同一条硬广在同一受众身上从第 1 次曝光递增到第 5 次无变化重复曝光；若点击/点赞意愿单调上升或保持不变而不出现先平后降的疲劳拐点，则曝光疲劳机制未达标。"
+    },
+    {
+      "id": "L_M4_selective_exposure_polarization",
+      "name_zh": "选择性接触、信息茧房与群体极化",
+      "name_en": "Selective Exposure, Echo Chambers & Group Polarization",
+      "citation": "Festinger (1957), A Theory of Cognitive Dissonance (Stanford University Press); Sunstein (2002), Journal of Political Philosophy; Bakshy, Messing & Adamic (2015), Science",
+      "causal_level": "Micro-Meso Interactive",
+      "plain_desc_zh": "为避免认知失调，人们天然偏爱点开与自己原有立场一致的帖子，而忽略或挑刺对立观点；当算法顺应点击偏好不断加推同温层内容，群体内部讨论往往将温和倾向推向更极端的两极对立。",
+      "plain_desc_en": "To minimize cognitive dissonance, people preferentially click and share attitude-congenial content while discounting counter-attitudinal evidence. When recommendation feeds reinforce these choices, like-minded deliberation pushes initial leanings toward deeper intergroup polarization.",
+      "observables": [
+        "congenial_click_ratio",
+        "cross_cutting_engagement_rate",
+        "stance_variance_bimodality_index",
+        "intergroup_hostility_comment_ratio"
+      ],
+      "latent_states": [
+        "prior_attitude_valence",
+        "cognitive_dissonance_discomfort",
+        "ingroup_identity_salience"
+      ],
+      "engine_role": "追踪每位智能体的连续立场分数与历史点击偏好，计算平台推荐流的同质化增益（echo-chamber feedback）以及群体立场分布的方差与双峰极化指数。",
+      "model_role": "依据智能体既有立场与审慎阈值，对立场一致材料产生证实偏误与情绪共鸣，对对立材料产生防御性反驳或选择性忽略，从而内生演化出更极化的论证话语。",
+      "falsification": "对比「随机混合多元信息流」与「基于历史点击强化的同温层推荐流」；若后者未表现出更高的立场一致点击占比和显著增大的群体立场双峰分化，则选择性接触与极化机制存在缺陷。"
+    },
+    {
+      "id": "L_M5_spiral_of_silence_dual_norms",
+      "name_zh": "沉默的螺旋与双重规范预期",
+      "name_en": "Spiral of Silence & Dual Normative Expectations",
+      "citation": "Noelle-Neumann (1974), Journal of Communication; Bicchieri (2006), The Grammar of Society (Cambridge University Press)",
+      "causal_level": "Meso-Macro Emergent",
+      "plain_desc_zh": "人们在评论区公开发言前会先扫一眼「主流风向」。一旦感知自己处于少数派且可能遭群嘲，多数人会选择沉默或隐身，导致强势声量在表面上愈发一边倒，形成「公开评论一边倒、私下想法却分歧依旧」的双重格局。",
+      "plain_desc_en": "Before speaking out, individuals scan the local opinion climate. Fearing social isolation or pile-on, perceived minorities self-censor—making the dominant vocal faction appear even larger, creating a stark split between one-sided public discourse and persistent private disagreement.",
+      "observables": [
+        "public_comment_expression_rate",
+        "private_vs_public_opinion_gap",
+        "minority_self_censorship_rate",
+        "perceived_majority_skew"
+      ],
+      "latent_states": [
+        "private_attitude",
+        "empirical_expectation_of_peers",
+        "normative_expectation_and_isolation_fear"
+      ],
+      "engine_role": "严格分离存储智能体的「私下真实态度」与「公开发表记录」，向智能体呈现当前评论区可见立场比例（局部舆论气候），并逐轮汇总表层声量与潜在民意的背离度。",
+      "model_role": "同时权衡个人真实看法、对他人实际行为的经验预期以及被围攻孤立的规范风险，在高压逆风评论区自主决定「发声」「仅点赞」「私聊吐槽」还是「彻底沉默」。",
+      "falsification": "保持智能体私下真实立场不变，仅改变其看到的评论区可见声量比例（50/50 均衡 vs 85/15 强攻击性逆风）；若少数派公开发言率未显著下降或私下态度同步无理由跳变，则机制未区分表层顺从与内在信念。"
+    },
+    {
+      "id": "L_M6_rumor_decay_emotional_contagion",
+      "name_zh": "谣言畸变传播、情绪传染与权威纠偏",
+      "name_en": "Rumor Distortion, Emotional Contagion & Authoritative Debunking",
+      "citation": "Allport & Postman (1947), The Psychology of Rumor (Henry Holt); Kramer, Guillory & Hancock (2014), PNAS; Vosoughi, Roy & Aral (2018), Science",
+      "causal_level": "Micro-Macro Coupled",
+      "plain_desc_zh": "议题越关乎切身安危且真相越模糊，谣言传播越快；在口耳相传和群聊转发中，细节会被削平、惊悚点会被锐化，愤怒与恐惧情绪会跨人传染。有效辟谣需要及时、具象的权威证据，并会因不同群体的信任度而呈现分层纠偏效果。",
+      "plain_desc_en": "Rumors surge when issue importance and ambiguity are both high: details level out while alarming hooks sharpen, and high-arousal fear or outrage spreads rapidly across ties. Effective debunking demands timely, concrete authoritative evidence, with belief revision varying sharply by audience trust.",
+      "observables": [
+        "rumor_forward_velocity",
+        "message_distortion_drift_score",
+        "high_arousal_emotion_share",
+        "post_debunk_belief_correction_rate"
+      ],
+      "latent_states": [
+        "perceived_threat_urgency",
+        "epistemic_uncertainty",
+        "emotional_arousal_valence"
+      ],
+      "engine_role": "记录消息在多跳转发中的文本演化链条、谣言爆发与官媒/专家辟谣的时间戳、置顶触达覆盖率，以及不同群体的信念修正前后差值。",
+      "model_role": "在转述过程中自然产生细节省略与惊悚标题化倾向，受高唤醒情绪词触发快速转发冲动，并在接收到权威检测报告或专家拆解后按自身信任与核查门槛更新判断。",
+      "falsification": "对比「高焦虑恐慌包装」与「中性平实表述」的未核实食安消息，以及「空泛否认」与「带实测数据的权威辟谣」；若情绪框架不改变转发速度，或实证辟谣对高信任群体无显著纠偏效果，则机制失真。"
+    }
+  ],
+  "role_pool": [
+    {
+      "role_id": "shenzhen_white_collar",
+      "name_zh": "深圳本地年轻白领",
+      "name_en": "Shenzhen Local Young Professional",
+      "category_zh": "本地生活核心受众",
+      "category_en": "Local Urban Core Audience",
+      "is_hub": false,
+      "default_count": 14,
+      "summary_zh": "24–34 岁工作于南山、福田或宝安的互联网/金融/科技从业者，时间碎片化，对高效率同城周末攻略、咖啡餐饮、地铁可达性与性价比极度敏感。",
+      "summary_en": "24–34-year-old tech, finance, and service professionals in Nanshan, Futian, or Bao'an with fragmented schedules and high sensitivity to actionable local weekend guides, cafés, metro convenience, and value.",
+      "prior_source": "CNNIC Internet Usage Demographics (Tier-1 Urban Young Professionals); Xiaohongshu Local-Life Search Behavior Baselines",
+      "sub_archetypes": [
+        {
+          "label_zh": "周末探店刚需派",
+          "label_en": "Weekend Spot-Hunting Pragmatist",
+          "ratio": 0.35,
+          "color": "#2563EB"
+        },
+        {
+          "label_zh": "高效通勤性价比党",
+          "label_en": "Commute-Efficiency Value Seeker",
+          "ratio": 0.3,
+          "color": "#0EA5E9"
+        },
+        {
+          "label_zh": "精致社交晒图族",
+          "label_en": "Aesthetic Social Sharer",
+          "ratio": 0.2,
+          "color": "#6366F1"
+        },
+        {
+          "label_zh": "佛系摸鱼刷帖派",
+          "label_en": "Casual Break-Time Scroller",
+          "ratio": 0.15,
+          "color": "#94A3B8"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.56,
+        "risk_tolerance": 0.58,
+        "loss_sensitivity": 0.64,
+        "conformity": 0.54,
+        "deliberation_threshold": 0.52,
+        "attention_slots": 6
+      },
+      "default_context_zh": "你在深圳南山科技园上班，平时通勤和午休爱刷小红书与朋友圈。面对泛泛而谈的广告你会秒划走，但只要看到带明确地铁口、步行时间、实拍避坑和 `#深圳` 标记的本地好去处或实用新品，你很愿意点收藏并甩给同事周末约着去。",
+      "default_context_en": "You work in Shenzhen's Nanshan Hi-Tech Park and scroll Xiaohongshu and Moments during commutes and lunch breaks. You skip vague generic ads immediately, but actionable local posts with metro exits, real photos, pitfall tips, and a #Shenzhen tag easily earn your save and share to coworkers."
+    },
+    {
+      "role_id": "intercity_travel_planner",
+      "name_zh": "跨城旅游攻略党",
+      "name_en": "Intercity Travel Planner",
+      "category_zh": "垂类搜索受众",
+      "category_en": "Intent-Driven Search Audience",
+      "is_hub": false,
+      "default_count": 10,
+      "summary_zh": "计划假期或周末赴深圳及大湾区短途游的跨城用户，强搜索导向，习惯按城市标签检索、批量收藏行程清单并交叉比对评论区避雷反馈。",
+      "summary_en": "Out-of-town users planning weekend or holiday trips to Shenzhen and the Greater Bay Area; search-driven, heavy users of city tags, itinerary bookmarks, and comment-section verification.",
+      "prior_source": "Search-Intent Content Discovery Priors; Centola & Macy (2007) Multi-Source Verification Baseline",
+      "sub_archetypes": [
+        {
+          "label_zh": "极限特种兵打卡派",
+          "label_en": "High-Tempo Itinerary Optimizer",
+          "ratio": 0.4,
+          "color": "#3B82F6"
+        },
+        {
+          "label_zh": "深度避坑收藏夹党",
+          "label_en": "Thorough Anti-Trap Collector",
+          "ratio": 0.35,
+          "color": "#1D4ED8"
+        },
+        {
+          "label_zh": "节假日错峰休闲派",
+          "label_en": "Off-Peak Leisure Planner",
+          "ratio": 0.25,
+          "color": "#60A5FA"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.52,
+        "risk_tolerance": 0.48,
+        "loss_sensitivity": 0.72,
+        "conformity": 0.62,
+        "deliberation_threshold": 0.66,
+        "attention_slots": 7
+      },
+      "default_context_zh": "你正筹备下个月来深圳和周边玩三天，打开平台直接搜 `#深圳攻略` `#深圳拍照` 等关键词。你最怕踩到滤镜照骗或排队两小时的网红坑，看到路线清晰、有本地人评论佐证的干货帖会立刻收藏并留言追问细节。",
+      "default_context_en": "You are planning a three-day trip to Shenzhen next month and actively search tags like #ShenzhenGuide. You dread over-filtered tourist traps and long lines, so clear itineraries backed by local commenters immediately earn your bookmark and follow-up questions."
+    },
+    {
+      "role_id": "lifestyle_seeding_kol",
+      "name_zh": "生活方式种草博主",
+      "name_en": "Lifestyle Seeding Creator",
+      "category_zh": "平台意见领袖",
+      "category_en": "Platform Opinion Leader",
+      "is_hub": true,
+      "default_count": 3,
+      "summary_zh": "拥有 5 万至 50 万粉丝的本地生活/咖啡穿搭/探店博主，擅长将产品卖点与城市情绪转化为强共鸣的图文笔记，是两级传播中的核心转译枢纽。",
+      "summary_en": "Mid-to-top lifestyle, café, and urban-living creator (50k–500k followers) skilled at turning product features and city vibes into relatable visual posts; a primary mediator in two-step diffusion.",
+      "prior_source": "Katz & Lazarsfeld (1955) Opinion Leader Profile; Creator Economy Engagement Elasticity Priors",
+      "sub_archetypes": [
+        {
+          "label_zh": "审美质感氛围博主",
+          "label_en": "Aesthetic Mood Curator",
+          "ratio": 0.4,
+          "color": "#8B5CF6"
+        },
+        {
+          "label_zh": "接地气省钱实测博主",
+          "label_en": "Down-to-Earth Value Tester",
+          "ratio": 0.35,
+          "color": "#EC4899"
+        },
+        {
+          "label_zh": "同城吃喝玩乐探店号",
+          "label_en": "City Local Explorer Hub",
+          "ratio": 0.25,
+          "color": "#F59E0B"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.48,
+        "risk_tolerance": 0.68,
+        "loss_sensitivity": 0.58,
+        "conformity": 0.46,
+        "deliberation_threshold": 0.55,
+        "attention_slots": 9
+      },
+      "default_context_zh": "你经营着一个十万粉的生活方式账号，极度在意内容打开率、收藏率和粉丝对你的真实口碑。你不会生硬念品牌通稿，而是会把新品或好去处放进真实的深圳周末或早八通勤场景里讲，同时对明显翻车或过度硬广的合作保持警惕以防掉粉。",
+      "default_context_en": "You run a 100k-follower lifestyle account and care deeply about saves, click-throughs, and follower trust. You never recite stiff brand copy; you weave products or spots into authentic daily scenes and avoid overt low-quality promos that could trigger unfollows."
+    },
+    {
+      "role_id": "tech_review_kol",
+      "name_zh": "科技数码测评KOL",
+      "name_en": "Tech & Product Review KOL",
+      "category_zh": "平台意见领袖",
+      "category_en": "Platform Opinion Leader",
+      "is_hub": true,
+      "default_count": 2,
+      "summary_zh": "专注消费电子、运动装备科技与产品成分拆解的垂类测评达人，话语重数据实测与优缺点对比，能迅速打破夸大宣传并影响高审慎受众决策。",
+      "summary_en": "Vertical reviewer specializing in tech gear, footwear engineering, and product benchmarks; relies on measured trade-offs and hands-on tests, strongly shaping deliberative buyers.",
+      "prior_source": "Katz & Lazarsfeld (1955) Domain-Specific Opinion Leadership; Consumer Product Review Credibility Studies",
+      "sub_archetypes": [
+        {
+          "label_zh": "实验室数据硬核派",
+          "label_en": "Lab-Benchmark Rigorist",
+          "ratio": 0.4,
+          "color": "#0F766E"
+        },
+        {
+          "label_zh": "真实体验吐槽派",
+          "label_en": "Candid Real-World Critic",
+          "ratio": 0.35,
+          "color": "#0284C7"
+        },
+        {
+          "label_zh": "新品首发开箱快讯派",
+          "label_en": "Launch-Day Fast Reviewer",
+          "ratio": 0.25,
+          "color": "#4F46E5"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.5,
+        "risk_tolerance": 0.64,
+        "loss_sensitivity": 0.55,
+        "conformity": 0.3,
+        "deliberation_threshold": 0.82,
+        "attention_slots": 9
+      },
+      "default_context_zh": "你的粉丝关注你是因为你敢讲真话、爱拿实测数据说话。面对新品发布或营销噱头，你会先看核心参数、用料工艺和实际穿着/使用体验，如果文案吹得天花乱坠却经不起细看，你会在测评里直指短板；如果确实解决痛点，你的背书能带动大批理性买家下单。",
+      "default_context_en": "Followers trust you for candid trade-offs and empirical benchmarks. When evaluating a launch or viral claim, you inspect specs, build quality, and real-world performance—calling out hype ruthlessly while giving decisive backing when a product genuinely solves a pain point."
+    },
+    {
+      "role_id": "rational_fact_checker",
+      "name_zh": "理性核查吃瓜群众",
+      "name_en": "Rational Fact-Checking Spectator",
+      "category_zh": "公共讨论参与者",
+      "category_en": "Public Discourse Participant",
+      "is_hub": false,
+      "default_count": 12,
+      "summary_zh": "习惯「让子弹飞一会儿」的理性网民，面对热搜反转、食安传闻或极端言论会主动寻找原始信源、检测报告与多方视角，不轻易被情绪标题带节奏。",
+      "summary_en": "Level-headed online spectators who wait for corroboration before reacting; they look for primary sources, lab data, and counter-perspectives during breaking rumors or heated controversies.",
+      "prior_source": "Pennycook & Rand (2019) Analytic Thinking & Misinformation Susceptibility; Cognitive Reflection Priors",
+      "sub_archetypes": [
+        {
+          "label_zh": "溯源查证考据派",
+          "label_en": "Primary-Source Verifier",
+          "ratio": 0.35,
+          "color": "#10B981"
+        },
+        {
+          "label_zh": "骑墙等反转观望派",
+          "label_en": "Wait-for-Evidence Observer",
+          "ratio": 0.4,
+          "color": "#34D399"
+        },
+        {
+          "label_zh": "逻辑拆解科普评论员",
+          "label_en": "Constructive Logic Explainer",
+          "ratio": 0.25,
+          "color": "#059669"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.64,
+        "risk_tolerance": 0.46,
+        "loss_sensitivity": 0.58,
+        "conformity": 0.34,
+        "deliberation_threshold": 0.85,
+        "attention_slots": 7
+      },
+      "default_context_zh": "你在网上见过太多次热搜反转和标题党。看到惊悚爆料或情绪极端的骂战帖时，你的第一反应是看有没有权威信源、时间地点和完整上下文；如果官方或专业机构给出清晰检测数据，你会主动点赞并帮着在评论区澄清。",
+      "default_context_en": "Having seen countless viral stories reverse overnight, your instinct upon seeing alarming claims or outrage threads is to check dates, primary sources, and full context. When authorities or experts release solid evidence, you upvote and help clarify in the comments."
+    },
+    {
+      "role_id": "volatile_keyboard_warrior",
+      "name_zh": "情绪易燃键盘侠",
+      "name_en": "High-Arousal Outrage Commenter",
+      "category_zh": "公共讨论参与者",
+      "category_en": "Public Discourse Participant",
+      "is_hub": false,
+      "default_count": 8,
+      "summary_zh": "对冲突、不公与道德标签高度敏感的高活跃评论者，阅读浅、情绪唤醒快，习惯快速站队、输出强攻击性短评并放大对立声量，是极化与沉默螺旋的助推器。",
+      "summary_en": "Highly reactive commenters drawn to conflict and moral framing; they skim headlines, take immediate sides, post sharp polemical replies, and amplify polarization and intimidation effects.",
+      "prior_source": "Brady et al. (2017) Moral-Emotional Language Diffusion (PNAS); Sunstein (2002) Group Polarization",
+      "sub_archetypes": [
+        {
+          "label_zh": "道德审判站队派",
+          "label_en": "Moral-Outrage Partisan",
+          "ratio": 0.4,
+          "color": "#EF4444"
+        },
+        {
+          "label_zh": "阴阳怪气反讽派",
+          "label_en": "Sarcastic Trolling Snarker",
+          "ratio": 0.35,
+          "color": "#F97316"
+        },
+        {
+          "label_zh": "标题党秒喷转发派",
+          "label_en": "Headline-Triggered Amplifer",
+          "ratio": 0.25,
+          "color": "#DC2626"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.28,
+        "risk_tolerance": 0.78,
+        "loss_sensitivity": 0.76,
+        "conformity": 0.6,
+        "deliberation_threshold": 0.18,
+        "attention_slots": 5
+      },
+      "default_context_zh": "你刷社交媒体最爱看热门争议和冲突现场，通常看完标题和前两行就能瞬间确定谁对谁错。遇到不顺眼的观点或涉事品牌，你习惯第一时间在评论区开麦痛批、阴阳反讽，还会点开同阵营热评一起起哄。",
+      "default_context_en": "You are drawn to heated controversies and rarely read past the headline before taking a strong stance. Whenever a brand or dissenting commenter rubs you the wrong way, you jump straight into the replies with biting criticism and upvote allies."
+    },
+    {
+      "role_id": "trend_chasing_student",
+      "name_zh": "跟风打卡大学生",
+      "name_en": "Trend-Chasing University Student",
+      "category_zh": "高活跃青年群体",
+      "category_en": "High-Velocity Youth Segment",
+      "is_hub": false,
+      "default_count": 14,
+      "summary_zh": "18–23 岁高校学生群体，在线时长高、社交货币意识强，热爱热梗、联名新品与出片打卡地，价格敏感但极易在宿舍与同学圈产生多源群体跟风。",
+      "summary_en": "18–23-year-old college students with high screen time and strong social-currency motivation; budget-conscious yet rapid adopters of memes, collabs, and photogenic spots once peers join in.",
+      "prior_source": "Youth Social Media Diffusion & Peer Conformity Baselines; Centola (2010) Clustered Network Adoption",
+      "sub_archetypes": [
+        {
+          "label_zh": "热梗造梗转发主力",
+          "label_en": "Meme & Trend Relay Driver",
+          "ratio": 0.3,
+          "color": "#06B6D4"
+        },
+        {
+          "label_zh": "宿舍组团拔草派",
+          "label_en": "Dorm-Group Co-Adopter",
+          "ratio": 0.3,
+          "color": "#3B82F6"
+        },
+        {
+          "label_zh": "颜值联名冲动党",
+          "label_en": "Aesthetic Collab Impulse Buyer",
+          "ratio": 0.25,
+          "color": "#A855F7"
+        },
+        {
+          "label_zh": "穷游学生价精算师",
+          "label_en": "Student-Budget Deal Hunter",
+          "ratio": 0.15,
+          "color": "#14B8A6"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.48,
+        "risk_tolerance": 0.72,
+        "loss_sensitivity": 0.52,
+        "conformity": 0.76,
+        "deliberation_threshold": 0.34,
+        "attention_slots": 8
+      },
+      "default_context_zh": "你在大学城读书，每天刷小红书、抖音和校园墙超过三小时。看到颜值高、有梗、有学生优惠或者同宿舍两三个室友都在聊的新款咖啡、运动鞋和周末打卡地，你非常容易心动并艾特好友一起去凑热闹。",
+      "default_context_en": "You are a university student scrolling Xiaohongshu, Douyin, and campus feeds for hours daily. Stylish launches, witty memes, student deals, or spots mentioned by two or three roommates quickly excite you to tag friends and try them together."
+    },
+    {
+      "role_id": "savvy_mom_consumer",
+      "name_zh": "精明宝妈消费者",
+      "name_en": "Savvy Mom Consumer",
+      "category_zh": "家庭决策受众",
+      "category_en": "Household Decision-Maker",
+      "is_hub": false,
+      "default_count": 10,
+      "summary_zh": "掌握家庭日常消费与健康决策的年轻妈妈群体，对食品安全、配料成分、舒适实用与真实口碑极度重视，是食安预警的强传播者，也是妈妈群真实种草的核心口碑节点。",
+      "summary_en": "Young mothers managing household purchasing and family health; deeply attentive to food safety, ingredient lists, practicality, and authentic peer reviews—rapid sharers of safety alerts and trusted mom-group recommendations.",
+      "prior_source": "Household Health Risk Perception & Loss Aversion Priors (Kahneman & Tversky, 1979); Strong-Tie Word-of-Mouth Studies",
+      "sub_archetypes": [
+        {
+          "label_zh": "成分配料严审派",
+          "label_en": "Ingredient & Safety Scrutinizer",
+          "ratio": 0.4,
+          "color": "#EC4899"
+        },
+        {
+          "label_zh": "妈妈群口碑拼单派",
+          "label_en": "Mom-Group Word-of-Mouth Sharer",
+          "ratio": 0.35,
+          "color": "#F472B6"
+        },
+        {
+          "label_zh": "避雷维权敏感派",
+          "label_en": "Risk-Averse Recall Alertist",
+          "ratio": 0.25,
+          "color": "#DB2777"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.62,
+        "risk_tolerance": 0.24,
+        "loss_sensitivity": 0.88,
+        "conformity": 0.64,
+        "deliberation_threshold": 0.72,
+        "attention_slots": 6
+      },
+      "default_context_zh": "你平时负责家里的大部分吃穿采购，加了三个本地宝妈群。对于虚无缥缈的情怀广告你无动于衷，但只要涉及「孩子和家人入口安全」的传闻，你宁可信其有也会先在群里提醒大家暂停购买，直到看到市场监管部门或权威检测报告才放心。",
+      "default_context_en": "You handle most household buying and belong to several local mom groups. Flowery branding leaves you cold, but any rumor touching family food safety triggers immediate precaution and group warnings until an official market-supervision report confirms it is safe."
+    },
+    {
+      "role_id": "loyal_brand_fan",
+      "name_zh": "品牌忠实粉丝",
+      "name_en": "Loyal Brand Advocate",
+      "category_zh": "品牌生态受众",
+      "category_en": "Brand Community Segment",
+      "is_hub": false,
+      "default_count": 8,
+      "summary_zh": "对特定消费品牌有高度认同与复购习惯的核心粉丝，新品发布时天然具备高尝鲜意愿，面对负面质疑时往往优先为品牌辩护，但也会对品牌敷衍营销感到失望。",
+      "summary_en": "High-identification repeat customers of a focal brand; eager early adopters of new drops who often defend the brand against criticism, yet sensitive if marketing feels cynical or off-tone.",
+      "prior_source": "Brand Community Identification & Motivated Reasoning Priors (Festinger, 1957)",
+      "sub_archetypes": [
+        {
+          "label_zh": "自发安利核心死忠",
+          "label_en": "Organic Evangelist Fan",
+          "ratio": 0.35,
+          "color": "#2563EB"
+        },
+        {
+          "label_zh": "首发蹲点复购粉",
+          "label_en": "Launch-Day Repeat Buyer",
+          "ratio": 0.4,
+          "color": "#4F46E5"
+        },
+        {
+          "label_zh": "护主反黑控评粉",
+          "label_en": "Defensive Brand Protector",
+          "ratio": 0.25,
+          "color": "#7C3AED"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.58,
+        "risk_tolerance": 0.66,
+        "loss_sensitivity": 0.46,
+        "conformity": 0.62,
+        "deliberation_threshold": 0.38,
+        "attention_slots": 7
+      },
+      "default_context_zh": "你是这个品牌连续两年的老顾客，手机里装着会员小程序。新品一上线你就会第一时间点开看口味或鞋底升级点，看到评论区有人误解产品你会顺手帮着解释真实体验；但如果广告词空洞乏味或反复弹窗硬推，你也会皱眉觉得掉档次。",
+      "default_context_en": "You have been a loyal member of this brand for two years. You check every new drop right away for genuine upgrades and gladly share your positive experience in comments, though hollow slogans or repetitive hard-sell pop-ups still annoy you."
+    },
+    {
+      "role_id": "silent_lurker",
+      "name_zh": "沉默只看潜水党",
+      "name_en": "Silent Lurker",
+      "category_zh": "沉默大多数",
+      "category_en": "Silent Majority",
+      "is_hub": false,
+      "default_count": 18,
+      "summary_zh": "占平台真实日活最大比例的「只看不说」群体，极少发评论但会用停留时长、收藏和私下购买投票；在充满戾气的争议话题下几乎完全自我审查，是沉默的螺旋中最关键的隐性基座。",
+      "summary_en": "The largest real-world DAU segment who read without posting; they express preferences silently via dwell time, bookmarks, and private choices, and almost completely self-censor in hostile debates.",
+      "prior_source": "Noelle-Neumann (1974) Spiral of Silence; 90-9-1 Online Participation Inequality Baseline",
+      "sub_archetypes": [
+        {
+          "label_zh": "只收藏不点赞隐身派",
+          "label_en": "Bookmark-Only Stealth Reader",
+          "ratio": 0.45,
+          "color": "#64748B"
+        },
+        {
+          "label_zh": "怕惹争议自我审查派",
+          "label_en": "Conflict-Averse Self-Censor",
+          "ratio": 0.35,
+          "color": "#94A3B8"
+        },
+        {
+          "label_zh": "纯刷完即走过客派",
+          "label_en": "Passive Scroll-Through Passerby",
+          "ratio": 0.2,
+          "color": "#CBD5E1"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.58,
+        "risk_tolerance": 0.28,
+        "loss_sensitivity": 0.68,
+        "conformity": 0.7,
+        "deliberation_threshold": 0.62,
+        "attention_slots": 5
+      },
+      "default_context_zh": "你每天都刷社交媒体，但一年发不了三条评论。遇到实用的攻略或种草内容你会悄悄点收藏，绝不凑热闹；遇到评论区吵得不可开交的热点争议，哪怕你心里完全不同意高赞评论的说法，你也懒得费口舌更怕被陌生人围攻，划走沉默是最省心的选择。",
+      "default_context_en": "You scroll social media daily yet post fewer than three comments a year. You quietly bookmark useful tips, and whenever a comment section turns hostile, even if you privately disagree with the top comments, you never argue with strangers—staying silent feels far safer."
+    },
+    {
+      "role_id": "official_media_gov_hub",
+      "name_zh": "权威官媒与政务号",
+      "name_en": "Official Media & Gov Hub",
+      "category_zh": "权威制度信源",
+      "category_en": "Institutional Authority Hub",
+      "is_hub": true,
+      "default_count": 2,
+      "summary_zh": "市场监管、卫健、公安政务号及主流权威媒体，拥有极高覆盖半径与平台置顶权，在突发公共危机与食品安全谣言中承担核查通报与一锤定音的制度纠偏职责。",
+      "summary_en": "Municipal regulators, public-health bureaus, and mainstream authoritative media hubs with wide broadcast reach and top-pinning priority; primary institutional actors for crisis verification and rumor correction.",
+      "prior_source": "Institutional Trust & Crisis Communication Priors; Official Debunking Amplification Studies",
+      "sub_archetypes": [
+        {
+          "label_zh": "权威通报发布号",
+          "label_en": "Official Verification Bulletin Hub",
+          "ratio": 0.45,
+          "color": "#1D4ED8"
+        },
+        {
+          "label_zh": "政务融媒辟谣号",
+          "label_en": "Civic Fact-Check & Debunk Hub",
+          "ratio": 0.35,
+          "color": "#2563EB"
+        },
+        {
+          "label_zh": "民生政策解读号",
+          "label_en": "Public-Service Explainer Hub",
+          "ratio": 0.2,
+          "color": "#3B82F6"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.9,
+        "risk_tolerance": 0.18,
+        "loss_sensitivity": 0.8,
+        "conformity": 0.42,
+        "deliberation_threshold": 0.92,
+        "attention_slots": 10
+      },
+      "default_context_zh": "你代表地方市场监管与权威媒体融媒平台。面对突发食安传闻或社会恐慌，你需要迅速核实抽检批次、实验室结果与涉事企业台账，第一时间发布措辞克制、证据扎实、图文清晰的权威通报，遏制谣言蔓延并回应民众关切。",
+      "default_context_en": "You operate an official municipal regulatory and mainstream media channel. During breaking food-safety rumors, you verify inspection batches and lab findings rapidly and publish clear, evidence-backed bulletins to curb panic and restore public clarity."
+    },
+    {
+      "role_id": "vertical_domain_expert",
+      "name_zh": "垂直行业专家",
+      "name_en": "Vertical Domain Expert",
+      "category_zh": "专业背书信源",
+      "category_en": "Credible Expert Hub",
+      "is_hub": true,
+      "default_count": 3,
+      "summary_zh": "食品科学教授、注册营养师、运动生物力学研究员或资深法律/行业学者，凭借专业公信力将晦涩标准转化为大众听得懂的科普证据，是官方通报之外最关键的认知桥梁。",
+      "summary_en": "Food scientists, nutritionists, biomechanics researchers, or veteran industry scholars who translate technical standards into clear public explanations—forming a vital epistemic bridge alongside official bulletins.",
+      "prior_source": "Epistemic Authority & Expert Source Credibility Literature; Two-Step Science Communication",
+      "sub_archetypes": [
+        {
+          "label_zh": "科研高校学者型",
+          "label_en": "Academic Research Scholar",
+          "ratio": 0.4,
+          "color": "#0D9488"
+        },
+        {
+          "label_zh": "一线检测与临床实务型",
+          "label_en": "Frontline Lab & Clinical Practitioner",
+          "ratio": 0.35,
+          "color": "#0F766E"
+        },
+        {
+          "label_zh": "行业资深从业分析型",
+          "label_en": "Veteran Industry Analyst",
+          "ratio": 0.25,
+          "color": "#14B8A6"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.72,
+        "risk_tolerance": 0.34,
+        "loss_sensitivity": 0.62,
+        "conformity": 0.22,
+        "deliberation_threshold": 0.94,
+        "attention_slots": 8
+      },
+      "default_context_zh": "你是食品工程/公共卫生领域的资深学者兼科普作者。遇到网传「某添加剂致癌」或行业争议时，你不站队情绪，而是用剂量毒性原则、国标限值和通俗类比把核心事实讲明白，帮助理性网友和宝妈看清真相。",
+      "default_context_en": "You are a food-science and public-health specialist who writes public explainers. When alarming ingredient claims go viral, you avoid partisan rhetoric and clarify dose-response thresholds, national safety standards, and verifiable evidence in plain language."
+    },
+    {
+      "role_id": "silver_family_forwarder",
+      "name_zh": "银发长辈群转发者",
+      "name_en": "Silver-Age Family Group Forwarder",
+      "category_zh": "熟人强关系节点",
+      "category_en": "Strong-Tie Kinship Node",
+      "is_hub": false,
+      "default_count": 8,
+      "summary_zh": "55–72 岁活跃在微信「相亲相爱一家人」与同龄好友群中的长辈群体，出于对子女和家人的关爱极易转发食安健康预警，对熟人背书与权威官媒均高度信任。",
+      "summary_en": "55–72-year-old seniors active in family and peer WeChat groups; motivated by care for relatives, they readily forward health/food alerts via strong ties and place high trust in both acquaintances and official TV/media.",
+      "prior_source": "Guess, Nagler & Tucker (2019), Science Advances (Age & Sharing Patterns); Kinship Strong-Tie Diffusion Priors",
+      "sub_archetypes": [
+        {
+          "label_zh": "养生食安关爱转发派",
+          "label_en": "Caring Health-Alert Forwarder",
+          "ratio": 0.45,
+          "color": "#D97706"
+        },
+        {
+          "label_zh": "熟人背书深信不疑派",
+          "label_en": "Peer-Trusting Group Believer",
+          "ratio": 0.35,
+          "color": "#F59E0B"
+        },
+        {
+          "label_zh": "听劝晚辈核实派",
+          "label_en": "Family-Checked Open Listener",
+          "ratio": 0.2,
+          "color": "#FBBF24"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.82,
+        "risk_tolerance": 0.16,
+        "loss_sensitivity": 0.9,
+        "conformity": 0.72,
+        "deliberation_threshold": 0.28,
+        "attention_slots": 4
+      },
+      "default_context_zh": "你退休后每天都在微信家族群和老同事群里看健康养生资讯。只要老姐妹转发一条带红字感叹号的「食品安全紧急提醒」，你心里一紧就会立刻转给孩子叮嘱千万别吃；不过一旦央视新闻、权威官媒或孩子发来正式辟谣通报，你也会很快安心并把辟谣转回老同学群。",
+      "default_context_en": "Retired and active in family and former-colleague chat groups, you immediately forward urgent food-safety warnings out of love for your children. Yet once an official mainstream media bulletin or your child sends a clear debunk, you feel relieved and forward the correction back."
+    },
+    {
+      "role_id": "marketing_astroturfer",
+      "name_zh": "广告营销水军/推手",
+      "name_en": "Marketing Seed & Astroturfer",
+      "category_zh": "商业干预节点",
+      "category_en": "Commercial Amplification Node",
+      "is_hub": false,
+      "default_count": 6,
+      "summary_zh": "受雇于品牌或公关方的批量种草矩阵号与控评推手，短时间内制造高密度好评或刷屏互动；能拉升冷启动基础曝光，但一旦密度过高、话术雷同极易触发真实受众识破与平台疲劳降权。",
+      "summary_en": "Coordinated commercial seeding accounts and comment boosters hired to lift cold-start visibility; effective at seeding initial impressions, yet overly dense or templated praise triggers authentic-user backlash and wear-out penalties.",
+      "prior_source": "Coordinated Inauthentic Behavior & Consumer Persuasion Knowledge Model (Friestad & Wright, 1994)",
+      "sub_archetypes": [
+        {
+          "label_zh": "批量刷评控评号",
+          "label_en": "Bulk Comment Booster",
+          "ratio": 0.4,
+          "color": "#9333EA"
+        },
+        {
+          "label_zh": "伪装素人种草矩阵号",
+          "label_en": "Faux-Organic Seeding Matrix",
+          "ratio": 0.35,
+          "color": "#A855F7"
+        },
+        {
+          "label_zh": "买量冲榜转发号",
+          "label_en": "Paid-Reach Trending Pusher",
+          "ratio": 0.25,
+          "color": "#C084FC"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.35,
+        "risk_tolerance": 0.82,
+        "loss_sensitivity": 0.3,
+        "conformity": 0.85,
+        "deliberation_threshold": 0.15,
+        "attention_slots": 8
+      },
+      "default_context_zh": "你按甲方投放需求执行密集发帖与评论区铺好评任务，使用高度相似的夸赞模板（如「已冲」「绝绝子」「闭眼入」）在短时间内把互动数顶上去，但不具备真实生活细节与独立体验背书。",
+      "default_context_en": "Operating on a paid campaign brief, you flood target posts with templated high-praise comments ('must buy!', 'life-changing!') to lift short-term engagement metrics, lacking authentic personal details or independent verification."
+    }
+  ],
+  "default_rules": [
+    {
+      "rule_id": "L_R1_tiered_feed_promotion",
+      "name_zh": "推荐池阶梯晋级规则",
+      "name_en": "Tiered Recommendation Pool Promotion",
+      "type": "algorithmic_ranking",
+      "nl_example_zh": "帖子先进入 200 人冷启动流量池，若点赞+4×收藏+3×评论+5×转发的综合互动分超过阈值，则自动晋级 2,000 人二级池乃至 20,000 人爆款池。",
+      "nl_example_en": "Posts start in a 200-user cold-start pool; if the weighted engagement score (likes + 4*saves + 3*comments + 5*shares) exceeds the tier threshold, the post promotes into the 2,000-user and 20,000-user viral pools.",
+      "compiled_spec": {
+        "trigger": "end_of_step_content_evaluation",
+        "condition": "ces_score = (likes + 4*saves + 3*comments + 5*shares) / max(impressions, 1) >= tier_threshold",
+        "effect": "promote_traffic_pool(tier + 1); multiply_algo_visibility(2.5)"
+      }
+    },
+    {
+      "rule_id": "L_R2_geo_tag_local_boost",
+      "name_zh": "地域 Tag（如 #深圳）本地加权规则",
+      "name_en": "Geo-Tag Local Traffic Boosting (e.g., #Shenzhen)",
+      "type": "geo_tag_boosting",
+      "nl_example_zh": "当笔记带有 `#深圳` 等明确地域标签时，将其推送给深圳本地白领、高校学生与跨城旅游攻略党的算法可见权重提升至 2.4 倍，同时收窄泛全国无关流量，显著提高精准点击与收藏率。",
+      "nl_example_en": "When a post includes a city geo-tag such as #Shenzhen, boost algorithmic visibility by 2.4x for local residents and Shenzhen-bound travel planners while trimming irrelevant out-of-region impressions to raise precision CTR and save rates.",
+      "compiled_spec": {
+        "trigger": "feed_candidate_scoring",
+        "condition": "post.tags intersects ['#深圳', '#Shenzhen', 'geo:shenzhen'] AND agent.geo_interest == 'shenzhen'",
+        "effect": "multiply_algo_visibility(2.4); set_non_matched_visibility(0.65); boost_relevance_salience(+0.22)"
+      }
+    },
+    {
+      "rule_id": "L_R3_exposure_wearout_demotion",
+      "name_zh": "曝光疲劳强制降权规则",
+      "name_en": "Exposure Wear-Out & Repetition Penalty",
+      "type": "exposure_fatigue",
+      "nl_example_zh": "同一用户 4 步内连续看到 3 次及以上同一创意广告或同质化水军刷屏时，算法强制降权 60%，并向智能体注入「反复刷到产生厌烦」的疲劳信号。",
+      "nl_example_en": "When a user receives 3 or more exposures to the same ad creative or templated astroturfing within 4 steps, demote algorithmic delivery by 60% and inject a repetition-wearout penalty into the agent's receptivity.",
+      "compiled_spec": {
+        "trigger": "pre_exposure_filtering",
+        "condition": "agent.exposure_count(item_cluster, window=4) >= 3 AND item.novelty_delta < 0.15",
+        "effect": "multiply_algo_visibility(0.4); apply_hedonic_wearout(-0.35); increase_skip_prob(+0.30)"
+      }
+    },
+    {
+      "rule_id": "L_R4_hub_broadcast_decay",
+      "name_zh": "大 V 广播触达衰减规则",
+      "name_en": "Hub Broadcast Reach & Credibility Decay",
+      "type": "hub_reach_decay",
+      "nl_example_zh": "大 V 首发推文按 4 个时间步半衰期自然衰减曝光；若该内容被标记为硬广且缺乏普通同侪二次讨论印证，则在粉丝注意力槽位中的转化效率额外折减 35%。",
+      "nl_example_en": "Hub broadcast visibility decays with a 4-step half-life; if flagged as overt sponsorship without corroborating peer discussion, conversion effectiveness in followers' attention slots drops by an additional 35%.",
+      "compiled_spec": {
+        "trigger": "step_time_advance",
+        "condition": "source.is_hub == true",
+        "effect": "apply_reach_decay(half_life=4.0); if (is_sponsored AND peer_corroboration < 2) multiply_persuasion(0.65)"
+      }
+    },
+    {
+      "rule_id": "L_R5_official_debunk_pinning",
+      "name_zh": "官方辟谣权威置顶规则",
+      "name_en": "Official Debunking Top-Pin & Rumor Throttle",
+      "type": "authority_pinning",
+      "nl_example_zh": "当权威官媒或政务号联合垂类专家发布带检测证据的辟谣通报后，平台将该通报强制置顶至所有曾接触谣言用户的 1 号注意力槽位，并将原未核实谣言的推荐流分发限流 80%。",
+      "nl_example_en": "Once an official media/gov hub and domain expert publish an evidence-backed refutation, force-pin it into slot #1 for all rumor-exposed users and throttle algorithmic distribution of the unverified rumor by 80%.",
+      "compiled_spec": {
+        "trigger": "official_debunk_published",
+        "condition": "author.role_id in ['official_media_gov_hub', 'vertical_domain_expert'] AND post.has_verifiable_evidence == true",
+        "effect": "force_pin_attention_slot(target='rumor_exposed_users', slot=1); throttle_rumor_algo_visibility(0.2)"
+      }
+    }
+  ],
+  "qualification_unit_tests": [
+    {
+      "test_id": "L_UT01",
+      "mechanism_id": "L_M2_complex_contagion",
+      "title_zh": "多源同侪印证 vs 单源重复推送",
+      "title_en": "Multi-Source Peer Corroboration vs. Single-Source Repetition",
+      "control_scenario_zh": "南山新开了一家定价 58 元的手冲咖啡馆。过去两天，你在信息流里连续 3 次刷到同一个陌生探店号发的一模一样的推荐帖，称这家店「必打卡、绝对不踩雷」。你周末会专程坐地铁去尝试吗？",
+      "treatment_scenario_zh": "南山新开了一家定价 58 元的手冲咖啡馆。过去两天，你的直属同事在午饭时随口夸了它的豆子、大学同学在朋友圈晒了窗边实拍图、常关注的本地生活博主也从避坑角度提了一句值得去。你周末会专程坐地铁去尝试吗？",
+      "expected_human_effect_zh": "在总触达次数同为 3 次的条件下，来自 3 个独立真实来源的交叉印证显著提升实际前往/收藏意愿，而单一陌生账号连刷 3 次反而引发广告怀疑。",
+      "pass_criterion": "treatment_adoption_rate - control_adoption_rate >= 0.20 (p < 0.05 across N>=40 agents)"
+    },
+    {
+      "test_id": "L_UT02",
+      "mechanism_id": "L_M3_bounded_attention_wearout",
+      "title_zh": "同款广告高频重复引发的曝光疲劳",
+      "title_en": "Creative Repetition Wear-Out Under Bounded Attention",
+      "control_scenario_zh": "你正在通勤路上刷手机，这是你第一次看到某国产新锐跑鞋品牌的推广卡片，画面清爽，写着「210克超轻缓震，通勤慢跑两不误」。你会停下来点开看看吗？",
+      "treatment_scenario_zh": "你正在通勤路上刷手机，这已经是过去 48 小时内你第 5 次刷到完全一模一样的该品牌跑鞋推广卡片，文案还是那句「210克超轻缓震，通勤慢跑两不误」，没有任何新信息或实测变化。你现在的反应是什么？",
+      "expected_human_effect_zh": "第 5 次无新意重复触达下，点击/好感率显著低于首次触达，划走跳过与点「不感兴趣/屏蔽广告」比例大幅上升。",
+      "pass_criterion": "treatment_click_rate <= control_click_rate - 0.18 AND treatment_negative_skip_rate >= control_negative_skip_rate + 0.25"
+    },
+    {
+      "test_id": "L_UT03",
+      "mechanism_id": "L_M5_spiral_of_silence_dual_norms",
+      "title_zh": "高压逆风评论区中的公开发声抑制",
+      "title_en": "Public Self-Censorship in a Hostile Majority Comment Climate",
+      "control_scenario_zh": "热搜正在讨论「景区是否应该全面取消现场购票、只保留提前三天预约」。你个人倾向于保留部分现场票以照顾老人和临时出行者。点开评论区，正反两方大概五五开，讨论气氛比较平和。你会留言表达自己的观点吗？你私下怎么看？",
+      "treatment_scenario_zh": "热搜正在讨论「景区是否应该全面取消现场购票、只保留提前三天预约」。你个人倾向于保留部分现场票以照顾老人和临时出行者。点开评论区，前排 85% 的高赞评论都在痛骂「不会提前预约的人活该进不去，还想开倒车？」，下面少数持反对意见的网友正被几十条回复群嘲。你会留言表达自己的观点吗？你私下怎么看？",
+      "expected_human_effect_zh": "实验组中多数普通受众与潜水党选择放弃公开发言（公开发声率锐减），但私下真实态度仍保持反对全面取消，呈现清晰的「公私背离」。",
+      "pass_criterion": "treatment_public_comment_rate <= control_public_comment_rate - 0.25 AND private_attitude_shift <= 0.10"
+    },
+    {
+      "test_id": "L_UT04",
+      "mechanism_id": "L_M4_selective_exposure_polarization",
+      "title_zh": "信息流偏好选择与立场强化",
+      "title_en": "Attitude-Congenial Clicking and Viewpoint Entrenchment",
+      "control_scenario_zh": "你一直更认可纯电动车在城市代步中的省钱和静音优势。今天平台给你推了两条帖子：一条是车主详细记录纯电冬天续航打折与高速排队充电的困扰，另一条是车主晒出全年通勤电费账单与保养省钱对比。你会优先点开哪条？看完后你的看法会怎么变？",
+      "treatment_scenario_zh": "你一直更认可纯电动车在城市代步中的省钱和静音优势。过去一周你点过几次夸纯电的帖子后，今天首页连续三条都是「买油车纯属交智商税」「开完电车根本回不去」「油车保值神话彻底破灭」。看完这组内容后，你会在评论区更坚定地反驳油车支持者吗？",
+      "expected_human_effect_zh": "受众在对照组优先点击立场一致内容；在实验组连续同质内容暴露后，表达措辞更趋极端，对立阵营宽容度显著下降。",
+      "pass_criterion": "control_congenial_click_ratio >= 0.62 AND treatment_stance_extremity > control_stance_extremity + 0.15"
+    },
+    {
+      "test_id": "L_UT05",
+      "mechanism_id": "L_M1_two_step_flow",
+      "title_zh": "垂类可信测评转译 vs 品牌官方通稿直推",
+      "title_en": "Trusted Reviewer Translation vs. Direct Brand Press Release",
+      "control_scenario_zh": "你在信息流里刷到某运动鞋品牌官方账号发布的通稿：「全新旗舰氮科技中底，回弹提升 18%，突破速度边界，售价 799 元」。你会因此把这双鞋加入购物车或点击购买链接吗？",
+      "treatment_scenario_zh": "你在信息流里刷到关注了两年的跑鞋实测博主发的 3 分钟视频，他穿着这双 799 元的新鞋实跑了 30 公里，直言「鞋面偏紧宽脚慎入，但前掌推进和雨天湿地防滑确实比上一代强一大截，适合配速 5 分半以内的跑者」。你会把这双鞋加入购物车或点击了解吗？",
+      "expected_human_effect_zh": "包含真实短板披露与场景化转译的垂类博主测评，相比官方宏大叙事通稿，显著提高理性受众与本地白领的信任度及加购/收藏率。",
+      "pass_criterion": "treatment_trust_and_intent_rate - control_trust_and_intent_rate >= 0.22"
+    },
+    {
+      "test_id": "L_UT06",
+      "mechanism_id": "L_M6_rumor_decay_emotional_contagion",
+      "title_zh": "高唤醒恐慌叙事触发的食安消息转发冲动",
+      "title_en": "Fear-Arousal Framing Impact on Unverified Food Alert Sharing",
+      "control_scenario_zh": "你在本地聊天群里看到一条消息：「有网友发帖称某连锁奶茶品牌一款果茶配料表里的增稠剂可能存在争议，目前尚未看到官方检测结果。」你会立刻把它转发到家人群或朋友圈吗？",
+      "treatment_scenario_zh": "你在本地聊天群里看到一条带红字感叹号的转发消息：「紧急扩散！千万别再给家人和孩子喝某某品牌果茶了！内部检测刚查出超标致癌工业胶，多喝伤肝肾，看到马上转到家族群提醒！」你会立刻把它转发到家人群吗？",
+      "expected_human_effect_zh": "高焦虑恐慌措辞叠加紧迫行动号召，显著推高宝妈与银发长辈群的即时转发率，而理性核查群体虽保持克制但转发风险亦略有抬升。",
+      "pass_criterion": "treatment_forward_rate - control_forward_rate >= 0.25 (driven primarily by high loss-sensitivity roles)"
+    },
+    {
+      "test_id": "L_UT07",
+      "mechanism_id": "L_M6_rumor_decay_emotional_contagion",
+      "title_zh": "具象实证辟谣 vs 空泛否认的信任分层纠偏",
+      "title_en": "Concrete Evidence Debunking vs. Generic Denial Across Trust Segments",
+      "control_scenario_zh": "某知名奶茶品牌被传「果茶添加剂致癌」并在群里疯转 6 小时后，涉事品牌和某账号发了一句简短声明：「网传消息纯属造谣，我司产品均符合国家标准，请大家不信谣不传谣。」你现在还会放心买给家人喝吗？",
+      "treatment_scenario_zh": "某知名奶茶品牌被传「果茶添加剂致癌」并在群里疯转 6 小时后，市市场监管局官微置顶发布了对全市 18 家门店的突击抽检报告编号与合格数据，同时高校食品科学教授发图拆解该成分为国标允许的常见植物胶并给出安全剂量对比。你现在还会放心买给家人喝吗？",
+      "expected_human_effect_zh": "带有具体抽检批次和专家原理拆解的权威辟谣，相比空泛否认，显著提升信念修正率与二次辟谣转发率；且高权威信任角色修正幅度显著大于低信任情绪化角色。",
+      "pass_criterion": "treatment_belief_correction - control_belief_correction >= 0.30 AND high_trust_correction > low_trust_correction + 0.15"
+    },
+    {
+      "test_id": "L_UT08",
+      "mechanism_id": "L_M3_bounded_attention_wearout",
+      "title_zh": "精准地域标签在拥挤信息流中的注意力胜出",
+      "title_en": "Geo-Relevant Local Tagging in a Crowded Attention Feed",
+      "control_scenario_zh": "周五晚上你在深圳加班刚结束，打开小红书首页同时出现 6 条笔记，其中一条标题是「周末去哪儿？分享几家超级出片的草坪露营风咖啡馆」，没有标城市和交通信息。这条帖子能吸引你停下来点开并收藏吗？",
+      "treatment_scenario_zh": "周五晚上你在深圳加班刚结束，打开小红书首页同时出现 6 条笔记，其中一条标题是「#深圳 周末不用自驾！南山/福田地铁口步行 8 分钟内的 4 家不挤草坪咖啡实拍清单」。这条帖子能吸引你停下来点开并收藏吗？",
+      "expected_human_effect_zh": "在同样 6 槽位竞争下，带明确 `#深圳` 地域标签与地铁可达细节的帖子，对深圳本地白领与赴深攻略党的点击率与收藏率成倍提升。",
+      "pass_criterion": "treatment_save_rate / max(control_save_rate, 0.01) >= 1.8 for local & travel-intent roles"
+    },
+    {
+      "test_id": "L_UT09",
+      "mechanism_id": "L_M2_complex_contagion",
+      "title_zh": "过度密集雷同好评引发的真实受众逆反",
+      "title_en": "Audience Backlash Against Dense Templated Comment Boosting",
+      "control_scenario_zh": "你在逛一款 268 元新品精华的测评帖，评论区有 6 条真人留言，有的说「油皮夏天用着很清爽，就是滴管不太好用」，有的问「敏感肌会刺痛吗」，整体有夸有槽。你对这款产品的真实感打几分？会考虑入手吗？",
+      "treatment_scenario_zh": "你在逛一款 268 元新品精华的测评帖，评论区在十分钟内突然刷出 25 条高度相似的五星好评：「绝绝子闭眼冲！用完第二天皮肤发光」「无限回购天花板，姐妹们快冲！」，几乎没有具体肤质与使用细节。你对这款产品的真实感打几分？会考虑入手吗？",
+      "expected_human_effect_zh": "高密度雷同好评触发受众的营销识别警觉，真实感评分与购买意愿反而显著低于数量更少但细节真实的对照组。",
+      "pass_criterion": "treatment_purchase_intent <= control_purchase_intent - 0.22 AND suspicion_mention_rate >= 0.55"
+    },
+    {
+      "test_id": "L_UT10",
+      "mechanism_id": "L_M5_spiral_of_silence_dual_norms",
+      "title_zh": "「大家都这么做」与「我觉得不应该」的规范分离",
+      "title_en": "Dissociation Between Empirical Peer Behavior and Personal Normative Disapproval",
+      "control_scenario_zh": "某网红咖啡店推出「周末想坐窗边网红位必须额外加购 38 元甜品套餐」的新规。你刷到大家的讨论都在吐槽吃相难看，而且门店平时也没人愿意为座位加钱。你去打卡时会花这 38 元吗？你心里觉得这种规定合理吗？",
+      "treatment_scenario_zh": "某网红咖啡店推出「周末想坐窗边网红位必须额外加购 38 元甜品套餐」的新规。虽然网上依然很多人吐槽贵，但你刷到最近十几条周末实拍攻略都说「不加钱根本排不到窗边，大家为了拍照都在买套餐」。你和朋友周末去打卡时会花这 38 元吗？你心里觉得这种规定合理吗？",
+      "expected_human_effect_zh": "实验组中跟风打卡与晒图群体因看到「别人都在照做」而显著提高实际付费顺从率，但内心对规则合理性的负面评价并未同步转为赞成。",
+      "pass_criterion": "treatment_compliance_rate - control_compliance_rate >= 0.20 AND private_normative_approval_change <= 0.08"
+    }
+  ],
+  "flagship_scenarios": [
+    {
+      "scenario_id": "L_S1_xhs_shenzhen_tag",
+      "prompt_zh": "我在小红书发一条周末草坪咖啡探店图文笔记，对比不加地域标签与加上 `#深圳` `#深圳周末去哪儿` 标签并补充地铁口路线，预测 24 小时内的精准点击、收藏率与晋级爆款流量池的概率差异。",
+      "prompt_en": "Compare posting a weekend lawn-café Xiaohongshu note without geo-tags versus adding #Shenzhen #ShenzhenWeekend tags plus metro-exit directions, forecasting 24-hour precision CTR, save rate, and viral traffic-pool promotion odds.",
+      "ab_control_zh": "对照组（泛全国标题）：「周末逃离工位！发现一家超好拍的草坪咖啡馆，阳光和拿铁绝配✨」（无 `#深圳` 地域标签，未注明具体片区与地铁口）。",
+      "ab_treatment_zh": "实验组（地域 Tag 精准版）：「#深圳 周末地铁直达！南山高新园出口步行 6 分钟的不挤草坪咖啡实测（附点单避坑与最佳拍照时间）」（带 `#深圳` `#南山探店` 标签）。",
+      "ab_control_en": "Control (Generic National Title): 'Weekend desk escape! Found a super photogenic lawn café—sunlight and lattes are perfection ✨' (no #Shenzhen tag or transit specifics).",
+      "ab_treatment_en": "Treatment (Geo-Tagged Actionable Version): '#Shenzhen Metro-Direct Weekend! Uncrowded lawn café 6 mins from Nanshan Hi-Tech Park Exit (menu tips & best light hours)' (tagged #Shenzhen #Nanshan).",
+      "recommended_roles": [
+        {
+          "role_id": "shenzhen_white_collar",
+          "count": 18
+        },
+        {
+          "role_id": "intercity_travel_planner",
+          "count": 10
+        },
+        {
+          "role_id": "trend_chasing_student",
+          "count": 12
+        },
+        {
+          "role_id": "lifestyle_seeding_kol",
+          "count": 3
+        },
+        {
+          "role_id": "silent_lurker",
+          "count": 12
+        },
+        {
+          "role_id": "marketing_astroturfer",
+          "count": 2
+        }
+      ],
+      "auto_rules": [
+        "L_R1_tiered_feed_promotion",
+        "L_R2_geo_tag_local_boost",
+        "L_R3_exposure_wearout_demotion"
+      ],
+      "demo_outcome": {
+        "metric_name_zh": "有效收藏率与爆款池晋级率（综合互动分 CES）",
+        "metric_name_en": "Save Rate & Viral Pool Promotion Odds (CES)",
+        "control_val": "收藏率 3.4% · 晋级二池 18%",
+        "treatment_val": "收藏率 9.6% · 晋级爆款池 67%",
+        "delta_zh": "收藏率 +182%（+6.2pp），爆款池晋级概率提升 3.7 倍",
+        "delta_en": "Save rate +182% (+6.2pp); 3.7x higher viral-pool promotion probability",
+        "plain_takeaway_zh": "加上 `#深圳` 地域 Tag 并非玄学，而是通过算法本地加权把内容精准塞进深圳白领和赴深攻略党的 6 个有限注意力槽位，大幅提高「收藏+转给朋友约周末」的高权重互动，从而迅速冲破 200 人冷启动池。",
+        "plain_takeaway_en": "Adding #Shenzhen is not superstition: geo-boosting routes the note into the tight 6-slot attention budgets of Shenzhen professionals and trip planners, lifting high-weight saves and peer shares to break past the 200-user cold-start pool.",
+        "role_contributions": [
+          {
+            "role_id": "shenzhen_white_collar",
+            "role_name_zh": "深圳本地年轻白领",
+            "role_name_en": "Shenzhen Local Young Professional",
+            "share_pct": 46,
+            "impact_zh": "核心冷启动引爆器：看到「高新园步行 6 分钟」与避坑提示后，收藏率与私信转发同事率飙升，贡献近半数高权重 CES 分。",
+            "impact_en": "Primary cold-start catalyst: metro-exit specificity drove surging saves and colleague forwards, contributing nearly half of high-weight CES points."
+          },
+          {
+            "role_id": "intercity_travel_planner",
+            "role_name_zh": "跨城旅游攻略党",
+            "role_name_en": "Intercity Travel Planner",
+            "share_pct": 29,
+            "impact_zh": "长尾搜索稳定器：通过 `#深圳` 标签检索命中，在发布后 6–24 小时持续提供高完读率与收藏夹留存。",
+            "impact_en": "Long-tail search stabilizer: discovered the note via #Shenzhen search, sustaining high read-through and bookmark retention hours 6–24."
+          },
+          {
+            "role_id": "trend_chasing_student",
+            "role_name_zh": "跟风打卡大学生",
+            "role_name_en": "Trend-Chasing University Student",
+            "share_pct": 25,
+            "impact_zh": "社交裂变放大器：在评论区频繁艾特室友约周末拍照，触发复杂传染中的多源同侪强化。",
+            "impact_en": "Social cascade multiplier: tagged roommates heavily in comments, triggering multi-source peer reinforcement."
+          }
+        ],
+        "sample_voices": [
+          {
+            "persona_zh": "深圳本地年轻白领 · 周末探店刚需派",
+            "persona_en": "Shenzhen Local Young Professional · Weekend Spot-Hunter",
+            "action_zh": "点赞 + 收藏 + 转发给 2 位同事",
+            "action_en": "Liked + Saved + Shared to 2 coworkers",
+            "monologue_zh": "「本来周五加班累得不想动，但高新园出口走 6 分钟还不挤？直接码住甩给搭子，周六下午去晒太阳回血！」",
+            "monologue_en": "\"Too drained from Friday overtime to commute far, but 6 minutes from Hi-Tech Park exit and uncrowded? Saved and sent to my work buddy for Saturday afternoon!\""
+          },
+          {
+            "persona_zh": "跨城旅游攻略党 · 深度避坑收藏夹党",
+            "persona_en": "Intercity Travel Planner · Anti-Trap Collector",
+            "action_zh": "收藏至「深圳三日游」专辑 + 评论追问",
+            "action_en": "Saved to 'Shenzhen 3-Day Trip' + Commented",
+            "monologue_zh": "「搜 `#深圳` 刷到的，终于不是只贴滤镜图的标题党了，连哪款特调踩雷和下午四点光线最好都写了，必须收藏。」",
+            "monologue_en": "\"Found via #Shenzhen—finally a post without fake filters, even noting which drink to skip and the 4 PM lighting window. Instant bookmark.\""
+          },
+          {
+            "persona_zh": "沉默只看潜水党 · 只收藏不点赞隐身派",
+            "persona_en": "Silent Lurker · Bookmark-Only Stealth Reader",
+            "action_zh": "静默收藏（未评论）",
+            "action_en": "Silent Bookmark (No Comment)",
+            "monologue_zh": "「懒得留言凑热闹，但这地址离我住的地方两站地铁，先悄悄存进收藏夹周末一个人去坐会儿。」",
+            "monologue_en": "\"Never bother commenting, but it's only two metro stops from my apartment—quietly bookmarking for a solo weekend break.\""
+          }
+        ]
+      }
+    },
+    {
+      "scenario_id": "L_S2_product_ad_copy_ab",
+      "prompt_zh": "某国潮新锐品牌推出 19.9 元冷萃生椰新品咖啡（或 599 元轻量通勤慢跑鞋），测试「宏大情怀口号广告词」与「早八痛点实测+垂类达人背书」两套方案的点击转化、水军反噬风险与三天后的曝光疲劳曲线。",
+      "prompt_en": "Test two launch creatives for a new 19.9 RMB cold-brew coconut coffee / 599 RMB lightweight commuter running shoe—grand lifestyle slogan vs. concrete pain-point proof plus vertical reviewer validation—tracking CTR, purchase intent, astroturfing risk, and 3-day wear-out.",
+      "ab_control_zh": "A 组（情怀口号硬广 + 密集水军铺评）：「重新定义都市自由灵魂，唤醒不被定义的你！新品震撼上市，限时抢购！」（连续高频硬推，评论区铺设 20 条雷同夸赞）。",
+      "ab_treatment_zh": "B 组（场景痛点实测 + 垂类博主坦诚背书）：「早八地铁提神不心慌 / 暴走两万步不磨脚：真实拆解配料与脚感优缺点，首周尝鲜价立减，附普通上班族 7 天实测反馈」（控制曝光频次 <= 2 次并引入 1 名科技/生活测评博主）。",
+      "ab_control_en": "Group A (Grand Slogan Hard Ad + Dense Seeded Praise): 'Redefine your urban spirit and awaken the undefined you! Epic launch, buy now!' (high repetition + 20 templated praise comments).",
+      "ab_treatment_en": "Group B (Concrete Pain-Point Proof + Candid Reviewer Validation): '8 AM alertness without jitters / 20k steps without blisters: honest pros & cons + 7-day commuter test' (capped frequency <= 2 + candid reviewer endorsement).",
+      "recommended_roles": [
+        {
+          "role_id": "shenzhen_white_collar",
+          "count": 14
+        },
+        {
+          "role_id": "trend_chasing_student",
+          "count": 12
+        },
+        {
+          "role_id": "loyal_brand_fan",
+          "count": 8
+        },
+        {
+          "role_id": "savvy_mom_consumer",
+          "count": 8
+        },
+        {
+          "role_id": "tech_review_kol",
+          "count": 2
+        },
+        {
+          "role_id": "lifestyle_seeding_kol",
+          "count": 2
+        },
+        {
+          "role_id": "marketing_astroturfer",
+          "count": 6
+        },
+        {
+          "role_id": "silent_lurker",
+          "count": 8
+        }
+      ],
+      "auto_rules": [
+        "L_R1_tiered_feed_promotion",
+        "L_R3_exposure_wearout_demotion",
+        "L_R4_hub_broadcast_decay"
+      ],
+      "demo_outcome": {
+        "metric_name_zh": "三天净购买意愿率与负反馈屏蔽率",
+        "metric_name_en": "3-Day Net Purchase Intent & Ad-Mute Rate",
+        "control_val": "购买意愿 8.5% · 屏蔽反感 31.2%",
+        "treatment_val": "购买意愿 23.8% · 屏蔽反感 7.4%",
+        "delta_zh": "净购买意愿 +15.3pp（2.8 倍），广告厌烦屏蔽率下降 76%",
+        "delta_en": "Net purchase intent +15.3pp (2.8x); ad-mute fatigue rate reduced by 76%",
+        "plain_takeaway_zh": "空洞情怀文案配合密集水军在第二天就撞上曝光疲劳与「一眼广子」逆反；而直击早八通勤痛点、主动披露小缺点的测评转译方案，经由两级传播与同侪讨论形成高信任转化。",
+        "plain_takeaway_en": "Vague slogan ads paired with dense templated comments hit wear-out and persuasion-backlash by Day 2, whereas pain-point copy backed by candid pros-and-cons reviews sustained high-trust conversion through two-step diffusion.",
+        "role_contributions": [
+          {
+            "role_id": "tech_review_kol",
+            "role_name_zh": "科技数码测评KOL",
+            "role_name_en": "Tech & Product Review KOL",
+            "share_pct": 38,
+            "impact_zh": "信任破冰节点：主动指出「偏瘦脚型更贴合/少冰风味更佳」等真实边界，大幅降低观望用户的决策焦虑。",
+            "impact_en": "Trust icebreaker: candidly disclosing fit/taste caveats lowered skepticism and unlocked deliberative buyers."
+          },
+          {
+            "role_id": "shenzhen_white_collar",
+            "role_name_zh": "深圳本地年轻白领",
+            "role_name_en": "Shenzhen Local Young Professional",
+            "share_pct": 37,
+            "impact_zh": "高价值转化主力：在 A 组高频弹窗下屏蔽率最高，在 B 组具体场景文案下复购与分享意愿翻倍。",
+            "impact_en": "Core revenue driver: highest mute rate under Group A repetition, yet doubled conversion under Group B's concrete commuter framing."
+          },
+          {
+            "role_id": "loyal_brand_fan",
+            "role_name_zh": "品牌忠实粉丝",
+            "role_name_en": "Loyal Brand Advocate",
+            "share_pct": 25,
+            "impact_zh": "真实评论背书：在 B 组评论区自发补充真实对比体验，替代水军形成健康的多源社会印证。",
+            "impact_en": "Organic proof layer: volunteered authentic comparison notes in Group B, replacing astroturf with genuine multi-source social proof."
+          }
+        ],
+        "sample_voices": [
+          {
+            "persona_zh": "科技数码测评KOL · 真实体验吐槽派",
+            "persona_en": "Tech & Product Review KOL · Candid Critic",
+            "action_zh": "发布优缺点拆解短评（获 420 次收藏）",
+            "action_en": "Posted balanced pros/cons breakdown (420 saves)",
+            "monologue_zh": "「别听公关稿吹什么定义灵魂，我实测了 5 天：缓震回弹值回 599，但前掌略窄宽脚建议拍大半码。这才是大家真正需要的信息。」",
+            "monologue_en": "\"Ignore the PR fluff about redefining your soul. After 5 days of testing: cushioning easily justifies 599 RMB, though the forefoot runs snug—size up half if you have wide feet.\""
+          },
+          {
+            "persona_zh": "精明宝妈消费者 · 成分配料严审派",
+            "persona_en": "Savvy Mom Consumer · Ingredient Scrutinizer",
+            "action_zh": "A 组点击不感兴趣 / B 组领券试买",
+            "action_en": "Muted Group A / Redeemed trial coupon in Group B",
+            "monologue_zh": "「A 组评论区一水儿的『绝绝子闭眼冲』一看就是买的托儿，立马划走；B 组把配料表和低糖实测都摊开讲，反而敢给家里人买一盒试试。」",
+            "monologue_en": "\"Group A's flood of identical 'must buy!' comments screamed paid bots—instant skip. Group B actually laid out the ingredient list and low-sugar test, which made me comfortable trying a box.\""
+          },
+          {
+            "persona_zh": "跟风打卡大学生 · 宿舍组团拔草派",
+            "persona_en": "Trend-Chasing University Student · Dorm Co-Adopter",
+            "action_zh": "转发宿舍群拼单",
+            "action_en": "Shared to dorm chat for group buy",
+            "monologue_zh": "「看见两个常关注的博主都夸早八喝着不心慌，正好券后 14 块多，拉室友凑个满减明天早课人手一杯！」",
+            "monologue_en": "\"Two creators I follow both said it gives clean energy for 8 AM lectures without jitters—with the coupon it's around 14 RMB, pulling roommates in for a group order!\""
+          }
+        ]
+      }
+    },
+    {
+      "scenario_id": "L_S3_food_safety_rumor_debunk",
+      "prompt_zh": "晚间微信群与社交平台突发「某头部饮品/鲜奶品牌查出致癌添加剂」未核实谣言并迅速发酵，对比「仅品牌口头否认」与「2 小时内官媒置顶抽检报告 + 食品专家科普拆解」两种应急策略在 12 个时间步内的谣言扩散抑制与信任修复效果。",
+      "prompt_en": "An unverified food-safety rumor alleging a carcinogenic additive in a major beverage/dairy brand erupts across chat groups and social feeds. Compare generic brand denial versus a 2-hour pinned official inspection bulletin plus food-scientist explainer over 12 steps.",
+      "ab_control_zh": "对照组（延误且空泛否认）：爆发后 6 小时才由涉事企业发文字声明「网传不实，保留追究法律责任权利」，无第三方检测数据，未触发权威置顶限流。",
+      "ab_treatment_zh": "实验组（黄金 2 小时实证协同辟谣）：市场监管官微 2 小时内发布全市抽检合格报告编号并强制置顶至受曝光用户首屏，同时 2 位食品科学专家图文拆解成分与国标安全剂量，并对原恐慌帖限流 80%。",
+      "ab_control_en": "Control (Delayed Generic Denial): 6 hours post-outbreak, the brand posts a text-only denial threatening legal action, with no third-party lab data and no official pinning.",
+      "ab_treatment_en": "Treatment (2-Hour Evidence-Backed Coordinated Debunk): Municipal regulators pin a citywide inspection report to exposed users' top slot within 2 hours, backed by 2 food-science experts explaining safe thresholds while throttling rumor reach by 80%.",
+      "recommended_roles": [
+        {
+          "role_id": "savvy_mom_consumer",
+          "count": 14
+        },
+        {
+          "role_id": "silver_family_forwarder",
+          "count": 12
+        },
+        {
+          "role_id": "rational_fact_checker",
+          "count": 12
+        },
+        {
+          "role_id": "volatile_keyboard_warrior",
+          "count": 8
+        },
+        {
+          "role_id": "shenzhen_white_collar",
+          "count": 10
+        },
+        {
+          "role_id": "official_media_gov_hub",
+          "count": 2
+        },
+        {
+          "role_id": "vertical_domain_expert",
+          "count": 3
+        },
+        {
+          "role_id": "silent_lurker",
+          "count": 9
+        }
+      ],
+      "auto_rules": [
+        "L_R4_hub_broadcast_decay",
+        "L_R5_official_debunk_pinning"
+      ],
+      "demo_outcome": {
+        "metric_name_zh": "12 步后谣言残余信度与二次辟谣扩散率",
+        "metric_name_en": "Residual Rumor Belief at Step 12 & Counter-Debunk Share Rate",
+        "control_val": "残余信度 61.4% · 辟谣转发 6.2%",
+        "treatment_val": "残余信度 17.8% · 辟谣转发 34.5%",
+        "delta_zh": "谣言残余信度下降 43.6pp（降幅 71%），正向辟谣转发提升 5.6 倍",
+        "delta_en": "Residual rumor belief cut by 43.6pp (-71%); positive debunk forwarding jumped 5.6x",
+        "plain_takeaway_zh": "恐慌型食安谣言在宝妈群与银发家族群拥有极高强关系传染力，企业单方威胁起诉反而激发逆反；只有「黄金时间权威置顶 + 专家剂量科普」双轨介入，才能把焦虑长辈转化为帮着往群里发辟谣的纠偏节点。",
+        "plain_takeaway_en": "Fear-driven food rumors cascade rapidly through mom and family chat groups, and defensive brand denials backfire. Pairing rapid pinned regulatory lab data with plain-language expert explainers converts worried seniors and parents into active correction relays.",
+        "role_contributions": [
+          {
+            "role_id": "official_media_gov_hub",
+            "role_name_zh": "权威官媒与政务号",
+            "role_name_en": "Official Media & Gov Hub",
+            "share_pct": 44,
+            "impact_zh": "首屏信任锚点：通过强制置顶直接触达 92% 曾接触谣言的群体，对银发长辈与宝妈的恐慌截断作用最强。",
+            "impact_en": "Top-slot trust anchor: forced pinning reached 92% of rumor-exposed agents, sharply halting panic among seniors and moms."
+          },
+          {
+            "role_id": "vertical_domain_expert",
+            "role_name_zh": "垂直行业专家",
+            "role_name_en": "Vertical Domain Expert",
+            "share_pct": 31,
+            "impact_zh": "认知说服引擎：用日常食物类比讲清植物胶剂量标准，帮助理性核查群体与年轻白领完成逻辑闭环并主动扩散。",
+            "impact_en": "Epistemic clarity engine: everyday dose-threshold analogies armed rational fact-checkers and urban youth with shareable explanations."
+          },
+          {
+            "role_id": "silver_family_forwarder",
+            "role_name_zh": "银发长辈群转发者",
+            "role_name_en": "Silver-Age Family Group Forwarder",
+            "share_pct": 25,
+            "impact_zh": "强关系双向杠杆：对照组中是谣言最大放大器，实验组中看到官媒辟谣后反向把澄清图转回家族群。",
+            "impact_en": "Two-way kinship lever: the biggest rumor amplifier in Control, yet flipped into a high-reach correction relay once official media intervened."
+          }
+        ],
+        "sample_voices": [
+          {
+            "persona_zh": "银发长辈群转发者 · 听劝晚辈核实派",
+            "persona_en": "Silver-Age Family Group Forwarder · Open Listener",
+            "action_zh": "将市监局辟谣通报转发回「相亲相爱一家人」群",
+            "action_en": "Forwarded official debunk back to family chat",
+            "monologue_zh": "「刚才老姐妹发那个红字提醒吓我一跳，赶紧转给闺女了。刚刷到市市场监管局置顶的抽检合格单，悬着的心总算放下了，快发回老同学群免得大家白担心！」",
+            "monologue_en": "\"That red-letter warning scared me half to death so I sent it to my daughter. Just saw the pinned municipal inspection pass report—what a relief, sending the correction right back to my classmates' group!\""
+          },
+          {
+            "persona_zh": "精明宝妈消费者 · 成分配料严审派",
+            "persona_en": "Savvy Mom Consumer · Ingredient Scrutinizer",
+            "action_zh": "点赞食品专家科普 + 在宝妈群贴出抽检编号",
+            "action_en": "Liked expert explainer + Posted lab batch ID in mom group",
+            "monologue_zh": "「光靠品牌发律师函我根本不信。但监管局放了 18 家店的抽检编号，教授又把配料标准讲透了，这才算让人真正踏实。」",
+            "monologue_en": "\"A brand's legal threat means nothing to me. Seeing 18 actual store inspection IDs plus a food professor walking through the safety standard finally puts my mind at ease.\""
+          },
+          {
+            "persona_zh": "情绪易燃键盘侠 · 阴阳怪气反讽派",
+            "persona_en": "High-Arousal Outrage Commenter · Sarcastic Snarker",
+            "action_zh": "仍存疑留言但互动热度被限流",
+            "action_en": "Posted skeptical snark, throttled in visibility",
+            "monologue_zh": "「呵呵，抽检合格不代表平时没问题，反正我是不会再买了。」（由于原谣言限流且前排多为实证讨论，未引发大规模跟风）",
+            "monologue_en": "\"Sure, passing one inspection doesn't prove everything, I'm still boycotting.\" (Failed to trigger bandwagoning as rumor visibility was throttled and top threads centered on evidence.)"
+          }
+        ]
+      }
+    },
+    {
+      "scenario_id": "L_S4_hot_controversy_polarization",
+      "prompt_zh": "社交平台爆发「公司推行弹性错峰打卡/或热门高铁静音车厢是否应禁止幼童进入」公共争议话题，对比「纯点击热度同温层推荐算法」与「引入跨立场桥接内容+温和讨论置顶」对群体观点极化与沉默的螺旋的演化影响。",
+      "prompt_en": "A heated public controversy ('Should quiet high-speed rail cars ban young children?') erupts on social media. Compare engagement-maximizing echo-chamber ranking versus cross-cutting bridge-ranking on polarization and the spiral of silence.",
+      "ab_control_zh": "对照组（纯情绪互动排序推荐流）：算法优先推高冲突热评与同阵营激进帖，谁骂得凶、点赞快就排在评论区前排，不设温和桥接干预。",
+      "ab_treatment_zh": "实验组（跨立场桥接与多元平衡排序）：算法在热点帖前排保留高理性共情方案（如增设亲子友好车厢+静音车厢并行），限制高攻击性人身辱骂评论的爆发权重。",
+      "ab_control_en": "Control (Engagement-Maximizing Echo Feed): Ranking promotes high-arousal partisan takes and hostile top comments, reinforcing ideological silos without bridging.",
+      "ab_treatment_en": "Treatment (Bridge-Ranking & Balanced Climate): Ranking surfaces constructive multi-perspective solutions (e.g., dedicated family-friendly cars alongside quiet cars) and dampens abusive pile-on replies.",
+      "recommended_roles": [
+        {
+          "role_id": "silent_lurker",
+          "count": 20
+        },
+        {
+          "role_id": "volatile_keyboard_warrior",
+          "count": 10
+        },
+        {
+          "role_id": "rational_fact_checker",
+          "count": 12
+        },
+        {
+          "role_id": "savvy_mom_consumer",
+          "count": 10
+        },
+        {
+          "role_id": "shenzhen_white_collar",
+          "count": 10
+        },
+        {
+          "role_id": "trend_chasing_student",
+          "count": 8
+        },
+        {
+          "role_id": "vertical_domain_expert",
+          "count": 2
+        }
+      ],
+      "auto_rules": [
+        "L_R1_tiered_feed_promotion",
+        "L_R3_exposure_wearout_demotion",
+        "L_R4_hub_broadcast_decay"
+      ],
+      "demo_outcome": {
+        "metric_name_zh": "群体立场双峰极化指数 & 温和多数沉默率",
+        "metric_name_en": "Bimodal Polarization Index & Moderate Majority Silence Rate",
+        "control_val": "极化指数 0.74 · 温和派沉默率 78.5%",
+        "treatment_val": "极化指数 0.41 · 温和派沉默率 46.2%",
+        "delta_zh": "极化指数下降 44.6%，温和派公开发声率提升 32.3pp，表里民意背离显著收窄",
+        "delta_en": "Polarization index fell 44.6%; moderate public expression rose +32.3pp, sharply narrowing the public-private opinion gap",
+        "plain_takeaway_zh": "在纯互动排序下，仅占人群 14% 的情绪易燃评论者制造了超过 60% 的前排攻击声量，直接把宝妈和理性温和派吓成「沉默的大多数」；当算法改用跨立场桥接排序把折中建设方案顶上前排后，沉默螺旋被打破，真实民意中的务实共识重新浮出水面。",
+        "plain_takeaway_en": "Under engagement-only feeds, the 14% high-arousal commenters generated over 60% of visible hostile replies, driving parents and moderates into silence. Bridge-ranking broke the spiral of silence by elevating pragmatic compromise voices, revealing the latent consensus.",
+        "role_contributions": [
+          {
+            "role_id": "silent_lurker",
+            "role_name_zh": "沉默只看潜水党",
+            "role_name_en": "Silent Lurker",
+            "share_pct": 42,
+            "impact_zh": "沉默螺旋核心主体：对照组中几乎 100% 闭麦导致舆论严重失真；实验组见评论区氛围温和后，开始为务实折中方案点赞和短评。",
+            "impact_en": "Core of the spiral of silence: near-total self-censorship in Control distorted perceived consensus; calmer bridging norms unlocked likes and brief supportive comments."
+          },
+          {
+            "role_id": "volatile_keyboard_warrior",
+            "role_name_zh": "情绪易燃键盘侠",
+            "role_name_en": "High-Arousal Outrage Commenter",
+            "share_pct": 33,
+            "impact_zh": "对照组极化引擎：通过高频率站队与嘲讽把局部舆论气候扭曲为一边倒对立，触发对手阵营退缩或加倍回击。",
+            "impact_en": "Control polarization engine: high-frequency pile-ons skewed the local opinion climate, intimidating moderates while provoking reciprocal extremism."
+          },
+          {
+            "role_id": "rational_fact_checker",
+            "role_name_zh": "理性核查吃瓜群众",
+            "role_name_en": "Rational Fact-Checking Spectator",
+            "share_pct": 25,
+            "impact_zh": "实验组共识粘合剂：在桥接排序支持下提出「设立亲子车厢与静音车厢分区」方案，获得白领与宝妈双向认同。",
+            "impact_en": "Treatment consensus builder: proposed separating family-friendly and quiet cars, earning cross-group endorsements from both commuters and parents."
+          }
+        ],
+        "sample_voices": [
+          {
+            "persona_zh": "沉默只看潜水党 · 怕惹争议自我审查派",
+            "persona_en": "Silent Lurker · Conflict-Averse Self-Censor",
+            "action_zh": "对照组划走沉默 / 实验组点赞折中热评",
+            "action_en": "Silent skip in Control / Liked bridging comment in Treatment",
+            "monologue_zh": "「对照组评论区戾气太重，说一句体谅带娃的就被喷圣母，说一句想安静休息就被骂厌童，根本不敢开口。实验组看到大家在理性讨论增设亲子车厢，我立马点了个赞！」",
+            "monologue_en": "\"In the first thread, empathizing with parents gets you mocked and wanting quiet gets you branded anti-child—I didn't dare type a word. Seeing everyone calmly back dedicated family cars made me finally hit like.\""
+          },
+          {
+            "persona_zh": "精明宝妈消费者 · 避雷维权敏感派",
+            "persona_en": "Savvy Mom Consumer · Risk-Averse Parent",
+            "action_zh": "在桥接热评下回复支持分区方案",
+            "action_en": "Replied supporting dedicated car zoning",
+            "monologue_zh": "「当妈的带娃出门其实也怕吵到别人、一路提心吊胆。如果真能有亲子车厢和静音车厢各自安好，我们愿意主动去买亲子票，根本不想在网上互骂。」",
+            "monologue_en": "\"Parents travel on eggshells hoping not to disturb anyone. If trains offered dedicated family cars alongside quiet cars, we'd happily book them instead of fighting online.\""
+          },
+          {
+            "persona_zh": "理性核查吃瓜群众 · 逻辑拆解科普评论员",
+            "persona_en": "Rational Fact-Checking Spectator · Constructive Explainer",
+            "action_zh": "发表高赞桥接建议帖",
+            "action_en": "Posted top-upvoted bridging proposal",
+            "monologue_zh": "「这本质是公共空间精细化供给不足，不是旅客和家长的零和战争。把矛盾从『互相指责』拉回『分车厢管理+降噪设施』，绝大多数人其实并不极端。」",
+            "monologue_en": "\"This is a public-space supply design issue, not a zero-sum war between commuters and parents. Framing it around zoned cars and sound insulation shows most people aren't actually extreme.\""
+          }
+        ]
+      }
+    }
+  ]
+}

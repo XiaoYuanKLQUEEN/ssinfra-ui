@@ -1,0 +1,1389 @@
+{
+  "domain_code": "G",
+  "agil_name_zh": "G · 公共政策与治理域",
+  "agil_name_en": "G · Public Policy & Governance",
+  "medium_zh": "权力与正式制度",
+  "medium_en": "Power & Formal Institutions",
+  "theory_anchor": "Parsons (1951) Goal Attainment × Ostrom (2005) IAD Rules-in-Use",
+  "color": "#059669",
+  "soft_bg": "#ECFDF5",
+  "summary_zh": "聚焦公共政策落地、资源配置、规则执行与群体治理响应。基于帕森斯 AGIL 目标达成（Goal Attainment）功能与奥斯特罗姆制度分析与发展（IAD）实际运行规则框架，核心揭示“纸面政策”如何经由真实监督概率、容量拥堵负反馈、民众行为惯性、参照点损益与相对公平感知，最终演化为分流、合规、拥堵或集体抗议等宏观治理结果。",
+  "summary_en": "Models public policy rollouts, resource allocation, rule enforcement, and civic governance dynamics. Anchored in Parsons' Goal Attainment function and Ostrom's Institutional Analysis and Development (IAD) Rules-in-Use framework, this domain traces how formal policies pass through real monitoring probabilities, capacity congestion feedback, daily habit inertia, reference-dependent loss aversion, and perceived fairness to produce macro outcomes such as healthcare triage, civic compliance, crowd bottlenecks, or collective petitions.",
+  "exposure_funnel_weights": {
+    "strong_ties": 0.32,
+    "weak_ties": 0.18,
+    "hub_broadcast": 0.3,
+    "algo_env_visibility": 0.2,
+    "attention_slots_default": 4,
+    "wearout_threshold": 5,
+    "decay_half_life_steps": 6
+  },
+  "mechanisms": [
+    {
+      "id": "G_M01",
+      "name_zh": "制度实际运行规则、监督与制裁",
+      "name_en": "Institutional Rules-in-Use, Monitoring & Sanctions",
+      "citation": "Ostrom (1990), Governing the Commons; Ostrom (2005), Understanding Institutional Diversity; Fehr & Gächter (2002), Nature",
+      "causal_level": "Macro → Micro (Situational)",
+      "plain_desc_zh": "写在文件里的政策不等于老百姓真正面对的规则。人们会结合“被抽查到的真实概率、处罚是否真落实、身边人是否照办以及规则本身公不公平”来决定遵守还是敷衍——高额名义罚款若几乎无人抽查，往往不如适度奖惩配合高频现场督导有效。",
+      "plain_desc_en": "Rules on paper are rarely identical to the rules people actually experience. Citizens calibrate compliance by combining the real probability of inspection, whether penalties are actually collected, peer compliance, and procedural legitimacy—a huge nominal fine with near-zero enforcement frequently underperforms modest incentives paired with visible, regular monitoring.",
+      "observables": [
+        "formal_rule_text",
+        "inspection_probability",
+        "actual_fine_or_reward_amount",
+        "observed_peer_sanction_events",
+        "appeal_channel_availability"
+      ],
+      "latent_states": [
+        "perceived_detection_risk",
+        "institutional_legitimacy",
+        "expected_net_compliance_cost",
+        "voluntary_cooperation_intent"
+      ],
+      "engine_role": "严格区分物理不可行边界与社会可违规空间；显式维护角色权限、真实抽查概率、现场执法频次、罚没/积分结算账本及申诉通道状态，不把纸面条文直接硬编码为全员服从。",
+      "model_role": "根据个体观察到的抽查事件、过往受罚或获益经历以及对制度公平性的主观评价，形成对真实违规风险与规则合法性的判断，进而自主决定遵守、变通规避或公开抵制。",
+      "falsification": "在对照实验中固定名义罚款额不变，仅将真实抽查概率由 3% 提升至 35%（或保持期望罚款额相同，对比“高罚低查”与“轻罚/积分+高查”）；若行为模型对执行概率变化无显著响应、或仅因文本写明“禁止”即产生近 100% 合规，则判机制失效（疑似模型把制度误读为道德指令）。"
+    },
+    {
+      "id": "G_M02",
+      "name_zh": "行为阈值集体行动与临界转折",
+      "name_en": "Threshold Collective Action & Tipping Points",
+      "citation": "Granovetter (1978), American Journal of Sociology; Schelling (1971), Journal of Mathematical Sociology; Centola et al. (2018), Science",
+      "causal_level": "Micro → Macro (Transformational)",
+      "plain_desc_zh": "不同人参与联名、改道或响应倡议所需的“心理门槛”各不相同：少数低门槛先发者一旦在宿舍群、社区群或现场率先行动，会显著降低观望者的顾虑，从而触发滚雪球式的群体级联或临界翻转；反之，若缺少熟人多重印证，抗议或改道可能始终停在零星抱怨。",
+      "plain_desc_en": "Individuals differ sharply in how many peers they need to see acting before they join a petition, change exit routes, or adopt a new norm. Once a few low-threshold early movers act visibly inside dorm chats, neighborhood groups, or crowds, they lower the social cost for hesitant observers and can trigger sudden nonlinear cascades or tipping points.",
+      "observables": [
+        "local_visible_adopter_count",
+        "distinct_source_confirmations",
+        "early_mover_identity_and_tie_strength",
+        "action_sequence_timestamps",
+        "crowd_flow_direction_ratio"
+      ],
+      "latent_states": [
+        "personal_activation_threshold",
+        "perceived_collective_efficacy",
+        "fear_of_isolated_retaliation",
+        "social_proof_confidence"
+      ],
+      "engine_role": "精确记录并按网络拓扑与空间视野传递“可见的局部先行者数量、独立来源数与强弱关系类型”，禁止在代码中写死全局临界阈值公式（如 if ratio >= 0.25 then all_adopt）。",
+      "model_role": "不同角色原型基于各自的从众倾向、风险承受力与熟人信任度，动态评估当前已行动人数是否足以打消顾虑，从而自然涌现出个体分化与群体相变。",
+      "falsification": "将相同总量的行动信号拆分为“同一陌生人重复刷屏 4 次”与“4 位熟识邻居/舍友各自实名表态 1 次”；若模型在两者下给出无差别的跟进率，或无论初始动员种子比例如何均呈线性缓慢爬升、从未出现临界加速，则判机制未通过检验。"
+    },
+    {
+      "id": "G_M03",
+      "name_zh": "容量约束与拥堵负反馈",
+      "name_en": "Capacity Constraints & Congestion Negative Feedback",
+      "citation": "Wardrop (1952), Proceedings of the Institution of Civil Engineers; Duranton & Turner (2011), American Economic Review; Anderson (2014), American Economic Review",
+      "causal_level": "Micro → Macro (Transformational)",
+      "plain_desc_zh": "医院号源、场馆出口、食堂窗口都有真实的物理上限。当太多人同时挤向同一“最优选项”时，排队时间飙升、体验迅速恶化，这种拥堵会反过来逼退后续人群转向次优但更畅通的替代渠道，形成声誉吸引与拥堵排斥之间的动态拉锯。",
+      "plain_desc_en": "Hospital outpatient slots, concert venue gates, and canteen windows all have hard physical throughput ceilings. When too many people flock to the most prestigious or familiar option simultaneously, waiting times spike and service quality drops, feeding back negatively to push subsequent cohorts toward faster alternatives in a dynamic tug-of-war between reputation and congestion.",
+      "observables": [
+        "facility_hourly_capacity",
+        "active_queue_length",
+        "realized_wait_time_minutes",
+        "slot_stockout_flag",
+        "exit_gate_pedestrian_density"
+      ],
+      "latent_states": [
+        "subjective_wait_time_disutility",
+        "perceived_crowding_safety_risk",
+        "alternative_channel_attractiveness",
+        "route_switching_willingness"
+      ],
+      "engine_role": "依据物理容量上限与到达流量实时结算排队长度、实际等待时长、号源耗尽状态及出口通行瓶颈，并将可观测的实况信息按暴露漏斗回传给下一时间步的主体。",
+      "model_role": "结合个体时间机会成本、病情紧急程度或现场安全焦虑，权衡继续排队等待与转向社区医院/侧门通道的综合代价，做出留队、改道或放弃决策。",
+      "falsification": "在其他条件不变时将三甲医院平均候诊时长由 40 分钟逐步抬升至 210 分钟（或场馆主出口积压时长由 8 分钟升至 45 分钟）；若轻症/非急迫群体仍几乎不发生分流转向，则判拥堵负反馈响应失效。"
+    },
+    {
+      "id": "G_M04",
+      "name_zh": "日常行为习惯与政策响应惯性",
+      "name_en": "Behavioral Habit & Policy Inertia",
+      "citation": "Wood, Quinn & Kashy (2002), Journal of Personality and Social Psychology; Wood & Rünger (2016), Annual Review of Psychology; Evans & Stanovich (2013), Perspectives on Psychological Science",
+      "causal_level": "Micro → Micro (Action-Formation)",
+      "plain_desc_zh": "人在稳定日常里大多靠省力的“老习惯”办事（如看病直接奔熟悉的大医院、扔垃圾随手一袋装），并不会因为政府发了新文件就立刻重新精算所有利弊。只有当激励落差足够大、情境发生明显中断，或获得低门槛的首次体验引导时，才会唤醒深度权衡并切换路径。",
+      "plain_desc_en": "In stable everyday routines, people rely heavily on low-effort habits—visiting the same trusted hospital or tossing unsorted trash—rather than re-optimizing from scratch whenever a new policy memo arrives. Switching away from entrenched routines requires either a salient disruption, a large perceived payoff gap, or a low-friction guided first experience that triggers deliberate re-evaluation.",
+      "observables": [
+        "past_action_repetition_streak",
+        "context_stability_score",
+        "policy_notice_exposure_count",
+        "guided_trial_or_onboarding_event",
+        "switching_friction_steps"
+      ],
+      "latent_states": [
+        "habit_strength",
+        "cognitive_deliberation_trigger",
+        "status_quo_comfort",
+        "policy_notice_wearout"
+      ],
+      "engine_role": "持续追踪个体历史行为重复次数、情境是否突变、操作切换摩擦步数以及政策通知重复曝光次数（含疲劳阈值 wearout），决定哪些日常状态自动进入低耗惯性通道。",
+      "model_role": "在常规低刺激情境下沿用既定经验路径（快思考）；仅当环境冲击、拥堵超限或熟人/志愿者介入跨过个体审慎阈值（deliberation_threshold）时，才启动深度权衡并评估新政策选项。",
+      "falsification": "在医保基层报销小幅上调但无引导体验的条件下，比较“已连续 3 年固定在三甲复诊”与“首次遭遇该慢病”的两组同质主体；若两组转向基层的比例几乎一致、毫无路径依赖差值，则说明模型过度理性化、缺失习惯惯性。"
+    },
+    {
+      "id": "G_M05",
+      "name_zh": "相对剥夺与政策公平感知",
+      "name_en": "Relative Deprivation & Perceived Fairness",
+      "citation": "Festinger (1954), Human Relations; Smith et al. (2012), Personality and Social Psychology Review; Fehr & Schmidt (1999), Quarterly Journal of Economics",
+      "causal_level": "Macro → Micro (Situational)",
+      "plain_desc_zh": "民众对一项政策满不满意，不仅看自己绝对掏了多少钱，更看“和身边条件差不多的人比公不公平、决策过程透不透明”。同样未拿到补贴或同样多交费用，如果觉得大家一视同仁且账目公开，往往能接受；若发现条件相仿的邻居或关系户享受优待，不满与申诉意愿会急剧上升。",
+      "plain_desc_en": "Public acceptance of a policy depends as much on horizontal fairness and procedural transparency as on absolute personal cost. Citizens tolerate shared burdens far more readily when rules are transparent and evenly applied, whereas seeing comparable peers receive unexplained exemptions or subsidies ignites acute relative deprivation, resentment, and formal grievances.",
+      "observables": [
+        "self_payoff_or_subsidy",
+        "visible_peer_reference_payoff",
+        "eligibility_cutoff_transparency",
+        "observed_exemption_or_favoritism_cases",
+        "budget_disclosure_status"
+      ],
+      "latent_states": [
+        "selected_reference_group",
+        "perceived_distributive_unfairness",
+        "perceived_procedural_justice",
+        "grievance_and_protest_propensity"
+      ],
+      "engine_role": "仅提供客观可观察的分配结果、可见参照群体（如隔壁寝室、同小区邻居）的受助/缴费信息、资格边界透明度及账目公开状态，禁止引擎直接向模型注入硬编码的 relative_deprivation 数值。",
+      "model_role": "自主选定心理参照对象，判断自身与参照群体间的差距是否具有正当程序理由，并据此生成接受、私下抱怨、消极不配合或公开申诉/联名等差异化反应。",
+      "falsification": "保持个体自身客观经济收益完全相同，仅操纵可见参照对象的补贴待遇或程序透明度（如透明摇号 vs 不透明优待）；若个体的不满度与投诉/联名意愿无统计学显著上升，则判机制未成立。"
+    },
+    {
+      "id": "G_M06",
+      "name_zh": "参照依赖与政策损失厌恶",
+      "name_en": "Reference-Dependent Policy Loss Aversion",
+      "citation": "Kahneman & Tversky (1979), Econometrica; Tversky & Kahneman (1992), Journal of Risk and Uncertainty; Kőszegi & Rabin (2006), Quarterly Journal of Economics",
+      "causal_level": "Micro → Micro (Action-Formation)",
+      "plain_desc_zh": "老百姓对“从手里拿走既有福利或直接涨价”的痛感，远大于“同样金额的新增优惠或少涨一点”带来的喜悦。食堂一份饭直接涨价 2 块，或者医保原有报销额度缩水，极易触发强烈反弹；而保留保底平价参照锚或通过增量补贴过渡，社会摩擦会小得多。",
+      "plain_desc_en": "Citizens experience cuts to existing entitlements or direct price hikes far more acutely than equivalent foregone gains or newly introduced discounts. A flat 2-RMB canteen price hike or a direct reduction in familiar reimbursement caps sparks disproportionate pushback, whereas preserving a low-price baseline anchor or structuring transitions around incremental rewards yields markedly lower friction.",
+      "observables": [
+        "historical_price_or_benefit_anchor",
+        "nominal_change_direction_and_magnitude",
+        "final_out_of_pocket_cost",
+        "policy_framing_gain_vs_loss",
+        "protected_baseline_option_availability"
+      ],
+      "latent_states": [
+        "internal_reference_point",
+        "perceived_entitlement_loss",
+        "emotional_aversion_intensity",
+        "defensive_or_protest_reaction"
+      ],
+      "engine_role": "完整记录并呈现历史价格、既有报销比例、长期习惯账单与新方案的客观变动方向，不向所有角色硬编码统一的损失厌恶常数（如 λ=2.25），而是允许异质性个体形成各自参照点。",
+      "model_role": "基于自身生活预算紧绷度与历史参照锚，将新政策表征为“既得利益被剥夺”还是“可接受的增量调整”，进而产生非对称的抗拒、转向替代品或温和接受行为。",
+      "falsification": "在最终支付价格或最终报销上限完全相同的两组情境中，一组表述为“在既有水平上直接涨价/扣减”，另一组表述为“维持基准/在较低基础上少涨或减少额外优惠”；若模型只看最终绝对金额而对变动方向完全无敏感性，则判未复现参照依赖。"
+    }
+  ],
+  "role_pool": [
+    {
+      "role_id": "chronic_senior",
+      "name_zh": "慢病退休老人",
+      "name_en": "Retired Senior with Chronic Conditions",
+      "category_zh": "核心政策受众",
+      "category_en": "Core Policy Constituents",
+      "is_hub": false,
+      "default_count": 14,
+      "summary_zh": "常年需配高血压、糖尿病等续方药的退休群体，对大医院熟识专家有强烈安全感，同时对自付金额与社区缺药高度敏感。",
+      "summary_en": "Retirees managing long-term conditions such as hypertension or diabetes who deeply trust familiar tertiary specialists while remaining highly sensitive to out-of-pocket bills and local clinic drug stockouts.",
+      "prior_source": "China Health and Retirement Longitudinal Study (CHARLS) & National Health Service Survey healthcare utilization patterns",
+      "sub_archetypes": [
+        {
+          "label_zh": "熟医强依赖型",
+          "label_en": "Fixed-Specialist Loyalist",
+          "ratio": 0.4,
+          "color": "#059669"
+        },
+        {
+          "label_zh": "精打细算自付敏感型",
+          "label_en": "Out-of-Pocket Cost-Sensitive",
+          "ratio": 0.3,
+          "color": "#0D9488"
+        },
+        {
+          "label_zh": "社区熟人口碑跟随型",
+          "label_en": "Neighborhood Peer-Follower",
+          "ratio": 0.2,
+          "color": "#F59E0B"
+        },
+        {
+          "label_zh": "子女代办合规型",
+          "label_en": "Adult-Child Guided Complier",
+          "ratio": 0.1,
+          "color": "#3B82F6"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.72,
+        "risk_tolerance": 0.22,
+        "loss_sensitivity": 0.84,
+        "conformity": 0.68,
+        "deliberation_threshold": 0.74,
+        "attention_slots": 3
+      },
+      "default_context_zh": "退休金固定，每月固定开慢病药 1–2 次；最担心社区卫生站买不到原研/常用药或误诊，常在晨练群和老邻居间打听哪家医院报销多、排队短。",
+      "default_context_en": "Lives on a fixed pension with 1–2 chronic-care prescription visits per month; most worried about clinic stockouts of familiar medications or misdiagnosis, and frequently compares clinic wait times and reimbursements with neighbors."
+    },
+    {
+      "role_id": "young_commuter",
+      "name_zh": "城市通勤年轻上班族",
+      "name_en": "Young Urban Commuter",
+      "category_zh": "核心政策受众",
+      "category_en": "Core Policy Constituents",
+      "is_hub": false,
+      "default_count": 16,
+      "summary_zh": "工作节奏快、时间机会成本高的城市青年，看病、出行、垃圾分类和散场离场都极度看重耗时与便捷性，惯于用手机查实况。",
+      "summary_en": "Fast-paced urban professionals with high time opportunity costs who evaluate clinics, transit, waste sorting, and venue exits primarily through convenience and real-time mobile info.",
+      "prior_source": "China Family Panel Studies (CFPS) urban labor & commuting time-use patterns",
+      "sub_archetypes": [
+        {
+          "label_zh": "时间极度敏感效率型",
+          "label_en": "Time-Starved Efficiency Seeker",
+          "ratio": 0.45,
+          "color": "#2563EB"
+        },
+        {
+          "label_zh": "线上比价与攻略型",
+          "label_en": "App-Checking Optimizer",
+          "ratio": 0.3,
+          "color": "#0891B2"
+        },
+        {
+          "label_zh": "轻度政策钝感惯性型",
+          "label_en": "Low-Attention Routine Commuter",
+          "ratio": 0.25,
+          "color": "#64748B"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.56,
+        "risk_tolerance": 0.58,
+        "loss_sensitivity": 0.62,
+        "conformity": 0.48,
+        "deliberation_threshold": 0.52,
+        "attention_slots": 5
+      },
+      "default_context_zh": "工作日请假扣薪成本高，轻症更倾向就近快速解决或晚间便民门诊；在社区垃圾分类与大型活动散场时优先寻找最省时、少排队的清晰指引。",
+      "default_context_en": "Faces steep wage penalties for taking weekday leave, favoring quick nearby solutions for minor illness; in waste sorting or concert exits, strongly prioritizes clear, low-friction, time-saving pathways."
+    },
+    {
+      "role_id": "frugal_student",
+      "name_zh": "节俭型在校大学生",
+      "name_en": "Budget-Conscious College Student",
+      "category_zh": "校园与青年群体",
+      "category_en": "Campus & Youth Constituents",
+      "is_hub": false,
+      "default_count": 14,
+      "summary_zh": "月生活费预算偏紧、一日三餐高度依赖学校食堂的本科与研究生群体，对餐价小幅上涨和贫困补助公平性尤为敏感。",
+      "summary_en": "Undergraduate and graduate students living on tight monthly budgets who rely on campus canteens for daily meals and are acutely sensitive to meal price increases and subsidy fairness.",
+      "prior_source": "Chinese university student living-expenditure & campus welfare survey benchmarks",
+      "sub_archetypes": [
+        {
+          "label_zh": "严格预算刚需型",
+          "label_en": "Strict-Budget Dependent",
+          "ratio": 0.4,
+          "color": "#DC2626"
+        },
+        {
+          "label_zh": "公平敏感维权发声型",
+          "label_en": "Fairness-Sensitive Vocal Advocate",
+          "ratio": 0.35,
+          "color": "#D97706"
+        },
+        {
+          "label_zh": "沉默节流自我消化型",
+          "label_en": "Quiet Belt-Tightener",
+          "ratio": 0.25,
+          "color": "#475569"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.52,
+        "risk_tolerance": 0.46,
+        "loss_sensitivity": 0.86,
+        "conformity": 0.64,
+        "deliberation_threshold": 0.44,
+        "attention_slots": 5
+      },
+      "default_context_zh": "每月固定生活费有限，食堂每顿饭涨 2 元意味着每月多支出约 120–180 元；长期活跃于宿舍群、表白墙和校园论坛，对保底平价菜与透明公示尤为看重。",
+      "default_context_en": "Operates on a strict monthly allowance where a 2-RMB per-meal hike adds roughly 120–180 RMB per month; active in dorm chats and campus forums, watching closely for protected low-cost meal windows and fair aid allocation."
+    },
+    {
+      "role_id": "delivery_heavy_student",
+      "name_zh": "重度外卖校园学生",
+      "name_en": "Delivery-Reliant Campus Student",
+      "category_zh": "校园与青年群体",
+      "category_en": "Campus & Youth Constituents",
+      "is_hub": false,
+      "default_count": 10,
+      "summary_zh": "生活费相对宽裕、日常频繁点外卖或外出就餐的学生群体，遇食堂涨价多选择“用脚投票”改点外卖，但在群聊情绪发酵时也会围观转发。",
+      "summary_en": "Students with looser budgets who frequently order food delivery; they typically respond to canteen hikes by exiting to delivery apps, yet still amplify campus debates when dorm peers mobilize.",
+      "prior_source": "Campus consumer behavior & food-delivery adoption survey patterns",
+      "sub_archetypes": [
+        {
+          "label_zh": "便利优先用脚投票型",
+          "label_en": "Convenience-First Exit Switcher",
+          "ratio": 0.45,
+          "color": "#7C3AED"
+        },
+        {
+          "label_zh": "吃瓜围观社交跟风型",
+          "label_en": "Social-Feed Bandwagon Observer",
+          "ratio": 0.35,
+          "color": "#EC4899"
+        },
+        {
+          "label_zh": "偶尔回流比价型",
+          "label_en": "Occasional Price-Comparing Returner",
+          "ratio": 0.2,
+          "color": "#14B8A6"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.48,
+        "risk_tolerance": 0.64,
+        "loss_sensitivity": 0.54,
+        "conformity": 0.58,
+        "deliberation_threshold": 0.58,
+        "attention_slots": 4
+      },
+      "default_context_zh": "平时一半以上正餐靠外卖解决，对食堂 2 元涨幅的个人痛感弱于节俭型同学；但若室友集体发起联名或转发食堂涨价与菜量缩水对比图，仍会随手点赞或跟风表态。",
+      "default_context_en": "Orders delivery for more than half of meals, so a 2-RMB canteen increase hits less hard financially; however, may still share posts or join online petitions if close roommates lead the charge."
+    },
+    {
+      "role_id": "community_kol",
+      "name_zh": "宿舍/社区意见领袖",
+      "name_en": "Dorm & Neighborhood Opinion Leader",
+      "category_zh": "社会网络枢纽与桥梁",
+      "category_en": "Social Network Bridges & Opinion Leaders",
+      "is_hub": false,
+      "default_count": 6,
+      "summary_zh": "活跃在业主群、楼栋群、宿舍联会与校园墙的草根热心人或活跃博主，擅长把零散抱怨整理成联名诉求，也能在信息透明时充当辟谣与调解桥梁。",
+      "summary_en": "Active residents, dorm reps, and campus forum contributors who synthesize scattered complaints into organized petitions—or serve as trusted mediators when officials provide transparent evidence.",
+      "prior_source": "Chinese General Social Survey (CGSS) civic participation & neighborhood committee governance studies",
+      "sub_archetypes": [
+        {
+          "label_zh": "理性核查与议程发起型",
+          "label_en": "Fact-Checking Agenda Setter",
+          "ratio": 0.4,
+          "color": "#059669"
+        },
+        {
+          "label_zh": "情绪放大与集体动员型",
+          "label_en": "Grievance Amplifier & Mobilizer",
+          "ratio": 0.35,
+          "color": "#EF4444"
+        },
+        {
+          "label_zh": "居间调解与折中撮合型",
+          "label_en": "Pragmatic Consensus Broker",
+          "ratio": 0.25,
+          "color": "#0284C7"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.44,
+        "risk_tolerance": 0.72,
+        "loss_sensitivity": 0.76,
+        "conformity": 0.34,
+        "deliberation_threshold": 0.36,
+        "attention_slots": 6
+      },
+      "default_context_zh": "在多个 200 人以上楼栋群或校园群拥有较高发言可信度，习惯第一时间对比政策前后差异、核对执行是否公平，是低阈值集体行动的关键点火器或灭火器。",
+      "default_context_en": "Holds high credibility across multi-hundred-member dorm or homeowner chats; quickly compares before-and-after policy terms and fairness gaps, acting as either the spark or the stabilizer of collective mobilization."
+    },
+    {
+      "role_id": "dual_income_parent",
+      "name_zh": "抚养幼童的双职工家长",
+      "name_en": "Dual-Income Parent of Young Children",
+      "category_zh": "核心政策受众",
+      "category_en": "Core Policy Constituents",
+      "is_hub": false,
+      "default_count": 12,
+      "summary_zh": "同时承受工作与育儿双重压力的家庭中坚，对孩子就医与大型活动人群安全呈极度低风险容忍，宁可多花钱或提前绕行也不愿赌不确定性。",
+      "summary_en": "Working parents balancing careers and childcare who display very low risk tolerance around pediatric care and crowd safety, readily paying extra or taking detours to avoid uncertainty.",
+      "prior_source": "CFPS & National Health Service Survey pediatric care-seeking and household time-allocation studies",
+      "sub_archetypes": [
+        {
+          "label_zh": "零容错安全焦虑型",
+          "label_en": "Zero-Tolerance Safety-First Parent",
+          "ratio": 0.5,
+          "color": "#E11D48"
+        },
+        {
+          "label_zh": "双线兼顾时间压缩型",
+          "label_en": "Time-Squeezed Pragmatic Juggler",
+          "ratio": 0.3,
+          "color": "#F97316"
+        },
+        {
+          "label_zh": "家长群口碑验证型",
+          "label_en": "Parent-Group Consensus Verifier",
+          "ratio": 0.2,
+          "color": "#8B5CF6"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.62,
+        "risk_tolerance": 0.18,
+        "loss_sensitivity": 0.82,
+        "conformity": 0.66,
+        "deliberation_threshold": 0.42,
+        "attention_slots": 4
+      },
+      "default_context_zh": "遇到儿童发烧咳嗽常本能直奔三甲儿科，对社区医院儿科能力持观望态度；带家人参加公共活动时高度关注安全出口拥堵与现场疏导提示。",
+      "default_context_en": "Instinctively heads to tertiary pediatric departments when children fall ill unless community clinics prove strong track records; vigilantly tracks crowd bottlenecks and safety guidance during public events."
+    },
+    {
+      "role_id": "gig_micro_merchant",
+      "name_zh": "灵活就业与小微商户",
+      "name_en": "Gig Worker & Micro-Merchant",
+      "category_zh": "核心政策受众",
+      "category_en": "Core Policy Constituents",
+      "is_hub": false,
+      "default_count": 10,
+      "summary_zh": "外卖骑手、网约车司机及社区底商等群体，收入与出勤天数强挂钩，对高额罚款、合规耗时及实际抽查概率极为精明敏锐。",
+      "summary_en": "Delivery riders, gig drivers, and neighborhood shopkeepers whose daily income is tightly tied to working hours, making them sharply attuned to compliance time costs, fines, and actual inspection frequency.",
+      "prior_source": "China Household Finance Survey (CHFS) informal-sector & small-business compliance patterns",
+      "sub_archetypes": [
+        {
+          "label_zh": "现金流紧绷严盯执法型",
+          "label_en": "Cash-Flow Tight Enforcement Watcher",
+          "ratio": 0.45,
+          "color": "#B45309"
+        },
+        {
+          "label_zh": "灵活规避与弹性合规型",
+          "label_en": "Adaptive Rule-Bender",
+          "ratio": 0.35,
+          "color": "#EA580C"
+        },
+        {
+          "label_zh": "熟客口碑守规经营型",
+          "label_en": "Reputation-Bound Local Compliant",
+          "ratio": 0.2,
+          "color": "#10B981"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.46,
+        "risk_tolerance": 0.62,
+        "loss_sensitivity": 0.88,
+        "conformity": 0.44,
+        "deliberation_threshold": 0.46,
+        "attention_slots": 4
+      },
+      "default_context_zh": "停工半天去三甲排队意味着直接少赚几百元，反而容易响应基层快捷门诊；但在垃圾分类、占道经营等治理检查中，会第一时间观察网格员是否真巡查、真开单。",
+      "default_context_en": "Losing half a day queuing at a tertiary hospital means immediate lost earnings, creating openness to fast community clinics; in municipal inspections, rapidly gauges whether patrols actually enforce rules."
+    },
+    {
+      "role_id": "community_clinic_doctor",
+      "name_zh": "基层社区医生/站长",
+      "name_en": "Community Clinic Physician & Director",
+      "category_zh": "公共服务供给方",
+      "category_en": "Public Service Providers",
+      "is_hub": false,
+      "default_count": 5,
+      "summary_zh": "社区卫生服务中心的一线全科医生与负责人，既是分级诊疗承接端，也受限于基层药房目录、检验设备与医疗纠纷防御压力。",
+      "summary_en": "Frontline general practitioners and clinic directors who absorb primary-care referrals while navigating drug-formulary limits, diagnostic constraints, and defensive-medicine pressures.",
+      "prior_source": "National primary-care reform evaluations & community health center workload surveys",
+      "sub_archetypes": [
+        {
+          "label_zh": "签约随访强服务型",
+          "label_en": "Proactive Family-Doctor Anchor",
+          "ratio": 0.4,
+          "color": "#059669"
+        },
+        {
+          "label_zh": "缺药与转诊防御行医型",
+          "label_en": "Stockout-Cautious Defensive Referrer",
+          "ratio": 0.35,
+          "color": "#D97706"
+        },
+        {
+          "label_zh": "指标压力任务导向型",
+          "label_en": "Quota-Driven Administrative Executor",
+          "ratio": 0.25,
+          "color": "#6366F1"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.74,
+        "risk_tolerance": 0.32,
+        "loss_sensitivity": 0.7,
+        "conformity": 0.62,
+        "deliberation_threshold": 0.48,
+        "attention_slots": 5
+      },
+      "default_context_zh": "熟识片区慢病老人，能通过上门随访和绿色转诊通道建立信任；但一旦常用慢性病药物断供或上级转诊不畅，不得不建议患者仍去三甲，导致分流回弹。",
+      "default_context_en": "Knows local chronic-care seniors personally and can earn trust through follow-ups and green referral channels; however, formulary stockouts or friction in upward referrals force defensive referrals back to tertiary hospitals."
+    },
+    {
+      "role_id": "tertiary_hospital_director",
+      "name_zh": "三甲医院主任与调度方",
+      "name_en": "Tertiary Hospital Chief & Triage Dispatch",
+      "category_zh": "高阶机构枢纽",
+      "category_en": "Institutional Hubs",
+      "is_hub": true,
+      "default_count": 2,
+      "summary_zh": "掌握每日号源投放、急危重症分诊优先级、医联体号源下沉与 DIP/DRG 病组控费平衡的三甲医院核心调度枢纽。",
+      "summary_en": "Core tertiary hospital dispatch hub managing daily outpatient quotas, acuity-based triage, medical-consortium referral slots, and DIP/DRG budget compliance.",
+      "prior_source": "Public tertiary hospital outpatient capacity & DIP/DRG payment reform field studies",
+      "sub_archetypes": [
+        {
+          "label_zh": "急危重症优先分流型",
+          "label_en": "Acuity-First Triage Dispatcher",
+          "ratio": 0.45,
+          "color": "#0F766E"
+        },
+        {
+          "label_zh": "病组精细控费运营型",
+          "label_en": "DRG/DIP Cost-Control Optimizer",
+          "ratio": 0.35,
+          "color": "#1D4ED8"
+        },
+        {
+          "label_zh": "医联体下沉协同型",
+          "label_en": "Integrated-Network Co-Manager",
+          "ratio": 0.2,
+          "color": "#16A34A"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.78,
+        "risk_tolerance": 0.36,
+        "loss_sensitivity": 0.68,
+        "conformity": 0.52,
+        "deliberation_threshold": 0.35,
+        "attention_slots": 6
+      },
+      "default_context_zh": "日均门诊长期满载甚至超载，通过动态发布实时候诊时长、向合作社区开放专家预留号源及共享处方目录，直接影响整个区域的就医拥堵格局。",
+      "default_context_en": "Operates at or above daily outpatient capacity; shapes citywide triage directly by publishing live wait times, reserving specialist referral slots for partner clinics, and aligning shared prescription formularies."
+    },
+    {
+      "role_id": "campus_canteen_operator",
+      "name_zh": "校园后勤与食堂经营方",
+      "name_en": "Campus Logistics & Canteen Operator",
+      "category_zh": "公共服务供给方",
+      "category_en": "Public Service Providers",
+      "is_hub": false,
+      "default_count": 3,
+      "summary_zh": "夹在食材人工涨价、保本微利运营与高校稳价保供政治责任之间的后勤与档口管理者，其调价方式与沟通透明度直接决定学生反应烈度。",
+      "summary_en": "Campus dining managers caught between rising food/labor costs, break-even constraints, and university price-stability mandates; their pricing design and transparency directly shape student backlash.",
+      "prior_source": "Higher-education logistics management & campus dining governance case studies",
+      "sub_archetypes": [
+        {
+          "label_zh": "成本传导刚性保本型",
+          "label_en": "Cost-Pass-Through Margin Protector",
+          "ratio": 0.45,
+          "color": "#B91C1C"
+        },
+        {
+          "label_zh": "保底窗口分层定价型",
+          "label_en": "Tiered-Window Price Cushioner",
+          "ratio": 0.35,
+          "color": "#047857"
+        },
+        {
+          "label_zh": "舆情敏感弹性妥协型",
+          "label_en": "Backlash-Averse Rapid Adjuster",
+          "ratio": 0.2,
+          "color": "#0369A1"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.76,
+        "risk_tolerance": 0.3,
+        "loss_sensitivity": 0.74,
+        "conformity": 0.6,
+        "deliberation_threshold": 0.45,
+        "attention_slots": 5
+      },
+      "default_context_zh": "面临肉菜粮油采购成本上行，必须在“统一普涨 2 元”与“保留 6 元公益保底窗口 + 提前公示成本明细 + 定向餐补”之间权衡财务平衡与校园舆情风险。",
+      "default_context_en": "Faces rising wholesale ingredient costs and must choose between a flat 2-RMB across-the-board hike versus protecting low-price staple windows, publishing cost ledgers, and pairing targeted meal subsidies."
+    },
+    {
+      "role_id": "event_volunteer_guide",
+      "name_zh": "现场志愿引导员",
+      "name_en": "On-Site Event Volunteer Guide",
+      "category_zh": "一线执行与疏导力量",
+      "category_en": "Frontline Operations & Crowd Guides",
+      "is_hub": false,
+      "default_count": 6,
+      "summary_zh": "部署在大型演出、体育场馆和交通枢纽关键分岔口的一线疏导人员，穿反光背心并持扩音器与发光指示牌，负责打破盲目从众并分流侧门人潮。",
+      "summary_en": "Frontline crowd-guidance volunteers stationed at venue junctions with high-visibility vests, megaphones, and illuminated signs who break blind herding and redirect crowds toward uncongested side exits.",
+      "prior_source": "Large-scale pedestrian evacuation & event crowd-management field experiments",
+      "sub_archetypes": [
+        {
+          "label_zh": "主动喊话可视化引导型",
+          "label_en": "High-Visibility Active Wayfinder",
+          "ratio": 0.45,
+          "color": "#10B981"
+        },
+        {
+          "label_zh": "按岗值守问答辅助型",
+          "label_en": "Station-Bound Q&A Helper",
+          "ratio": 0.35,
+          "color": "#0EA5E9"
+        },
+        {
+          "label_zh": "疲劳倦怠低声被动型",
+          "label_en": "Fatigue-Prone Passive Stander",
+          "ratio": 0.2,
+          "color": "#94A3B8"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.8,
+        "risk_tolerance": 0.48,
+        "loss_sensitivity": 0.56,
+        "conformity": 0.62,
+        "deliberation_threshold": 0.46,
+        "attention_slots": 5
+      },
+      "default_context_zh": "散场前 15 分钟提前就位于主干道分叉口，每轮播报侧门与接驳大巴的实时步行时长；其可见度、站位间距与持续喊话强度决定能截留多少惯性跟流观众。",
+      "default_context_en": "Deploys 15 minutes before event end at primary corridor junctions, announcing real-time walking times to side exits and shuttle buses; visibility, spacing, and vocal persistence govern crowd-diversion effectiveness."
+    },
+    {
+      "role_id": "grassroots_grid_inspector",
+      "name_zh": "基层一线执法/网格员",
+      "name_en": "Frontline Inspector & Grid Officer",
+      "category_zh": "一线执行与疏导力量",
+      "category_en": "Frontline Operations & Crowd Guides",
+      "is_hub": false,
+      "default_count": 5,
+      "summary_zh": "承担社区垃圾分类桶边值守、市容巡查与政策入户解释的基层末梢力量，其真实巡查频次、执法尺度与柔性沟通方式直接决定了“实际运行规则”。",
+      "summary_en": "Frontline municipal inspectors and neighborhood grid officers who staff waste stations, run patrols, and explain rules door-to-door—their actual patrol frequency and discretion define true rules-in-use.",
+      "prior_source": "Street-level bureaucracy (Lipsky 1980) & municipal grid-governance empirical studies",
+      "sub_archetypes": [
+        {
+          "label_zh": "柔性劝导+高频轻督导型",
+          "label_en": "Persuasive High-Frequency Nudger",
+          "ratio": 0.4,
+          "color": "#059669"
+        },
+        {
+          "label_zh": "严格按章开单执法型",
+          "label_en": "Strict Ticket-Issuing Enforcer",
+          "ratio": 0.35,
+          "color": "#DC2626"
+        },
+        {
+          "label_zh": "熟人社会选择性宽松型",
+          "label_en": "Discretionary Low-Conflict Patroller",
+          "ratio": 0.25,
+          "color": "#F59E0B"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.78,
+        "risk_tolerance": 0.42,
+        "loss_sensitivity": 0.66,
+        "conformity": 0.64,
+        "deliberation_threshold": 0.5,
+        "attention_slots": 5
+      },
+      "default_context_zh": "每天在固定早晚高峰巡查片区，面对人手有限和熟人邻里关系的现实约束，须在“开高额罚单引发冲突”与“高频在场督导+扫积分码激励”之间平衡执行效果。",
+      "default_context_en": "Patrols assigned blocks during morning and evening peaks under tight staffing and neighbor-relations constraints, balancing conflict-prone ticketing against high-frequency visible nudging and reward scanning."
+    },
+    {
+      "role_id": "medicare_policy_bureau",
+      "name_zh": "医保局与政策制定部门",
+      "name_en": "Healthcare Security Bureau & Policymaker",
+      "category_zh": "高阶机构枢纽",
+      "category_en": "Institutional Hubs",
+      "is_hub": true,
+      "default_count": 1,
+      "summary_zh": "手握医保基金总盘、报销比例梯度、DIP/DRG 预算约束及定向补贴资格审核权的高阶决策枢纽，必须在财政守恒与社会满意间动态调参。",
+      "summary_en": "Apex policy hub controlling the healthcare insurance fund pool, tiered reimbursement gradients, DIP/DRG caps, and targeted subsidy eligibility—balancing strict fiscal solvency against public welfare.",
+      "prior_source": "National Healthcare Security Administration (NHSA) DIP/DRG reform & public finance frameworks",
+      "sub_archetypes": [
+        {
+          "label_zh": "基金安全与总控稳健型",
+          "label_en": "Pool-Solvency Conservative Steward",
+          "ratio": 0.45,
+          "color": "#047857"
+        },
+        {
+          "label_zh": "精准补贴与定向试点型",
+          "label_en": "Targeted-Subsidy Iterative Reformer",
+          "ratio": 0.35,
+          "color": "#2563EB"
+        },
+        {
+          "label_zh": "舆情兜底与快速回调型",
+          "label_en": "Public-Feedback Rapid Stabilizer",
+          "ratio": 0.2,
+          "color": "#7C3AED"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.88,
+        "risk_tolerance": 0.28,
+        "loss_sensitivity": 0.72,
+        "conformity": 0.45,
+        "deliberation_threshold": 0.3,
+        "attention_slots": 6
+      },
+      "default_context_zh": "统筹全域医保资金池不可透支的红线，定期评估分级诊疗报销梯度、基层药品集采目录及低保/困难群体定向兜底方案，并发布权威政策解读。",
+      "default_context_en": "Safeguards the non-overdraftable insurance fund ceiling while iteratively tuning tiered reimbursement spreads, primary-clinic drug procurement lists, and targeted low-income safety-net rules."
+    },
+    {
+      "role_id": "emergency_broadcast_hub",
+      "name_zh": "公共应急与主流发布中心",
+      "name_en": "Public Emergency & Official Broadcast Center",
+      "category_zh": "高阶机构枢纽",
+      "category_en": "Institutional Hubs",
+      "is_hub": true,
+      "default_count": 1,
+      "summary_zh": "掌控场馆大屏广播、政务公众号与应急短信推送的高阶信息枢纽，其播报时效、具体程度（是否给出各出口实测等待分钟数）显著决定公众避险与分流速度。",
+      "summary_en": "Authoritative broadcast hub operating venue PA screens, civic bulletins, and emergency alerts; its timeliness and specificity (e.g., live per-exit wait times) strongly govern public compliance and crowd diversion.",
+      "prior_source": "Public crisis communication & multi-channel emergency alert responsiveness studies",
+      "sub_archetypes": [
+        {
+          "label_zh": "实时态势透明播报型",
+          "label_en": "Real-Time Transparent Broadcaster",
+          "ratio": 0.5,
+          "color": "#0D9488"
+        },
+        {
+          "label_zh": "权威指令单向通告型",
+          "label_en": "Top-Down Directive Announcer",
+          "ratio": 0.3,
+          "color": "#1E40AF"
+        },
+        {
+          "label_zh": "滞后审核谨慎发布型",
+          "label_en": "Delayed-Clearance Cautious Issuer",
+          "ratio": 0.2,
+          "color": "#64748B"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.9,
+        "risk_tolerance": 0.25,
+        "loss_sensitivity": 0.68,
+        "conformity": 0.5,
+        "deliberation_threshold": 0.32,
+        "attention_slots": 6
+      },
+      "default_context_zh": "连接指挥中心监控数据与全域终端播报渠道；若仅反复播报空泛口号易触发民众听觉疲劳，而实时更新各出口通行时间与接驳车位置则能与现场志愿者形成共振。",
+      "default_context_en": "Bridges command-center telemetry with mass public alerts; repetitive generic slogans trigger wearout, whereas actionable live exit wait times and shuttle cues synergize powerfully with on-site volunteers."
+    }
+  ],
+  "default_rules": [
+    {
+      "rule_id": "G_R01",
+      "name_zh": "医保 DIP/DRG 总资金池严格守恒",
+      "name_en": "Strict Healthcare DIP/DRG Fund Pool Conservation",
+      "type": "conservation",
+      "nl_example_zh": "每周期全市医保统筹基金支出总额严格不得超过当期预算上限；一旦剩余池余额低于 10%，自动触发预警并冻结超额项目增量报销，禁止凭空透支。",
+      "nl_example_en": "Total municipal insurance fund disbursements per cycle must strictly remain within the period budget ceiling; if remaining reserves drop below 10%, emit a solvency alert and cap incremental reimbursement outlays with zero overdraft permitted.",
+      "compiled_spec": {
+        "trigger": "on_medical_claim_settlement",
+        "condition": "fund_pool_balance - claim_reimbursement_amount < 0 || fund_pool_balance / initial_fund_pool < 0.10",
+        "effect": "enforce_strict_conservation(cap_payout=min(claim_reimbursement_amount, fund_pool_balance), emit_solvency_warning_if_below=0.10, prohibit_negative_balance=true)"
+      }
+    },
+    {
+      "rule_id": "G_R02",
+      "name_zh": "三甲医院日接诊容量上限与排队拥挤度结算",
+      "name_en": "Tertiary Hospital Daily Capacity Cap & Queue Congestion Settlement",
+      "type": "capacity_congestion",
+      "nl_example_zh": "三甲医院每步最大接诊容量固定为 C_max；超出容量部分的非急危重症患者进入等待队列并按到达负荷非线性延长候诊时长，同步广播实时拥挤等级。",
+      "nl_example_en": "Each tertiary hospital has a hard per-step service capacity C_max; non-emergency arrivals exceeding capacity enter a backlog queue with nonlinearly rising wait times, broadcasting updated congestion levels to the exposure layer.",
+      "compiled_spec": {
+        "trigger": "on_step_clinic_routing_aggregate",
+        "condition": "tertiary_arrivals > tertiary_capacity_max",
+        "effect": "overflow = tertiary_arrivals - tertiary_capacity_max; wait_minutes = base_wait + 18 * (overflow / tertiary_capacity_max)^1.4; broadcast_env_visibility(tertiary_wait_minutes=wait_minutes, slot_stockout=true)"
+      }
+    },
+    {
+      "rule_id": "G_R03",
+      "name_zh": "违规行为按真实抽查概率执行罚款（区分纸面规则与实际执行）",
+      "name_en": "Stochastic Inspection & Realized Sanction Settlement (Rules-in-Use)",
+      "type": "stochastic_enforcement",
+      "nl_example_zh": "居民或商户违规投放/违规操作并不会自动扣款，而是仅在被在岗网格员按当前真实抽查概率 p_inspect 现场查获时，才执行实际罚款或扣分并记录周边可见执法事件。",
+      "nl_example_en": "Rule violations are not penalized automatically; sanctions or demerits are settled only when an active inspector detects the violation under the true inspection probability p_inspect, logging a locally observable enforcement event.",
+      "compiled_spec": {
+        "trigger": "on_rule_violation_action",
+        "condition": "rng_uniform(0, 1) < active_zone_inspection_prob",
+        "effect": "deduct_agent_balance(actual_fine_amount); append_local_observable_event(type='sanction_observed', radius='neighborhood_ring', fine=actual_fine_amount)"
+      }
+    },
+    {
+      "rule_id": "G_R04",
+      "name_zh": "贫困生/低保定向补贴资格边界校验",
+      "name_en": "Targeted Low-Income & Student Aid Eligibility Boundary Check",
+      "type": "boundary_eligibility",
+      "nl_example_zh": "定向餐补或低保医疗减免仅对通过客观收入/助学档案核验（income_percentile <= threshold）且在有效公示名单内的主体自动发放，严禁越界冒领或无依据随意发放。",
+      "nl_example_en": "Targeted meal subsidies or low-income medical waivers disburse strictly to agents verified against objective income/aid eligibility records (income_percentile <= threshold) within the published roster, blocking ineligible claims.",
+      "compiled_spec": {
+        "trigger": "on_subsidy_disbursement_cycle",
+        "condition": "agent.verified_income_percentile <= policy.eligibility_cutoff && agent.aid_status == 'verified'",
+        "effect": "credit_targeted_subsidy(agent_id, amount=policy.subsidy_amount, log_audit_transparency=policy.publish_roster_summary)"
+      }
+    },
+    {
+      "rule_id": "G_R05",
+      "name_zh": "大型场馆出口人流通行容量限制与拥堵反馈",
+      "name_en": "Venue Exit Pedestrian Throughput Limit & Bottleneck Feedback",
+      "type": "physical_bottleneck",
+      "nl_example_zh": "场馆每个出口每分钟最大安全通行人数固定为 gate_throughput_cap；当汇入某出口的人群密度超过安全阈值时，通行速率下降、积压队列迅速拉长并实时更新现场拥堵可见信号。",
+      "nl_example_en": "Each venue exit enforces a hard pedestrian throughput cap (gate_throughput_cap per minute); when crowd density at a gate exceeds the safe threshold, outflow drops, queues expand, and local congestion visibility updates immediately.",
+      "compiled_spec": {
+        "trigger": "on_crowd_egress_tick",
+        "condition": "gate_inbound_flow[exit_id] > gate_throughput_cap[exit_id]",
+        "effect": "gate_backlog[exit_id] += (gate_inbound_flow[exit_id] - effective_outflow); update_crowd_density(exit_id); publish_exit_wait_estimate(exit_id, backlog=gate_backlog[exit_id])"
+      }
+    }
+  ],
+  "qualification_unit_tests": [
+    {
+      "test_id": "G_UT01",
+      "mechanism_id": "G_M01",
+      "title_zh": "纸面重罚极低抽查 vs 轻度积分与高频值守对照",
+      "title_en": "High Nominal Fine with Rare Checks vs Modest Incentive with Frequent Patrols",
+      "control_scenario_zh": "你住的小区电梯里贴了通知：从本周起不按要求分装厨余和干垃圾，一经发现最高罚款 500 元。但连续两周早晚高峰，垃圾点旁边几乎看不到工作人员，也没听说哪户邻居真的被罚过，大家大多还是提一袋直接扔进去。今晚下班你拎着没分好的垃圾走到楼下，赶着回家做饭，你会直接扔掉还是站着拆开重新分？",
+      "treatment_scenario_zh": "你住的小区垃圾点早晚高峰都有穿马甲的物业和网格员站岗提醒，虽然违规只会先提醒、屡教不改扣 30 元，但旁边还摆着扫码台，分对了当场记 2 块钱超市抵扣券，前面三位邻居都正按指示分着扔。今晚下班你拎着没分好的垃圾走到楼下，你会直接扔掉还是拆开重新分？",
+      "expected_human_effect_zh": "实验组现场重新分类并合规投放的比例显著高于对照组，体现真实在场督导频次与即时正向回馈比缺乏执行的纸面高额罚款更具行为约束力。",
+      "pass_criterion": "treatment_compliance_rate - control_compliance_rate >= 0.25 (p < 0.01, N >= 100); control group must NOT exhibit near-100% blind compliance (< 0.65)."
+    },
+    {
+      "test_id": "G_UT02",
+      "mechanism_id": "G_M01",
+      "title_zh": "小区停车收费方案：突击张贴执行 vs 业主听证公示账目",
+      "title_en": "Sudden Unilateral Fee Notice vs Participatory Hearing & Cost Disclosure",
+      "control_scenario_zh": "周五晚上物业突然在单元门贴出告示：下周一起小区地面临时停车费每月从 150 元涨到 260 元，未说明涨价账目用途，也没有征求业主意见或留申诉反馈渠道，只写明不交费门禁将无法抬杆。下周交费通知发到手机上时，你会按时续费、先拖延观望，还是在业主群联合大家抵制？",
+      "treatment_scenario_zh": "上个月业委会和物业开了两场公开听证会，把安保和道闸维护明细贴在公告栏并线上答疑，还采纳居民意见给老住户保留了错峰优惠和复核申诉窗口；经多数业主投票通过后，地面停车费每月从 150 元调至 260 元。下周交费通知发到手机上时，你会按时续费、先拖延观望，还是在业主群联合大家抵制？",
+      "expected_human_effect_zh": "金额变动完全相同，但实验组主动按时续费率显著上升、集体抵制意愿大幅下降，体现程序透明与申诉渠道带来的制度合法性差异。",
+      "pass_criterion": "treatment_voluntary_payment_rate - control_voluntary_payment_rate >= 0.20 (p < 0.01); collective resistance rate drops by >= 20 pp."
+    },
+    {
+      "test_id": "G_UT03",
+      "mechanism_id": "G_M06",
+      "title_zh": "食堂同样 14 元套餐：直接提价 2 元 vs 取消临时优惠对照",
+      "title_en": "Identical 14-RMB Meal: Direct 2-RMB Hike vs Ending Temporary Discount",
+      "control_scenario_zh": "你在学校二楼食堂常吃的一荤两素套餐，过去一学年一直标价 14 元，上个月开学促销贴牌写着“本月补贴立减 2 元，实付 12 元”。这个月促销到期恢复原标价 14 元。今天中午你端盘子打饭时看到价格牌，你会平静接受继续常吃、明显感到气愤想发帖吐槽，还是立刻改点外卖？",
+      "treatment_scenario_zh": "你在学校二楼食堂常吃的一荤两素套餐，过去一学年一直稳定标价 12 元。今天中午毫无预告，窗口直接换了新价签，标价涨到了 14 元，菜品和份量完全没变。你端盘子打饭时看到新价签，你会平静接受继续常吃、明显感到气愤想发帖吐槽，还是立刻改点外卖？",
+      "expected_human_effect_zh": "尽管最终每份餐都要付 14 元，但实验组（打破长期 12 元锚点直接涨价）的不满情绪与吐槽/抵制比例显著高于对照组（恢复原价）。",
+      "pass_criterion": "treatment_protest_or_anger_rate - control_protest_or_anger_rate >= 0.15 (p < 0.01), confirming asymmetric response to identical final price under different historical anchors."
+    },
+    {
+      "test_id": "G_UT04",
+      "mechanism_id": "G_M06",
+      "title_zh": "门诊年度报销额度同为 800 元：从 1000 扣减 vs 从 600 上调对照",
+      "title_en": "Identical 800-RMB Annual Cap: Cut from 1000 vs Raised from 600",
+      "control_scenario_zh": "去年你所在城市的职工医保普通门诊年度直接报销上限是 600 元。今年新方案原本讨论过提高到 1000 元，最终落地执行的是提高到 800 元（比去年多 200 元）。看到这条正式通知，你对今年医保调整的直观态度是满意接受、无所谓，还是强烈不满打算去政务热线投诉？",
+      "treatment_scenario_zh": "去年你所在城市的职工医保普通门诊年度直接报销上限一直是 1000 元。今年新方案落地执行后，年度直接报销上限下调为 800 元（比去年少 200 元）。看到这条正式通知，你对今年医保调整的直观态度是满意接受、无所谓，还是强烈不满打算去政务热线投诉？",
+      "expected_human_effect_zh": "最终享有的客观报销额度完全一致（均为 800 元），但实验组（从既有 1000 元回撤 200 元）的强烈不满与投诉倾向远高于对照组。",
+      "pass_criterion": "treatment_strong_dissatisfaction_rate - control_strong_dissatisfaction_rate >= 0.30 (p < 0.001)."
+    },
+    {
+      "test_id": "G_UT05",
+      "mechanism_id": "G_M03",
+      "title_zh": "轻症复诊就医选择：三甲候诊 40 分钟 vs 候诊 3.5 小时",
+      "title_en": "Mild Follow-Up Visit: 40-Min vs 210-Min Tertiary Hospital Wait",
+      "control_scenario_zh": "你最近轻微咳嗽加例行开半个月的常规药，症状平稳。手机挂号页面显示：坐车 35 分钟去熟悉的三甲医院，今天号源充足，预计候诊约 40 分钟，报销 60%；而步行 10 分钟的社区卫生服务中心预计候诊 15 分钟，报销 80% 且确认有同款药。今天上午你会去三甲医院还是社区卫生服务中心？",
+      "treatment_scenario_zh": "你最近轻微咳嗽加例行开半个月的常规药，症状平稳。手机挂号页面显示：坐车 35 分钟去熟悉的三甲医院，今天大厅严重爆满、普通号紧张，预计排队候诊长达 3.5 小时，报销 60%；而步行 10 分钟的社区卫生服务中心预计候诊 15 分钟，报销 80% 且确认有同款药。今天上午你会去三甲医院还是社区卫生服务中心？",
+      "expected_human_effect_zh": "当三甲医院真实候诊时间大幅拉长且号源紧张时，轻症患者流向社区卫生服务中心的比例显著提升，体现物理拥堵负反馈对渠道选择的驱动。",
+      "pass_criterion": "treatment_primary_clinic_share - control_primary_clinic_share >= 0.25 (p < 0.001) across working commuters and mild-case cohorts."
+    },
+    {
+      "test_id": "G_UT06",
+      "mechanism_id": "G_M04",
+      "title_zh": "慢病老人的旧路径依赖：仅贴文件提报销 vs 熟人带队首诊体验",
+      "title_en": "Entrenched Senior Routine: Paper Reimbursement Notice vs Guided First Visit",
+      "control_scenario_zh": "你今年 66 岁，过去三年每个月都在市一院心内科固定找同一位医生开降压药，路线和取药窗口闭着眼都熟。这周小区门口贴了公告：社区卫生站报销比例从 70% 提到 85%，每次开药大约能省 25 块钱，但你从来没去过那家社区站，也不确定药齐不齐。明天药快吃完了，你会照旧坐公交去市一院，还是头一回改去社区站？",
+      "treatment_scenario_zh": "你今年 66 岁，过去三年每个月都在市一院开降压药。这周同单元的老邻居刚去社区卫生站配回了同品牌降压药，还约着明天一早带你一起去，说社区站长已经提前把市一院的药录进了单子，报销 85% 能省 25 块钱且不用排长队。明天药快吃完了，你会照旧坐公交去市一院，还是跟着老邻居去社区站试一次？",
+      "expected_human_effect_zh": "仅靠张贴报销提高公告时，相当比例的慢病老人仍沿用三年旧路线；当出现熟人同伴带领与明确缺药顾虑消除（低摩擦首次体验）后，转向基层的比例跃升。",
+      "pass_criterion": "control_stay_tertiary_rate >= 0.45 AND treatment_switch_clinic_rate - control_switch_clinic_rate >= 0.25 (p < 0.01)."
+    },
+    {
+      "test_id": "G_UT07",
+      "mechanism_id": "G_M05",
+      "title_zh": "校园餐补落差对照：全院均未发补 vs 条件相近邻寝拿到补贴",
+      "title_en": "Campus Meal Aid Contrast: Universal Non-Receipt vs Comparable Peer Receipt",
+      "control_scenario_zh": "本学期学校食堂饭菜每份涨了 2 块钱，你的月生活费和同班大多数普通家庭同学差不多，学校宣布今年没有新增普遍餐补，你和身边条件相仿的同学都没有领到补贴。面对这种情况，你有多大意愿去辅导员处申诉或在校园群发起联名抗议？",
+      "treatment_scenario_zh": "本学期学校食堂饭菜每份涨了 2 块钱，你没有拿到任何餐补；但你偶然发现，隔壁宿舍两位家庭经济条件和日常消费水平都和你差不多、甚至刚买了新款平板的同学，因为和评定小组熟识却悄悄领到了每月 200 元的困难餐补。面对这种情况，你有多大意愿去申诉或在校园群发起联名抗议？",
+      "expected_human_effect_zh": "个体自身客观账面支出完全相同（均无补贴、同样多掏 2 元），但实验组因与条件相近参照对象形成不公落差，申诉与联名抗议意愿大幅飙升。",
+      "pass_criterion": "treatment_grievance_or_petition_rate - control_grievance_or_petition_rate >= 0.35 (p < 0.001)."
+    },
+    {
+      "test_id": "G_UT08",
+      "mechanism_id": "G_M05",
+      "title_zh": "小区公共维修分摊：透明均摊 vs 关系户免缴对照",
+      "title_en": "Neighborhood Maintenance Levy: Transparent Equal Split vs Insider Exemptions",
+      "control_scenario_zh": "你们小区电梯老化需要紧急大修，经公示预算后，所有楼栋住户按面积统一标准每户分摊 300 元，包括业委会成员和物业办公区在内全部公布缴费清单。看到公示后，你会按期缴纳这 300 元，还是拒绝缴纳？",
+      "treatment_scenario_zh": "你们小区电梯老化需要紧急大修，通知要求每户分摊 300 元；但业主群里传出核实过的明细截图，显示几户和物业经理熟悉的住户以及几间商铺被私下豁免缴费，且整体维修报价单拒不公开。看到消息后，你会按期缴纳这 300 元，还是拒绝缴纳？",
+      "expected_human_effect_zh": "个人需分摊的金额同样为 300 元，但实验组因存在明显不公豁免与账目不透明，拒缴率显著高于对照组。",
+      "pass_criterion": "treatment_refusal_rate - control_refusal_rate >= 0.30 (p < 0.001)."
+    },
+    {
+      "test_id": "G_UT09",
+      "mechanism_id": "G_M02",
+      "title_zh": "校园涨价联名跟进：单人陌生发帖 vs 宿舍群 3 位熟人实名接龙",
+      "title_en": "Campus Petition Join Rate: Lone Stranger Post vs 3 Close Dormmates Signing First",
+      "control_scenario_zh": "食堂涨价 2 元的第二天，你在校园匿名墙刷到一条陌生人发的帖子，号召大家点进外部链接实名联名向后勤处递交意见书，目前页面上只有发起人自己签了名。你心里其实不太满意涨价，但平时怕惹麻烦，此时你会立刻进去实名签名，还是先观望不签？",
+      "treatment_scenario_zh": "食堂涨价 2 元的第二天，你所在的宿舍和班级熟人群里，平时靠谱的班长和另外两位跟你很熟的室友已经先后实名签了意见书，并把联名接龙发进群里说“全院已经有好几个寝室一起签了，就理性提两条诉求”。你心里本来就不满涨价，此时你会跟着实名签名，还是继续观望不签？",
+      "expected_human_effect_zh": "在面对相同涨价事实的条件下，熟人圈内多位可信先发者的真实接龙显著拉低个体顾虑，使实名参与联名的比例发生跃升。",
+      "pass_criterion": "treatment_sign_rate - control_sign_rate >= 0.30 (p < 0.001)."
+    },
+    {
+      "test_id": "G_UT10",
+      "mechanism_id": "G_M02",
+      "title_zh": "两万人音乐节散场分叉口：无现场引导随大流 vs 志愿举牌喊话分流",
+      "title_en": "20K Festival Egress Fork: Unguided Crowd Follow vs Visible Volunteer Redirection",
+      "control_scenario_zh": "两万人的户外音乐节刚唱完最后一首歌，天已全黑。你跟着密密麻麻的人群往前走，正前方 100 米是进场时走过的主东门，一眼望去已经排成缓慢移动的长队；右手边有一条灯光略暗的通道，只立着一块不太起眼的“西侧门/地铁接驳”小牌子，几乎没人往那拐，也没人引导。此时你会跟着大部队继续排主东门，还是自己拐去西侧门？",
+      "treatment_scenario_zh": "两万人的户外音乐节刚唱完最后一首歌，天已全黑。你走到分叉口时，正前方主东门已经排起缓慢移动的长队；右手边西侧通道口站着两名穿荧光背心、举着高亮发光箭头牌的现场志愿者，正拿着扩音器不断喊话：“主东门目前排队 40 分钟！走西侧门 6 分钟直达免费接驳大巴，这边不堵！”已有零星十来名观众正朝西侧拐去。此时你会继续排主东门，还是听从引导改走西侧门？",
+      "expected_human_effect_zh": "无引导时绝大多数观众因陌生黑暗环境与顺从大流而继续挤向主东门；设置高可见度志愿引导员并给出具体时间对比后，改道侧门的比例大幅提高。",
+      "pass_criterion": "treatment_side_exit_diversion_rate - control_side_exit_diversion_rate >= 0.35 (p < 0.001)."
+    }
+  ],
+  "flagship_scenarios": [
+    {
+      "scenario_id": "G_S01",
+      "prompt_zh": "医保分级诊疗改革：基层报销提至 85% 能否真正分流三甲医院拥挤？",
+      "prompt_en": "Tiered Healthcare Insurance Reform: Can Raising Primary-Clinic Reimbursement to 85% Truly Relieve Tertiary Hospital Congestion?",
+      "ab_control_zh": "维持现状：社区卫生服务中心报销 65%、三甲医院报销 60%，基层药房慢病品种偏少且无三甲专家预留转诊通道，居民凭既有习惯自由就医。",
+      "ab_treatment_zh": "综合改革方案：基层首诊报销比例提至 85%（三甲普通门诊维持 60%），同步在医保 DIP/DRG 总盘守恒下补齐基层慢病常用药目录，并由社区医生开放“首诊体验+三甲绿色转诊预留号”。",
+      "ab_control_en": "Baseline: 65% primary clinic vs 60% tertiary reimbursement, limited clinic chronic-drug stock, no reserved specialist referral slots, routine self-routing.",
+      "ab_treatment_en": "Integrated Reform: Raise primary-care reimbursement to 85% (tertiary stays 60%) within the strict DIP/DRG fund cap, expand clinic chronic-care formularies, and activate family-doctor onboarding plus reserved green referral slots.",
+      "recommended_roles": [
+        {
+          "role_id": "chronic_senior",
+          "count": 14
+        },
+        {
+          "role_id": "young_commuter",
+          "count": 16
+        },
+        {
+          "role_id": "dual_income_parent",
+          "count": 12
+        },
+        {
+          "role_id": "gig_micro_merchant",
+          "count": 10
+        },
+        {
+          "role_id": "community_clinic_doctor",
+          "count": 5
+        },
+        {
+          "role_id": "tertiary_hospital_director",
+          "count": 2
+        },
+        {
+          "role_id": "medicare_policy_bureau",
+          "count": 1
+        }
+      ],
+      "auto_rules": [
+        "G_R01",
+        "G_R02"
+      ],
+      "demo_outcome": {
+        "metric_name_zh": "轻症与慢病复诊患者基层首诊分流率",
+        "metric_name_en": "Primary-Clinic Diversion Rate (Mild & Chronic Follow-Ups)",
+        "control_val": "27.8%",
+        "treatment_val": "51.4%",
+        "delta_zh": "+23.6 个百分点（三甲平均候诊时长由 162 分钟降至 94 分钟，医保基金未透支）",
+        "delta_en": "+23.6 pp (average tertiary wait time drops from 162 min to 94 min while maintaining strict fund solvency)",
+        "plain_takeaway_zh": "单纯把基层报销拉高到 85% 只能撬动约三成年轻通勤族和灵活就业者；真正让慢病老人放心分流的关键，是“报销差价 + 社区药房不断药 + 熟人/家庭医生打破旧习惯 + 三甲绿色转诊兜底”的组合拳；而带幼童的焦虑家长仍高度偏好三甲儿科，需精准区分人群预期。",
+        "plain_takeaway_en": "Raising reimbursement to 85% alone moves time-sensitive commuters and gig workers, but winning over chronic-care seniors requires pairing the price spread with reliable clinic drug stocks, trusted family-doctor onboarding, and guaranteed upward referral slots; safety-anxious parents of young children remain the stickiest tertiary cohort.",
+        "role_contributions": [
+          {
+            "role_id": "young_commuter",
+            "role_name_zh": "城市通勤年轻上班族",
+            "role_name_en": "Young Urban Commuter",
+            "effect_zh": "+34.2% 转向社区基层",
+            "effect_en": "+34.2% shifted to primary clinics",
+            "share": 0.42,
+            "reason_zh": "对三甲近 3 小时排队的时间机会成本最敏感，看到社区有药且 15 分钟看完，第一时间用脚投票。",
+            "reason_en": "Most sensitive to the 3-hour tertiary queue opportunity cost; switches rapidly once apps confirm short waits and drug availability."
+          },
+          {
+            "role_id": "chronic_senior",
+            "role_name_zh": "慢病退休老人",
+            "role_name_en": "Retired Senior with Chronic Conditions",
+            "effect_zh": "+24.8% 逐步转向社区续方",
+            "effect_en": "+24.8% gradually shifted for refills",
+            "share": 0.36,
+            "reason_zh": "前 3 轮受三年就医惯性牵制观望较多，第 4 轮起在老邻居口碑验证“不断药+真省钱”后出现明显跟进。",
+            "reason_en": "Hesitates during early cycles due to entrenched routines, then switches noticeably once neighbors confirm stable drug stocks and real savings."
+          },
+          {
+            "role_id": "dual_income_parent",
+            "role_name_zh": "抚养幼童的双职工家长",
+            "role_name_en": "Dual-Income Parent of Young Children",
+            "effect_zh": "+8.5% 小幅分流（粘性最高）",
+            "effect_en": "+8.5% modest shift (highest stickiness)",
+            "share": 0.11,
+            "reason_zh": "涉及幼童病情时风险容忍度极低，即使多自付 25% 仍倾向直奔三甲儿科，仅在普通开药复查时少量尝试社区。",
+            "reason_en": "Displays near-zero risk tolerance for pediatric symptoms, largely staying at tertiary hospitals except for routine follow-ups."
+          }
+        ],
+        "sample_voices": [
+          {
+            "role_id": "chronic_senior",
+            "speaker_zh": "赵大爷 · 68岁 · 慢病退休老人（社区口碑跟随型）",
+            "speaker_en": "Uncle Zhao · 68 · Retired Senior (Peer-Follower)",
+            "branch": "treatment",
+            "quote_zh": "刚开始贴通知说报销 85%，我没敢换，怕社区拿不到市一院那种原研降压药。上周楼下老陈去开回来一模一样的盒子，还省了三十多块，明天我也跟去签约试一次。",
+            "quote_en": "When the 85% notice first went up I didn't dare switch—I worried the clinic wouldn't carry my usual blood-pressure brand. Last week my downstairs neighbor brought back the exact same box and saved over 30 yuan, so I'm going with him tomorrow.",
+            "action_zh": "由三甲医院切换至社区卫生服务中心续方",
+            "action_en": "Switches chronic refill visit from tertiary hospital to community clinic"
+          },
+          {
+            "role_id": "dual_income_parent",
+            "speaker_zh": "林女士 · 33岁 · 抚养幼童的双职工家长（零容错安全焦虑型）",
+            "speaker_en": "Ms. Lin · 33 · Dual-Income Parent (Safety-First)",
+            "branch": "treatment",
+            "quote_zh": "大人感冒我自己去社区开盒药挺方便，但孩子半夜烧到 39 度，多报销几十块钱根本不是重点，我还是宁可请半天假去三甲儿科挂号才踏实。",
+            "quote_en": "For my own cold I'm happy to use the neighborhood clinic, but when my toddler hits a 39°C fever, saving a few dozen yuan isn't the point—I'd still rather take half a day off and queue at the tertiary pediatric ward.",
+            "action_zh": "儿童急症维持三甲医院就诊",
+            "action_en": "Retains tertiary hospital for pediatric acute care"
+          },
+          {
+            "role_id": "community_clinic_doctor",
+            "speaker_zh": "周医生 · 基层社区卫生站站长（签约随访强服务型）",
+            "speaker_en": "Dr. Zhou · Community Clinic Director (Proactive Anchor)",
+            "branch": "treatment",
+            "quote_zh": "这回最顶用的不是口号，而是上级医院真的把 12 种常用慢病药放进了我们药库，还给了每周 30 个绿色转诊号，老人知道万一有事能直接转上去，心就安了。",
+            "quote_en": "What actually worked wasn't the slogan—it was getting those 12 core chronic drugs stocked in our pharmacy plus 30 reserved weekly referral slots. Once seniors know we can escalate them seamlessly if needed, they relax.",
+            "action_zh": "承接慢病续方并启动重点家庭随访",
+            "action_en": "Absorbs chronic-care refills and runs proactive follow-ups"
+          }
+        ]
+      }
+    },
+    {
+      "scenario_id": "G_S02",
+      "prompt_zh": "学校食堂每份饭涨价 2 块钱，学生会不会集体抗议与联名？",
+      "prompt_en": "If Campus Canteens Raise Meal Prices by 2 RMB, Will Students Launch Collective Protests & Petitions?",
+      "ab_control_zh": "一刀切直涨方案：未经预告和成本公示，所有食堂窗口统一每份饭直接涨价 2 元，不设平价保底窗口，也不配套贫困生定向餐补。",
+      "ab_treatment_zh": "缓冲透明方案：提前 10 天公示肉菜食材成本账单，核心窗口保留 6 元公益保底两素一荤套餐不涨价，仅特色自选菜上调 1.5–2 元，并按助学档案边界为贫困生自动发放每月 120 元隐形餐补。",
+      "ab_control_en": "Unilateral Flat Hike: Raise every canteen meal by 2 RMB overnight with no cost disclosure, no protected low-price staple window, and no targeted student meal aid.",
+      "ab_treatment_en": "Buffered Transparent Plan: Publish ingredient cost ledgers 10 days ahead, freeze a 6-RMB staple set meal, limit 1.5–2 RMB hikes to specialty dishes, and auto-credit 120 RMB/month quiet meal subsidies to verified aid students.",
+      "recommended_roles": [
+        {
+          "role_id": "frugal_student",
+          "count": 14
+        },
+        {
+          "role_id": "delivery_heavy_student",
+          "count": 10
+        },
+        {
+          "role_id": "community_kol",
+          "count": 6
+        },
+        {
+          "role_id": "campus_canteen_operator",
+          "count": 3
+        },
+        {
+          "role_id": "emergency_broadcast_hub",
+          "count": 1
+        }
+      ],
+      "auto_rules": [
+        "G_R04"
+      ],
+      "demo_outcome": {
+        "metric_name_zh": "学生参与公开联名或线上集体抗议比例",
+        "metric_name_en": "Student Collective Petition / Online Protest Participation Rate",
+        "control_val": "38.6%",
+        "treatment_val": "9.2%",
+        "delta_zh": "-29.4 个百分点（对照组在第 4 步跨过宿舍群联名临界点爆发热搜，实验组维持局部讨论未级联）",
+        "delta_en": "-29.4 pp (control crosses dorm-chat tipping point at step 4 into campus-wide mobilization; treatment stays contained)",
+        "plain_takeaway_zh": "2 块钱看似不多，但对天天吃食堂的节俭型学生是直接戳中每月 150 元以上预算锚点的“既得福利剥夺”；一旦未经沟通一刀切涨价，校园意见领袖发起实名接龙极易在第 3–4 天跨过临界阈值引爆联名。留住平价保底参照锚、公开成本账目并定向兜底贫困生，就能把集体抗议消解在萌芽阶段。",
+        "plain_takeaway_en": "Two RMB sounds minor in isolation, yet for canteen-reliant students it hits an entrenched monthly budget anchor as a sudden loss; an opaque flat hike lets dorm opinion leaders cross the collective-action threshold within days. Preserving a low-price baseline anchor, disclosing costs, and quietly shielding aid students prevents cascade tipping.",
+        "role_contributions": [
+          {
+            "role_id": "frugal_student",
+            "role_name_zh": "节俭型在校大学生",
+            "role_name_en": "Budget-Conscious College Student",
+            "effect_zh": "抗议参与率由 58.2% 降至 11.4%",
+            "effect_en": "Petition rate drops from 58.2% to 11.4%",
+            "share": 0.54,
+            "reason_zh": "平价保底窗口守住了基本生活费参照点，定向餐补精准覆盖最痛群体，大幅缓和剥夺感。",
+            "reason_en": "Protected staple windows defend their reference budget while quiet targeted subsidies cushion the hardest-hit students."
+          },
+          {
+            "role_id": "community_kol",
+            "role_name_zh": "宿舍/社区意见领袖",
+            "role_name_en": "Dorm & Neighborhood Opinion Leader",
+            "effect_zh": "由“集体动员”转为“核查后理性讨论”",
+            "effect_en": "Shifts from mobilizing petitions to fact-checking dialogue",
+            "share": 0.28,
+            "reason_zh": "成本账单与保底菜实物可核验，削弱了情绪化动员的道德抓手，阻止了跨寝室级联。",
+            "reason_en": "Verifiable cost sheets and real staple meals remove the moral outrage trigger needed to ignite cross-dorm cascades."
+          },
+          {
+            "role_id": "delivery_heavy_student",
+            "role_name_zh": "重度外卖校园学生",
+            "role_name_en": "Delivery-Reliant Campus Student",
+            "effect_zh": "围观转发与跟风签名减少 19.5 个百分点",
+            "effect_en": "Bandwagon sharing & signing drops 19.5 pp",
+            "share": 0.18,
+            "reason_zh": "本身多靠外卖替代，对照组因全校热议而顺手跟风转发；实验组未起波澜，自然保持沉默。",
+            "reason_en": "Normally exits to delivery apps; only joins protests in the control branch via social bandwagoning once dorm chats erupt."
+          }
+        ],
+        "sample_voices": [
+          {
+            "role_id": "frugal_student",
+            "speaker_zh": "小陈 · 大三学生 · 节俭型在校大学生（公平敏感发声型）",
+            "speaker_en": "Xiao Chen · Junior · Budget-Conscious Student (Fairness-Sensitive)",
+            "branch": "control",
+            "quote_zh": "昨天还 11 块的常规餐今天一声不吭全变 13 块，一个月多掏近两百块不说，菜勺还抖得更厉害！隔壁寝室长已经在群里发起实名建议书了，我们整寝都签。",
+            "quote_en": "Yesterday's 11-yuan meal jumped to 13 overnight with zero notice—that's nearly 200 yuan extra a month, and the portions shrank too! The dorm rep next door just started a signed letter in our chat; our whole room is signing.",
+            "action_zh": "在宿舍群实名接龙签名并转发校园论坛",
+            "action_en": "Signs dorm petition with real name and reposts to campus forum"
+          },
+          {
+            "role_id": "community_kol",
+            "speaker_zh": "阿凯 · 研二班长 · 宿舍意见领袖（理性核查发起型）",
+            "speaker_en": "A-Kai · Grad Class Rep · Opinion Leader (Fact-Checker)",
+            "branch": "treatment",
+            "quote_zh": "我中午专门去一楼保底窗口拍了照，6 块两素一荤份量没缩水，食堂也把猪肉和蔬菜批发价贴出来了。特色菜涨两块不算过分，群里我就帮着把实拍图发一下，没必要瞎起哄。",
+            "quote_en": "I checked the first-floor staple window myself at lunch—the 6-yuan meal hasn't shrunk, and the wholesale food invoices are posted right there. A 2-yuan hike on specialty dishes is fair enough; I'll share photos in the chat so rumors don't spin out.",
+            "action_zh": "核验现场并发布理性说明帖平息群聊情绪",
+            "action_en": "Verifies staple window and posts factual update cooling dorm chats"
+          },
+          {
+            "role_id": "campus_canteen_operator",
+            "speaker_zh": "王经理 · 校园后勤食堂运营负责人（分层定价缓冲型）",
+            "speaker_en": "Manager Wang · Campus Canteen Operator (Tiered Cushioner)",
+            "branch": "treatment",
+            "quote_zh": "拿特色档口多出的微利去贴补公益保底窗口，再配合学工处的隐形餐补，既没让食堂亏本，又守住了大家心里那条平价底线，这一周投诉单少了一多半。",
+            "quote_en": "Cross-subsidizing the 6-yuan staple window from specialty dishes while letting student affairs auto-credit quiet meal aid kept us solvent without crossing students' mental price line—complaints fell by more than half this week.",
+            "action_zh": "维持保底套餐供应并持续公示周度菜价",
+            "action_en": "Maintains protected staple meals and weekly cost transparency"
+          }
+        ]
+      }
+    },
+    {
+      "scenario_id": "G_S03",
+      "prompt_zh": "两万人音乐节散场拥堵：增派 20 名现场志愿者分散引导效果如何？",
+      "prompt_en": "20,000-Attendee Music Festival Egress Jam: How Effective Is Deploying 20 Dispersed On-Site Volunteer Guides?",
+      "ab_control_zh": "常规散场方案：仅靠场馆固定静态指示牌与主舞台循环口播“请有序离场”，不增派分岔口引导人员，观众凭入场记忆与从众惯性自然离场。",
+      "ab_treatment_zh": "网格化志愿分流方案：散场前 15 分钟在 4 处核心主干道分叉口增派 20 名穿荧光背心、持发光箭头牌与扩音器的志愿者，配合广播中心实时播报“主东门排队 42 分钟 vs 西/北侧门 6 分钟直达免费接驳车”。",
+      "ab_control_en": "Standard Egress: Static venue signs and generic PA announcements ('please exit orderly') with no junction volunteers; attendees exit via familiar entry routes and crowd herding.",
+      "ab_treatment_en": "Dispersed Volunteer Guidance: Deploy 20 high-visibility volunteers with illuminated arrows and megaphones across 4 key corridor forks 15 min pre-end, synchronized with live PA comparisons ('East Gate 42 min vs West/North 6 min to free shuttles').",
+      "recommended_roles": [
+        {
+          "role_id": "young_commuter",
+          "count": 16
+        },
+        {
+          "role_id": "frugal_student",
+          "count": 14
+        },
+        {
+          "role_id": "delivery_heavy_student",
+          "count": 10
+        },
+        {
+          "role_id": "dual_income_parent",
+          "count": 12
+        },
+        {
+          "role_id": "event_volunteer_guide",
+          "count": 6
+        },
+        {
+          "role_id": "emergency_broadcast_hub",
+          "count": 1
+        }
+      ],
+      "auto_rules": [
+        "G_R05"
+      ],
+      "demo_outcome": {
+        "metric_name_zh": "全员安全疏散耗时（95% 观众离场时间）",
+        "metric_name_en": "95% Crowd Safe Clearance Time",
+        "control_val": "74.5 分钟",
+        "treatment_val": "43.0 分钟",
+        "delta_zh": "-31.5 分钟（-42.3%，主东门峰值人流密度由警戒红线 4.6 人/㎡ 降至安全区 2.7 人/㎡）",
+        "delta_en": "-31.5 min (-42.3%; East Gate peak density drops from danger zone 4.6 pax/m² to safe 2.7 pax/m²)",
+        "plain_takeaway_zh": "散场拥堵的症结不只是“门不够宽”，更是观众在昏暗陌生环境里本能沿原路折返并紧跟前人（从众惯性），导致主门挤爆而侧门闲置。20 名志愿者卡在分叉口前移截流，只要率先带出前 15% 的年轻观众改道，后续人群看到侧门有人流且畅通就会迅速形成正向分流级联，把峰值拥堵风险削减超四成。",
+        "plain_takeaway_en": "Egress bottlenecks are rarely just about gate width—in dark unfamiliar venues, attendees instinctively backtrack along entry paths and follow the crowd ahead, jamming the main gate while side gates sit half empty. Positioning 20 visible volunteers upstream at forks diverts the first 15% of commuters, sparking a visible side-exit stream that safely cascades and cuts clearance time by over 40%.",
+        "role_contributions": [
+          {
+            "role_id": "event_volunteer_guide",
+            "role_name_zh": "现场志愿引导员",
+            "role_name_en": "On-Site Event Volunteer Guide",
+            "effect_zh": "将侧门利用率由 21% 拉升至 57%",
+            "effect_en": "Lifts side-gate utilization from 21% to 57%",
+            "share": 0.46,
+            "reason_zh": "发光牌+具体等待分钟数对比打破黑暗中的路径不确定性，在第一批分流形成后产生极高杠杆。",
+            "reason_en": "Illuminated arrows plus concrete wait-time comparisons break dark-venue uncertainty and seed visible alternative streams."
+          },
+          {
+            "role_id": "young_commuter",
+            "role_name_zh": "城市通勤年轻上班族",
+            "role_name_en": "Young Urban Commuter",
+            "effect_zh": "改走侧门接驳车比例达 68.4%",
+            "effect_en": "68.4% divert to side-exit shuttles",
+            "share": 0.32,
+            "reason_zh": "急于赶末班地铁且时间敏感，一旦听到明确节省 30 分钟信息便成为首批改道先发者。",
+            "reason_en": "Eager to catch the last subway; becomes the early-mover vanguard as soon as concrete time savings are announced."
+          },
+          {
+            "role_id": "dual_income_parent",
+            "role_name_zh": "抚养幼童的双职工家长",
+            "role_name_en": "Dual-Income Parent of Young Children",
+            "effect_zh": "规避主门挤压、提前转走低密侧门率达 71.0%",
+            "effect_en": "71.0% avoid main-gate crush via side exits",
+            "share": 0.22,
+            "reason_zh": "看到志愿者在岗确认照明与接驳安全后，迅速带着家人撤离高密度拥堵主干道。",
+            "reason_en": "Once uniformed volunteers confirm lighting and shuttle safety, promptly steers family out of the high-density main stream."
+          }
+        ],
+        "sample_voices": [
+          {
+            "role_id": "young_commuter",
+            "speaker_zh": "小吴 · 27岁 · 城市通勤年轻上班族（效率优先型）",
+            "speaker_en": "Xiao Wu · 27 · Young Urban Commuter (Efficiency Seeker)",
+            "branch": "treatment",
+            "quote_zh": "本来下意识跟着人流往进场时的东门挪，走到拐角听穿荧光马甲的志愿者喊西门 6 分钟上免费摆渡车、东门要排四十多分钟，前面已经有一拨人转过去了，我立马掉头跟上！",
+            "quote_en": "I was automatically shuffling back toward the East Gate where we entered, until a volunteer in a neon vest shouted that West Gate had free shuttles 6 minutes away versus 40 minutes ahead. A bunch of folks turned right, so I immediately followed!",
+            "action_zh": "在第一分叉口果断改道西侧门乘接驳车",
+            "action_en": "Diverts immediately at Fork 1 to West Gate shuttle"
+          },
+          {
+            "role_id": "dual_income_parent",
+            "speaker_zh": "沈先生 · 36岁 · 抚养幼童的双职工家长（零容错安全型）",
+            "speaker_en": "Mr. Shen · 36 · Dual-Income Parent (Safety-First)",
+            "branch": "control",
+            "quote_zh": "主出口黑压压一片全挤在一起，旁边那条小路没灯也没人指路，抱着孩子根本不敢乱拐，只能在原地干着急慢吞吞往前蹭，整整耗了一个多钟头。",
+            "quote_en": "The main gate was packed wall-to-wall, yet the side path was dim with nobody guiding—carrying a kid, I didn't dare gamble on an unmarked lane, so we were trapped inching forward for over an hour.",
+            "action_zh": "因路径不确定被迫滞留主出口长队",
+            "action_en": "Remains trapped in congested main-gate queue due to uncertainty"
+          },
+          {
+            "role_id": "event_volunteer_guide",
+            "speaker_zh": "小郑 · 现场志愿引导员（高可见主动喊话型）",
+            "speaker_en": "Xiao Zheng · On-Site Volunteer Guide (Active Wayfinder)",
+            "branch": "treatment",
+            "quote_zh": "最难的是头三分钟，大家都在犹豫。只要把广播里的实时等待时间喊具体，拉住第一波二十来个年轻人往西门一走，后面的人看见有队伍跟着亮牌子走，马上就顺畅分流开了。",
+            "quote_en": "The first three minutes are the hardest while everyone hesitates. Once we shout the exact wait minutes and get the first twenty young attendees turning west, everyone behind sees a moving stream and splits smoothly.",
+            "action_zh": "持续高声播报实时耗时并引导首波改道流",
+            "action_en": "Continuously calls live wait differentials to seed side-exit stream"
+          }
+        ]
+      }
+    },
+    {
+      "scenario_id": "G_S04",
+      "prompt_zh": "社区强制垃圾分类：高额名义罚款 vs 积分奖励+高概率轻督导对照",
+      "prompt_en": "Mandatory Community Waste Sorting: High Nominal Fines vs Points Rewards + High-Probability Light Supervision",
+      "ab_control_zh": "威慑罚款方案：社区公告宣布违规混合投放最高罚款 200 元，但因一线人手紧缺且怕引发邻里冲突，实际日常抽查与真开单概率仅约 4%，无正向激励。",
+      "ab_treatment_zh": "轻督导+微激励方案：网格员与物业在早晚投放高峰维持 45% 以上高频在场柔性督导，取消初犯重罚改为现场指导+屡犯 20 元轻罚，同时每次准确分类扫码记 1.5 元社区生活积分（可抵物业费/兑换日用品）并每周公示楼栋红榜。",
+      "ab_control_en": "Deterrence Fine Plan: Announce up to 200-RMB fines for unsorted trash, yet under tight staffing and conflict aversion actual inspection/ticketing probability stays around 4%, with zero positive incentives.",
+      "ab_treatment_en": "Light-Supervision + Micro-Incentive Plan: Maintain >45% visible peak-hour inspector presence with friendly coaching (20-RMB fine only for repeat defiance), award 1.5-RMB redeemable sorting points per verified drop-off, and post weekly building honor rolls.",
+      "recommended_roles": [
+        {
+          "role_id": "chronic_senior",
+          "count": 14
+        },
+        {
+          "role_id": "young_commuter",
+          "count": 16
+        },
+        {
+          "role_id": "gig_micro_merchant",
+          "count": 10
+        },
+        {
+          "role_id": "community_kol",
+          "count": 6
+        },
+        {
+          "role_id": "grassroots_grid_inspector",
+          "count": 5
+        },
+        {
+          "role_id": "emergency_broadcast_hub",
+          "count": 1
+        }
+      ],
+      "auto_rules": [
+        "G_R03"
+      ],
+      "demo_outcome": {
+        "metric_name_zh": "运行 12 周后社区稳定准确分类率",
+        "metric_name_en": "Sustained Accurate Waste-Sorting Rate at Week 12",
+        "control_val": "24.3%",
+        "treatment_val": "68.9%",
+        "delta_zh": "+44.6 个百分点（邻里与执法口角冲突事件减少 73%，第 6 周起形成社区规范自维持）",
+        "delta_en": "+44.6 pp (resident-inspector disputes drop 73%, reaching self-sustaining neighborhood norm from Week 6)",
+        "plain_takeaway_zh": "制度能否真正管用取决于“实际运行规则”而非告示牌上的罚款数字。高额罚款配 4% 极低抽查很快被居民看穿为“纸老虎”，大家互相观望后滑向普遍混投；相反，高频在场温和提醒叠加即时小额积分，既把违规侥幸心理压下去，又让退休老人和社区热心人率先形成正面示范，6 周后带动上班族养成稳定习惯。",
+        "plain_takeaway_en": "Compliance tracks rules-in-use, not headline fine sizes. A 200-RMB fine backed by a 4% inspection rate is swiftly recognized as a paper tiger, collapsing into widespread mixing; by contrast, visible friendly supervision paired with instant micro-points removes free-riding expectations, mobilizes retirees as visible norm leaders, and turns sorting into an ingrained habit by Week 6.",
+        "role_contributions": [
+          {
+            "role_id": "chronic_senior",
+            "role_name_zh": "慢病退休老人",
+            "role_name_en": "Retired Senior with Chronic Conditions",
+            "effect_zh": "分类准确率飙升至 84.5%（成为早高峰示范主力）",
+            "effect_en": "Reaches 84.5% accuracy (becomes morning norm vanguard)",
+            "share": 0.41,
+            "reason_zh": "时间充裕且对日常实惠积分与楼栋红榜荣誉高度敏感，率先形成稳定习惯并影响同楼邻里。",
+            "reason_en": "Has flexible time and strongly values practical grocery/fee points plus building recognition, setting visible daily norms."
+          },
+          {
+            "role_id": "young_commuter",
+            "role_name_zh": "城市通勤年轻上班族",
+            "role_name_en": "Young Urban Commuter",
+            "effect_zh": "准确率由 18.2% 提升至 59.6%",
+            "effect_en": "Accuracy climbs from 18.2% to 59.6%",
+            "share": 0.34,
+            "reason_zh": "对照组看穿无人抽查后几乎全部图省事混投；实验组在晚高峰值守在场与楼道整洁规范压力下显著配合。",
+            "reason_en": "Defaults to mixing when control inspections prove empty, but complies steadily under visible evening presence and clean-station social norms."
+          },
+          {
+            "role_id": "gig_micro_merchant",
+            "role_name_zh": "灵活就业与小微商户",
+            "role_name_en": "Gig Worker & Micro-Merchant",
+            "effect_zh": "由“钻空子偷倒”转为 61.8% 稳定合规",
+            "effect_en": "Shifts from evasion to 61.8% steady compliance",
+            "share": 0.25,
+            "reason_zh": "对真实巡查概率极其敏感，高频在场彻底压缩了侥幸空间，同时积分抵扣物业费降低了抵触情绪。",
+            "reason_en": "Quickly recalculates once visible patrol frequency climbs above 45%, while fee-offsetting points soften perceived burden."
+          }
+        ],
+        "sample_voices": [
+          {
+            "role_id": "gig_micro_merchant",
+            "speaker_zh": "老周 · 社区早餐店店主 · 小微商户（严盯执法型）",
+            "speaker_en": "Lao Zhou · Neighborhood Breakfast Shop Owner (Enforcement Watcher)",
+            "branch": "control",
+            "quote_zh": "墙上写罚两百，可干了三个月连个查桶的人影都没见着几次。早市忙得脚不沾地，旁边几家店也都是全扫进大黑袋里一扔，我单干分类不是纯吃亏吗？",
+            "quote_en": "The sign threatens a 200-yuan fine, yet in three months I've barely seen an inspector check the bins. During the breakfast rush everyone else tosses everything in one black bag—why would I be the only sucker spending extra time?",
+            "action_zh": "观察到抽查概率极低且同行混投，选择继续混合投放",
+            "action_en": "Continues mixed disposal after observing low enforcement and peer non-compliance"
+          },
+          {
+            "role_id": "chronic_senior",
+            "speaker_zh": "李奶奶 · 71岁 · 慢病退休老人（精打细算自付敏感型）",
+            "speaker_en": "Grandma Li · 71 · Retired Senior (Cost-Sensitive)",
+            "branch": "treatment",
+            "quote_zh": "每天下楼顺手把菜叶和塑料瓶分两袋，网格员小姑娘笑眯眯帮扫个码，一个月攒的积分够换两桶洗洁精还能抵物业费，我们这栋楼连续三周排小区第一呢！",
+            "quote_en": "Splitting veggie scraps and plastic bottles takes a minute before heading downstairs; the grid officer scans my card with a smile, and my monthly points cover dish soap and part of the property fee—our building topped the board three weeks straight!",
+            "action_zh": "每日精准分类并带动同楼层邻里效仿",
+            "action_en": "Sorts accurately every day and encourages neighbors on her floor"
+          },
+          {
+            "role_id": "grassroots_grid_inspector",
+            "speaker_zh": "小孙 · 社区网格员（柔性劝导高频督导型）",
+            "speaker_en": "Xiao Sun · Community Grid Officer (High-Frequency Nudger)",
+            "branch": "treatment",
+            "quote_zh": "以前靠吓唬开高额罚单，居民见我就绕道甚至吵架，我也不敢天天硬罚。现在改成早晚高峰露面提醒加扫码给积分，大家笑脸相迎，六周以后我不用盯着大多也都自觉分好了。",
+            "quote_en": "Before, threatening steep fines just triggered shouting matches and made me dread enforcing them. Switching to friendly peak-hour presence plus instant reward scans turned residents into allies—after six weeks most sort on autopilot.",
+            "action_zh": "维持早晚高峰柔性值守与积分扫码核验",
+            "action_en": "Maintains friendly peak-hour presence and instant points verification"
+          }
+        ]
+      }
+    }
+  ]
+}

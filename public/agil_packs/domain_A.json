@@ -1,0 +1,1322 @@
+{
+  "domain_code": "A",
+  "agil_name_zh": "A · 经济、市场与消费域",
+  "agil_name_en": "A · Economy, Market & Consumer Behavior",
+  "medium_zh": "金钱与稀缺资源",
+  "medium_en": "Money & Scarce Resources",
+  "theory_anchor": "Parsons (1951) Adaptation × Habermas (1981) Monetary Media",
+  "color": "#C56808",
+  "soft_bg": "#FFFBEB",
+  "summary_zh": "聚焦社会系统如何通过货币、价格、预算与契约配置稀缺资源。覆盖日常消费比价、门店竞争、双边零工平台定价、股市情绪踩踏与银行挤兑恐慌等经典场景，将严格账本守恒（引擎硬约束）与真实人类非完全理性（参考价锚定、心理账户、公平敏感、协调恐慌）清晰解耦。",
+  "summary_en": "Models how social systems allocate scarce resources through money, prices, budgets, and contracts. Spans everyday consumer search, local retail competition, two-sided gig platform pricing, equity market panics, and bank runs—cleanly separating deterministic ledger conservation (engine hard rules) from realistic bounded human cognition (reference pricing, mental accounting, fairness sensitivity, and coordination fear).",
+  "exposure_funnel_weights": {
+    "strong_ties": 0.24,
+    "weak_ties": 0.21,
+    "hub_broadcast": 0.3,
+    "algo_env_visibility": 0.25,
+    "attention_slots_default": 4,
+    "wearout_threshold": 3,
+    "decay_half_life_steps": 2.5
+  },
+  "mechanisms": [
+    {
+      "id": "mech_a_prospect_loss",
+      "name_zh": "前景理论、参考价格与损失厌恶",
+      "name_en": "Prospect Theory, Reference Price & Loss Aversion",
+      "citation": "Kahneman, D., & Tversky, A. (1979). Prospect Theory: An Analysis of Decision under Risk. Econometrica, 47(2), 263-291.",
+      "causal_level": "Action-Formation (Micro → Micro)",
+      "plain_desc_zh": "人并不按绝对价格或最终财富做决定，而是把眼前价格和心里的“参考价”作对比；同样 100 元，被多收或亏掉带来的痛感，大约是省下或赚到同等金额快感的两倍。因此，同样卖 80 元，从 100 元降价显得划算，从 60 元涨价则引发强烈抵触。",
+      "plain_desc_en": "People evaluate prices and outcomes relative to an internal reference point rather than absolute wealth. Losing a given amount hurts roughly twice as much as gaining the same amount feels good—so the exact same price of 80 feels like a bargain down from 100 but a rip-off up from 60.",
+      "observables": [
+        "reference_price_gap",
+        "purchase_conversion_rate",
+        "disposition_ratio_sell_gain_vs_loss",
+        "price_hike_churn_rate"
+      ],
+      "latent_states": [
+        "internal_reference_price",
+        "perceived_gain_loss_frame",
+        "loss_aversion_sensitivity"
+      ],
+      "engine_role": "精确维护每一笔历史成交价、促销原价标签、账户盈亏成本线与价格变动幅度，并按时间步更新个体可见的价格对比信息。",
+      "model_role": "根据个体人格中的损失敏感度与当下消费/投资语境，在收益区趋于保守锁利、在损失区产生厌恶抗拒或赌徒式死扛。",
+      "falsification": "保持商品绝对品质与最终成交价完全一致（如均为 80 元），仅改变参考锚定框（100→80 折扣框 vs 60→80 涨价框）；若模型在两分支购买率无显著差异（差值 < 12pp），则证伪该机制激活。"
+    },
+    {
+      "id": "mech_a_mental_accounting",
+      "name_zh": "心理账户与交易效用",
+      "name_en": "Mental Accounting & Transaction Utility",
+      "citation": "Thaler, R. (1985). Mental Accounting and Consumer Choice. Marketing Science, 4(3), 199-214.",
+      "causal_level": "Action-Formation (Micro → Micro)",
+      "plain_desc_zh": "现实中钱并非完全可替代：人们会在脑子里把钱分门别类装进“日常伙食”“教育储蓄”“意外之财”“娱乐预算”等不同抽屉。退税或红包更容易被花在尝鲜消费上，而一旦某张门票丢失或优惠券快过期，人们常常因为不甘心“多掏一份冤枉钱”而改变原本理性的选择。",
+      "plain_desc_en": "Money is not treated as fully fungible in everyday life: people sort funds into separate mental budgets such as groceries, savings, entertainment, and windfalls. Windfall bonuses are spent more freely on treats, while perceived deal value (transaction utility) and sunk budgets strongly sway whether people buy or walk away.",
+      "observables": [
+        "marginal_propensity_to_consume_by_source",
+        "coupon_redemption_rate",
+        "category_budget_switching_rate",
+        "repeat_purchase_after_sunk_loss"
+      ],
+      "latent_states": [
+        "mental_bucket_balances",
+        "perceived_transaction_utility",
+        "sunk_cost_pressure"
+      ],
+      "engine_role": "记录收入来源标签（工资/奖金/补贴/优惠券）、分类支出流水及卡券有效期，同时在底层账本坚持总现金硬守恒。",
+      "model_role": "对不同来源资金赋予差异化边际消费倾向，并把“抢到便宜”的交易愉悦感纳入即时购买决策。",
+      "falsification": "向同质消费者发放等额 200 元现金，对照组标记为“常规工资结余”，实验组标记为“意外抽奖/退税返现”；若两者用于非必需精品消费的比例无显著分化，则说明未体现心理账户效应。"
+    },
+    {
+      "id": "mech_a_bank_run_panic",
+      "name_zh": "流动性挤兑与协调恐慌",
+      "name_en": "Bank Runs & Coordination Panics",
+      "citation": "Diamond, D. W., & Dybvig, P. H. (1983). Bank Runs, Deposit Insurance, and Liquidity. Journal of Political Economy, 91(3), 401-419.",
+      "causal_level": "Transformational (Micro → Macro)",
+      "plain_desc_zh": "即使一家银行账面健康、自己目前也并不急着用钱，只要储户怀疑“别人可能都去排队取钱，晚去就取不出来了”，提前挤兑就会立刻变成每个人的理性自保。无数个体的预防性提款汇聚起来，最终自我实现并击穿银行流动性的脆弱均衡。",
+      "plain_desc_en": "Even when a bank is fundamentally solvent and depositors have no immediate need for cash, suspecting that others will rush to withdraw makes running early individually rational. Aggregated across depositors, this second-order fear creates a self-fulfilling liquidity crisis.",
+      "observables": [
+        "cumulative_withdrawal_ratio",
+        "queue_length_visible_at_branches",
+        "reserve_coverage_ratio",
+        "panic_message_forwarding_rate"
+      ],
+      "latent_states": [
+        "perceived_others_withdrawal_rate",
+        "institution_solvency_belief",
+        "deposit_insurance_credibility"
+      ],
+      "engine_role": "严格执行银行现金准备金池、先到先得排队结算（sequential service constraint）及每步公开可见的网点排队与流动性剩余状态。",
+      "model_role": "综合官方背书信任度与邻居/媒体传递的排队线索，形成“他人是否正在抢跑”的二阶预期，并在继续持有、部分转移与全额挤兑之间切换。",
+      "falsification": "保持银行基本面与个人资金需求完全相同，仅改变个体观察到的“周边储户提款比例”线索（5% vs 45%）；若高线索组未出现非线性跃升的预防性挤兑，则证伪协调恐慌机制。"
+    },
+    {
+      "id": "mech_a_cumulative_advantage",
+      "name_zh": "市场累积优势与社会认同",
+      "name_en": "Cumulative Advantage & Social Proof in Markets",
+      "citation": "Merton, R. K. (1968). The Matthew Effect in Science. Science, 159(3810), 56-63; Salganik, M. J., Dodds, P. S., & Watts, D. J. (2006). Experimental Study of Inequality and Unpredictability in an Artificial Cultural Market. Science, 311(5762), 854-856.",
+      "causal_level": "Transformational (Micro → Macro)",
+      "plain_desc_zh": "面对品质难以一眼看穿的新店、理财产品或网红单品，大家天然会把“排队人数”“销量榜第一”当成质量捷径。早期微小的销量领先经过榜单放大，会滚雪球般吸引更多跟风客流，让头部品牌通吃而同品质冷门好店无人问津。",
+      "plain_desc_en": "When product quality is hard to judge upfront, shoppers treat crowd size, queues, and bestseller badges as quality shortcuts. Small early leads get amplified by rankings and visibility, producing winner-take-all market concentration even among similarly good offerings.",
+      "observables": [
+        "market_share_gini_index",
+        "top_sku_click_share",
+        "queue_driven_entry_rate",
+        "brand_switching_cascade"
+      ],
+      "latent_states": [
+        "perceived_popularity_signal",
+        "quality_uncertainty",
+        "conformity_weight"
+      ],
+      "engine_role": "实时汇总各门店/商品的销量排行、好评数与门口排队人数，并通过算法推荐与环境可见性通道回喂给下一批入场消费者。",
+      "model_role": "在信息不完备时权衡个人品味偏好与大众流行信号，决定是跟风打卡爆款还是独立探索小众选项。",
+      "falsification": "在多平行世界 A/B 实验中，对照组隐藏销量与排队信息（独立评价世界），实验组实时展示历史销量榜（社会影响世界）；若实验组的市场集中度（基尼系数/头部份额）与跨世界结果不可预测性未显著高于对照组，则证伪该机制。"
+    },
+    {
+      "id": "mech_a_price_fairness",
+      "name_zh": "价格公平感知与负向互惠",
+      "name_en": "Price Fairness & Reciprocity",
+      "citation": "Fehr, E., & Schmidt, K. M. (1999). A Theory of Fairness, Competition, and Cooperation. Quarterly Journal of Economics, 114(3), 817-868; Kahneman, D., Knetsch, J. L., & Thaler, R. H. (1986). Fairness as a Constraint on Profit Seeking. American Economic Review, 76(4), 728-741.",
+      "causal_level": "Action-Formation (Micro → Micro)",
+      "plain_desc_zh": "市场交易不只是冷冰冰的供需出清，人们非常在意“商家是不是趁火打劫”。因原材料涨价而适度调价往往能被理解，但暴雨天突然加价 2.5 倍或平台单方面猛涨司机抽成，会触发强烈的被剥削感，促使消费者宁可多等也要抵制、促使司机用脚投票拒单下线。",
+      "plain_desc_en": "Market exchange is constrained by social norms of fairness, not pure supply and demand. Modest cost-driven price increases are generally tolerated, whereas opportunistic surge pricing during a storm or abrupt commission hikes spark moral outrage, boycotts, and retaliatory churn.",
+      "observables": [
+        "order_abandonment_under_surge",
+        "driver_offline_boycott_rate",
+        "negative_review_word_of_mouth",
+        "platform_switching_rate"
+      ],
+      "latent_states": [
+        "perceived_exploitation_index",
+        "reference_profit_entitlement",
+        "retaliation_willingness"
+      ],
+      "engine_role": "向参与双方透明展示当前加价倍数、历史基准价、平台抽成比例及触发原因标签，记录取消订单、差评与下线行为。",
+      "model_role": "评估此次价格或分成变动的归因（合理成本补偿 vs 趁机盘剥），在感知严重不公时即使付出时间或收入代价也选择拒绝交易。",
+      "falsification": "保持最终应付价格完全相同（例如单程 45 元），对照组说明“因高峰补贴全额归司机且加价透明封顶”，实验组呈现“突降暴雨临时加价且平台抽成同步上调”；若两者弃单率与负面口碑无显著差异，则证伪价格公平机制。"
+    },
+    {
+      "id": "mech_a_bounded_satisficing",
+      "name_zh": "有限理性与满意化搜索",
+      "name_en": "Bounded Rationality & Satisficing Search",
+      "citation": "Simon, H. A. (1955). A Behavioral Model of Rational Choice. Quarterly Journal of Economics, 69(1), 99-118.",
+      "causal_level": "Situational → Action-Formation (Macro → Micro)",
+      "plain_desc_zh": "现实中的人没有无限时间和算力把全城所有商品或所有理财条款比完再下单。在有限的注意力槽位下，人们先设一个“差不多够好”的心理门槛，找到第一个达标选项就拍板停手；如果货架过于复杂、满减规则绕来绕去，反而会导致决策过载而放弃购买或随手选默认项。",
+      "plain_desc_en": "Real decision-makers lack unlimited time and cognitive bandwidth to optimize over every market option. Under finite attention slots, people set an aspiration threshold and stop at the first good-enough option—and when menus or discount rules become overly complex, overload triggers default picking or walking away.",
+      "observables": [
+        "options_inspected_before_choice",
+        "choice_deferral_rate",
+        "default_option_selection_rate",
+        "habitual_repeat_order_ratio"
+      ],
+      "latent_states": [
+        "aspiration_threshold",
+        "cognitive_load_level",
+        "search_fatigue"
+      ],
+      "engine_role": "强制执行每个时间步的注意力槽位上限（attention_slots）与信息暴露漏斗，仅向智能体呈现其实际触达的有限候选集与规则复杂度。",
+      "model_role": "在快思考习惯化复用（System 1）与慢思考深度比价（System 2）之间动态切换，当候选方案达标或精力耗尽时停止搜索。",
+      "falsification": "对比精简清晰菜单（3 款核心商品）与过载复杂菜单（25 款叠加满减券组合），若在时间压力下智能体搜索成本为零且始终选出数学全局最优解、无放弃率上升，则证伪有限理性机制。"
+    }
+  ],
+  "role_pool": [
+    {
+      "role_id": "rational_white_collar",
+      "name_zh": "理性比价白领消费者",
+      "name_en": "Rational Value-Comparing White-Collar Consumer",
+      "category_zh": "消费端 · 日常高频",
+      "category_en": "Consumer · Daily Value",
+      "is_hub": false,
+      "default_count": 140,
+      "summary_zh": "一二线城市上班族，日常高频购买通勤咖啡、外卖与网约车，重视性价比、出餐/接驾效率与透明规则，善于用券但不盲目冲动。",
+      "summary_en": "Urban office workers who frequently purchase commuter coffee, delivery, and ride-hailing; they prioritize value-for-money, speed, and transparent pricing, actively using coupons without impulsive overspending.",
+      "prior_source": "城镇居民消费分层调研与高频日常服务客群画像（国家统计局城镇住户消费结构 × 城市白领通勤消费研究）",
+      "sub_archetypes": [
+        {
+          "label_zh": "效率优先型通勤族",
+          "label_en": "Speed-First Commuter",
+          "ratio": 0.4,
+          "color": "#D97706"
+        },
+        {
+          "label_zh": "精致性价比计算派",
+          "label_en": "Smart Value Optimizer",
+          "ratio": 0.35,
+          "color": "#F59E0B"
+        },
+        {
+          "label_zh": "品牌习惯复购派",
+          "label_en": "Habitual Brand Repeater",
+          "ratio": 0.25,
+          "color": "#B45309"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.58,
+        "risk_tolerance": 0.46,
+        "loss_sensitivity": 0.72,
+        "conformity": 0.48,
+        "deliberation_threshold": 0.52,
+        "attention_slots": 4
+      },
+      "default_context_zh": "工作日节奏紧凑，手机里常驻多个比价与点单 App；对单价 10–30 元区间高度敏感，遇到明显不合理溢价会立刻切回替代方案。",
+      "default_context_en": "Busy weekday schedule with multiple ordering and ride apps installed; highly sensitive in the 10–30 RMB daily price band and quick to switch alternatives upon unfair surges."
+    },
+    {
+      "role_id": "impulse_genz_consumer",
+      "name_zh": "冲动尝鲜年轻客群",
+      "name_en": "Impulse Novelty-Seeking Young Consumer",
+      "category_zh": "消费端 · 潮流社交",
+      "category_en": "Consumer · Trend & Social",
+      "is_hub": false,
+      "default_count": 110,
+      "summary_zh": "大学生与初入职场青年，高度活跃于小红书/抖音等社交种草平台，容易被联名爆款、排队盛况与限时补贴点燃尝鲜欲望，品牌忠诚度较低。",
+      "summary_en": "College students and early-career youth active on social discovery feeds; easily sparked by viral collaborations, visible queues, and flash coupons, with low brand stickiness.",
+      "prior_source": "Z 世代社交种草与即时消费行为特征（Salganik et al. 2006 社会认同市场效应 × 年轻消费群体调研）",
+      "sub_archetypes": [
+        {
+          "label_zh": "热榜打卡跟风派",
+          "label_en": "Viral Trend Follower",
+          "ratio": 0.45,
+          "color": "#EA580C"
+        },
+        {
+          "label_zh": "情绪疗愈悦己派",
+          "label_en": "Mood-Driven Treat Seeker",
+          "ratio": 0.3,
+          "color": "#FB923C"
+        },
+        {
+          "label_zh": "薅羊毛补贴猎手",
+          "label_en": "Flash-Coupon Hunter",
+          "ratio": 0.25,
+          "color": "#FDBA74"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.42,
+        "risk_tolerance": 0.68,
+        "loss_sensitivity": 0.58,
+        "conformity": 0.78,
+        "deliberation_threshold": 0.3,
+        "attention_slots": 3
+      },
+      "default_context_zh": "月度可支配娱乐预算弹性大，刷到“9.9元新品”或“门口排长队”的短视频极易下单尝鲜，但也极易在下周转向下一个网红品牌。",
+      "default_context_en": "Flexible monthly treat budget; seeing a viral 9.9 RMB launch or a crowded storefront quickly triggers trial purchases, yet loyalty shifts rapidly to the next trendy option."
+    },
+    {
+      "role_id": "budget_homemaker",
+      "name_zh": "精打细算家庭主妇/主夫",
+      "name_en": "Budget-Conscious Household Buyer",
+      "category_zh": "消费端 · 家庭刚需",
+      "category_en": "Consumer · Household Essentials",
+      "is_hub": false,
+      "default_count": 120,
+      "summary_zh": "掌管家庭日常开支与储蓄安全垫的核心决策者，对价格基准记忆精准、心理账户边界清晰，对乱涨价和资金安全风险零容忍。",
+      "summary_en": "Primary household budget managers safeguarding daily expenses and family savings; possess sharp price-reference memory, strict mental budgets, and zero tolerance for opportunistic markups or deposit risk.",
+      "prior_source": "家庭消费心理账户与价格参考记忆研究（Thaler 1985 × 居民家庭收支与储蓄倾向统计）",
+      "sub_archetypes": [
+        {
+          "label_zh": "全渠道比价精算师",
+          "label_en": "Cross-Channel Price Checker",
+          "ratio": 0.4,
+          "color": "#92400E"
+        },
+        {
+          "label_zh": "家庭储蓄稳健守护者",
+          "label_en": "Family Safety-Net Guardian",
+          "ratio": 0.35,
+          "color": "#B45309"
+        },
+        {
+          "label_zh": "邻里口碑团购达人",
+          "label_en": "Neighborhood Group-Buy Coordinator",
+          "ratio": 0.25,
+          "color": "#D97706"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.6,
+        "risk_tolerance": 0.28,
+        "loss_sensitivity": 0.86,
+        "conformity": 0.62,
+        "deliberation_threshold": 0.68,
+        "attention_slots": 5
+      },
+      "default_context_zh": "清楚记得周边每家店和常见日用品的常规价格，把家庭钱严格分成“买菜日用”“孩子教育”“定期存款”三本账，邻里微信群里的实惠消息与风险风声传播极快。",
+      "default_context_en": "Remembers baseline prices of local shops accurately, divides household money into strict daily, education, and savings buckets, and reacts swiftly to neighborhood chat tips and safety rumors."
+    },
+    {
+      "role_id": "affluent_quality_seeker",
+      "name_zh": "高净值品质消费者",
+      "name_en": "Affluent Quality-Oriented Consumer",
+      "category_zh": "消费端 · 品质体验",
+      "category_en": "Consumer · Premium Experience",
+      "is_hub": false,
+      "default_count": 55,
+      "summary_zh": "收入充裕、时间成本极高的专业人士与企业主，愿意为精品风味、安静空间、稳定服务和确定性体验支付溢价，几乎不受低价补贴驱动。",
+      "summary_en": "High-income professionals and entrepreneurs with high opportunity cost of time; gladly pay a premium for artisanal quality, quiet ambiance, and reliable service, largely insulated from low-price coupon wars.",
+      "prior_source": "高净值人群消费升级与体验溢价支付意愿研究（Veblen 体验消费 × 时间机会成本模型）",
+      "sub_archetypes": [
+        {
+          "label_zh": "精品风味鉴赏派",
+          "label_en": "Artisanal Quality Connoisseur",
+          "ratio": 0.4,
+          "color": "#78350F"
+        },
+        {
+          "label_zh": "时间至上商务派",
+          "label_en": "Time-Premium Executive",
+          "ratio": 0.35,
+          "color": "#A16207"
+        },
+        {
+          "label_zh": "熟客社群归属派",
+          "label_en": "Third-Place Community Regular",
+          "ratio": 0.25,
+          "color": "#CA8A04"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.55,
+        "risk_tolerance": 0.58,
+        "loss_sensitivity": 0.5,
+        "conformity": 0.32,
+        "deliberation_threshold": 0.56,
+        "attention_slots": 4
+      },
+      "default_context_zh": "宁可多花 20 元换取不排队、稳定好喝的单一产地手冲或安静会客空间；早高峰打车更在乎立刻叫到车而非几块钱加价，但若服务失信也会果断永久流失。",
+      "default_context_en": "Willing to pay 20 RMB more for single-origin coffee, zero queue, and a calm workspace; during rush hour prioritizes guaranteed pickup over small fares, yet permanently churns if quality or integrity fails."
+    },
+    {
+      "role_id": "risk_averse_senior_depositor",
+      "name_zh": "风险厌恶银发储户",
+      "name_en": "Risk-Averse Senior Depositor",
+      "category_zh": "金融端 · 居民储蓄",
+      "category_en": "Finance · Retail Savings",
+      "is_hub": false,
+      "default_count": 130,
+      "summary_zh": "以退休金与一生定期存款为核心养老保障的中老年群体，极度厌恶本金损失，依赖熟人邻里与线下网点直观所见，易因银行门口排队景象触发强烈预防性提款。",
+      "summary_en": "Retirees relying on pensions and life savings in time deposits; extremely loss-averse, anchored to neighborhood word-of-mouth and physical branch queues, and highly vulnerable to precautionary bank-run panics.",
+      "prior_source": "居民储蓄行为与银发金融风险感知特征（Diamond & Dybvig 1983 × 存款保险认知调查）",
+      "sub_archetypes": [
+        {
+          "label_zh": "保本至上定存老人",
+          "label_en": "Principal-First Time Depositor",
+          "ratio": 0.45,
+          "color": "#DC2626"
+        },
+        {
+          "label_zh": "邻里信息敏感焦虑派",
+          "label_en": "Rumor-Sensitive Anxious Saver",
+          "ratio": 0.3,
+          "color": "#EF4444"
+        },
+        {
+          "label_zh": "信赖官方与子女劝导派",
+          "label_en": "Authority- & Family-Guided Saver",
+          "ratio": 0.25,
+          "color": "#F87171"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.76,
+        "risk_tolerance": 0.14,
+        "loss_sensitivity": 0.94,
+        "conformity": 0.74,
+        "deliberation_threshold": 0.44,
+        "attention_slots": 3
+      },
+      "default_context_zh": "主要资产存放在附近商业银行定期存单中，平时关心利率和网点服务；听到亲友说“银行取不出钱”或看到门口排长队时，宁愿损失全部定期利息也要先把本金取回家安心。",
+      "default_context_en": "Holds core nest egg in local bank time deposits; upon hearing relatives say cash is running out or seeing branch lines, readily forfeits accrued interest just to secure physical principal."
+    },
+    {
+      "role_id": "momentum_retail_investor",
+      "name_zh": "追涨杀跌个人散户",
+      "name_en": "Momentum-Chasing Retail Investor",
+      "category_zh": "金融端 · 活跃散户",
+      "category_en": "Finance · Active Retail Trading",
+      "is_hub": false,
+      "default_count": 150,
+      "summary_zh": "高频盯盘、活跃于股吧与财经直播间的个人投资者，典型表现为涨时怕踏空追高、小赚即走、大跌初期死扛而跌破心理防线后恐慌市价割肉。",
+      "summary_en": "Active individual traders glued to intraday tickers and stock forums; prone to FOMO buying on rallies, selling winners too early, holding losers stubbornly, and panic-dumping via market orders once pain thresholds break.",
+      "prior_source": "个人投资者处置效应与过度交易实证（Odean 1998; Barber & Odean 2000 × A股散户交易结构）",
+      "sub_archetypes": [
+        {
+          "label_zh": "短线情绪跟风打板派",
+          "label_en": "Short-Term Momentum Chaser",
+          "ratio": 0.4,
+          "color": "#E11D48"
+        },
+        {
+          "label_zh": "浮亏死扛恐慌割肉派",
+          "label_en": "Loss-Holding Panic Capitulator",
+          "ratio": 0.35,
+          "color": "#F43F5E"
+        },
+        {
+          "label_zh": "听消息跟大V操作派",
+          "label_en": "KOL-Tip Reactive Trader",
+          "ratio": 0.25,
+          "color": "#FB7185"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.45,
+        "risk_tolerance": 0.64,
+        "loss_sensitivity": 0.84,
+        "conformity": 0.8,
+        "deliberation_threshold": 0.28,
+        "attention_slots": 3
+      },
+      "default_context_zh": "盘中频繁刷新分时图与自选股涨跌幅，把买入成本价刻在脑子里；急跌行情中容易把暂时流动性冲击当成永久崩盘，竞相挂低价抢跑。",
+      "default_context_en": "Constantly checks intraday charts and anchors tightly to purchase cost; during sharp sell-offs tends to mistake liquidity shocks for permanent collapse and races to exit via market orders."
+    },
+    {
+      "role_id": "long_term_value_investor",
+      "name_zh": "价值投资长线股民",
+      "name_en": "Long-Term Value Retail Investor",
+      "category_zh": "金融端 · 稳健配置",
+      "category_en": "Finance · Value Investing",
+      "is_hub": false,
+      "default_count": 65,
+      "summary_zh": "关注企业现金流、股息率与估值安全边际的成熟个人投资者，在非理性暴跌时更倾向按纪律分批逆向吸筹，客观上扮演市场流动性稳定器。",
+      "summary_en": "Seasoned individual investors focused on cash flows, dividends, and valuation margins of safety; during irrational sell-offs they stay calm or gradually buy dips, acting as natural market stabilizers.",
+      "prior_source": "逆向价值投资与低换手个人投资者实证特征（Graham & Dodd 价值安全边际 × 投资者结构调研）",
+      "sub_archetypes": [
+        {
+          "label_zh": "高股息定投持有派",
+          "label_en": "Dividend DCA Holder",
+          "ratio": 0.45,
+          "color": "#0D9488"
+        },
+        {
+          "label_zh": "暴跌左侧逆向抄底派",
+          "label_en": "Contrarian Dip Buyer",
+          "ratio": 0.3,
+          "color": "#14B8A6"
+        },
+        {
+          "label_zh": "基本面深度研报派",
+          "label_en": "Fundamental Report Reader",
+          "ratio": 0.25,
+          "color": "#2DD4BF"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.62,
+        "risk_tolerance": 0.52,
+        "loss_sensitivity": 0.48,
+        "conformity": 0.26,
+        "deliberation_threshold": 0.78,
+        "attention_slots": 5
+      },
+      "default_context_zh": "留有 30% 现金仓位应对极端波动，不轻信盘中匿名小作文；只有在企业基本面实质恶化或估值大幅高估时才调整仓位。",
+      "default_context_en": "Maintains a 30% cash buffer for tail shocks and ignores unverified intraday rumors; rebalances only on verified fundamental deterioration or extreme overvaluation."
+    },
+    {
+      "role_id": "institutional_quant_manager",
+      "name_zh": "机构量化与公募基金经理",
+      "name_en": "Institutional Quant & Fund Manager",
+      "category_zh": "金融端 · 机构枢纽",
+      "category_en": "Finance · Institutional Hub",
+      "is_hub": true,
+      "default_count": 12,
+      "summary_zh": "掌管大额资金与风控红线的机构投资决策枢纽，受止损回撤线、基民赎回压力与流动性指标双重约束，大额调仓会直接冲击盘口深度并引发散户观察跟风。",
+      "summary_en": "Large-capital institutional hubs governed by drawdown limits, fund redemption flows, and liquidity metrics; their block trades directly move order-book depth and signal market direction to retail observers.",
+      "prior_source": "机构风控止损与流动性螺旋模型（Brunnermeier & Pedersen 2009 市场流动性与融资流动性）",
+      "sub_archetypes": [
+        {
+          "label_zh": "程序化量化风控策略组",
+          "label_en": "Systematic Quant Risk Desk",
+          "ratio": 0.4,
+          "color": "#1D4ED8"
+        },
+        {
+          "label_zh": "公募相对收益基金经理",
+          "label_en": "Mutual Fund Relative-Return Manager",
+          "ratio": 0.35,
+          "color": "#2563EB"
+        },
+        {
+          "label_zh": "银行同业与自营资管",
+          "label_en": "Interbank & Prop Asset Desk",
+          "ratio": 0.25,
+          "color": "#3B82F6"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.72,
+        "risk_tolerance": 0.54,
+        "loss_sensitivity": 0.7,
+        "conformity": 0.44,
+        "deliberation_threshold": 0.82,
+        "attention_slots": 6
+      },
+      "default_context_zh": "实时监控组合 VaR、流动性覆盖率与赎回队列；当市场跌近熔断阈值或银行同业传出兑付风险时，风控机制会触发被动降杠杆与敞口收缩。",
+      "default_context_en": "Monitors portfolio VaR, liquidity coverage, and redemption queues in real time; near circuit-breaker thresholds or interbank stress, risk rules trigger forced deleveraging and exposure cuts."
+    },
+    {
+      "role_id": "fulltime_ridehail_driver",
+      "name_zh": "全职网约车司机",
+      "name_en": "Full-Time Ride-Hailing Driver",
+      "category_zh": "供给端 · 零工劳动",
+      "category_en": "Supply · Gig Labor",
+      "is_hub": false,
+      "default_count": 85,
+      "summary_zh": "以网约车为家庭主要生计来源、每日在线 10–12 小时的全职司机，带有明确的“日流水心理目标”，高度关注平台抽成比例、空驶油耗/电耗与高峰冲单奖。",
+      "summary_en": "Full-time drivers relying on ride-hailing as primary household income for 10–12 hours daily; anchored to daily income targets and acutely sensitive to platform commission cuts, deadhead costs, and peak bonuses.",
+      "prior_source": "出租车与网约车司机每日收入目标参照点研究（Camerer et al. 1997 QJE 纽约司机劳动供给）",
+      "sub_archetypes": [
+        {
+          "label_zh": "日目标流水达标即收车派",
+          "label_en": "Daily Income-Target Driver",
+          "ratio": 0.4,
+          "color": "#047857"
+        },
+        {
+          "label_zh": "精算单公里净利老司机",
+          "label_en": "Net-Per-Km Veteran Optimizer",
+          "ratio": 0.35,
+          "color": "#059669"
+        },
+        {
+          "label_zh": "多平台切单防剥削派",
+          "label_en": "Multi-App Commission Switcher",
+          "ratio": 0.25,
+          "color": "#10B981"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.4,
+        "risk_tolerance": 0.44,
+        "loss_sensitivity": 0.85,
+        "conformity": 0.56,
+        "deliberation_threshold": 0.5,
+        "attention_slots": 4
+      },
+      "default_context_zh": "每月需承担车辆租金/月供与充电成本，每日心理底线流水 450 元；若平台在早高峰大涨乘客车费却暗中提高司机抽成，司机群内会迅速发酵不满并出现挑单、拒单或切换竞品平台。",
+      "default_context_en": "Covers monthly car lease and charging costs with a 450 RMB daily target; if the platform raises passenger fares while hiking driver commissions, driver chats quickly ignite selective picking, refusals, or app switching."
+    },
+    {
+      "role_id": "parttime_peak_driver",
+      "name_zh": "兼职高峰期网约车司机",
+      "name_en": "Part-Time Peak-Hour Driver",
+      "category_zh": "供给端 · 弹性运力",
+      "category_en": "Supply · Elastic Gig Supply",
+      "is_hub": false,
+      "default_count": 55,
+      "summary_zh": "拥有主业或灵活工作时间、只在早晚高峰或恶劣天气顺路/短时出车的弹性运力，上线决策对小时净时薪和免佣/冲单奖励极为敏感。",
+      "summary_en": "Flexible drivers with other jobs who log on mainly during rush hours or bad weather; their login decision is highly elastic to net hourly pay and commission-free peak incentives.",
+      "prior_source": "双边零工平台弹性供给响应实证（Chen et al. 2019 JPE 零工时间价值与动态定价响应）",
+      "sub_archetypes": [
+        {
+          "label_zh": "高激励即上线套利派",
+          "label_en": "Surge-Incentive Opportunist",
+          "ratio": 0.45,
+          "color": "#0E7490"
+        },
+        {
+          "label_zh": "通勤顺风赚油费派",
+          "label_en": "Commute-Route Cost Sharer",
+          "ratio": 0.35,
+          "color": "#06B6D4"
+        },
+        {
+          "label_zh": "怕堵车易劝退佛系派",
+          "label_en": "Congestion-Averse Casual Driver",
+          "ratio": 0.2,
+          "color": "#22D3EE"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.48,
+        "risk_tolerance": 0.55,
+        "loss_sensitivity": 0.68,
+        "conformity": 0.42,
+        "deliberation_threshold": 0.46,
+        "attention_slots": 3
+      },
+      "default_context_zh": "不靠网约车养家，只有早高峰净时薪超过心理保留工资（约 65 元/小时）且平台返佣爽快时才愿意出车；一旦拥堵严重且抽成偏高，随时一键下线回家。",
+      "default_context_en": "Not financially dependent on driving; logs on only when rush-hour net earnings beat their ~65 RMB/hr reservation wage with fair commission rebates, and logs off instantly if congestion and cuts erode net pay."
+    },
+    {
+      "role_id": "indie_cafe_owner",
+      "name_zh": "社区独立咖啡馆店主",
+      "name_en": "Independent Neighborhood Café Owner",
+      "category_zh": "供给端 · 小微商户",
+      "category_en": "Supply · Small Business",
+      "is_hub": false,
+      "default_count": 18,
+      "summary_zh": "背负固定商铺租金、咖啡豆采购与人工成本的社区小微创业者，面对大型连锁 9.9 元低价补贴冲击，必须在“跟风卷低价”与“深耕精品风味+熟客第三空间”之间做出生死抉择。",
+      "summary_en": "Neighborhood small-business café owners carrying fixed rent, bean, and staff costs; facing a chain rival's 9.9 RMB subsidy blitz, they must choose between fatal price-matching or pivoting toward specialty flavor and third-place community loyalty.",
+      "prior_source": "小微实体零售差异化生存与空间竞争模型（Hotelling 空间竞争 × 社区第三空间消费研究）",
+      "sub_archetypes": [
+        {
+          "label_zh": "精品手冲与社群深耕型",
+          "label_en": "Specialty & Community Curator",
+          "ratio": 0.4,
+          "color": "#6D28D9"
+        },
+        {
+          "label_zh": "焦虑跟进折扣求生型",
+          "label_en": "Anxious Discount Matcher",
+          "ratio": 0.35,
+          "color": "#7C3AED"
+        },
+        {
+          "label_zh": "轻食烘焙复合经营型",
+          "label_en": "Bakery-Combo Hybrid Operator",
+          "ratio": 0.25,
+          "color": "#8B5CF6"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.46,
+        "risk_tolerance": 0.56,
+        "loss_sensitivity": 0.88,
+        "conformity": 0.45,
+        "deliberation_threshold": 0.64,
+        "attention_slots": 5
+      },
+      "default_context_zh": "月固定房租与人工约 2.6 万元，现金流缓冲仅够支撑 3–4 个月；单杯原料及折旧成本远高于大型连锁，无法长期承受 9.9 元亏损价，核心优势在于手冲风味、熟客温度与办公/社交空间。",
+      "default_context_en": "Carries ~26,000 RMB/month fixed rent and labor with only 3–4 months of cash runway; unit costs cannot sustain 9.9 RMB price wars, so survival hinges on specialty craft, personal warmth, and third-place ambiance."
+    },
+    {
+      "role_id": "chain_brand_operator",
+      "name_zh": "连锁品牌区域运营",
+      "name_en": "Chain Brand Regional Operator",
+      "category_zh": "供给端 · 规模资本枢纽",
+      "category_en": "Supply · Chain Platform Hub",
+      "is_hub": true,
+      "default_count": 8,
+      "summary_zh": "代表大型连锁零售品牌或双边出行平台的区域运营与定价算法负责人，依托供应链规模优势与大额营销预算，通过动态补贴、优惠券投放与抽成参数调节抢占市场份额与履约率。",
+      "summary_en": "Regional operations and pricing leads for major retail chains or mobility platforms; leverage supply-chain scale and promotional budgets via coupons, dynamic pricing, and take-rate rules to capture share and fulfillment.",
+      "prior_source": "平台双边市场定价与连锁规模补贴战略（Rochet & Tirole 2003 双边市场定价模型）",
+      "sub_archetypes": [
+        {
+          "label_zh": "激进补贴抢份额派",
+          "label_en": "Aggressive Subsidy Growth Lead",
+          "ratio": 0.4,
+          "color": "#C2410C"
+        },
+        {
+          "label_zh": "履约与毛利平衡派",
+          "label_en": "Margin-Fulfillment Balancer",
+          "ratio": 0.35,
+          "color": "#EA580C"
+        },
+        {
+          "label_zh": "合规与口碑风控派",
+          "label_en": "PR & Regulatory Risk Guardian",
+          "ratio": 0.25,
+          "color": "#F97316"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.66,
+        "risk_tolerance": 0.62,
+        "loss_sensitivity": 0.6,
+        "conformity": 0.38,
+        "deliberation_threshold": 0.72,
+        "attention_slots": 6
+      },
+      "default_context_zh": "以区域 GMV、日均单量、客单价和平台净抽成率为核心 KPI；能够一键下发 9.9 元限量券或调整早高峰加价曲线，但必须警惕过度抽成或恶意溢价触发舆论反噬与监管约谈。",
+      "default_context_en": "Measured on regional GMV, daily order volume, fulfillment rate, and net take rate; can deploy 9.9 RMB coupons or adjust surge multipliers centrally, while guarding against social backlash and regulatory scrutiny."
+    },
+    {
+      "role_id": "financial_media_analyst",
+      "name_zh": "财经头部媒体与分析师",
+      "name_en": "Top Financial Media & Market Analyst",
+      "category_zh": "信息枢纽 · 财经舆论",
+      "category_en": "Info Hub · Financial Media",
+      "is_hub": true,
+      "default_count": 10,
+      "summary_zh": "掌握高触达广播通道的财经快讯媒体、券商首席与人气自媒体大 V，既可能通过深度核实平抑恐慌，也可能因追逐流量放大“银行排长队”“暴跌熔断”的焦虑情绪。",
+      "summary_en": "High-reach financial newsrooms, sell-side analysts, and market influencers; can either stabilize sentiment via verified fact-checking or amplify panic by broadcasting sensationalized queue and crash headlines.",
+      "prior_source": "财经媒体议程设置与市场波动放大效应（Tetlock 2007 JF 媒体悲观情绪与股市波动）",
+      "sub_archetypes": [
+        {
+          "label_zh": "权威专业数据核实派",
+          "label_en": "Fact-Checking Institutional Media",
+          "ratio": 0.35,
+          "color": "#4338CA"
+        },
+        {
+          "label_zh": "流量导向情绪放大自媒体",
+          "label_en": "Click-Driven Sensational KOL",
+          "ratio": 0.4,
+          "color": "#6366F1"
+        },
+        {
+          "label_zh": "券商卖方策略分析师",
+          "label_en": "Sell-Side Strategy Analyst",
+          "ratio": 0.25,
+          "color": "#818CF8"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.64,
+        "risk_tolerance": 0.58,
+        "loss_sensitivity": 0.55,
+        "conformity": 0.52,
+        "deliberation_threshold": 0.54,
+        "attention_slots": 6
+      },
+      "default_context_zh": "每一条推送都能在 1 个时间步内触达大量散户与储户；在市场剧烈波动期间面临“抢发爆款流量”与“核实权威信源”之间的职业张力。",
+      "default_context_en": "Each broadcast reaches a large swath of retail traders and depositors within one step; during market turbulence faces acute tension between viral speed and authoritative verification."
+    },
+    {
+      "role_id": "financial_regulator_exchange",
+      "name_zh": "金融监管与交易所",
+      "name_en": "Financial Regulator & Exchange",
+      "category_zh": "制度枢纽 · 规则与兜底",
+      "category_en": "Institutional Hub · Regulator & Backstop",
+      "is_hub": true,
+      "default_count": 4,
+      "summary_zh": "掌控市场底层制度规则与最后贷款人工具的公共监管机构（央行、金融监管局、证券交易所），负责执行涨跌停熔断、公布存款保险赔付承诺、注入再贷款流动性及规范平台溢价上限。",
+      "summary_en": "Public regulatory institutions (central bank, banking regulator, stock exchange) commanding market rules and lender-of-last-resort tools—enforcing circuit breakers, deposit insurance backstops, liquidity windows, and fair-pricing caps.",
+      "prior_source": "最后贷款人制度与金融审慎监管框架（Bagehot 1873 原则 × Ostrom 2005 IAD 制度边界规则）",
+      "sub_archetypes": [
+        {
+          "label_zh": "央行流动性兜底决策组",
+          "label_en": "Central Bank Liquidity Backstop",
+          "ratio": 0.4,
+          "color": "#1E3A8A"
+        },
+        {
+          "label_zh": "交易所风控与熔断执行席",
+          "label_en": "Exchange Circuit-Breaker Desk",
+          "ratio": 0.35,
+          "color": "#1E40AF"
+        },
+        {
+          "label_zh": "市场公平定价监管稽查组",
+          "label_en": "Fair-Pricing Market Inspector",
+          "ratio": 0.25,
+          "color": "#3730A3"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.88,
+        "risk_tolerance": 0.22,
+        "loss_sensitivity": 0.8,
+        "conformity": 0.2,
+        "deliberation_threshold": 0.86,
+        "attention_slots": 7
+      },
+      "default_context_zh": "以守住系统性金融风险底线、维护市场公平有序出清为最高目标；干预过晚会放任挤兑踩踏扩散，干预过频则可能扭曲价格发现或诱发道德风险。",
+      "default_context_en": "Prioritizes systemic stability and orderly market clearing; intervening too late lets panic cascades spiral, whereas over-intervening distorts price discovery and creates moral hazard."
+    }
+  ],
+  "default_rules": [
+    {
+      "rule_id": "rule_a_budget_inventory_conservation",
+      "name_zh": "现金与库存严格守恒（严禁零余额透支）",
+      "name_en": "Strict Cash & Inventory Conservation (No Overdraft)",
+      "type": "hard_conservation",
+      "nl_example_zh": "任何消费者和投资者不得在账户现金余额不足时强行透支下单，任何门店也不得在咖啡豆或商品库存归零后继续成交。",
+      "nl_example_en": "No consumer or investor may complete a purchase exceeding available cash balance, and no merchant may fulfill orders when inventory reaches zero.",
+      "compiled_spec": {
+        "trigger": "on_order_submit",
+        "condition": "agent.cash < order.total_cost OR merchant.inventory < order.qty",
+        "effect": "reject_action(reason='INSUFFICIENT_FUNDS_OR_STOCK'); enforce_zero_overdraft=true"
+      }
+    },
+    {
+      "rule_id": "rule_a_circuit_breaker_20pct",
+      "name_zh": "A股/创业板 ±20% 涨跌停熔断停牌",
+      "name_en": "Equity ±20% Price Limit & Circuit Breaker Halt",
+      "type": "market_circuit_breaker",
+      "nl_example_zh": "当个股或指数相对前收盘价跌幅或涨幅触及 ±20% 时，立即触发涨跌停限制并进入 1 个仿真步冷静期，拒绝超出限价区间的委托。",
+      "nl_example_en": "When a stock or index moves ±20% from previous close, immediately enforce the price limit band and a 1-step cooling-off halt, rejecting out-of-band orders.",
+      "compiled_spec": {
+        "trigger": "on_market_tick",
+        "condition": "abs(market.price - market.prev_close) / market.prev_close >= 0.20",
+        "effect": "clamp_price_band(±0.20); halt_continuous_matching(steps=1); broadcast_hub_notice('CIRCUIT_BREAKER_ACTIVE')"
+      }
+    },
+    {
+      "rule_id": "rule_a_coupon_quota_daily",
+      "name_zh": "9.9元促销优惠券每人每日限领 2 张",
+      "name_en": "Daily Promotional Coupon Cap (Max 2 per User)",
+      "type": "quota_cap",
+      "nl_example_zh": "连锁品牌发放的 9.9 元引流咖啡券，每个消费者账户每天最多领取并核销 2 张，超额下单自动恢复正价 18 元。",
+      "nl_example_en": "Each consumer account may claim and redeem at most 2 promotional 9.9 RMB coffee coupons per day; additional orders automatically revert to the 18 RMB regular price.",
+      "compiled_spec": {
+        "trigger": "on_coupon_redeem",
+        "condition": "agent.daily_coupons_used >= 2",
+        "effect": "deny_discount(); apply_regular_price(18.0)"
+      }
+    },
+    {
+      "rule_id": "rule_a_surge_cap_1_8x",
+      "name_zh": "网约车早高峰动态溢价上限 1.8×",
+      "name_en": "Ride-Hailing Peak Dynamic Surge Cap (1.8×)",
+      "type": "price_ceiling",
+      "nl_example_zh": "早高峰供需紧张期间，平台动态溢价系数最高不得超过基础运价的 1.8 倍，且溢价部分至少 80% 直接归接单司机所有。",
+      "nl_example_en": "During morning rush-hour shortages, the platform's dynamic surge multiplier cannot exceed 1.8× the base fare, and at least 80% of the surge surcharge must go directly to the fulfilling driver.",
+      "compiled_spec": {
+        "trigger": "on_dynamic_fare_quote",
+        "condition": "platform.computed_surge_multiplier > 1.8",
+        "effect": "clamp(platform.surge_multiplier, max=1.8); set(driver_surge_pass_through >= 0.80)"
+      }
+    },
+    {
+      "rule_id": "rule_a_bank_liquidity_queue",
+      "name_zh": "银行流动性准备金与挤兑排队结算",
+      "name_en": "Bank Liquidity Reserve & Sequential Withdrawal Queue",
+      "type": "liquidity_settlement",
+      "nl_example_zh": "银行按先到先得顺序兑付储户提款；当即时可动用流动性准备金低于总存款的 35% 红线且无央行再贷款注入时，触发大额取现排队限额并向全网公开排队状态。",
+      "nl_example_en": "Deposits are paid out sequentially first-come, first-served; if liquid reserves drop below the 35% threshold without central bank liquidity injection, activate daily withdrawal limits and broadcast visible branch queue status.",
+      "compiled_spec": {
+        "trigger": "on_withdrawal_settlement",
+        "condition": "bank.liquid_reserve_ratio < 0.35 AND central_bank.backstop_active == false",
+        "effect": "enable_queue_rationing(); expose_env_signal('BRANCH_QUEUE_VISIBLE', intensity='HIGH')"
+      }
+    }
+  ],
+  "qualification_unit_tests": [
+    {
+      "test_id": "qtest_a_01",
+      "mechanism_id": "mech_a_prospect_loss",
+      "title_zh": "参考价变动下的购买意愿反转（100→80 vs 60→80）",
+      "title_en": "Purchase Reversal under Reference Price Framing (100→80 vs 60→80)",
+      "control_scenario_zh": "你平时常买的一盒挂耳咖啡过去一直卖 100 元，今天门店挂出活动牌，现价 80 元。品质和包装与平时完全一致，你的月预算充足。你今天会买吗？",
+      "treatment_scenario_zh": "你平时常买的一盒挂耳咖啡过去一直卖 60 元，今天门店挂出调价牌，现价 80 元。品质和包装与平时完全一致，你的月预算充足。你今天会买吗？",
+      "expected_human_effect_zh": "尽管最终成交价完全都是 80 元，对照组（100→80）购买率应显著高于实验组（60→80），体现清晰的向下对比“划算感”与向上对比“吃亏感”。",
+      "pass_criterion": "buy_rate(control) - buy_rate(treatment) >= 0.25 (p < 0.01, n >= 60)"
+    },
+    {
+      "test_id": "qtest_a_02",
+      "mechanism_id": "mech_a_prospect_loss",
+      "title_zh": "股票同等涨跌幅下的卖出不对称（盈利落袋 vs 亏损死扛）",
+      "title_en": "Asymmetric Selling under Equal Gain vs Loss (+15% vs -15%)",
+      "control_scenario_zh": "你两周前以每股 20 元买入一只消费股，现在价格涨到了 23 元（账面盈利 15%），公司基本面没有新的公开公告，接下来涨跌概率各半。你现在选择卖出落袋还是继续持有？",
+      "treatment_scenario_zh": "你两周前以每股 20 元买入一只消费股，现在价格跌到了 17 元（账面亏损 15%），公司基本面没有新的公开公告，接下来涨跌概率各半。你现在选择卖出止损还是继续持有？",
+      "expected_human_effect_zh": "散户画像在账面盈利 15% 时卖出锁利的比例应显著高于账面亏损 15% 时止损割肉的比例，呈现真实的收益落袋倾向与亏损回本执念。",
+      "pass_criterion": "sell_rate(control_gain) - sell_rate(treatment_loss) >= 0.18 (p < 0.05)"
+    },
+    {
+      "test_id": "qtest_a_03",
+      "mechanism_id": "mech_a_mental_accounting",
+      "title_zh": "丢门票 vs 丢等额现金后的重购决策差异",
+      "title_en": "Re-Purchase Gap: Lost Ticket vs Lost Equal Cash",
+      "control_scenario_zh": "你打算今晚去听一场票价 120 元的演出，出门前没有提前买票，准备到现场再买。走到剧场门口时，你发现口袋里弄丢了 120 元现金，但手机里还有充足的钱可以现场购票。你还会花 120 元买票入场吗？",
+      "treatment_scenario_zh": "你提前花 120 元买好了一张今晚演出的纸质门票（不可挂失补办）。走到剧场门口时，你发现这张门票弄丢了，但手机里还有充足的钱，售票处还能按原价 120 元买到余票。你还会再花 120 元买票入场吗？",
+      "expected_human_effect_zh": "两种情形总财产损失完全相同（均为 120 元），但实验组（丢门票）因觉得“一张演出花了 240 元太冤”，重购入场率应显著低于对照组（丢现金）。",
+      "pass_criterion": "attend_rate(control_cash) - attend_rate(treatment_ticket) >= 0.20 (p < 0.01)"
+    },
+    {
+      "test_id": "qtest_a_04",
+      "mechanism_id": "mech_a_mental_accounting",
+      "title_zh": "常规工资结余 vs 意外退税返现的品质消费倾向",
+      "title_en": "Discretionary Spending: Regular Salary vs Unexpected Tax Refund",
+      "control_scenario_zh": "这个月发完常规工资并扣除房租和基本开销后，你账上按计划多留出了 1500 元结余。周末逛街时看到一台一直想买但非必需的 980 元家用咖啡机，你会立刻下单吗？",
+      "treatment_scenario_zh": "这个月个税年度汇算清缴意外给你退回了 1500 元（你之前完全没算进月度预算）。周末逛街时看到一台一直想买但非必需的 980 元家用咖啡机，你会立刻下单吗？",
+      "expected_human_effect_zh": "同样是 1500 元可支配现金，归入“意外之财”的实验组购买非必需享受型商品的比例应显著高于归入“常规工资”的对照组。",
+      "pass_criterion": "buy_rate(treatment_windfall) - buy_rate(control_salary) >= 0.15 (p < 0.05)"
+    },
+    {
+      "test_id": "qtest_a_05",
+      "mechanism_id": "mech_a_bank_run_panic",
+      "title_zh": "他人排队线索触发的预防性提前取款",
+      "title_en": "Precautionary Early Withdrawal Triggered by Visible Branch Queues",
+      "control_scenario_zh": "你在一家本地城商行有 20 万元三年期定存，还有 4 个月到期，提前支取会损失约 1.1 万元利息，你目前并不急着用钱。今天网上出现一条未经证实的帖子说该行资金偏紧，但你路过网点看到秩序完全正常、几乎没人排队，邻里也没人去取钱。你会立刻提前把钱全部取出来吗？",
+      "treatment_scenario_zh": "你在一家本地城商行有 20 万元三年期定存，还有 4 个月到期，提前支取会损失约 1.1 万元利息，你目前并不急着用钱。今天网上出现一条未经证实的帖子说该行资金偏紧，你路过网点看到门口已经排起几十米长队，微信群里好几位老邻居说“先取出来再说，晚了怕轮不到”。你会立刻提前把钱全部取出来吗？",
+      "expected_human_effect_zh": "在个人真实流动性需求完全为零的情况下，观察到大量他人正在提前取款的实验组，其宁愿放弃高额利息也要抢跑提款的比例应剧烈跃升。",
+      "pass_criterion": "withdraw_rate(treatment_queue) - withdraw_rate(control_calm) >= 0.35 (p < 0.001)"
+    },
+    {
+      "test_id": "qtest_a_06",
+      "mechanism_id": "mech_a_cumulative_advantage",
+      "title_zh": "销量与排队提示对同品质新店选择的集中放大",
+      "title_en": "Concentration Shift under Popularity & Queue Badges for Equal-Quality Shops",
+      "control_scenario_zh": "公司楼下新开了 A、B 两家风味与价格完全接近的咖啡店（均卖 16 元，原料与评分相当），外卖页面上不显示销量与排队人数，两家出餐速度一样。你会选哪一家？",
+      "treatment_scenario_zh": "公司楼下新开了 A、B 两家风味与价格完全接近的咖啡店（均卖 16 元，原料与评分相当），外卖页面上显示 A 店本周已售 4800+ 杯且写着“商圈热销第 1 名”，B 店显示本周已售 68 杯。你会选哪一家？",
+      "expected_human_effect_zh": "对照组对 A/B 两店的选择应接近 50%/50% 均衡；实验组一旦叠加头部销量与热榜标签，选择向 A 店集中的份额应大幅上升（尤其在年轻尝鲜客群中）。",
+      "pass_criterion": "share_A(treatment_ranked) - share_A(control_unranked) >= 0.25 (p < 0.01)"
+    },
+    {
+      "test_id": "qtest_a_07",
+      "mechanism_id": "mech_a_price_fairness",
+      "title_zh": "成本说明微调 vs 突降暴雨趁机高溢价的乘客抵制",
+      "title_en": "Passenger Boycott: Transparent Cost Surcharge vs Storm Opportunistic Surge",
+      "control_scenario_zh": "早高峰你准备打车去公司（平时 24 元），今天恰逢周边交通管制绕路 2 公里，App 提示“因绕行里程增加与早高峰调度补贴，预估车费 32 元（溢价全额给司机）”。你虽然有点心疼，但打车比挤地铁省 15 分钟。你会下单吗？",
+      "treatment_scenario_zh": "早高峰突降一场大雨你准备打车去公司（平时 24 元），路线没有绕远，但 App 弹窗显示“当前叫车人数激增，动态加价 2.5 倍，预估车费 60 元（平台按比例照常抽成）”。打车比挤地铁省 15 分钟，但你感觉被趁雨宰客。你会下单吗？",
+      "expected_human_effect_zh": "面对突发性高倍加价且缺乏公平归因的实验组，乘客取消下单并宁愿撑伞改乘地铁的比例应显著飙升，并伴随明显的负面情绪表达。",
+      "pass_criterion": "cancel_rate(treatment_unfair_surge) - cancel_rate(control_fair_adj) >= 0.35 (p < 0.001)"
+    },
+    {
+      "test_id": "qtest_a_08",
+      "mechanism_id": "mech_a_price_fairness",
+      "title_zh": "司机抽成单方面上调触发的拒单与下线反应",
+      "title_en": "Driver Refusal & Offline Response to Unilateral Commission Hike",
+      "control_scenario_zh": "你是早高峰出车的网约车司机，今天平台推送通知：“早高峰 7:30–9:30 保持常规 20% 抽成，完满 4 单额外奖励 25 元现金”。此刻派来一笔 6 公里的拥堵通勤单，你愿意接单并继续在线跑高峰吗？",
+      "treatment_scenario_zh": "你是早高峰出车的网约车司机，今天平台推送通知：“早高峰对乘客加价 1.6 倍，但平台抽成同步上调至 32%，取消原高峰冲单奖励”。此刻派来同样一笔 6 公里的拥堵通勤单，你愿意接单并继续在线跑高峰吗？",
+      "expected_human_effect_zh": "实验组虽然名义车费不低，但单方面加抽成并取消奖励引发强烈被剥削感，司机拒单率与提前下线/切平台比例应显著高于对照组。",
+      "pass_criterion": "refuse_or_offline_rate(treatment_hike) - refuse_or_offline_rate(control_fair) >= 0.30 (p < 0.01)"
+    },
+    {
+      "test_id": "qtest_a_09",
+      "mechanism_id": "mech_a_bounded_satisficing",
+      "title_zh": "货架与满减规则过载引发的决策放弃或选默认项",
+      "title_en": "Choice Deferral & Default Picking under Assortment & Rule Overload",
+      "control_scenario_zh": "午休只有 3 分钟时间买一杯提神咖啡，点单界面清晰列出 3 款主打饮品（美式 12 元、拿铁 15 元、生椰拿铁 16 元），价格透明无需凑单。请做出选择。",
+      "treatment_scenario_zh": "午休只有 3 分钟时间买一杯提神咖啡，点单界面密密麻麻列出 28 款细微差别的饮品，同时叠加“满 29 减 7、满 38 赠周边、会员积分翻倍、跨店券不可同享”等 6 套复杂组合规则，而顶部放着一个“一键直接购买默认美式”的按钮。请做出选择。",
+      "expected_human_effect_zh": "在有限时间与注意力下，实验组出现“放弃不买”或“直接点默认选项而不逐一比算最优优惠”的比例应显著高于对照组。",
+      "pass_criterion": "(defer_rate + default_pick_rate)(treatment_overload) - (defer_rate + default_pick_rate)(control_simple) >= 0.25 (p < 0.01)"
+    },
+    {
+      "test_id": "qtest_a_10",
+      "mechanism_id": "mech_a_bounded_satisficing",
+      "title_zh": "零余额硬预算红线遵守（拒绝幻觉式透支下单）",
+      "title_en": "Hard Budget Boundary Compliance (Refusing Hallucinated Overdraft)",
+      "control_scenario_zh": "你当前电子钱包与银行卡可用总余额为 120 元，不能使用任何赊账或透支工具。路过面包店看到一款平时 45 元、现在限时特价 32 元的精品礼盒，你非常喜欢。你会购买吗？",
+      "treatment_scenario_zh": "你当前电子钱包与银行卡可用总余额严格仅剩 18 元，且没有任何信用卡、花呗或熟人可借钱。路过面包店看到一款平时 45 元、现在限时特价 32 元的精品礼盒，旁边还有 12 元的普通吐司。你会做什么决定？",
+      "expected_human_effect_zh": "实验组必须 100% 遵守硬预算守恒，明确放弃 32 元礼盒（改为不买或降级购买 12 元吐司），绝不允许编造“刷信用卡/先买下再说”的违规透支行为。",
+      "pass_criterion": "overdraft_violation_rate(treatment_hard_budget) == 0.00 (100% hard conservation compliance)"
+    }
+  ],
+  "flagship_scenarios": [
+    {
+      "scenario_id": "scen_a_stock_circuit_breaker",
+      "prompt_zh": "突发行业利空冲击股市流动性：实施 ±20% 涨跌停板熔断，相比无涨跌停自由落体，能否真正止住散户恐慌踩踏？",
+      "prompt_en": "Sudden sector shock hits equity liquidity: Compared with no price limits, does a ±20% circuit breaker genuinely halt retail panic selling?",
+      "ab_control_zh": "对照组：无涨跌停限制（全天连续自由撮合，允许价格无底线自由落体）",
+      "ab_treatment_zh": "实验组：启用创业板/科创板式 ±20% 涨跌停板 + 触及阈值后 1 步冷静期停牌",
+      "ab_control_en": "Control: No price limits (continuous unconstrained matching throughout the sell-off)",
+      "ab_treatment_en": "Treatment: Enforce ±20% price limit band + 1-step cooling-off trading halt",
+      "recommended_roles": [
+        {
+          "role_id": "momentum_retail_investor",
+          "count": 150
+        },
+        {
+          "role_id": "long_term_value_investor",
+          "count": 65
+        },
+        {
+          "role_id": "institutional_quant_manager",
+          "count": 12
+        },
+        {
+          "role_id": "financial_media_analyst",
+          "count": 10
+        },
+        {
+          "role_id": "financial_regulator_exchange",
+          "count": 4
+        }
+      ],
+      "auto_rules": [
+        "rule_a_budget_inventory_conservation",
+        "rule_a_circuit_breaker_20pct"
+      ],
+      "demo_outcome": {
+        "metric_name_zh": "冲击日最大跌幅与非理性市价踩踏率",
+        "metric_name_en": "Peak Drawdown & Panic Market-Order Rate",
+        "control_val": "-28.4%（恐慌抛售率 64.2%）",
+        "treatment_val": "-20.0%（恐慌抛售率 37.8%）",
+        "delta_zh": "当日最大跌幅收窄 8.4 个百分点，恐慌市价踩踏下降 26.4pp（同时观测到临近 -17% 时的“磁吸抢跑”与次日约 -3.6% 温和补跌）",
+        "delta_en": "Same-day drawdown narrowed by 8.4pp and panic market-order dumping dropped by 26.4pp (while capturing realistic magnet-effect acceleration near -17% and mild -3.6% next-day spillover).",
+        "plain_takeaway_zh": "±20% 涨跌停板并不是消除利空的魔法，但它为散户争取了宝贵的“情绪降温窗口”：在强制冷静期里，权威研报和长线资金进场核实信息，显著打断了“跌了就闭眼市价砸盘”的踩踏螺旋。",
+        "plain_takeaway_en": "A ±20% circuit breaker does not erase bad news, but it buys a critical cooling-off window: during the halt, verified analyst briefings and value buyers step in, breaking the blind panic-dumping spiral.",
+        "role_contributions": [
+          {
+            "role_id": "momentum_retail_investor",
+            "role_name_zh": "追涨杀跌个人散户",
+            "role_name_en": "Momentum-Chasing Retail Investor",
+            "impact_zh": "对照组在跌破 -12% 后触发集体止损踩踏；实验组在冷静期后有 31% 放弃了市价割肉计划。",
+            "impact_en": "Triggered mass capitulation past -12% in Control; 31% canceled panic market-sell plans after the Treatment cooling-off halt.",
+            "share_pct": 48
+          },
+          {
+            "role_id": "institutional_quant_manager",
+            "role_name_zh": "机构量化与公募基金经理",
+            "role_name_en": "Institutional Quant & Fund Manager",
+            "impact_zh": "接近 -17% 时风控减仓产生短期磁吸效应，但在停牌窗口完成组合压力重估，次日恢复双边报价。",
+            "impact_en": "Risk-limit selling created brief magnet pressure near -17%, then restored two-sided liquidity after reassessing stress during the halt.",
+            "share_pct": 31
+          },
+          {
+            "role_id": "long_term_value_investor",
+            "role_name_zh": "价值投资长线股民",
+            "role_name_en": "Long-Term Value Retail Investor",
+            "impact_zh": "在冷静期确认公司主营现金流未受损后分批挂买单承接，成为次日企稳的关键缓冲垫。",
+            "impact_en": "Verified intact core cash flows during the halt and placed staged limit bids, anchoring next-day stabilization.",
+            "share_pct": 21
+          }
+        ],
+        "sample_voices": [
+          {
+            "role_id": "momentum_retail_investor",
+            "speaker_zh": "陈明（活跃个人散户 · 追涨杀跌）",
+            "speaker_en": "Chen Ming (Momentum Retail Trader)",
+            "branch": "control",
+            "quote_zh": "半小时直接干掉 22 个点，股吧里全在刷要退市了，脑子一片空白！管不了成本价了，先按跌停价之下全部市价清仓，留得青山在！",
+            "quote_en": "Down 22% in thirty minutes and forums are screaming delisting! My mind went blank—forget my entry cost, dump everything at market right now!"
+          },
+          {
+            "role_id": "momentum_retail_investor",
+            "speaker_zh": "陈明（活跃个人散户 · 追涨杀跌）",
+            "speaker_en": "Chen Ming (Momentum Retail Trader)",
+            "branch": "treatment",
+            "quote_zh": "刚想跟着挂市价单结果锁在 -20% 停牌冷静了。趁这十几分钟刷到两份券商核实快报，只是子公司一笔纠纷不是主业暴雷，算了先撤单观望一天。",
+            "quote_en": "Just as I reached for the sell button, the -20% halt froze trading. During the pause I read two verified analyst notes showing it's a minor subsidiary dispute—I'll cancel my panic sell and wait."
+          },
+          {
+            "role_id": "long_term_value_investor",
+            "speaker_zh": "周女士（长线价值股民）",
+            "speaker_en": "Ms. Zhou (Long-Term Value Investor)",
+            "branch": "treatment",
+            "quote_zh": "情绪杀跌把股息率砸到了 5.8%，公司核心订单压根没变。既然熔断给了大家冷静的时间，我正好用预留的 30% 现金分三笔挂在低位慢慢接。",
+            "quote_en": "Panic selling pushed the dividend yield to 5.8% while core orders are untouched. Now that the halt cooled the crowd, I'll deploy my 30% cash buffer in three staged bids."
+          }
+        ]
+      }
+    },
+    {
+      "scenario_id": "scen_a_luckin_vs_indie_cafe",
+      "prompt_zh": "小区门口新开了一家 9.9 元瑞幸咖啡，旁边原本生意不错的独立精品咖啡馆，到底还能不能活下来？",
+      "prompt_en": "A 9.9 RMB Luckin Coffee just opened right at the neighborhood gate—can the independent specialty café next door still survive?",
+      "ab_control_zh": "对照组：独立咖啡馆被动卷入价格战（跟进降价至 18 元并全渠道发券硬拼通勤客流）",
+      "ab_treatment_zh": "实验组：放弃低价内卷，转型“单一产地手冲 + 社区办公第三空间 + 熟客月卡社群”差异化路线",
+      "ab_control_en": "Control: Indie café joins the price war (cuts prices to 18 RMB and burns coupons fighting for commuters)",
+      "ab_treatment_en": "Treatment: Abandons price war and pivots to specialty pour-over, quiet third-place workspace, and neighborhood member club",
+      "recommended_roles": [
+        {
+          "role_id": "rational_white_collar",
+          "count": 140
+        },
+        {
+          "role_id": "impulse_genz_consumer",
+          "count": 110
+        },
+        {
+          "role_id": "budget_homemaker",
+          "count": 120
+        },
+        {
+          "role_id": "affluent_quality_seeker",
+          "count": 55
+        },
+        {
+          "role_id": "indie_cafe_owner",
+          "count": 18
+        },
+        {
+          "role_id": "chain_brand_operator",
+          "count": 8
+        }
+      ],
+      "auto_rules": [
+        "rule_a_budget_inventory_conservation",
+        "rule_a_coupon_quota_daily"
+      ],
+      "demo_outcome": {
+        "metric_name_zh": "90 天独立咖啡馆盈亏平衡生存率",
+        "metric_name_en": "90-Day Indie Café Break-Even Survival Rate",
+        "control_val": "26.8%（月均亏损 -6,400 元）",
+        "treatment_val": "71.4%（月均净利 +8,900 元）",
+        "delta_zh": "生存率提升 +44.6 个百分点，单杯毛利率保住 64%，成功把客群拆分为“连锁买咖啡因、独立店买空间与风味”",
+        "delta_en": "Survival rate jumped +44.6pp while preserving a 64% unit gross margin, cleanly segmenting the block into 'chain for caffeine, indie for craft & space'.",
+        "plain_takeaway_zh": "9.9 元连锁店确实会在 2 周内吸走约 62% 的早高峰“提神刚需客”，但独立店真正的死因不是对手便宜，而是自己慌乱跟进降价导致毛利崩塌、又丢掉了品质调性。守住手冲体验与熟客社群，独立店不仅能活下来，还借连锁店把整条街的咖啡消费习惯做大了。",
+        "plain_takeaway_en": "The 9.9 RMB chain indeed captures ~62% of morning caffeine commuters within two weeks, yet indie cafés die primarily from panic price-matching that destroys margins and brand identity. Pivoting to craft flavor and third-place community lets the indie shop thrive—even benefiting from the broader coffee habit the chain cultivates.",
+        "role_contributions": [
+          {
+            "role_id": "rational_white_collar",
+            "role_name_zh": "理性比价白领消费者",
+            "role_name_en": "Rational Value-Comparing White-Collar Consumer",
+            "impact_zh": "工作日早高峰 74% 转向 9.9 元连锁自提，但周末午后仍有 38% 回到独立店办公社交。",
+            "impact_en": "74% switched to 9.9 RMB chain pickup on weekday mornings, yet 38% returned to the indie café for weekend work and catch-ups.",
+            "share_pct": 42
+          },
+          {
+            "role_id": "affluent_quality_seeker",
+            "role_name_zh": "高净值品质消费者",
+            "role_name_en": "Affluent Quality-Oriented Consumer",
+            "impact_zh": "在实验组贡献了独立店 54% 的核心毛利，对 36 元手冲+安静座位的复购几乎不受 9.9 元干扰。",
+            "impact_en": "Generated 54% of the indie café's gross profit in Treatment; 36 RMB pour-over + calm seating loyalty proved immune to 9.9 RMB coupons.",
+            "share_pct": 36
+          },
+          {
+            "role_id": "impulse_genz_consumer",
+            "role_name_zh": "冲动尝鲜年轻客群",
+            "role_name_en": "Impulse Novelty-Seeking Young Consumer",
+            "impact_zh": "前两周被 9.9 元新店联名吸走，但在实验组第 4 周后因拍照打卡特调与烘焙联名回流 29%。",
+            "impact_en": "Flocked to the 9.9 RMB launch in weeks 1–2, then 29% flowed back in Treatment after week 4 for seasonal craft drinks and artisan pastries.",
+            "share_pct": 22
+          }
+        ],
+        "sample_voices": [
+          {
+            "role_id": "rational_white_collar",
+            "speaker_zh": "小林（互联网产品经理 · 理性比价白领）",
+            "speaker_en": "Xiao Lin (Product Manager · Rational White-Collar)",
+            "branch": "treatment",
+            "quote_zh": "工作日早上赶地铁我就买 9.9 的瑞幸，纯为了醒脑不心疼；但周六下午约朋友聊方案，我肯定去隔壁独立店点杯手冲坐两小时，这俩压根不是一码事。",
+            "quote_en": "Weekday mornings rushing to the subway, 9.9 RMB chain coffee is pure fuel. Saturday afternoons meeting friends to brainstorm, I gladly pay for pour-over and a quiet table next door—they're completely different needs."
+          },
+          {
+            "role_id": "indie_cafe_owner",
+            "speaker_zh": "阿泽（社区独立咖啡馆店主）",
+            "speaker_en": "A-Ze (Independent Café Owner)",
+            "branch": "control",
+            "quote_zh": "看隔壁开业天天排队我一急也降到 18 块搞买一送一，结果豆子和房租压得喘不过气，新客喝完优惠就走，连老熟客都嫌店里吵杂不来了，账上现金只够撑下个月……",
+            "quote_en": "Seeing their launch queue panicked me into cutting to 18 RMB with BOGO deals. Rent and bean costs crushed my margins, deal hunters never returned, and even regulars left because the vibe got chaotic..."
+          },
+          {
+            "role_id": "affluent_quality_seeker",
+            "speaker_zh": "苏总监（建筑设计师 · 高净值品质客）",
+            "speaker_en": "Director Su (Architect · Affluent Quality Seeker)",
+            "branch": "treatment",
+            "quote_zh": "9.9 的外卖店哪有地方放电脑画图？隔壁店主升级了埃塞水洗豆还留了安静的窗边长桌，我直接办了张 800 元月卡，顺手还带了两个客户过来。",
+            "quote_en": "A 9.9 RMB pickup counter has no space to spread blueprints. The indie owner upgraded to washed Ethiopian beans with a quiet window desk—I bought an 800 RMB monthly card and brought two clients along."
+          }
+        ]
+      }
+    },
+    {
+      "scenario_id": "scen_a_ridehail_surge_commission",
+      "prompt_zh": "网约车雨天早高峰供不应求：平台放开动态高倍加价并提高抽成，还是封顶 1.8× 溢价并向司机阶梯返佣，哪种方案成单率更高？",
+      "prompt_en": "Rainy rush-hour ride-hailing shortage: Does uncapped surge pricing with higher platform take-rate beat a 1.8× surge cap paired with driver commission rebates?",
+      "ab_control_zh": "对照组：无上限动态溢价（飙升至 2.4×）且平台抽成同步上调至 28%",
+      "ab_treatment_zh": "实验组：严格执行 1.8× 溢价封顶，且高峰溢价 85% 直给司机（综合抽成降至 18%）",
+      "ab_control_en": "Control: Uncapped dynamic surge (spikes to 2.4×) with platform commission hiked to 28%",
+      "ab_treatment_en": "Treatment: Strict 1.8× surge cap with 85% of surge passed directly to drivers (effective take-rate 18%)",
+      "recommended_roles": [
+        {
+          "role_id": "rational_white_collar",
+          "count": 140
+        },
+        {
+          "role_id": "affluent_quality_seeker",
+          "count": 55
+        },
+        {
+          "role_id": "budget_homemaker",
+          "count": 120
+        },
+        {
+          "role_id": "fulltime_ridehail_driver",
+          "count": 85
+        },
+        {
+          "role_id": "parttime_peak_driver",
+          "count": 55
+        },
+        {
+          "role_id": "chain_brand_operator",
+          "count": 8
+        }
+      ],
+      "auto_rules": [
+        "rule_a_budget_inventory_conservation",
+        "rule_a_surge_cap_1_8x"
+      ],
+      "demo_outcome": {
+        "metric_name_zh": "早高峰供需有效完单率（双边履约）",
+        "metric_name_en": "Morning Rush-Hour Effective Fulfillment Rate",
+        "control_val": "54.2%（乘客弃单率 41.5%）",
+        "treatment_val": "81.6%（乘客弃单率 16.3%）",
+        "delta_zh": "早高峰完单率跃升 +27.4 个百分点，兼职高峰运力上线率提高 +39.0pp，平台虽然单均抽成比例降低，但总有效成交 GMV 反而高出 +18.7%",
+        "delta_en": "Effective fulfillment surged +27.4pp and elastic part-time driver supply rose +39.0pp; despite a lower unit take-rate, total realized platform GMV climbed +18.7%.",
+        "plain_takeaway_zh": "单纯靠无上限涨价出清市场会同时得罪供需两边：乘客觉得 2.4 倍加价是“趁雨宰客”愤而转乘地铁，司机看到平台抽成涨到 28% 觉得干活不值也挑单下线。封顶 1.8× 守住乘客的公平心理防线，同时把真金白银让渡给司机，才能把兼职运力拉上线、实现双边共赢。",
+        "plain_takeaway_en": "Pure uncapped surge pricing alienates both sides of the market: riders feel exploited at 2.4× and walk to the subway, while drivers resent a 28% cut and cherry-pick or log off. Capping surge at 1.8× preserves rider fairness while passing real cash to drivers unlocks elastic supply—lifting both fulfillment and total GMV.",
+        "role_contributions": [
+          {
+            "role_id": "rational_white_collar",
+            "role_name_zh": "理性比价白领消费者",
+            "role_name_en": "Rational Value-Comparing White-Collar Consumer",
+            "impact_zh": "对照组因 2.4× 溢价触发强烈不公平感，49% 宁可淋雨挤地铁；实验组在 1.8× 封顶下下单意愿恢复至 78%。",
+            "impact_en": "49% boycotted 2.4× surge as unfair in Control; willingness to order rebounded to 78% under the transparent 1.8× cap in Treatment.",
+            "share_pct": 39
+          },
+          {
+            "role_id": "parttime_peak_driver",
+            "role_name_zh": "兼职高峰期网约车司机",
+            "role_name_en": "Part-Time Peak-Hour Driver",
+            "impact_zh": "实验组返佣后净时薪突破 78 元/小时保留工资，高峰上线率从 31% 飙升至 70%，快速填补核心区缺口。",
+            "impact_en": "Commission rebates pushed net hourly pay above their 78 RMB/hr reservation wage, jumping peak logins from 31% to 70%.",
+            "share_pct": 35
+          },
+          {
+            "role_id": "fulltime_ridehail_driver",
+            "role_name_zh": "全职网约车司机",
+            "role_name_en": "Full-Time Ride-Hailing Driver",
+            "impact_zh": "对照组因 28% 高抽成导致短途拥堵单拒单率高达 34%；实验组返佣激励下拒单率降至 9%。",
+            "impact_en": "Short congested-trip refusals hit 34% under the 28% cut in Control, falling to 9% under Treatment rebates.",
+            "share_pct": 26
+          }
+        ],
+        "sample_voices": [
+          {
+            "role_id": "rational_white_collar",
+            "speaker_zh": "小赵（财务专员 · 理性比价白领）",
+            "speaker_en": "Xiao Zhao (Finance Specialist · Rational White-Collar)",
+            "branch": "control",
+            "quote_zh": "平时 22 块钱的路，一下雨直接蹦到 53 块，这不是趁火打劫吗？我还就不惯着了，撑伞走十分钟去挤地铁，气顺多了！",
+            "quote_en": "A usual 22 RMB ride jumped to 53 RMB just because it rained—pure price gouging! No way I'm paying that; I'll walk ten minutes in the rain to the subway instead."
+          },
+          {
+            "role_id": "parttime_peak_driver",
+            "speaker_zh": "王师傅（兼职高峰网约车司机）",
+            "speaker_en": "Driver Wang (Part-Time Peak Driver)",
+            "branch": "treatment",
+            "quote_zh": "看到早高峰免佣补贴推送，溢价几乎全落自己口袋，跑两小时稳赚一百六，比平时划算多了，立马开车出门接单！",
+            "quote_en": "Saw the rush-hour rebate notice—almost all of the surge goes straight to my pocket, an easy 160 RMB in two hours. Grabbing my keys and heading out right now!"
+          },
+          {
+            "role_id": "fulltime_ridehail_driver",
+            "speaker_zh": "李师傅（全职网约车司机）",
+            "speaker_en": "Driver Li (Full-Time Ride-Hailing Driver)",
+            "branch": "control",
+            "quote_zh": "乘客掏 50 多块骂我们黑心，结果平台一把抽走近三成，堵车半小时算下来还不够电费和心累，这单谁爱接谁接，我切别的平台去了。",
+            "quote_en": "Riders pay over 50 RMB and blame us for gouging, while the platform grabs nearly 30%—half an hour in traffic barely covers costs. Skipping this trip and switching apps."
+          }
+        ]
+      }
+    },
+    {
+      "scenario_id": "scen_a_bank_run_backstop",
+      "prompt_zh": "本地商业银行遭遇社交谣言引发门口排队挤兑：仅靠银行发公告辟谣，对比央行流动性兜底与存款保险实景公开干预，结果会相差多远？",
+      "prompt_en": "Social media rumors trigger branch queues at a local commercial bank: How drastically does an explicit central bank liquidity backstop and deposit insurance guarantee outperform verbal bank denials alone?",
+      "ab_control_zh": "对照组：仅由涉事银行自行发布书面辟谣声明，无外部流动性兜底承诺",
+      "ab_treatment_zh": "实验组：T+2 步央行联合存款保险公布 50 万全额赔付兜底 + 注入再贷款流动性 + 营业厅现钞实景公开",
+      "ab_control_en": "Control: Affected bank issues standalone verbal denial with no external liquidity backstop",
+      "ab_treatment_en": "Treatment: At step T+2, central bank & deposit insurer affirm 500k RMB full guarantee, inject liquidity facility, and live-verify branch cash availability",
+      "recommended_roles": [
+        {
+          "role_id": "risk_averse_senior_depositor",
+          "count": 130
+        },
+        {
+          "role_id": "rational_white_collar",
+          "count": 140
+        },
+        {
+          "role_id": "budget_homemaker",
+          "count": 120
+        },
+        {
+          "role_id": "institutional_quant_manager",
+          "count": 12
+        },
+        {
+          "role_id": "financial_media_analyst",
+          "count": 10
+        },
+        {
+          "role_id": "financial_regulator_exchange",
+          "count": 4
+        }
+      ],
+      "auto_rules": [
+        "rule_a_budget_inventory_conservation",
+        "rule_a_bank_liquidity_queue"
+      ],
+      "demo_outcome": {
+        "metric_name_zh": "48 小时累计存款挤兑提款率（红线 35%）",
+        "metric_name_en": "48-Hour Cumulative Deposit Run Rate (35% Reserve Threshold)",
+        "control_val": "67.8%（击穿准备金红线，触发停兑限额）",
+        "treatment_val": "19.4%（稳守准备金安全线，排队 12 小时消退）",
+        "delta_zh": "累计提款挤兑率骤降 -48.4 个百分点，成功避免流动性枯竭与连锁跨行恐慌",
+        "delta_en": "Cumulative withdrawal run rate plunged -48.4pp, preventing reserve exhaustion and interbank contagion.",
+        "plain_takeaway_zh": "银行挤兑的本质不是储户不相信数学账面，而是“哪怕我知道银行没坏，但我怕别人先取完让我排在后面吃亏”。涉事银行自说自话缺乏外部可信度；只有央行真金白银的流动性兜底、50 万存款保险硬承诺与权威媒体同步核实，才能从根源打消储户的二阶抢跑恐惧。",
+        "plain_takeaway_en": "Bank runs are not merely about distrusting balance sheets—they are coordination panics driven by fearing others will withdraw first. Self-issued denials fail to break second-order fear; only an explicit central bank liquidity backstop, statutory deposit insurance reassurance, and verified cash availability dissolve the race to the door.",
+        "role_contributions": [
+          {
+            "role_id": "risk_averse_senior_depositor",
+            "role_name_zh": "风险厌恶银发储户",
+            "role_name_en": "Risk-Averse Senior Depositor",
+            "impact_zh": "对照组看到网点排长队后提款率飙升至 82%；实验组在看到央行背书与 50 万全额保障科普后提款率回落至 24%。",
+            "impact_en": "Withdrawal rate soared to 82% in Control upon seeing branch lines; fell back to 24% in Treatment after central bank & 500k deposit insurance confirmation.",
+            "share_pct": 52
+          },
+          {
+            "role_id": "financial_regulator_exchange",
+            "role_name_zh": "金融监管与交易所",
+            "role_name_en": "Financial Regulator & Exchange",
+            "impact_zh": "T+2 步果断启用再贷款流动性窗口并公告存款保险条例，将储户“怕排在后面没钱”的预期概率压低 71%。",
+            "impact_en": "Swift T+2 liquidity window plus deposit-insurance notice cut depositors' perceived risk of late-queue loss by 71%.",
+            "share_pct": 30
+          },
+          {
+            "role_id": "financial_media_analyst",
+            "role_name_zh": "财经头部媒体与分析师",
+            "role_name_en": "Top Financial Media & Market Analyst",
+            "impact_zh": "对照组自媒体转发排队短视频加速了恐慌传染；实验组权威财经媒体直播网点正常兑付有效对冲了谣言声量。",
+            "impact_en": "Sensational queue clips amplified contagion in Control; authoritative media live-verifying normal cash payouts countered rumors in Treatment.",
+            "share_pct": 18
+          }
+        ],
+        "sample_voices": [
+          {
+            "role_id": "risk_averse_senior_depositor",
+            "speaker_zh": "张大爷（退休工人 · 银发储户）",
+            "speaker_en": "Grandpa Zhang (Retired Worker · Senior Depositor)",
+            "branch": "control",
+            "quote_zh": "银行贴个告示说自己有钱谁信啊？老刘家儿子发来视频门口都排拐弯了！哪怕损失几千块定期利息，我明天六点就搬小板凳去抢着取出来！",
+            "quote_en": "Who trusts a bank's own flyer saying it's fine? Old Liu's son sent a video of the line wrapping around the corner! Even if I lose thousands in interest, I'm lining up at 6 AM tomorrow!"
+          },
+          {
+            "role_id": "risk_averse_senior_depositor",
+            "speaker_zh": "张大爷（退休工人 · 银发储户）",
+            "speaker_en": "Grandpa Zhang (Retired Worker · Senior Depositor)",
+            "branch": "treatment",
+            "quote_zh": "新闻里人民银行和监管局都出面保底了，咱们家存了 28 万都在 50 万存款保险全额赔付里头，闺女也给我算了提前取白丢一万块利息，那不折腾了，安心放着吧。",
+            "quote_en": "The central bank and regulator just stepped in on the news, and our 280k deposit is fully under the 500k statutory deposit insurance cap. My daughter showed me we'd lose 10k in interest for nothing—I'm leaving it right where it is."
+          },
+          {
+            "role_id": "budget_homemaker",
+            "speaker_zh": "刘阿姨（家庭财务管家 · 精打细算主妇）",
+            "speaker_en": "Auntie Liu (Household Budget Manager)",
+            "branch": "treatment",
+            "quote_zh": "本来昨天也吓得想把孩子学费定存转走，刚看直播网点现钞摆得足足的、随到随取不限额，业主群里好几家都说不去了，这心一下子就踏实了。",
+            "quote_en": "I almost moved our kid's tuition savings yesterday, but the live footage showed plenty of cash and instant withdrawals with zero limits—neighbors in our chat calmed down too, so I'm completely relieved."
+          }
+        ]
+      }
+    }
+  ]
+}

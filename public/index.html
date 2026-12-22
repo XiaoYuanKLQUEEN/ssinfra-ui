@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<meta name="ssinfra-ui-build" content="13.1"/>
+<meta name="ssinfra-ui-build" content="14.0"/>
 <title>ssinfra — 众包异构社会模拟基础设施</title>
 <style>
 :root {
@@ -2272,6 +2272,7 @@ pre.code {
   .res-archive-path { max-width: 68vw; }
 }
 </style>
+<link rel="stylesheet" href="/agil_studio_v14.css"/>
 </head>
 <body>
 
@@ -2325,7 +2326,7 @@ pre.code {
       <div class="brand" onclick="scrollIntroTo('introHeroSec')">
         <span class="brand-mark">S</span>
         <span>ssinfra</span>
-        <span class="badge b-accent">v13.1</span>
+        <span class="badge b-accent">v14.0</span>
       </div>
       <nav class="intro-nav-links" aria-label="Landing Sections">
         <button class="intro-nav-link" onclick="scrollIntroTo('secHow')" data-i18n="ln_how">如何运转</button>
@@ -2712,7 +2713,7 @@ pre.code {
           <span class="brand-mark">S</span>
           <span class="sb-brand-txt" style="display:inline-flex;align-items:center;gap:7px;">
             <span>ssinfra</span>
-            <span class="badge b-accent">v13.1</span>
+            <span class="badge b-accent">v14.0</span>
           </span>
         </div>
         <button type="button" class="sb-collapse-btn" id="sbCollapseBtn" onclick="toggleSidebarRail()" title="折叠/展开侧边栏">
@@ -6520,6 +6521,7 @@ function applyI18nStatic() {
   renderStudioInspirations();
   applyWorkspaceRoleUI(true);
   if (document.getElementById('view-benchmarks').classList.contains('active')) loadBenchmarks();
+  if (window.SSINFRA_V14 && typeof window.SSINFRA_V14.onLangChange === 'function') window.SSINFRA_V14.onLangChange();
   requestAnimationFrame(() => syncAllGlides(true));
 }
 function setLang(lang) {
@@ -10566,5 +10568,6 @@ loadPresets().then(() => {
 pollStatus();
 setInterval(pollStatus, 2000);
 </script>
+<script src="/agil_studio_v14.js"></script>
 </body>
 </html>
