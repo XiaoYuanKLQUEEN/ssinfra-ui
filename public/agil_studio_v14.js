@@ -1068,7 +1068,160 @@
     };
   }
 
-  /* ==================== HOME QUICK HERO INJECTION ==================== */
+  /* ==================== GLOBAL 480ms DELAYED HOVER DETAIL CARD & ROLE EDIT MODAL ==================== */
+  let _hoverTimer = null;
+  let _hoverLeaveTimer = null;
+  let _hoverCardEl = null;
+
+  function ensureHoverCard() {
+    if (_hoverCardEl && document.body.contains(_hoverCardEl)) return _hoverCardEl;
+    _hoverCardEl = document.createElement('div');
+    _hoverCardEl.id = 'v14HoverCard';
+    _hoverCardEl.setAttribute('role', 'tooltip');
+    _hoverCardEl.addEventListener('mouseenter', () => {
+      if (_hoverLeaveTimer) { clearTimeout(_hoverLeaveTimer); _hoverLeaveTimer = null; }
+    });
+    _hoverCardEl.addEventListener('mouseleave', () => {
+      scheduleHideHoverCard(120);
+    });
+    document.body.appendChild(_hoverCardEl);
+    window.addEventListener('scroll', () => hideHoverCard(), { passive: true });
+    return _hoverCardEl;
+  }
+
+  function hideHoverCard() {
+    if (_hoverTimer) { clearTimeout(_hoverTimer); _hoverTimer = null; }
+    if (_hoverLeaveTimer) { clearTimeout(_hoverLeaveTimer); _hoverLeaveTimer = null; }
+    if (_hoverCardEl) _hoverCardEl.classList.remove('visible');
+  }
+
+  function scheduleHideHoverCard(ms) {
+    if (_hoverTimer) { clearTimeout(_hoverTimer); _hoverTimer = null; }
+    if (_hoverLeaveTimer) clearTimeout(_hoverLeaveTimer);
+    _hoverLeaveTimer = setTimeout(() => {
+      if (_hoverCardEl) _hoverCardEl.classList.remove('visible');
+    }, ms || 140);
+  }
+
+  function positionHoverCard(anchorEl) {
+    const card = ensureHoverCard();
+    const rect = anchorEl.getBoundingClientRect();
+    const cw = card.offsetWidth || 320;
+    const ch = card.offsetHeight || 160;
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    let left = rect.left + (rect.width / 2) - (cw / 2);
+    left = Math.max(12, Math.min(vw - cw - 12, left));
+    let top = rect.bottom + 10;
+    if (top + ch > vh - 12 && rect.top - ch - 10 > 12) {
+      top = rect.top - ch - 10;
+    } else {
+      top = Math.max(12, Math.min(vh - ch - 12, top));
+    }
+    card.style.left = `${Math.round(left)}px`;
+    card.style.top = `${Math.round(top)}px`;
+  }
+
+  function attachDelayedHover(el, htmlBuilder, delayMs) {
+    if (!el || el.dataset.v14HoverBound === '1') return;
+    el.dataset.v14HoverBound = '1';
+    const delay = delayMs || 480;
+    el.addEventListener('mouseenter', () => {
+      if (_hoverLeaveTimer) { clearTimeout(_hoverLeaveTimer); _hoverLeaveTimer = null; }
+      if (_hoverTimer) clearTimeout(_hoverTimer);
+      _hoverTimer = setTimeout(() => {
+        const html = htmlBuilder();
+        if (!html) return;
+        const card = ensureHoverCard();
+        card.innerHTML = html;
+        card.classList.add('visible');
+        requestAnimationFrame(() => positionHoverCard(el));
+      }, delay);
+    });
+    el.addEventListener('mouseleave', () => {
+      scheduleHideHoverCard(150);
+    });
+    el.addEventListener('mousedown', () => hideHoverCard());
+  }
+
+  function openRoleEditModal(rid) {
+    const role = V14.roleById[rid];
+    if (!role) return;
+    hideHoverCard();
+    const zh = isZh();
+    const psych = getRolePsych(role);
+    const ctxText = getRoleContext(role, zh);
+
+    let bd = document.getElementById('v14RoleEditModal');
+    if (!bd) {
+      bd = document.createElement('div');
+      bd.id = 'v14RoleEditModal';
+      bd.className = 'v14-modal-backdrop';
+      bd.addEventListener('click', (e) => { if (e.target === bd) bd.classList.remove('open'); });
+      document.body.appendChild(bd);
+    }
+
+    bd.innerHTML = `
+      <div class="v14-modal" style="max-width:580px;">
+        <div class="v14-modal-head">
+          <div class="v14-modal-title">⚙ ${escHtml(zh ? role.name_zh : role.name_en)}</div>
+          <button type="button" class="v14-modal-close" id="v14CloseRoleEdit" aria-label="Close">×</button>
+        </div>
+        <div class="v14-modal-body" style="display:flex;flex-direction:column;gap:14px;">
+          <div>
+            <label class="v14-drawer-lbl">${escHtml(zh ? '默认人设与生活 Context（可直接修改）' : 'Default Persona Context (Editable)')}</label>
+            <textarea class="v14-drawer-ta" id="v14ModalCtxTa" rows="4">${escHtml(ctxText)}</textarea>
+          </div>
+          <div class="v14-sliders-grid">
+            ${PSYCH_SLIDERS.map((sl) => {
+              const val = psych[sl.key] != null ? psych[sl.key] : (sl.step === 1 ? 5 : 0.5);
+              const disp = sl.step === 1 ? String(Math.round(val)) : Number(val).toFixed(2);
+              return `
+                <div class="v14-slider-item">
+                  <div class="v14-slider-top">
+                    <span>${escHtml(zh ? sl.zh : sl.en)}</span>
+                    <strong id="v14ModalSlVal_${escHtml(sl.key)}">${escHtml(disp)}</strong>
+                  </div>
+                  <input type="range" min="${sl.min}" max="${sl.max}" step="${sl.step}" value="${escHtml(val)}"
+                    data-modal-sl="${escHtml(sl.key)}" />
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+        <div class="v14-modal-foot">
+          <button type="button" class="v14-pill-btn" id="v14SaveRoleEdit">✓ ${escHtml(zh ? '完成' : 'Done')}</button>
+        </div>
+      </div>
+    `;
+    bd.classList.add('open');
+
+    const closeFn = () => bd.classList.remove('open');
+    bd.querySelector('#v14CloseRoleEdit')?.addEventListener('click', closeFn);
+    bd.querySelector('#v14SaveRoleEdit')?.addEventListener('click', () => {
+      closeFn();
+      updateExpertProtocolPreview();
+      safeToast(zh ? '已保存角色心理与 Context 设置' : 'Saved role psychology & context');
+    });
+    bd.querySelector('#v14ModalCtxTa')?.addEventListener('input', (e) => {
+      if (!V14.roleOverrides[rid]) V14.roleOverrides[rid] = {};
+      if (zh) V14.roleOverrides[rid].context_zh = e.target.value;
+      else V14.roleOverrides[rid].context_en = e.target.value;
+    });
+    bd.querySelectorAll('[data-modal-sl]').forEach((inp) => {
+      inp.addEventListener('input', () => {
+        const key = inp.getAttribute('data-modal-sl');
+        const val = parseFloat(inp.value);
+        if (!V14.roleOverrides[rid]) V14.roleOverrides[rid] = {};
+        if (!V14.roleOverrides[rid].psych) V14.roleOverrides[rid].psych = {};
+        V14.roleOverrides[rid].psych[key] = val;
+        const ve = bd.querySelector(`#v14ModalSlVal_${cssEsc(key)}`);
+        if (ve) ve.textContent = key === 'attention_slots' ? String(Math.round(val)) : val.toFixed(2);
+      });
+    });
+  }
+
+  /* ==================== HOME QUICK HERO INJECTION (MINIMALIST) ==================== */
   function renderHomeHero() {
     const viewHome = document.getElementById('view-user-home');
     if (!viewHome) return;
@@ -1083,31 +1236,24 @@
     }
 
     const chipsHtml = HOME_FEATURED_CHIPS.map((c) => `
-      <button type="button" class="v14-home-chip" data-v14-home-chip="${escHtml(c.scenarioId)}">
+      <button type="button" class="v14-float-chip" data-v14-home-chip="${escHtml(c.scenarioId)}">
         <span class="v14-dot v14-dot-${escHtml(c.domain)}"></span>
         <span>${escHtml(zh ? c.zh : c.en)}</span>
       </button>
     `).join('');
 
     hero.innerHTML = `
-      <div class="v14-home-hero-top">
-        <span class="v14-home-eyebrow">
-          <span class="v14-home-pulse-dot"></span>
-          <span>${escHtml(zh ? 'AGIL 通用社会模拟 2.0 · 一句话开箱推演' : 'AGIL Universal Social Sim 2.0 · One-Sentence Launch')}</span>
-        </span>
-        <span class="v14-home-meta">${escHtml(zh ? '56 经典社会角色 · 4 大域 24 机制 · 40 题行为准入单测' : '56 Archetypal Roles · 24 AGIL Mechanisms · 40 Behavioral Unit Tests')}</span>
-      </div>
-      <div class="v14-home-title">${escHtml(zh ? '今天，你想先在虚拟社会里预演什么？' : 'What social scenario do you want to rehearse today?')}</div>
-      <div class="v14-home-sub">${escHtml(zh ? '输入任何自然语言想法——从小红书爆款标签、食堂涨价、股市熔断到取消下午茶，系统将自动配齐人群、搭建多圈层社交网并一键跑出 A/B 对照结论。' : 'Type any plain-language question—from Xiaohongshu geo-tags and canteen hikes to stock circuit breakers or perk removals. We auto-cast populations, synthesize multiplex networks, and run instant A/B counterfactuals.')}</div>
+      <div class="v14-home-title">${escHtml(zh ? '今天，你想模拟什么？' : 'What do you want to simulate today?')}</div>
       <div class="v14-home-input-row">
         <input id="v14HomePromptInput" class="v14-home-input" type="text"
-          placeholder="${escHtml(zh ? '例如：小红书探店加 #深圳 标签能提升多少收藏？或：学校食堂涨价 2 元学生会抗议吗？' : 'e.g., How much does adding #Shenzhen boost Xiaohongshu saves? Or: Will a +2 RMB canteen hike spark protests?')}" />
+          placeholder="${escHtml(zh ? '说一句想预演的事，例如：小红书加 #深圳 点赞会变多吗？' : 'Describe any scenario, e.g., Will adding #Shenzhen boost Xiaohongshu likes?')}" />
         <button type="button" id="v14HomeGoBtn" class="v14-home-go">
           <span>✨</span>
-          <span>${escHtml(zh ? '一键进入工坊推演' : 'Auto-Cast in Studio')}</span>
+          <span>${escHtml(zh ? '去推演' : 'Simulate')}</span>
         </button>
       </div>
-      <div class="v14-home-chips">
+      <div class="v14-float-chips-bar">
+        <span class="v14-float-label">${escHtml(zh ? '大家正在测' : 'Trending')}</span>
         ${chipsHtml}
       </div>
     `;
@@ -1128,9 +1274,22 @@
       });
     }
     hero.querySelectorAll('[data-v14-home-chip]').forEach((btn) => {
+      const sid = btn.getAttribute('data-v14-home-chip');
       btn.addEventListener('click', () => {
-        const sid = btn.getAttribute('data-v14-home-chip');
+        hideHoverCard();
         jumpWithPrompt('', sid);
+      });
+      attachDelayedHover(btn, () => {
+        const sc = V14.scenarioById[sid];
+        if (!sc) return '';
+        return `
+          <div class="v14-hc-head">
+            <span class="v14-hc-title">${escHtml(zh ? '点击自动补齐并配人' : 'Click to Auto-Fill & Cast')}</span>
+            <span class="v14-hc-tag">AGIL-${escHtml(sc._domain)}</span>
+          </div>
+          <div class="v14-hc-desc">${escHtml(zh ? sc.prompt_zh : sc.prompt_en)}</div>
+          <div class="v14-hc-meta">A: ${escHtml(zh ? sc.ab_control_zh : sc.ab_control_en)}<br/>B: ${escHtml(zh ? sc.ab_treatment_zh : sc.ab_treatment_en)}</div>
+        `;
       });
     });
   }
@@ -1329,17 +1488,19 @@
     renderStep4();
   }
 
-  /* ---------- STEP 1: Prompt + 16 Chips + 4 AGIL Pills ---------- */
+  /* ---------- STEP 1: Clean Prompt + 4 Slim AGIL Pills + Floating Domain Chips ---------- */
   function renderStep1() {
     const el = document.getElementById('v14Step1');
     if (!el) return;
     const zh = isZh();
 
-    const chipsHtml = V14.allScenarios.map((sc) => {
-      const lbl = CHIP_SHORT_LABELS[sc.scenario_id] || { zh: (sc.prompt_zh || '').slice(0, 18), en: (sc.prompt_en || '').slice(0, 26) };
+    // Show floating inspiration chips for the ACTIVE domain (plus 1-2 quick peeks) — clean & focused!
+    const domainScens = V14.allScenarios.filter((sc) => sc._domain === V14.domain);
+    const chipsHtml = domainScens.map((sc) => {
+      const lbl = CHIP_SHORT_LABELS[sc.scenario_id] || { zh: (sc.prompt_zh || '').slice(0, 12), en: (sc.prompt_en || '').slice(0, 22) };
       const active = V14.activeScenarioId === sc.scenario_id ? 'active' : '';
       return `
-        <button type="button" class="v14-chip ${active}" data-v14-scen="${escHtml(sc.scenario_id)}">
+        <button type="button" class="v14-float-chip ${active}" data-v14-scen="${escHtml(sc.scenario_id)}">
           <span class="v14-dot v14-dot-${escHtml(sc._domain)}"></span>
           <span>${escHtml(zh ? lbl.zh : lbl.en)}</span>
         </button>
@@ -1348,17 +1509,11 @@
 
     const agilHtml = DOMAIN_ORDER.map((code) => {
       const dm = DOMAIN_META[code];
-      const pack = V14.packs[code];
       const active = V14.domain === code ? 'active' : '';
-      const roleCount = (pack && pack.role_pool ? pack.role_pool.length : 14);
       return `
-        <button type="button" class="v14-agil-pill ${active}" data-domain="${escHtml(code)}">
-          <div class="v14-agil-pill-top">
-            <span class="v14-agil-code v14-agil-code-${escHtml(code)}">${escHtml(code)}</span>
-            <span class="v14-agil-theory">${escHtml(zh ? `${roleCount} 角色 · 6 机制` : `${roleCount} Roles · 6 Mechs`)}</span>
-          </div>
-          <div class="v14-agil-name">${escHtml(zh ? dm.shortZh : dm.shortEn)}</div>
-          <div class="v14-agil-desc">${escHtml(zh ? dm.descZh : dm.descEn)}</div>
+        <button type="button" class="v14-agil-slim ${active}" data-domain="${escHtml(code)}">
+          <span class="v14-agil-code v14-agil-code-${escHtml(code)}">${escHtml(code)}</span>
+          <span>${escHtml(zh ? dm.shortZh : dm.shortEn)}</span>
         </button>
       `;
     }).join('');
@@ -1367,37 +1522,30 @@
       <div class="v14-step-head">
         <div class="v14-step-title-wrap">
           <span class="v14-step-num">1</span>
-          <div>
-            <div class="v14-step-title">${escHtml(zh ? '今天，你想模拟什么社会问题？' : 'What social phenomenon would you like to simulate today?')}</div>
-            <div class="v14-step-sub">${escHtml(zh ? '像聊天一样输入一句话，或点选下方任意跨领域灵感芯片，系统自动识别 Parsons AGIL 社会功能域并配齐人群与规则。' : 'Describe any scenario in plain language or click one of the 16 cross-domain inspiration chips below to auto-detect the Parsons AGIL domain and cast your society.')}</div>
-          </div>
+          <div class="v14-step-title">${escHtml(zh ? '今天，你想模拟什么？' : 'What do you want to simulate today?')}</div>
         </div>
+        <span class="v14-detect-badge" id="v14DetectBadge">
+          <span class="v14-dot v14-dot-${escHtml(V14.detectedDomain)}"></span>
+          <span>${escHtml(V14.detectedDomain)} · ${escHtml(zh ? (DOMAIN_META[V14.detectedDomain] || DOMAIN_META.L).shortZh : (DOMAIN_META[V14.detectedDomain] || DOMAIN_META.L).shortEn)}</span>
+        </span>
       </div>
 
       <div class="v14-prompt-shell">
-        <textarea id="v14PromptTextarea" class="v14-prompt-textarea" rows="3"
-          placeholder="${escHtml(zh ? '试试输入：我在小红书发探店笔记，加 #深圳 标签比不加能多多少收藏？或者：公司取消下午茶员工会不会集体摸鱼？' : 'Try: Compare posting a Xiaohongshu café note with vs. without #Shenzhen tag, or: What happens if our company cancels afternoon tea?')}">${escHtml(V14.prompt)}</textarea>
+        <textarea id="v14PromptTextarea" class="v14-prompt-textarea" rows="2"
+          placeholder="${escHtml(zh ? '输入一句话即可，例如：小红书加 #深圳 点赞会变多吗？' : 'Type any scenario, e.g., Will adding #Shenzhen boost Xiaohongshu likes?')}">${escHtml(V14.prompt)}</textarea>
         <div class="v14-prompt-footer">
-          <span class="v14-detect-badge" id="v14DetectBadge">
-            <span class="v14-dot v14-dot-${escHtml(V14.detectedDomain)}"></span>
-            <span>${escHtml(zh ? V14.detectedHintZh : V14.detectedHintEn)}</span>
-          </span>
+          <div class="v14-agil-strip" style="margin-top:0;">${agilHtml}</div>
           <button type="button" id="v14AutoCastBtn" class="v14-autocast-btn">
             <span>✨</span>
-            <span>${escHtml(zh ? '智能自动配齐人群与规则 (Auto-Caster)' : 'Smart Auto-Cast Population & Rules')}</span>
+            <span>${escHtml(zh ? '自动配人' : 'Auto-Cast')}</span>
           </button>
         </div>
       </div>
 
-      <div class="v14-chips-section">
-        <div class="v14-chips-label">
-          <span>💡 ${escHtml(zh ? '16 个跨领域真实灵感芯片（覆盖 L / A / G / I 四大域，点击即刻装配）' : '16 Cross-Domain Inspiration Chips (L / A / G / I · Click to Auto-Load)')}</span>
-          <span>${escHtml(zh ? '蓝=传播 · 青=经济 · 琥珀=治理 · 紫=组织' : 'Blue=L · Teal=A · Amber=G · Violet=I')}</span>
-        </div>
-        <div class="v14-chips-wrap">${chipsHtml}</div>
+      <div class="v14-float-chips-bar">
+        <span class="v14-float-label">${escHtml(zh ? '同领域大家在测' : 'Peers testing')}</span>
+        ${chipsHtml}
       </div>
-
-      <div class="v14-agil-grid">${agilHtml}</div>
     `;
 
     const ta = el.querySelector('#v14PromptTextarea');
@@ -1407,15 +1555,9 @@
         const det = detectDomainFromText(V14.prompt);
         V14.detectedDomain = det.domain;
         const dm = DOMAIN_META[det.domain];
-        V14.detectedHintZh = det.hits.length
-          ? `实时识别：${det.domain} · ${dm.shortZh}（关键词：${det.hits.join(' / ')}）`
-          : `当前领域：${det.domain} · ${dm.shortZh}`;
-        V14.detectedHintEn = det.hits.length
-          ? `Live detect: ${det.domain} · ${dm.shortEn} (${det.hits.join(', ')})`
-          : `Active domain: ${det.domain} · ${dm.shortEn}`;
         const badge = document.getElementById('v14DetectBadge');
         if (badge) {
-          badge.innerHTML = `<span class="v14-dot v14-dot-${escHtml(det.domain)}"></span><span>${escHtml(zh ? V14.detectedHintZh : V14.detectedHintEn)}</span>`;
+          badge.innerHTML = `<span class="v14-dot v14-dot-${escHtml(det.domain)}"></span><span>${escHtml(det.domain)} · ${escHtml(zh ? dm.shortZh : dm.shortEn)}</span>`;
         }
       });
     }
@@ -1426,23 +1568,38 @@
     }
 
     el.querySelectorAll('[data-v14-scen]').forEach((btn) => {
+      const sid = btn.getAttribute('data-v14-scen');
       btn.addEventListener('click', () => {
-        const sid = btn.getAttribute('data-v14-scen');
+        hideHoverCard();
         applyFlagshipScenario(sid);
         V14.lastRun = null;
         V14.runStage = -1;
         renderSimpleAll();
         updateExpertProtocolPreview();
-        safeToast(zh ? '已一键装载该场景的人群配比、硬规则与 A/B 对照组！' : 'Loaded scenario cast, hard rules & A/B branches!');
+        safeToast(zh ? '已自动补齐并配齐人群' : 'Auto-filled & cast population');
+      });
+      attachDelayedHover(btn, () => {
+        const sc = V14.scenarioById[sid];
+        if (!sc) return '';
+        return `
+          <div class="v14-hc-head">
+            <span class="v14-hc-title">${escHtml(zh ? '点击自动补齐' : 'Click to Auto-Fill')}</span>
+            <span class="v14-hc-tag">${escHtml(sc._domain)}</span>
+          </div>
+          <div class="v14-hc-desc">${escHtml(zh ? sc.prompt_zh : sc.prompt_en)}</div>
+          <div class="v14-hc-meta">A: ${escHtml(zh ? sc.ab_control_zh : sc.ab_control_en)}<br/>B: ${escHtml(zh ? sc.ab_treatment_zh : sc.ab_treatment_en)}</div>
+        `;
       });
     });
 
-    el.querySelectorAll('.v14-agil-pill').forEach((btn) => {
+    el.querySelectorAll('.v14-agil-slim').forEach((btn) => {
+      const code = btn.getAttribute('data-domain');
       btn.addEventListener('click', () => {
-        const code = btn.getAttribute('data-domain');
+        hideHoverCard();
         if (!code || !V14.packs[code]) return;
         V14.domain = code;
         V14.detectedDomain = code;
+        V14.showAllRoles = false;
         const pack = V14.packs[code];
         if (pack && pack.flagship_scenarios && pack.flagship_scenarios[0]) {
           applyFlagshipScenario(pack.flagship_scenarios[0].scenario_id);
@@ -1452,49 +1609,53 @@
         renderSimpleAll();
         updateExpertProtocolPreview();
       });
+      attachDelayedHover(btn, () => {
+        const dm = DOMAIN_META[code];
+        const pack = V14.packs[code];
+        if (!dm || !pack) return '';
+        return `
+          <div class="v14-hc-head">
+            <span class="v14-hc-title">${escHtml(zh ? pack.agil_name_zh : pack.agil_name_en)}</span>
+            <span class="v14-hc-tag">${(pack.role_pool || []).length} ${escHtml(zh ? '角色' : 'roles')}</span>
+          </div>
+          <div class="v14-hc-desc">${escHtml(zh ? dm.descZh : dm.descEn)}</div>
+          <div class="v14-hc-meta">${escHtml(pack.theory_anchor || '')}</div>
+        `;
+      });
     });
   }
 
-  /* ---------- STEP 2: Agent Cast Marketplace ---------- */
+  /* ---------- STEP 2: Minimalist Name-Only Role Tiles + 480ms Delayed Hover Details ---------- */
   function renderStep2() {
     const el = document.getElementById('v14Step2');
     if (!el) return;
     const zh = isZh();
-    const pack = getPack(V14.domain);
-    const domainCount = (pack && pack.role_pool) ? pack.role_pool.length : 14;
-    const totalPoolCount = V14.allRoles.length || 56;
     const selRoleCount = getSelectedEntries().length;
 
     el.innerHTML = `
       <div class="v14-step-head">
         <div class="v14-step-title-wrap">
           <span class="v14-step-num">2</span>
-          <div>
-            <div class="v14-step-title">${escHtml(zh ? '社会角色工坊 · Agent Cast Marketplace' : 'Social Role Workshop · Agent Cast Marketplace')}</div>
-            <div class="v14-step-sub">${escHtml(zh ? '像选演员一样挑选参与推演的人群角色，或直接跨域混搭全部 56 种经典社会原型。每个角色内置真实社会条件先验分布与可编辑心理底色。' : 'Cast participants like a film director—or mix across all 56 archetypal social roles. Every role includes empirical conditional priors and an editable psychological context drawer.')}</div>
-          </div>
+          <div class="v14-step-title">${escHtml(zh ? '挑选参与人群' : 'Pick Participants')}</div>
         </div>
-      </div>
-
-      <div class="v14-cast-toolbar">
-        <div class="v14-cast-search-wrap">
+        <div class="v14-cast-toggles" style="align-items:center;">
           <input id="v14RoleSearch" class="v14-cast-search" type="search" value="${escHtml(V14.roleSearch)}"
-            placeholder="${escHtml(zh ? '搜索角色名、分类或子型（如：白领 / 散户 / 宝妈 / 潜水党 / 志愿者）...' : 'Search roles, categories, or sub-archetypes...')}" />
-        </div>
-        <div class="v14-cast-toggles">
+            style="width:170px;height:30px;font-size:12px;padding:0 10px;"
+            placeholder="${escHtml(zh ? '搜索角色...' : 'Search roles...')}" />
           <button type="button" class="v14-toggle-chip ${V14.roleFilter === 'domain' ? 'active' : ''}" data-v14-rf="domain">
-            ${escHtml(zh ? `当前大域 ${domainCount} 角色` : `Domain ${V14.domain} (${domainCount})`)}
+            ${escHtml(zh ? '本域' : `Domain ${V14.domain}`)}
           </button>
           <button type="button" class="v14-toggle-chip ${V14.roleFilter === 'all' ? 'active' : ''}" data-v14-rf="all">
-            ${escHtml(zh ? `全部 ${totalPoolCount} 角色（跨域混搭）` : `All ${totalPoolCount} Roles (Cross-Domain)`)}
+            ${escHtml(zh ? '全部 56' : 'All 56')}
           </button>
           <button type="button" class="v14-toggle-chip ${V14.roleFilter === 'selected' ? 'active' : ''}" data-v14-rf="selected">
-            ${escHtml(zh ? `仅看已选 (${selRoleCount})` : `Selected (${selRoleCount})`)}
+            ${escHtml(zh ? `已选 (${selRoleCount})` : `Selected (${selRoleCount})`)}
           </button>
         </div>
       </div>
 
-      <div class="v14-role-grid" id="v14RoleGrid"></div>
+      <div class="v14-role-grid v14-role-grid-slim" id="v14RoleGrid"></div>
+      <div id="v14RoleMoreWrap"></div>
       <div class="v14-cast-summary" id="v14CastSummary"></div>
     `;
 
@@ -1509,6 +1670,7 @@
     el.querySelectorAll('[data-v14-rf]').forEach((btn) => {
       btn.addEventListener('click', () => {
         V14.roleFilter = btn.getAttribute('data-v14-rf');
+        V14.showAllRoles = false;
         el.querySelectorAll('[data-v14-rf]').forEach((b) => b.classList.toggle('active', b === btn));
         renderRoleGrid();
       });
@@ -1538,7 +1700,6 @@
       });
     }
 
-    // Sort selected roles slightly higher within domain/all view for clarity
     list.sort((a, b) => {
       const ca = (V14.selectedCounts[a.role_id] || 0) > 0 ? 1 : 0;
       const cb = (V14.selectedCounts[b.role_id] || 0) > 0 ? 1 : 0;
@@ -1548,122 +1709,124 @@
     return list;
   }
 
+  function buildRoleHoverHtml(role) {
+    const zh = isZh();
+    const dm = DOMAIN_META[role._domain] || DOMAIN_META.L;
+    const subs = role.sub_archetypes || [];
+    const priorRows = subs.map((sa) => {
+      const pct = Math.round(Number(sa.ratio || 0) * 100);
+      return `
+        <div class="v14-hc-prior-row">
+          <span class="v14-hc-prior-left">
+            <span class="v14-prior-swatch" style="background:${escHtml(sa.color || dm.color)};"></span>
+            <span>${escHtml(zh ? sa.label_zh : sa.label_en)}</span>
+          </span>
+          <strong>${pct}%</strong>
+        </div>
+      `;
+    }).join('');
+    return `
+      <div class="v14-hc-head">
+        <span class="v14-hc-title">${escHtml(zh ? role.name_zh : role.name_en)}</span>
+        <span class="v14-hc-tag">${escHtml(zh ? role.category_zh : role.category_en)}</span>
+      </div>
+      <div class="v14-hc-desc">${escHtml(zh ? role.summary_zh : role.summary_en)}</div>
+      <div style="font-size:11px;font-weight:700;color:#475569;margin-bottom:3px;">${escHtml(zh ? '社会条件先验分布 P(子型 | 角色)' : 'Conditional Prior P(Sub-Type | Role)')}</div>
+      <div class="v14-hc-prior-list">${priorRows}</div>
+      <div class="v14-hc-meta">${escHtml(role.prior_source || '')} · ${escHtml(zh ? '点右上角 ⚙ 可自定义心理与 Context' : 'Click ⚙ to edit psychology & context')}</div>
+    `;
+  }
+
   function renderRoleCardHtml(role) {
     const zh = isZh();
     const count = parseInt(V14.selectedCounts[role.role_id], 10) || 0;
     const isSel = count > 0;
-    const isOpen = !!V14.openDrawers[role.role_id];
     const dm = DOMAIN_META[role._domain] || DOMAIN_META.L;
-    const psych = getRolePsych(role);
-    const ctxText = getRoleContext(role, zh);
-
     const subs = role.sub_archetypes || [];
     const barSegs = subs.map((sa) => {
       const pct = Math.round(Number(sa.ratio || 0) * 100);
-      const lbl = zh ? sa.label_zh : sa.label_en;
-      return `<span class="v14-prior-seg" style="width:${pct}%;background:${escHtml(sa.color || dm.color)};" title="${escHtml(lbl)} (${pct}%)"></span>`;
+      return `<span style="width:${pct}%;background:${escHtml(sa.color || dm.color)};"></span>`;
     }).join('');
 
-    const legendItems = subs.map((sa) => {
-      const pct = Math.round(Number(sa.ratio || 0) * 100);
-      const lbl = zh ? sa.label_zh : sa.label_en;
-      return `<span class="v14-prior-leg-item"><span class="v14-prior-swatch" style="background:${escHtml(sa.color || dm.color)};"></span><span>${escHtml(lbl)} ${pct}%</span></span>`;
-    }).join('');
-
-    const controlsHtml = isSel
+    const ctrlHtml = isSel
       ? `
-        <div class="v14-stepper" data-role-id="${escHtml(role.role_id)}">
-          <button type="button" class="v14-step-btn" data-step-delta="-5" title="${escHtml(zh ? '减少人数' : 'Decrease')}">−</button>
+        <div class="v14-rt-stepper" data-role-id="${escHtml(role.role_id)}">
+          <button type="button" class="v14-step-btn" data-step-delta="-1">−</button>
           <input type="number" min="0" max="5000" class="v14-step-val" value="${count}" aria-label="Agent count" />
-          <button type="button" class="v14-step-btn" data-step-delta="5" title="${escHtml(zh ? '增加人数' : 'Increase')}">+</button>
+          <button type="button" class="v14-step-btn" data-step-delta="1">+</button>
         </div>
       `
-      : `
-        <button type="button" class="v14-add-role-btn" data-add-role="${escHtml(role.role_id)}">
-          ${escHtml(zh ? `+ 加入世界 (默认 ${role.default_count || 10} 人)` : `+ Add to World (${role.default_count || 10})`)}
-        </button>
-      `;
-
-    const drawerHtml = isOpen
-      ? `
-        <div class="v14-role-drawer" data-drawer-role="${escHtml(role.role_id)}">
-          <div>
-            <label class="v14-drawer-lbl">${escHtml(zh ? '🎭 角色内心底色与生活 Context（支持实时改写）' : '🎭 Agent Inner Context & Behavioral Prompt (Live Editable)')}</label>
-            <textarea class="v14-drawer-ta" data-ctx-role="${escHtml(role.role_id)}">${escHtml(ctxText)}</textarea>
-          </div>
-          <div class="v14-sliders-grid">
-            ${PSYCH_SLIDERS.map((sl) => {
-              const val = psych[sl.key] != null ? psych[sl.key] : (sl.step === 1 ? 5 : 0.5);
-              const disp = sl.step === 1 ? String(Math.round(val)) : Number(val).toFixed(2);
-              return `
-                <div class="v14-slider-item">
-                  <div class="v14-slider-top">
-                    <span>${escHtml(zh ? sl.zh : sl.en)}</span>
-                    <strong data-sl-val="${escHtml(role.role_id)}_${escHtml(sl.key)}">${escHtml(disp)}</strong>
-                  </div>
-                  <input type="range" min="${sl.min}" max="${sl.max}" step="${sl.step}" value="${escHtml(val)}"
-                    data-sl-role="${escHtml(role.role_id)}" data-sl-key="${escHtml(sl.key)}" />
-                </div>
-              `;
-            }).join('')}
-          </div>
-        </div>
-      `
-      : '';
+      : `<button type="button" class="v14-rt-add" data-add-role="${escHtml(role.role_id)}">+</button>`;
 
     return `
-      <article class="v14-role-card ${isSel ? 'selected' : ''}" data-card-role="${escHtml(role.role_id)}">
-        <div class="v14-role-top">
-          <div class="v14-role-name-row">
-            <span class="v14-badge-dom" style="background:${escHtml(dm.color)};">${escHtml(role._domain)}</span>
-            <span class="v14-role-name">${escHtml(zh ? role.name_zh : role.name_en)}</span>
-            <span class="v14-badge-cat">${escHtml(zh ? role.category_zh : role.category_en)}</span>
-            ${role.is_hub ? `<span class="v14-badge-hub">HUB · ${escHtml(zh ? '枢纽' : 'Hub')}</span>` : ''}
+      <div class="v14-role-tile ${isSel ? 'selected' : ''}" data-card-role="${escHtml(role.role_id)}">
+        <div class="v14-rt-row">
+          <div class="v14-rt-title">
+            <span class="v14-dot" style="background:${escHtml(dm.color)};"></span>
+            <span class="v14-rt-name">${escHtml(zh ? role.name_zh : role.name_en)}</span>
+            ${role.is_hub ? `<span class="v14-rt-hub">HUB</span>` : ''}
+          </div>
+          <div class="v14-rt-actions">
+            ${ctrlHtml}
+            <button type="button" class="v14-rt-gear" data-edit-role="${escHtml(role.role_id)}" title="${escHtml(zh ? '编辑心理底色' : 'Edit psychology')}">⚙</button>
           </div>
         </div>
-
-        <div class="v14-role-summary">${escHtml(zh ? role.summary_zh : role.summary_en)}</div>
-
-        <div class="v14-prior-box">
-          <div class="v14-prior-head">
-            <span class="v14-prior-formula">${escHtml(zh ? 'P(子型 | 角色) 条件先验分布' : 'P(Sub-Archetype | Role) Prior')}</span>
-            <span class="v14-prior-src" title="${escHtml(role.prior_source || '')}">${escHtml(role.prior_source || '')}</span>
-          </div>
-          <div class="v14-prior-bar">${barSegs}</div>
-          <div class="v14-prior-legend">${legendItems}</div>
-        </div>
-
-        <div class="v14-role-foot">
-          ${controlsHtml}
-          <button type="button" class="v14-drawer-toggle ${isOpen ? 'open' : ''}" data-toggle-drawer="${escHtml(role.role_id)}">
-            ${isOpen ? '▾' : '▸'} ${escHtml(zh ? '心理底色与 Context' : 'Psych & Context')}
-          </button>
-        </div>
-
-        ${drawerHtml}
-      </article>
+        <div class="v14-rt-hairbar">${barSegs}</div>
+      </div>
     `;
   }
 
   function renderRoleGrid() {
     const grid = document.getElementById('v14RoleGrid');
+    const moreWrap = document.getElementById('v14RoleMoreWrap');
     if (!grid) return;
     const zh = isZh();
     const roles = getFilteredRoles();
 
     if (!roles.length) {
-      grid.innerHTML = `<div class="v14-step-sub" style="grid-column:1/-1;padding:12px 4px;">${escHtml(zh ? '未找到匹配角色，请尝试清空搜索词或切换到「全部 56 角色」。' : 'No matching roles found. Clear the search query or switch to "All 56 Roles".')}</div>`;
+      grid.innerHTML = `<div class="v14-step-sub" style="grid-column:1/-1;padding:8px 2px;">${escHtml(zh ? '未找到匹配角色' : 'No matching roles')}</div>`;
+      if (moreWrap) moreWrap.innerHTML = '';
       return;
     }
 
-    grid.innerHTML = roles.map((r) => renderRoleCardHtml(r)).join('');
+    const limit = (V14.showAllRoles || (V14.roleSearch || '').trim() || V14.roleFilter === 'selected') ? roles.length : 8;
+    const shown = roles.slice(0, limit);
+    grid.innerHTML = shown.map((r) => renderRoleCardHtml(r)).join('');
     bindRoleGridEvents(grid);
+
+    if (moreWrap) {
+      if (roles.length > limit) {
+        moreWrap.innerHTML = `<button type="button" class="v14-show-more-btn" id="v14ToggleAllRolesBtn">${escHtml(zh ? `展开全部 ${roles.length} 个角色 ▾` : `Show all ${roles.length} roles ▾`)}</button>`;
+        moreWrap.querySelector('#v14ToggleAllRolesBtn')?.addEventListener('click', () => {
+          V14.showAllRoles = true;
+          renderRoleGrid();
+        });
+      } else if (V14.showAllRoles && roles.length > 8) {
+        moreWrap.innerHTML = `<button type="button" class="v14-show-more-btn" id="v14ToggleAllRolesBtn">${escHtml(zh ? '收起角色列表 ▴' : 'Collapse ▴')}</button>`;
+        moreWrap.querySelector('#v14ToggleAllRolesBtn')?.addEventListener('click', () => {
+          V14.showAllRoles = false;
+          renderRoleGrid();
+        });
+      } else {
+        moreWrap.innerHTML = '';
+      }
+    }
   }
 
-  function bindRoleGridEvents(grid) {
-    // Add role button
-    grid.querySelectorAll('[data-add-role]').forEach((btn) => {
-      btn.addEventListener('click', () => {
+  function bindRoleGridEvents(scopeEl) {
+    // Delayed 480ms hover detail card on each tile
+    const tiles = scopeEl.classList && scopeEl.classList.contains('v14-role-tile')
+      ? [scopeEl]
+      : Array.from(scopeEl.querySelectorAll('.v14-role-tile'));
+    tiles.forEach((tile) => {
+      const rid = tile.getAttribute('data-card-role');
+      const role = V14.roleById[rid];
+      if (role) attachDelayedHover(tile, () => buildRoleHoverHtml(role));
+    });
+
+    scopeEl.querySelectorAll('[data-add-role]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
         const rid = btn.getAttribute('data-add-role');
         const role = V14.roleById[rid];
         if (!role) return;
@@ -1672,13 +1835,13 @@
       });
     });
 
-    // Stepper +/- buttons
-    grid.querySelectorAll('.v14-stepper').forEach((stp) => {
+    scopeEl.querySelectorAll('.v14-rt-stepper').forEach((stp) => {
       const rid = stp.getAttribute('data-role-id');
       const role = V14.roleById[rid];
       const stepUnit = (role && role.is_hub) ? 1 : 2;
       stp.querySelectorAll('.v14-step-btn').forEach((b) => {
-        b.addEventListener('click', () => {
+        b.addEventListener('click', (e) => {
+          e.stopPropagation();
           const sign = parseInt(b.getAttribute('data-step-delta'), 10) > 0 ? 1 : -1;
           const cur = parseInt(V14.selectedCounts[rid], 10) || 0;
           const next = Math.max(0, cur + sign * stepUnit);
@@ -1687,7 +1850,6 @@
           refreshRoleCardAndSummary(rid);
         });
       });
-
       const numInp = stp.querySelector('.v14-step-val');
       if (numInp) {
         numInp.addEventListener('change', () => {
@@ -1699,38 +1861,10 @@
       }
     });
 
-    // Expandable Psych & Context Drawer toggle
-    grid.querySelectorAll('[data-toggle-drawer]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const rid = btn.getAttribute('data-toggle-drawer');
-        V14.openDrawers[rid] = !V14.openDrawers[rid];
-        refreshRoleCardAndSummary(rid);
-      });
-    });
-
-    // Context textarea live edit
-    grid.querySelectorAll('[data-ctx-role]').forEach((ta) => {
-      ta.addEventListener('input', () => {
-        const rid = ta.getAttribute('data-ctx-role');
-        if (!V14.roleOverrides[rid]) V14.roleOverrides[rid] = {};
-        if (isZh()) V14.roleOverrides[rid].context_zh = ta.value;
-        else V14.roleOverrides[rid].context_en = ta.value;
-        updateExpertProtocolPreview();
-      });
-    });
-
-    // Psych sliders live edit
-    grid.querySelectorAll('[data-sl-role]').forEach((inp) => {
-      inp.addEventListener('input', () => {
-        const rid = inp.getAttribute('data-sl-role');
-        const key = inp.getAttribute('data-sl-key');
-        const val = parseFloat(inp.value);
-        if (!V14.roleOverrides[rid]) V14.roleOverrides[rid] = {};
-        if (!V14.roleOverrides[rid].psych) V14.roleOverrides[rid].psych = {};
-        V14.roleOverrides[rid].psych[key] = val;
-        const valEl = grid.querySelector(`[data-sl-val="${cssEsc(rid + '_' + key)}"]`);
-        if (valEl) valEl.textContent = key === 'attention_slots' ? String(Math.round(val)) : val.toFixed(2);
-        updateExpertProtocolPreview();
+    scopeEl.querySelectorAll('[data-edit-role]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openRoleEditModal(btn.getAttribute('data-edit-role'));
       });
     });
   }
@@ -1762,7 +1896,7 @@
     if (!btn) return;
     const zh = isZh();
     const cnt = getSelectedEntries().length;
-    btn.textContent = zh ? `仅看已选 (${cnt})` : `Selected (${cnt})`;
+    btn.textContent = zh ? `已选 (${cnt})` : `Selected (${cnt})`;
   }
 
   function renderCastSummary() {
@@ -1771,7 +1905,6 @@
     const zh = isZh();
     const entries = getSelectedEntries();
     const totalN = entries.reduce((a, e) => a + e.count, 0);
-    const hubCount = entries.filter((e) => e.role.is_hub).reduce((a, e) => a + e.count, 0);
 
     const pillsHtml = entries.length
       ? entries.map((e) => {
@@ -1785,18 +1918,14 @@
             </span>
           `;
         }).join('')
-      : `<span class="v14-step-sub">${escHtml(zh ? '尚未选择角色，请点击上方角色卡「+ 加入世界」或点「✨ 智能自动配齐」。' : 'No roles selected yet. Click "+ Add to World" above or click Auto-Cast.')}</span>`;
+      : `<span class="v14-step-sub">${escHtml(zh ? '点上方 + 选角色，或点「自动配人」' : 'Click + above or Auto-Cast')}</span>`;
 
     box.innerHTML = `
-      <div class="v14-cast-sum-top">
+      <div class="v14-cast-sum-top" style="margin-bottom:${entries.length ? '8px' : '0'};">
         <div class="v14-cast-total">
-          <span>${escHtml(zh ? '当前拟真社会规模' : 'Selected Cast Population')}</span>
-          <span class="v14-n-badge">N = ${totalN} · ${entries.length} ${escHtml(zh ? '类角色' : 'roles')}${hubCount ? ` · ${hubCount} HUB` : ''}</span>
+          <span class="v14-n-badge">N = ${totalN} · ${entries.length} ${escHtml(zh ? '类角色' : 'roles')}</span>
         </div>
-        <div class="v14-auto-reassure">
-          <span>✓</span>
-          <span>${escHtml(zh ? '后台自动完成：条件先验抽样 → 多圈层社交建图 → 微分区异构装箱切分' : 'Auto Backend Pipeline: Conditional Prior Sampling → Multiplex Graph → Hub-Mirrored Micro-Sharding')}</span>
-        </div>
+        <span style="font-size:11.5px;color:#64748B;">${escHtml(zh ? '✓ 后台自动完成抽样、建圈层与微分区切分' : '✓ Auto sampling, social graph & sharding')}</span>
       </div>
       <div class="v14-selected-pills">${pillsHtml}</div>
     `;
@@ -1810,118 +1939,64 @@
     });
   }
 
-  /* ---------- STEP 3: Mechanisms + Hard-Rule Compiler + A/B + Launch CTA ---------- */
+  /* ---------- STEP 3: Ultra-Minimalist Mechanisms (Hover 480ms) + Inline A/B + Launch ---------- */
   function renderStep3() {
     const el = document.getElementById('v14Step3');
     if (!el) return;
     const zh = isZh();
-    const pack = getPack(V14.domain);
-    const efw = (pack && pack.exposure_funnel_weights) || {};
-
-    const ruleExamples = zh
-      ? [
-          '涨跌幅超过 20% 强制熔断冷静 1 轮',
-          '每人每天限领 2 张优惠券',
-          '带 #深圳 标签本地权重 ×2.5',
-          '推行强制匿名投票屏蔽发送者身份',
-          '医保资金池余额严格守恒严禁透支',
-        ]
-      : [
-          'Halt trading if price moves > 20%',
-          'Max 2 coupons per user daily',
-          'Boost #Shenzhen local reach by 2.5x',
-          'Enforce anonymous ballot shield',
-          'Strict fund pool conservation (no overdraft)',
-        ];
 
     el.innerHTML = `
       <div class="v14-step-head">
         <div class="v14-step-title-wrap">
           <span class="v14-step-num">3</span>
-          <div>
-            <div class="v14-step-title">${escHtml(zh ? '社科机制护航 · 大白话硬规则 · A/B 对照启动' : 'Social Mechanism Guardrails · Plain-Language Rules · A/B Launch')}</div>
-            <div class="v14-step-sub">${escHtml(zh ? '引擎硬约束（账本/限额/熔断/注意力截断）与大模型人类认知严格解耦。点击任意机制胶囊即可查看经典文献、可观测指标与证伪标准。' : 'Deterministic engine constraints (ledgers, quotas, circuit breakers, attention cutoffs) are cleanly decoupled from LLM human cognition. Click any mechanism pill to inspect citations, observables & falsification.')}</div>
-          </div>
+          <div class="v14-step-title">${escHtml(zh ? '对照设定与启动' : 'Compare & Launch')}</div>
+        </div>
+        <label class="v14-switch-wrap" style="font-size:12.5px;">
+          <input type="checkbox" id="v14AbCheck" ${V14.abEnabled ? 'checked' : ''} />
+          <span>${escHtml(zh ? 'A/B 平行对照' : 'A/B Counterfactual')}</span>
+        </label>
+      </div>
+
+      <div class="v14-s3-row" id="v14MechRow"></div>
+
+      <div class="v14-s3-compact-ab" id="v14AbGrid" style="${V14.abEnabled ? '' : 'display:none;'}">
+        <div class="v14-s3-ab-box">
+          <span class="v14-s3-ab-tag">${escHtml(zh ? '对照 A' : 'Arm A')}</span>
+          <input id="v14AbControlInput" type="text" value="${escHtml(V14.abControl)}"
+            placeholder="${escHtml(zh ? '基线条件...' : 'Control baseline...')}" />
+        </div>
+        <div class="v14-s3-ab-box trt">
+          <span class="v14-s3-ab-tag">${escHtml(zh ? '实验 B' : 'Arm B')}</span>
+          <input id="v14AbTreatmentInput" type="text" value="${escHtml(V14.abTreatment)}"
+            placeholder="${escHtml(zh ? '干预策略...' : 'Treatment intervention...')}" />
         </div>
       </div>
 
-      <div class="v14-mech-section" id="v14MechArea">
-        <div class="v14-sub-label">
-          <span>🧭 ${escHtml(zh ? `5 层信息触达漏斗 + ${V14.domain} 域 6 大经典社科机制（点击胶囊展开理论卡片）` : `5-Layer Exposure Funnel + 6 Domain ${V14.domain} Social Mechanisms (Click to Inspect)`)}</span>
-          <span class="mono" style="font-size:11px;color:var(--text-3);">
-            ${escHtml(zh
-              ? `强关系 ${Math.round((efw.strong_ties || 0.25) * 100)}% · 弱桥 ${Math.round((efw.weak_ties || 0.2) * 100)}% · 枢纽 ${Math.round((efw.hub_broadcast || 0.25) * 100)}% · 算法/环境 ${Math.round((efw.algo_env_visibility || 0.3) * 100)}% · 槽位 ${efw.attention_slots_default || 5}`
-              : `Strong ${Math.round((efw.strong_ties || 0.25) * 100)}% · Weak ${Math.round((efw.weak_ties || 0.2) * 100)}% · Hub ${Math.round((efw.hub_broadcast || 0.25) * 100)}% · Algo/Env ${Math.round((efw.algo_env_visibility || 0.3) * 100)}% · Slots ${efw.attention_slots_default || 5}`)}
-          </span>
-        </div>
-        <div class="v14-mech-row" id="v14MechRow"></div>
-        <div id="v14MechPopoverHost"></div>
+      <div class="v14-s3-rule-line">
+        <input id="v14RuleInput" class="v14-s3-rule-input" type="text"
+          placeholder="${escHtml(zh ? '+ 补充一条大白话硬规矩（可选），如：涨跌超 20% 停牌 / 限领 2 张券' : '+ Add optional hard rule, e.g., Halt at ±20% / Max 2 coupons')}" />
+        <button type="button" id="v14RuleCompileBtn" class="v14-s3-rule-btn">${escHtml(zh ? '添加规矩' : 'Add Rule')}</button>
       </div>
+      <div class="v14-compiled-rules" id="v14CompiledRules" style="margin-top:8px;"></div>
 
-      <div class="v14-rules-box">
-        <div class="v14-sub-label">
-          <span>🛡️ ${escHtml(zh ? '大白话特例硬规则编译器（引擎确定性执行，杜绝大模型“幻觉违规”）' : 'Plain-Language Hard-Rule Guardrail Compiler (Deterministic Engine Enforcement)')}</span>
-          <span style="font-size:11.5px;color:var(--text-3);">${escHtml(zh ? '自动将自然语言编译为结构化触发条件' : 'Deterministically compiles NL into structured guards')}</span>
-        </div>
-        <div class="v14-rule-input-row">
-          <input id="v14RuleInput" class="v14-rule-input" type="text"
-            placeholder="${escHtml(zh ? '输入一句大白话规则，例如：涨跌幅超过 20% 强制熔断 / 每人限领 2 张券 / 匿名投票防报复...' : 'Type any constraint, e.g., Halt at ±20% / Limit 2 coupons per user / Anonymous ballot...')}" />
-          <button type="button" id="v14RuleCompileBtn" class="v14-rule-compile-btn">
-            + ${escHtml(zh ? '编译为硬规则' : 'Compile Hard Rule')}
-          </button>
-        </div>
-        <div class="v14-rule-examples">
-          <span>${escHtml(zh ? '快捷示例：' : 'Quick examples:')}</span>
-          ${ruleExamples.map((ex) => `<button type="button" class="v14-rule-ex-btn" data-rule-ex="${escHtml(ex)}">${escHtml(ex)}</button>`).join('')}
-        </div>
-        <div class="v14-compiled-rules" id="v14CompiledRules"></div>
-      </div>
-
-      <div class="v14-ab-card">
-        <div class="v14-ab-head">
-          <label class="v14-switch-wrap">
-            <input type="checkbox" id="v14AbCheck" ${V14.abEnabled ? 'checked' : ''} />
-            <span>⚡ ${escHtml(zh ? '开启 A/B 平行世界反事实对照实验' : 'Enable Parallel-World A/B Counterfactual Experiment')}</span>
-          </label>
-          <span class="v14-mode-tag">${escHtml(zh ? '248ms 零重放快照分叉 · 同一批人严格控制变量' : '248ms Zero-Replay Snapshot Fork · Identical Agent Seed')}</span>
-        </div>
-        <div class="v14-ab-grid" id="v14AbGrid" style="${V14.abEnabled ? '' : 'opacity:0.5;pointer-events:none;'}">
-          <div class="v14-ab-arm">
-            <span class="v14-ab-arm-lbl" style="color:var(--text-2);">🅰 ${escHtml(zh ? '对照组 Control A（现状 / 基线）' : 'Control Arm A (Status Quo / Baseline)')}</span>
-            <input id="v14AbControlInput" class="v14-ab-input" type="text" value="${escHtml(V14.abControl)}"
-              placeholder="${escHtml(zh ? '描述对照组条件（如：不加 #深圳 标签、无涨跌停限制）' : 'Describe Control A baseline condition...')}" />
-          </div>
-          <div class="v14-ab-arm treatment">
-            <span class="v14-ab-arm-lbl" style="color:var(--accent-dark,#1D4ED8);">🅱 ${escHtml(zh ? '实验组 Treatment B（策略 / 干预）' : 'Treatment Arm B (Policy / Intervention)')}</span>
-            <input id="v14AbTreatmentInput" class="v14-ab-input" type="text" value="${escHtml(V14.abTreatment)}"
-              placeholder="${escHtml(zh ? '描述实验组干预（如：加上 #深圳 标签、实行 ±20% 熔断）' : 'Describe Treatment B intervention condition...')}" />
-          </div>
-        </div>
-      </div>
-
-      <div class="v14-launch-wrap">
+      <div class="v14-s3-launch-row">
+        <span style="font-size:12px;color:#64748B;">${escHtml(zh ? '悬停任意角色或机制胶囊即可查看社科依据与细则' : 'Hover any role or mechanism pill to view sociological details')}</span>
         <button type="button" id="v14LaunchBtn" class="v14-launch-btn" ${V14.running ? 'disabled' : ''}>
           <span>🚀</span>
           <span id="v14LaunchBtnText">${escHtml(getLaunchBtnLabel())}</span>
         </button>
-        <div class="v14-launch-foot">
-          ${escHtml(zh
-            ? '无需手写社交图拓扑或配置 GPU 集群：点击即自动提交至 ssinfra 分布式调度核心，并在下方生成人话决策报告。'
-            : 'Zero manual graph or GPU setup: submits directly to the ssinfra distributed engine and compiles a plain-language executive brief below.')}
-        </div>
       </div>
     `;
 
     renderMechRowAndPopover();
     renderCompiledRules();
 
-    // Bind hard-rule compiler
     const ruleInp = el.querySelector('#v14RuleInput');
     const compileBtn = el.querySelector('#v14RuleCompileBtn');
     const doCompile = (txt) => {
       const rule = compilePlainLanguageRule(txt);
       if (!rule) {
-        safeToast(zh ? '请先输入一句规则描述' : 'Please enter a rule sentence first', true);
+        safeToast(zh ? '请先输入一句规矩' : 'Enter a rule first', true);
         return;
       }
       if (!V14.activeRules.some((r) => r.rule_id === rule.rule_id)) {
@@ -1930,22 +2005,15 @@
       if (ruleInp) ruleInp.value = '';
       renderCompiledRules();
       updateExpertProtocolPreview();
-      safeToast(zh ? `🛡️ 已编译硬规则：${rule.type}` : `🛡️ Compiled hard rule: ${rule.type}`);
+      safeToast(zh ? `已加入硬规矩：${rule.name_zh}` : `Added rule: ${rule.name_en}`);
     };
     if (compileBtn) compileBtn.addEventListener('click', () => doCompile(ruleInp ? ruleInp.value : ''));
     if (ruleInp) {
       ruleInp.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') {
-          e.preventDefault();
-          doCompile(ruleInp.value);
-        }
+        if (e.key === 'Enter') { e.preventDefault(); doCompile(ruleInp.value); }
       });
     }
-    el.querySelectorAll('[data-rule-ex]').forEach((b) => {
-      b.addEventListener('click', () => doCompile(b.getAttribute('data-rule-ex')));
-    });
 
-    // Bind A/B controls
     const abChk = el.querySelector('#v14AbCheck');
     const abGrid = el.querySelector('#v14AbGrid');
     const abCtrl = el.querySelector('#v14AbControlInput');
@@ -1953,150 +2021,89 @@
     if (abChk) {
       abChk.addEventListener('change', () => {
         V14.abEnabled = !!abChk.checked;
-        if (abGrid) {
-          abGrid.style.opacity = V14.abEnabled ? '1' : '0.5';
-          abGrid.style.pointerEvents = V14.abEnabled ? 'auto' : 'none';
-        }
+        if (abGrid) abGrid.style.display = V14.abEnabled ? 'grid' : 'none';
         const lblEl = document.getElementById('v14LaunchBtnText');
         if (lblEl) lblEl.textContent = getLaunchBtnLabel();
         updateExpertProtocolPreview();
       });
     }
-    if (abCtrl) {
-      abCtrl.addEventListener('input', () => {
-        V14.abControl = abCtrl.value;
-        updateExpertProtocolPreview();
-      });
-    }
-    if (abTrt) {
-      abTrt.addEventListener('input', () => {
-        V14.abTreatment = abTrt.value;
-        updateExpertProtocolPreview();
-      });
-    }
+    if (abCtrl) abCtrl.addEventListener('input', () => { V14.abControl = abCtrl.value; updateExpertProtocolPreview(); });
+    if (abTrt) abTrt.addEventListener('input', () => { V14.abTreatment = abTrt.value; updateExpertProtocolPreview(); });
 
-    // Launch CTA
     const launchBtn = el.querySelector('#v14LaunchBtn');
-    if (launchBtn) {
-      launchBtn.addEventListener('click', () => runSimulationFlow());
-    }
+    if (launchBtn) launchBtn.addEventListener('click', () => runSimulationFlow());
   }
 
   function getLaunchBtnLabel() {
     const zh = isZh();
-    if (V14.running) {
-      return zh ? '正在自动建图、异构切分并推演中...' : 'Synthesizing Graph, Sharding & Running...';
-    }
-    return V14.abEnabled
-      ? (zh ? '开始自动建图并推演 (一键运行 A/B 对照)' : 'Auto-Build Graph & Run A/B Counterfactual')
-      : (zh ? '开始自动建图并推演 (单分支推演)' : 'Auto-Build Graph & Run Simulation');
+    if (V14.running) return zh ? '推演中...' : 'Running...';
+    return V14.abEnabled ? (zh ? '开始 A/B 推演' : 'Run A/B Simulation') : (zh ? '开始推演' : 'Run Simulation');
   }
 
   function renderMechRowAndPopover() {
     const row = document.getElementById('v14MechRow');
-    const host = document.getElementById('v14MechPopoverHost');
-    if (!row || !host) return;
+    if (!row) return;
     const zh = isZh();
     const pack = getPack(V14.domain);
     const domainMechs = (pack && pack.mechanisms) ? pack.mechanisms : [];
 
-    const items = [];
-    EXPOSURE_LAYERS.forEach((l) => {
-      items.push({ id: l.id, tag: l.code, label: zh ? l.name_zh : l.name_en, data: l });
-    });
-    domainMechs.forEach((m, idx) => {
-      items.push({ id: m.id, tag: `${V14.domain}·M${idx + 1}`, label: zh ? m.name_zh : m.name_en, data: m });
-    });
-
-    row.innerHTML = items.map((it) => `
-      <button type="button" class="v14-mech-pill ${V14.activePopoverId === it.id ? 'active' : ''}" data-mech-id="${escHtml(it.id)}">
-        <span class="v14-mech-layer">${escHtml(it.tag)}</span>
-        <span>${escHtml(it.label)}</span>
-      </button>
+    row.innerHTML = `<span class="v14-float-label">${escHtml(zh ? '内置社科规律' : 'Built-in Laws')}</span>` + domainMechs.map((m) => `
+      <span class="v14-mech-pill-slim" data-mech-id="${escHtml(m.id)}">
+        <span>${escHtml(zh ? m.name_zh : m.name_en)}</span>
+      </span>
     `).join('');
 
-    row.querySelectorAll('[data-mech-id]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const mid = btn.getAttribute('data-mech-id');
-        V14.activePopoverId = (V14.activePopoverId === mid) ? null : mid;
-        renderMechRowAndPopover();
-      });
+    row.querySelectorAll('[data-mech-id]').forEach((pill) => {
+      const mid = pill.getAttribute('data-mech-id');
+      const m = domainMechs.find((x) => x.id === mid);
+      if (!m) return;
+      attachDelayedHover(pill, () => `
+        <div class="v14-hc-head">
+          <span class="v14-hc-title">${escHtml(zh ? m.name_zh : m.name_en)}</span>
+          <span class="v14-hc-tag">${escHtml(m.id)}</span>
+        </div>
+        <div class="v14-hc-desc">${escHtml(zh ? m.plain_desc_zh : m.plain_desc_en)}</div>
+        <div class="v14-hc-meta">📚 ${escHtml(m.citation || '')}<br/>⚙ Engine: ${escHtml((m.engine_role || '').slice(0, 72))}</div>
+      `);
     });
-
-    const activeItem = items.find((x) => x.id === V14.activePopoverId);
-    if (!activeItem) {
-      host.innerHTML = '';
-      return;
-    }
-
-    const m = activeItem.data;
-    host.innerHTML = `
-      <div class="v14-mech-popover">
-        <div class="v14-mech-pop-head">
-          <div>
-            <div style="font-weight:800;font-size:14px;color:var(--ink,#101C2C);">
-              <span class="v14-mech-layer" style="margin-right:6px;">${escHtml(activeItem.tag)}</span>
-              ${escHtml(zh ? m.name_zh : m.name_en)}
-              <span class="v14-badge-cat" style="margin-left:6px;">${escHtml(m.causal_level || '')}</span>
-            </div>
-            <div style="font-size:11.5px;color:var(--accent-dark,#1D4ED8);margin-top:3px;">📚 ${escHtml(m.citation || '')}</div>
-          </div>
-          <button type="button" class="v14-modal-close" id="v14CloseMechPop" aria-label="Close">×</button>
-        </div>
-        <div class="v14-mech-pop-col">
-          <strong>${escHtml(zh ? '通俗原理与可观测指标' : 'Plain Mechanism & Observables')}</strong>
-          <div>${escHtml(zh ? m.plain_desc_zh : m.plain_desc_en)}</div>
-          <div style="margin-top:7px;font-family:var(--mono,monospace);font-size:11px;color:var(--accent-dark,#1D4ED8);">
-            ${escHtml((m.observables || []).join(' · '))}
-          </div>
-        </div>
-        <div class="v14-mech-pop-col">
-          <strong>${escHtml(zh ? '引擎硬职责 vs 大模型软职责' : 'Engine Hard Role vs. LLM Soft Role')}</strong>
-          <div><b style="color:#047857;">Engine:</b> ${escHtml(m.engine_role || '')}</div>
-          <div style="margin-top:6px;"><b style="color:#4F46E5;">LLM:</b> ${escHtml(m.model_role || '')}</div>
-        </div>
-        <div class="v14-mech-pop-col">
-          <strong>${escHtml(zh ? '可证伪检验标准（Falsification）' : 'Falsification Gate')}</strong>
-          <div>${escHtml(m.falsification || '')}</div>
-        </div>
-      </div>
-    `;
-
-    const closeBtn = host.querySelector('#v14CloseMechPop');
-    if (closeBtn) {
-      closeBtn.addEventListener('click', () => {
-        V14.activePopoverId = null;
-        renderMechRowAndPopover();
-      });
-    }
   }
 
   function renderCompiledRules() {
     const box = document.getElementById('v14CompiledRules');
     if (!box) return;
     const zh = isZh();
-
     if (!V14.activeRules.length) {
-      box.innerHTML = `<span class="v14-step-sub">${escHtml(zh ? '当前未挂载特例硬规则，可点击上方快捷示例或输入大白话规则编译加入。' : 'No hard guardrails attached yet. Click a quick example above or compile your own.')}</span>`;
+      box.innerHTML = '';
       return;
     }
 
-    box.innerHTML = V14.activeRules.map((r) => {
-      const trig = (r.compiled_spec && r.compiled_spec.trigger) ? r.compiled_spec.trigger : 'on_step';
-      const cond = (r.compiled_spec && r.compiled_spec.condition) ? r.compiled_spec.condition : '';
-      const codePreview = `${trig} | ${cond.slice(0, 44)}${cond.length > 44 ? '…' : ''}`;
-      return `
-        <span class="v14-hard-rule-pill" title="${escHtml(zh ? r.nl_example_zh : r.nl_example_en)}">
-          <span class="v14-hr-badge">${escHtml(r.type || 'hard_rule')}</span>
-          <span class="v14-hr-text">${escHtml(zh ? r.name_zh : r.name_en)}</span>
-          <span class="v14-hr-code">${escHtml(codePreview)}</span>
-          <button type="button" class="v14-sel-pill-x" data-rm-rule="${escHtml(r.rule_id)}" aria-label="Remove">×</button>
-        </span>
-      `;
-    }).join('');
+    box.innerHTML = V14.activeRules.map((r) => `
+      <span class="v14-hard-rule-pill" data-rule-hover="${escHtml(r.rule_id)}">
+        <span class="v14-hr-text">🛡️ ${escHtml(zh ? r.name_zh : r.name_en)}</span>
+        <button type="button" class="v14-sel-pill-x" data-rm-rule="${escHtml(r.rule_id)}" aria-label="Remove">×</button>
+      </span>
+    `).join('');
+
+    box.querySelectorAll('[data-rule-hover]').forEach((pill) => {
+      const rid = pill.getAttribute('data-rule-hover');
+      const r = V14.activeRules.find((x) => x.rule_id === rid);
+      if (!r) return;
+      const trig = (r.compiled_spec && r.compiled_spec.trigger) || 'on_step';
+      const cond = (r.compiled_spec && r.compiled_spec.condition) || '';
+      const eff = (r.compiled_spec && r.compiled_spec.effect) || '';
+      attachDelayedHover(pill, () => `
+        <div class="v14-hc-head">
+          <span class="v14-hc-title">🛡️ ${escHtml(zh ? r.name_zh : r.name_en)}</span>
+          <span class="v14-hc-tag">${escHtml(r.type || 'guardrail')}</span>
+        </div>
+        <div class="v14-hc-desc">${escHtml(zh ? r.nl_example_zh : r.nl_example_en)}</div>
+        <div class="v14-hc-meta"><code>${escHtml(trig)} | ${escHtml(cond)} → ${escHtml(eff)}</code></div>
+      `);
+    });
 
     box.querySelectorAll('[data-rm-rule]').forEach((btn) => {
       btn.addEventListener('click', () => {
+        hideHoverCard();
         const rid = btn.getAttribute('data-rm-rule');
         V14.activeRules = V14.activeRules.filter((x) => x.rule_id !== rid);
         renderCompiledRules();
