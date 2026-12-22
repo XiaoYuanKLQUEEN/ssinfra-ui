@@ -1508,12 +1508,18 @@
     }).join('');
 
     const agilHtml = DOMAIN_ORDER.map((code) => {
-      const dm = DOMAIN_META[code];
+      const shortNames = {
+        L: { zh: '文化传播', en: 'Media & Culture' },
+        A: { zh: '经济市场', en: 'Economy & Market' },
+        G: { zh: '公共政策', en: 'Public Policy' },
+        I: { zh: '组织社群', en: 'Org & Community' },
+      };
+      const sn = shortNames[code] || { zh: code, en: code };
       const active = V14.domain === code ? 'active' : '';
       return `
         <button type="button" class="v14-agil-slim ${active}" data-domain="${escHtml(code)}">
           <span class="v14-agil-code v14-agil-code-${escHtml(code)}">${escHtml(code)}</span>
-          <span>${escHtml(zh ? dm.shortZh : dm.shortEn)}</span>
+          <span>${escHtml(zh ? sn.zh : sn.en)}</span>
         </button>
       `;
     }).join('');
@@ -1766,12 +1772,12 @@
             <span class="v14-rt-name">${escHtml(zh ? role.name_zh : role.name_en)}</span>
             ${role.is_hub ? `<span class="v14-rt-hub">HUB</span>` : ''}
           </div>
-          <div class="v14-rt-actions">
-            ${ctrlHtml}
-            <button type="button" class="v14-rt-gear" data-edit-role="${escHtml(role.role_id)}" title="${escHtml(zh ? '编辑心理底色' : 'Edit psychology')}">⚙</button>
-          </div>
+          <button type="button" class="v14-rt-gear" data-edit-role="${escHtml(role.role_id)}" title="${escHtml(zh ? '编辑心理底色' : 'Edit psychology')}">⚙</button>
         </div>
-        <div class="v14-rt-hairbar">${barSegs}</div>
+        <div class="v14-rt-bottom">
+          <div class="v14-rt-hairbar">${barSegs}</div>
+          <div class="v14-rt-actions">${ctrlHtml}</div>
+        </div>
       </div>
     `;
   }

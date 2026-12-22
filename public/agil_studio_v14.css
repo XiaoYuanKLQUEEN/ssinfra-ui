@@ -2073,15 +2073,16 @@
 .v14-agil-slim {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 7px 14px;
+  gap: 6px;
+  padding: 5px 11px;
   border-radius: 999px;
   background: #F8FAFC;
   border: 1px solid rgba(148, 163, 184, 0.24);
   color: #334155;
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 600;
   cursor: pointer;
+  white-space: nowrap;
   transition: all 0.18s ease;
 }
 .v14-agil-slim:hover {
@@ -2179,7 +2180,7 @@
 /* Ultra-clean Name-Only Role Tiles (Step 2) */
 .v14-role-grid.v14-role-grid-slim {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
   gap: 10px;
 }
 .v14-role-tile {
@@ -2187,12 +2188,20 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 11px 13px;
+  padding: 10px 12px;
   border-radius: 12px;
   background: rgba(255, 255, 255, 0.92);
   border: 1px solid rgba(148, 163, 184, 0.22);
   transition: all 0.16s ease;
   cursor: default;
+}
+.v14-rt-bottom {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.v14-rt-bottom .v14-rt-hairbar {
+  flex: 1;
 }
 .v14-role-tile:hover {
   border-color: #93C5FD;
