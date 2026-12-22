@@ -222,7 +222,7 @@
     initialized: false,
     loaded: false,
     packs: {},           // { L, A, G, I }
-    allRoles: [],        // 56 roles (each tagged with _domain)
+    allRoles: [],        // 200 roles (50 per AGIL domain, each tagged with _domain)
     roleById: {},
     mechById: {},
     ruleById: {},
@@ -341,10 +341,10 @@
   /* ==================== PACK LOADER ==================== */
   async function fetchPackWithFallback(code) {
     const candidates = [
-      `/agil_packs/domain_${code}.json`,
-      `./agil_packs/domain_${code}.json`,
-      `/domain_${code}.json`,
-      `./domain_${code}.json`,
+      `/agil_packs/domain_${code}.json?v=14.2`,
+      `./agil_packs/domain_${code}.json?v=14.2`,
+      `/domain_${code}.json?v=14.2`,
+      `./domain_${code}.json?v=14.2`,
     ];
     let lastErr = null;
     for (const url of candidates) {
@@ -1471,7 +1471,7 @@
     const simpleRoot = document.getElementById('v14SimpleRoot');
     if (!simpleRoot) return;
     if (!V14.loaded) {
-      simpleRoot.innerHTML = `<div class="v14-step-card"><div class="v14-step-sub">${escHtml(isZh() ? '正在加载 Parsons AGIL 四大领域知识包（56 角色 / 24 机制 / 40 单测）...' : 'Loading Parsons AGIL 4-Domain Knowledge Packs (56 roles / 24 mechanisms / 40 unit tests)...')}</div></div>`;
+      simpleRoot.innerHTML = `<div class="v14-step-card"><div class="v14-step-sub">${escHtml(isZh() ? '正在加载 Parsons AGIL 四大领域知识包（200 角色 / 24 机制 / 40 单测）...' : 'Loading Parsons AGIL 4-Domain Knowledge Packs (200 roles / 24 mechanisms / 40 unit tests)...')}</div></div>`;
       return;
     }
 
@@ -1637,6 +1637,8 @@
     if (!el) return;
     const zh = isZh();
     const selRoleCount = getSelectedEntries().length;
+    const domainRoleCount = ((getPack(V14.domain) && getPack(V14.domain).role_pool) || []).length;
+    const totalRoleCount = V14.allRoles.length || 200;
 
     el.innerHTML = `
       <div class="v14-step-head">
@@ -1646,13 +1648,13 @@
         </div>
         <div class="v14-cast-toggles" style="align-items:center;">
           <input id="v14RoleSearch" class="v14-cast-search" type="search" value="${escHtml(V14.roleSearch)}"
-            style="width:170px;height:30px;font-size:12px;padding:0 10px;"
-            placeholder="${escHtml(zh ? '搜索角色...' : 'Search roles...')}" />
+            style="width:180px;height:30px;font-size:12px;padding:0 10px;"
+            placeholder="${escHtml(zh ? `搜索 ${totalRoleCount} 个角色...` : `Search ${totalRoleCount} roles...`)}" />
           <button type="button" class="v14-toggle-chip ${V14.roleFilter === 'domain' ? 'active' : ''}" data-v14-rf="domain">
-            ${escHtml(zh ? '本域' : `Domain ${V14.domain}`)}
+            ${escHtml(zh ? `本域 (${domainRoleCount})` : `Domain ${V14.domain} (${domainRoleCount})`)}
           </button>
           <button type="button" class="v14-toggle-chip ${V14.roleFilter === 'all' ? 'active' : ''}" data-v14-rf="all">
-            ${escHtml(zh ? '全部 56' : 'All 56')}
+            ${escHtml(zh ? `全部 ${totalRoleCount}` : `All ${totalRoleCount}`)}
           </button>
           <button type="button" class="v14-toggle-chip ${V14.roleFilter === 'selected' ? 'active' : ''}" data-v14-rf="selected">
             ${escHtml(zh ? `已选 (${selRoleCount})` : `Selected (${selRoleCount})`)}
@@ -1689,10 +1691,11 @@
   function getFilteredRoles() {
     const q = (V14.roleSearch || '').trim().toLowerCase();
     let list;
-    if (V14.roleFilter === 'all') {
-      list = V14.allRoles.slice();
-    } else if (V14.roleFilter === 'selected') {
+    if (V14.roleFilter === 'selected') {
       list = V14.allRoles.filter((r) => (V14.selectedCounts[r.role_id] || 0) > 0);
+    } else if (V14.roleFilter === 'all' || q) {
+      // When typing a keyword in domain view, search across the full 200-role pool so any social role is found immediately
+      list = V14.allRoles.slice();
     } else {
       const pack = getPack(V14.domain);
       list = (pack && pack.role_pool) ? pack.role_pool.map((r) => V14.roleById[r.role_id] || r) : [];
@@ -1710,6 +1713,11 @@
       const ca = (V14.selectedCounts[a.role_id] || 0) > 0 ? 1 : 0;
       const cb = (V14.selectedCounts[b.role_id] || 0) > 0 ? 1 : 0;
       if (ca !== cb) return cb - ca;
+      if (q && V14.roleFilter === 'domain') {
+        const da = a._domain === V14.domain ? 1 : 0;
+        const db = b._domain === V14.domain ? 1 : 0;
+        if (da !== db) return db - da;
+      }
       return 0;
     });
     return list;
@@ -1795,7 +1803,8 @@
       return;
     }
 
-    const limit = (V14.showAllRoles || (V14.roleSearch || '').trim() || V14.roleFilter === 'selected') ? roles.length : 8;
+    const baseLimit = V14.roleFilter === 'all' ? 16 : 8;
+    const limit = (V14.showAllRoles || (V14.roleSearch || '').trim() || V14.roleFilter === 'selected') ? roles.length : baseLimit;
     const shown = roles.slice(0, limit);
     grid.innerHTML = shown.map((r) => renderRoleCardHtml(r)).join('');
     bindRoleGridEvents(grid);
@@ -1807,7 +1816,7 @@
           V14.showAllRoles = true;
           renderRoleGrid();
         });
-      } else if (V14.showAllRoles && roles.length > 8) {
+      } else if (V14.showAllRoles && roles.length > baseLimit) {
         moreWrap.innerHTML = `<button type="button" class="v14-show-more-btn" id="v14ToggleAllRolesBtn">${escHtml(zh ? '收起角色列表 ▴' : 'Collapse ▴')}</button>`;
         moreWrap.querySelector('#v14ToggleAllRolesBtn')?.addEventListener('click', () => {
           V14.showAllRoles = false;
@@ -1930,11 +1939,23 @@
       <div class="v14-cast-sum-top" style="margin-bottom:${entries.length ? '8px' : '0'};">
         <div class="v14-cast-total">
           <span class="v14-n-badge">N = ${totalN} · ${entries.length} ${escHtml(zh ? '类角色' : 'roles')}</span>
+          ${entries.length ? `<button type="button" class="v14-clear-cast-btn" id="v14ClearCastBtn">${escHtml(zh ? '清空已选' : 'Clear all')}</button>` : ''}
         </div>
         <span style="font-size:11.5px;color:#64748B;">${escHtml(zh ? '✓ 后台自动完成抽样、建圈层与微分区切分' : '✓ Auto sampling, social graph & sharding')}</span>
       </div>
       <div class="v14-selected-pills">${pillsHtml}</div>
     `;
+
+    const clearBtn = box.querySelector('#v14ClearCastBtn');
+    if (clearBtn) {
+      clearBtn.addEventListener('click', () => {
+        V14.selectedCounts = {};
+        renderRoleGrid();
+        renderCastSummary();
+        updateSelectedToggleLabel();
+        updateExpertProtocolPreview();
+      });
+    }
 
     box.querySelectorAll('[data-rm-role]').forEach((btn) => {
       btn.addEventListener('click', () => {

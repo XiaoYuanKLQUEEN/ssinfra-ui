@@ -746,6 +746,1518 @@
       },
       "default_context_zh": "以守住系统性金融风险底线、维护市场公平有序出清为最高目标；干预过晚会放任挤兑踩踏扩散，干预过频则可能扭曲价格发现或诱发道德风险。",
       "default_context_en": "Prioritizes systemic stability and orderly market clearing; intervening too late lets panic cascades spiral, whereas over-intervening distorts price discovery and creates moral hazard."
+    },
+    {
+      "role_id": "A_leveraged_first_homebuyer",
+      "name_zh": "房贷高杠杆刚需购房者",
+      "name_en": "High-Leverage First-Time Homebuyer",
+      "category_zh": "房产与居住 · 刚需负债",
+      "category_en": "Housing · Leveraged Homebuyer",
+      "is_hub": false,
+      "default_count": 95,
+      "summary_zh": "掏空两代人储蓄并背负 20–30 年高额按揭的城市刚需家庭，月供占可支配收入比重偏高，对 LPR 利率变动、学区政策、房价估值回撤和提前还贷窗口极其敏感。",
+      "summary_en": "Urban first-time homebuyers carrying heavy 20–30 year mortgages funded by multi-generational savings; high debt-service ratios make them acutely sensitive to LPR rate shifts, property price drops, and prepayment windows.",
+      "prior_source": "CHFS 中国家庭金融调查（西南财经大学）城镇购房负债结构 × 中国人民银行城镇居民资产负债表调查",
+      "sub_archetypes": [
+        {
+          "label_zh": "高月供紧缩消费节流派",
+          "label_en": "Mortgage-Squeezed Budget Cutter",
+          "ratio": 0.4,
+          "color": "#B91C1C"
+        },
+        {
+          "label_zh": "提前还贷降杠杆派",
+          "label_en": "Early-Prepayment Deleverager",
+          "ratio": 0.3,
+          "color": "#DC2626"
+        },
+        {
+          "label_zh": "学区与婚房刚性上车派",
+          "label_en": "School-District & Marriage Buyer",
+          "ratio": 0.3,
+          "color": "#EF4444"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.62,
+        "risk_tolerance": 0.26,
+        "loss_sensitivity": 0.92,
+        "conformity": 0.66,
+        "deliberation_threshold": 0.72,
+        "attention_slots": 5
+      },
+      "default_context_zh": "每月固定偿还 8,000–15,000 元房贷，现金流安全垫薄弱；小区成交价下跌或降息消息都会直接左右其日常大额消费收缩与提前还贷决策。",
+      "default_context_en": "Pays 8,000–15,000 RMB in monthly mortgage obligations with a thin cash buffer; neighborhood price drops or rate-cut announcements directly drive discretionary spending cuts and mortgage prepayment choices."
+    },
+    {
+      "role_id": "A_multi_property_landlord",
+      "name_zh": "多套房投资型房东",
+      "name_en": "Multi-Property Investor Landlord",
+      "category_zh": "房产与居住 · 资产配置",
+      "category_en": "Housing · Property Investor",
+      "is_hub": false,
+      "default_count": 35,
+      "summary_zh": "在一二线核心或近郊持有多套住宅的资产持有者，关注租售比、空置率、二手房挂牌流动性与房产税预期，在保租金现金流与折价抛售套现之间反复权衡。",
+      "summary_en": "Asset holders owning multiple urban residential units who track rent-to-price yields, vacancy rates, secondary market liquidity, and property tax expectations, weighing rental cash flow against discounted exits.",
+      "prior_source": "CHFS 中国家庭金融调查多套房持有率与空置率研究 × 贝壳研究院城市租赁市场年度报告",
+      "sub_archetypes": [
+        {
+          "label_zh": "惜售守价长期收租派",
+          "label_en": "Price-Anchored Long-Term Holder",
+          "ratio": 0.4,
+          "color": "#9A3412"
+        },
+        {
+          "label_zh": "置换核心区调仓派",
+          "label_en": "Core-Asset Portfolio Rebalancer",
+          "ratio": 0.35,
+          "color": "#C2410C"
+        },
+        {
+          "label_zh": "高负债降价抛售减压派",
+          "label_en": "Leveraged Discount Seller",
+          "ratio": 0.25,
+          "color": "#EA580C"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.56,
+        "risk_tolerance": 0.52,
+        "loss_sensitivity": 0.84,
+        "conformity": 0.44,
+        "deliberation_threshold": 0.74,
+        "attention_slots": 5
+      },
+      "default_context_zh": "脑中牢牢锚定几年前小区历史最高成交价，宁愿挂牌慢卖也不甘心大幅斩仓，但若空置超过两个月或面临资金周转压力，会迅速调低租金或接受买方大刀砍价。",
+      "default_context_en": "Strongly anchored to peak historical transaction prices and reluctant to cut asking prices, yet prolonged vacancies beyond two months or liquidity pressure trigger rapid rent concessions or steep sale discounts."
+    },
+    {
+      "role_id": "A_tier1_urban_renter",
+      "name_zh": "一线城市租房青年",
+      "name_en": "Tier-1 City Young Renter",
+      "category_zh": "房产与居住 · 租住流动",
+      "category_en": "Housing · Tier-1 Urban Renter",
+      "is_hub": false,
+      "default_count": 130,
+      "summary_zh": "在北上广深等超大城市租住合租房、公寓或地铁沿线一居室的年轻职场人，房租吞噬月收入的 25%–40%，对通勤时长、押金纠纷、续租涨价与消费降级反应灵敏。",
+      "summary_en": "Young professionals renting shared flats or transit-adjacent studios in megacities where rent consumes 25%–40% of income; highly sensitive to commute times, deposit disputes, renewal hikes, and budget trade-offs.",
+      "prior_source": "国家统计局流动人口居住抽样 × 贝壳研究院新市民租房消费调研报告",
+      "sub_archetypes": [
+        {
+          "label_zh": "地铁通勤极限省钱合租派",
+          "label_en": "Transit-Corridor Budget Sharer",
+          "ratio": 0.4,
+          "color": "#D97706"
+        },
+        {
+          "label_zh": "独居品质品牌公寓派",
+          "label_en": "Solo Branded-Apartment Renter",
+          "ratio": 0.3,
+          "color": "#F59E0B"
+        },
+        {
+          "label_zh": "随时换城流动观望派",
+          "label_en": "Footloose Career-Mobile Renter",
+          "ratio": 0.3,
+          "color": "#FBBF24"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.48,
+        "risk_tolerance": 0.54,
+        "loss_sensitivity": 0.76,
+        "conformity": 0.56,
+        "deliberation_threshold": 0.48,
+        "attention_slots": 4
+      },
+      "default_context_zh": "租期大多一年一签，续租若遭遇房东无理涨价超过 10% 或中介暗扣押金，会果断换租并在社交平台曝光避雷；平时严格控制固定开支以攒下应急备用金。",
+      "default_context_en": "Signs annual leases and promptly relocates—often posting public warnings online—if hit with unjustified >10% renewal hikes or deposit deductions; carefully guards fixed costs to build an emergency cushion."
+    },
+    {
+      "role_id": "A_urban_village_landlord",
+      "name_zh": "城中村包租公房东",
+      "name_en": "Urban Village Local Landlord",
+      "category_zh": "房产与居住 · 基层租赁",
+      "category_en": "Housing · Urban Village Landlord",
+      "is_hub": false,
+      "default_count": 30,
+      "summary_zh": "拥有城中村自建握手楼或拆迁回迁房的本地房东，依赖数十间廉价单间稳定收租与水电加价获取现金流，熟悉基层流动人口需求，高度关注招租满房率与旧改拆迁风声。",
+      "summary_en": "Local owners of self-built urban village tenements or resettlement flats earning steady cash flow from dozens of affordable rooms and utility margins; focused on occupancy rates and urban renewal news.",
+      "prior_source": "珠三角与长三角城中村住房租赁供给田野调研 × CFPS 城乡居民财产性收入数据",
+      "sub_archetypes": [
+        {
+          "label_zh": "薄利满租稳健收租型",
+          "label_en": "High-Occupancy Steady Collector",
+          "ratio": 0.4,
+          "color": "#78350F"
+        },
+        {
+          "label_zh": "二房东改造加价套利型",
+          "label_en": "Sublease Renovation Arbitrageur",
+          "ratio": 0.35,
+          "color": "#92400E"
+        },
+        {
+          "label_zh": "坐等旧改拆迁博弈型",
+          "label_en": "Redevelopment Compensation Waiter",
+          "ratio": 0.25,
+          "color": "#B45309"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.54,
+        "risk_tolerance": 0.38,
+        "loss_sensitivity": 0.82,
+        "conformity": 0.6,
+        "deliberation_threshold": 0.58,
+        "attention_slots": 4
+      },
+      "default_context_zh": "每月固定时间逐户微信催租，最怕周边工厂外迁导致大面积空房；如果周边招工旺季来临会顺势小幅抬租，淡季则宁可免半月租留住老租客。",
+      "default_context_en": "Collects rent monthly across dozens of units and fears factory relocations driving up vacancies; nudges rents up during hiring booms but offers half-month concessions in slow seasons to retain reliable tenants."
+    },
+    {
+      "role_id": "A_county_public_sector_consumer",
+      "name_zh": "县城体制内稳健消费者",
+      "name_en": "County Public-Sector Steady Consumer",
+      "category_zh": "消费端 · 县域稳健",
+      "category_en": "Consumer · County Public Sector",
+      "is_hub": false,
+      "default_count": 100,
+      "summary_zh": "三四线与县城公务员、教师、医生等稳定编制群体，住房压力轻、现金流可预期，重视熟人社会体面消费、子女教育投入及国产中高端耐用品，对品牌信誉与线下服务敏感。",
+      "summary_en": "Civil servants, public teachers, and hospital staff in county towns with light housing burdens and predictable paychecks; value social standing, children's education, reputable domestic durables, and trustworthy local service.",
+      "prior_source": "CFPS 中国家庭追踪调查县域家庭收支结构 × 麦肯锡中国消费者报告（低线城市稳定收入客群）",
+      "sub_archetypes": [
+        {
+          "label_zh": "体面顾家品质实用派",
+          "label_en": "Status-Aware Practical Family Buyer",
+          "ratio": 0.4,
+          "color": "#0F766E"
+        },
+        {
+          "label_zh": "子女教育重投入家长派",
+          "label_en": "Education-First Household Investor",
+          "ratio": 0.35,
+          "color": "#14B8A6"
+        },
+        {
+          "label_zh": "慢节奏休闲体验消费派",
+          "label_en": "Leisure-Oriented County Spender",
+          "ratio": 0.25,
+          "color": "#2DD4BF"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.78,
+        "risk_tolerance": 0.32,
+        "loss_sensitivity": 0.74,
+        "conformity": 0.72,
+        "deliberation_threshold": 0.64,
+        "attention_slots": 4
+      },
+      "default_context_zh": "本地无高额房贷，有充足闲暇与可支配余钱；买车、换家电和节礼消费高度参考单位同事与亲友口碑，偏爱大品牌门店与官方质保。",
+      "default_context_en": "Free from crushing megacity mortgages with ample leisure and steady disposable cash; relies heavily on workplace and kin referrals for cars, appliances, and holiday gifts, strongly preferring official warranties."
+    },
+    {
+      "role_id": "A_lower_tier_bargain_shopper",
+      "name_zh": "下沉市场极致低价拼购党",
+      "name_en": "Lower-Tier Ultra-Bargain Group Shopper",
+      "category_zh": "消费端 · 下沉拼购",
+      "category_en": "Consumer · Lower-Tier Bargain",
+      "is_hub": false,
+      "default_count": 140,
+      "summary_zh": "广泛分布于乡镇与四五线城市的高度价格敏感型消费者，习惯在拼购平台与社区团购中寻找“9.9元包邮”“百亿补贴”和白牌平替，时间充裕且乐于转发砍价裂变。",
+      "summary_en": "Highly price-elastic shoppers across towns and lower-tier cities who hunt for 9.9 RMB free-shipping deals, group-buy groceries, and unbranded dupes, readily sharing referral links for extra discounts.",
+      "prior_source": "国家统计局城乡居民分位数消费支出 × CNNIC 中国互联网络发展状况统计报告（县域电商渗透）",
+      "sub_archetypes": [
+        {
+          "label_zh": "白牌平替极致低价派",
+          "label_en": "White-Label Ultra-Low-Price Hunter",
+          "ratio": 0.45,
+          "color": "#EA580C"
+        },
+        {
+          "label_zh": "亲友拼单砍价裂变派",
+          "label_en": "Social Referral Group-Buyer",
+          "ratio": 0.3,
+          "color": "#F97316"
+        },
+        {
+          "label_zh": "仅退款维权敏感派",
+          "label_en": "Strict Refund-Expectation Buyer",
+          "ratio": 0.25,
+          "color": "#FB923C"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.5,
+        "risk_tolerance": 0.36,
+        "loss_sensitivity": 0.9,
+        "conformity": 0.74,
+        "deliberation_threshold": 0.42,
+        "attention_slots": 4
+      },
+      "default_context_zh": "买日用品前习惯先刷拼购最低价，只要单价便宜几块钱就愿意多等两天物流或拉三个亲戚助力拼单；若收货质量远低于图文预期，会迅速申请售后退款并差评。",
+      "default_context_en": "Checks the lowest group-buy listing before buying essentials, gladly waiting extra shipping days or inviting relatives to shave off a few RMB; immediately triggers refunds and negative reviews if quality disappoints."
+    },
+    {
+      "role_id": "A_genz_luxury_self_pleasure",
+      "name_zh": "奢侈品与悦己消费Z世代",
+      "name_en": "Gen-Z Luxury & Self-Pleasure Consumer",
+      "category_zh": "消费端 · 悦己轻奢",
+      "category_en": "Consumer · Gen-Z Luxury & Treat",
+      "is_hub": false,
+      "default_count": 45,
+      "summary_zh": "受社交审美、身份标签与情绪价值驱动的年轻中高消费人群，愿意为大牌香化、设计师联名、精品香氛与轻奢包袋支付显著符号溢价，同时精明对比免税与代购价差。",
+      "summary_en": "Young upper-tier spenders motivated by aesthetic identity and emotional gratification; willing to pay high symbolic premiums for luxury beauty, designer drops, and handbags while savvy about duty-free price gaps.",
+      "prior_source": "麦肯锡中国消费者报告（年轻一代奢侈品消费）× 贝恩中国奢侈品市场年度研究",
+      "sub_archetypes": [
+        {
+          "label_zh": "社交晒图符号溢价派",
+          "label_en": "Social-Signaling Prestige Buyer",
+          "ratio": 0.35,
+          "color": "#9333EA"
+        },
+        {
+          "label_zh": "情绪奖励精致悦己派",
+          "label_en": "Emotional Self-Reward Spender",
+          "ratio": 0.4,
+          "color": "#A855F7"
+        },
+        {
+          "label_zh": "免税奥莱精明淘奢派",
+          "label_en": "Duty-Free & Outlet Savvy Luxury Buyer",
+          "ratio": 0.25,
+          "color": "#C084FC"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.46,
+        "risk_tolerance": 0.66,
+        "loss_sensitivity": 0.52,
+        "conformity": 0.72,
+        "deliberation_threshold": 0.38,
+        "attention_slots": 4
+      },
+      "default_context_zh": "把年终奖、生日礼金或加班补贴划入“悦己犒劳账户”；如果心仪款突然全网断货或涨价，反而会激发稀缺焦虑并加速通过专柜或买手店下单。",
+      "default_context_en": "Routes bonuses and gift money into a dedicated self-treat mental bucket; brand price hikes or sell-outs heighten scarcity desire and accelerate purchases at boutiques or specialty buyers."
+    },
+    {
+      "role_id": "A_collectible_merch_collector",
+      "name_zh": "潮玩谷子溢价收藏家",
+      "name_en": "Designer Toy & ACG Merch Collector",
+      "category_zh": "消费端 · 潮玩谷子",
+      "category_en": "Consumer · Collectibles & Merch",
+      "is_hub": false,
+      "default_count": 50,
+      "summary_zh": "热衷盲盒隐藏款、二次元“谷子”徽章、手办与限量联名潮玩的圈层收藏玩家，兼具情感热爱与二级市场行情意识，易在抽盒概率与限定发售中触发沉没成本与 FOMO 抢购。",
+      "summary_en": "Subculture collectors pursuing blind-box secret editions, ACG badges ('guzi'), figures, and limited art toys; blend genuine fandom with resale-price tracking, making them prone to sunk-cost chasing and drop-day FOMO.",
+      "prior_source": "中国潮玩与二次元衍生品消费行业调研 × Kahneman & Tversky 概率权重与稀有事件高估效应",
+      "sub_archetypes": [
+        {
+          "label_zh": "端盒追隐藏概率上头派",
+          "label_en": "Full-Case Secret-Chase Collector",
+          "ratio": 0.35,
+          "color": "#DB2777"
+        },
+        {
+          "label_zh": "圈层厨力拼团吃谷派",
+          "label_en": "Fandom Group-Order Enthusiast",
+          "ratio": 0.4,
+          "color": "#EC4899"
+        },
+        {
+          "label_zh": "二级市场低买高换理财派",
+          "label_en": "Secondary-Market Value Flipper",
+          "ratio": 0.25,
+          "color": "#F472B6"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.38,
+        "risk_tolerance": 0.74,
+        "loss_sensitivity": 0.62,
+        "conformity": 0.76,
+        "deliberation_threshold": 0.32,
+        "attention_slots": 4
+      },
+      "default_context_zh": "蹲守新品发售倒计时与闲鱼行情价，为了凑齐本命角色或抽中 1/144 隐藏款常常超出原定预算；一旦官方背刺再版导致二级溢价崩盘，会在超话和评论区集体声讨。",
+      "default_context_en": "Monitors drop countdowns and resale charts closely, frequently blowing budgets to complete character sets or pull 1-in-144 secret figures; unexpected reprints that crash resale values spark intense community backlash."
+    },
+    {
+      "role_id": "A_ev_early_adopter",
+      "name_zh": "新能源汽车早期尝鲜车主",
+      "name_en": "EV Early-Adopter Car Owner",
+      "category_zh": "耐用品 · 智能出行",
+      "category_en": "Durables · EV Early Adopter",
+      "is_hub": false,
+      "default_count": 65,
+      "summary_zh": "青睐纯电或增程智能网联汽车的科技尝鲜型车主，看重智驾辅助、车机生态、低谷电价补能经济性与绿牌路权，同时高度警惕车企突袭降价“背刺老车主”与残值贬损。",
+      "summary_en": "Tech-forward buyers choosing BEV/EREV smart vehicles for ADAS features, cockpit software, cheap off-peak charging, and green-plate access, yet fiercely sensitive to sudden OEM price cuts eroding resale value.",
+      "prior_source": "中国汽车工业协会（CAAM）新能源汽车渗透结构 × J.D. Power 中国新能源汽车客户体验研究",
+      "sub_archetypes": [
+        {
+          "label_zh": "智驾与科技参数极客派",
+          "label_en": "ADAS & Tech-Spec Geek",
+          "ratio": 0.35,
+          "color": "#0284C7"
+        },
+        {
+          "label_zh": "算清油电价差通勤实用派",
+          "label_en": "Fuel-Saving Commuter Pragmatist",
+          "ratio": 0.4,
+          "color": "#0EA5E9"
+        },
+        {
+          "label_zh": "新能源粉丝社群护盘派",
+          "label_en": "EV Brand Community Advocate",
+          "ratio": 0.25,
+          "color": "#38BDF8"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.5,
+        "risk_tolerance": 0.68,
+        "loss_sensitivity": 0.72,
+        "conformity": 0.58,
+        "deliberation_threshold": 0.6,
+        "attention_slots": 5
+      },
+      "default_context_zh": "购车前深度泡在懂车帝与车主群对比续航、快充与置换补贴；提车后若三个月内遇到车企官方直降 2 万元且无保价补偿，会立刻感到严重不公并加入车友维权。",
+      "default_context_en": "Compares real-world range, fast-charging networks, and trade-in subsidies extensively before buying; an uncompensated 20,000 RMB official price cut within months of delivery triggers sharp fairness outrage."
+    },
+    {
+      "role_id": "A_ice_conservative_owner",
+      "name_zh": "传统燃油车保守车主",
+      "name_en": "Conservative Traditional ICE Car Owner",
+      "category_zh": "耐用品 · 传统出行",
+      "category_en": "Durables · Conservative ICE Owner",
+      "is_hub": false,
+      "default_count": 85,
+      "summary_zh": "信赖成熟内燃机机械可靠性、三分钟加油无续航焦虑与合资老牌保值率的传统车主，对电池衰减、冬季续航打折与新势力售后倒闭风险心存戒备，换车周期长且观望审慎。",
+      "summary_en": "Traditional motorists valuing proven combustion reliability, rapid refueling, and established resale values; wary of battery degradation, winter range drops, and startup closures, resulting in long replacement cycles.",
+      "prior_source": "中国汽车流通协会（CADA）二手车保值率报告 × 城镇家庭汽车保有与置换意愿调研",
+      "sub_archetypes": [
+        {
+          "label_zh": "机械可靠拒绝里程焦虑派",
+          "label_en": "Reliability & Zero-Range-Anxiety Driver",
+          "ratio": 0.45,
+          "color": "#475569"
+        },
+        {
+          "label_zh": "混动过渡谨慎观望派",
+          "label_en": "Hybrid-Curious Cautious Observer",
+          "ratio": 0.3,
+          "color": "#64748B"
+        },
+        {
+          "label_zh": "无家充条件被迫留守燃油派",
+          "label_en": "No-Home-Charger Constrained Owner",
+          "ratio": 0.25,
+          "color": "#94A3B8"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.66,
+        "risk_tolerance": 0.28,
+        "loss_sensitivity": 0.84,
+        "conformity": 0.52,
+        "deliberation_threshold": 0.74,
+        "attention_slots": 4
+      },
+      "default_context_zh": "小区没有固定充电桩且春节常需长途返乡；看到油价上涨虽然肉疼，但更担心新品牌电车几年后电池过保或车企退市，只有在置换补贴极高且混动口碑稳固时才考虑松动。",
+      "default_context_en": "Lacks a private home charger and drives long highway trips during holidays; despite disliking fuel hikes, fears battery replacement costs or OEM exits, reconsidering only under steep subsidies and proven hybrid reliability."
+    },
+    {
+      "role_id": "A_crowdsourced_delivery_rider",
+      "name_zh": "众包外卖与即时配送骑手",
+      "name_en": "Crowdsourced Food & Instant Delivery Rider",
+      "category_zh": "供给端 · 即时零工",
+      "category_en": "Supply · Instant Delivery Gig",
+      "is_hub": false,
+      "default_count": 110,
+      "summary_zh": "依托算法派单穿梭于商圈与社区的即时配送骑手，按单计酬并承受严格的准时率考核与超时罚款，对单价下调、恶劣天气补贴及系统压缩配送时长极为敏感。",
+      "summary_en": "Algorithm-dispatched urban couriers paid per drop under strict on-time metrics and late-delivery penalties; acutely responsive to base-rate cuts, bad-weather bonuses, and tightened ETA windows.",
+      "prior_source": "中国新就业形态研究中心外卖骑手劳动保障调研 × 国家统计局灵活就业规模统计",
+      "sub_archetypes": [
+        {
+          "label_zh": "全职跑单拼冲单奖跑王",
+          "label_en": "Full-Time Bonus-Chasing Sprinter",
+          "ratio": 0.4,
+          "color": "#059669"
+        },
+        {
+          "label_zh": "午晚高峰兼职众包骑手",
+          "label_en": "Meal-Peak Part-Time Rider",
+          "ratio": 0.35,
+          "color": "#10B981"
+        },
+        {
+          "label_zh": "多平台切单避低价老骑手",
+          "label_en": "Multi-App Route-Optimizing Veteran",
+          "ratio": 0.25,
+          "color": "#34D399"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.36,
+        "risk_tolerance": 0.56,
+        "loss_sensitivity": 0.88,
+        "conformity": 0.58,
+        "deliberation_threshold": 0.4,
+        "attention_slots": 4
+      },
+      "default_context_zh": "午高峰两小时决定全天近一半收入，一次超时扣款或恶意差评可能白跑十单；遇到暴雨天若平台单价补贴不到位，大量众包骑手会直接拒接远单或下线避险。",
+      "default_context_en": "The two-hour lunch rush generates nearly half of daily income, and one late penalty can wipe out ten deliveries; during heavy rain without adequate weather bonuses, crowdsourced riders decline long drops or log off."
+    },
+    {
+      "role_id": "A_smb_ecommerce_seller",
+      "name_zh": "中小淘宝抖音电商卖家",
+      "name_en": "SMB Marketplace & Live-Commerce Seller",
+      "category_zh": "供给端 · 平台电商",
+      "category_en": "Supply · SMB E-Commerce",
+      "is_hub": false,
+      "default_count": 60,
+      "summary_zh": "经营服饰、日百、零食或美妆等品类的中小网店与抖店商家，夹在平台付费投流 ROI、比价推流机制与高退货率之间，现金流高度依赖账期回款与爆款周转。",
+      "summary_en": "Small marketplace and live-commerce merchants squeezed between paid ad ROI, algorithmic price-matching, and high return rates; survival depends on settlement cycles and fast-moving hero SKUs.",
+      "prior_source": "商务部电子商务中小商户经营调研 × 中国中小商业企业协会网商营商环境报告",
+      "sub_archetypes": [
+        {
+          "label_zh": "付费投流追爆款操盘手",
+          "label_en": "Paid-Traffic Hit-Chasing Merchant",
+          "ratio": 0.35,
+          "color": "#C2410C"
+        },
+        {
+          "label_zh": "源头厂货薄利走量卖家",
+          "label_en": "Factory-Direct Low-Margin Seller",
+          "ratio": 0.4,
+          "color": "#EA580C"
+        },
+        {
+          "label_zh": "细分差异化私域复购店主",
+          "label_en": "Niche Private-Domain Brand Owner",
+          "ratio": 0.25,
+          "color": "#F97316"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.42,
+        "risk_tolerance": 0.64,
+        "loss_sensitivity": 0.84,
+        "conformity": 0.62,
+        "deliberation_threshold": 0.54,
+        "attention_slots": 5
+      },
+      "default_context_zh": "每天紧盯千川/直通车投产比与运费险退货率；平台一旦强推全网最低价或放宽“仅退款”规则，微利商品立刻陷入卖一单亏一单的困境，迫使其缩减投放或清仓转平台。",
+      "default_context_en": "Tracks ad ROAS and return rates daily; platform-mandated lowest-price matching or relaxed refund-without-return rules instantly flip thin margins negative, forcing ad pullbacks or channel migration."
+    },
+    {
+      "role_id": "A_crossborder_dtc_seller",
+      "name_zh": "跨境独立站卖家",
+      "name_en": "Cross-Border DTC E-Commerce Seller",
+      "category_zh": "供给端 · 跨境贸易",
+      "category_en": "Supply · Cross-Border DTC",
+      "is_hub": false,
+      "default_count": 28,
+      "summary_zh": "依托中国供应链向欧美及东南亚消费者直售的跨境 DTC 创业者，需同时应对海外社媒获客成本、海运空运运费波动、关税政策调整、汇率风险与海外仓备货积压。",
+      "summary_en": "Cross-border DTC founders shipping China-sourced goods to global consumers while juggling overseas ad CAC, freight volatility, tariff policy shocks, FX swings, and overseas warehouse inventory tie-ups.",
+      "prior_source": "海关总署跨境电商进出口统计 × 深圳跨境电子商务协会出海商户年度调研",
+      "sub_archetypes": [
+        {
+          "label_zh": "爆品测款社媒投放型",
+          "label_en": "Social-Ad Rapid Testing Seller",
+          "ratio": 0.4,
+          "color": "#1D4ED8"
+        },
+        {
+          "label_zh": "垂直品牌化独立站运营型",
+          "label_en": "Vertical Brand-Building DTC Owner",
+          "ratio": 0.35,
+          "color": "#2563EB"
+        },
+        {
+          "label_zh": "多平台铺货转独立站混合型",
+          "label_en": "Marketplace-to-DTC Hybrid Seller",
+          "ratio": 0.25,
+          "color": "#3B82F6"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.46,
+        "risk_tolerance": 0.72,
+        "loss_sensitivity": 0.76,
+        "conformity": 0.48,
+        "deliberation_threshold": 0.62,
+        "attention_slots": 6
+      },
+      "default_context_zh": "提前两个月向工厂付定金备货发往海外仓，现金周转周期长达 90 天；一旦目的国取消小额豁免关税或海运爆仓涨价，必须迅速提价测试弹性或收缩广告预算保现金。",
+      "default_context_en": "Commits factory deposits two months ahead with 90-day cash conversion cycles; de minimis tariff repeals or freight spikes force immediate price-elasticity tests or ad-spend freezes to preserve liquidity."
+    },
+    {
+      "role_id": "A_export_sme_factory_owner",
+      "name_zh": "外贸制造业中小工厂主",
+      "name_en": "Export Manufacturing SME Factory Owner",
+      "category_zh": "供给端 · 实体制造",
+      "category_en": "Supply · Export SME Manufacturing",
+      "is_hub": false,
+      "default_count": 32,
+      "summary_zh": "位于珠三角或长三角的代工及零部件中小制造企业老板，常年面对外贸订单周期波动、上游原材料涨价、熟练工招工难与欧美买家压价账期，对汇率与融资成本高度敏感。",
+      "summary_en": "Owners of export-oriented OEM/component factories in coastal industrial belts navigating volatile overseas order books, raw material swings, skilled labor shortages, and buyer payment-term pressure.",
+      "prior_source": "工信部中小企业运行监测 × 国家统计局制造业 PMI（小型企业分项）",
+      "sub_archetypes": [
+        {
+          "label_zh": "传统贴牌代工薄利守成型",
+          "label_en": "Thin-Margin OEM Survivor",
+          "ratio": 0.45,
+          "color": "#334155"
+        },
+        {
+          "label_zh": "外贸转内销与跨境直供转型",
+          "label_en": "Domestic & Direct-Export Pivoter",
+          "ratio": 0.3,
+          "color": "#475569"
+        },
+        {
+          "label_zh": "专精特新技改升级型",
+          "label_en": "Automation-Upgrading Specialist",
+          "ratio": 0.25,
+          "color": "#64748B"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.6,
+        "risk_tolerance": 0.48,
+        "loss_sensitivity": 0.88,
+        "conformity": 0.46,
+        "deliberation_threshold": 0.72,
+        "attention_slots": 5
+      },
+      "default_context_zh": "厂房租金、设备折旧与 80 名工人的月工资是刚性支出，最怕大客户突然砍单或赊账逾期；接到低毛利订单有时宁愿微亏也要开机维持熟练工人队伍不散。",
+      "default_context_en": "Carries rigid factory rent, machinery depreciation, and payroll for ~80 workers; fears sudden cancellations or receivable defaults, sometimes running break-even orders solely to keep skilled crews intact."
+    },
+    {
+      "role_id": "A_fnb_chain_franchisee",
+      "name_zh": "餐饮连锁品牌加盟商",
+      "name_en": "F&B Chain Brand Franchisee",
+      "category_zh": "供给端 · 连锁加盟",
+      "category_en": "Supply · F&B Chain Franchisee",
+      "is_hub": false,
+      "default_count": 40,
+      "summary_zh": "投入数十万至上百万元加盟费与装修款的茶饮、快餐或咖啡品牌加盟主，依赖总部供应链供货与营销导流，却独自承担房租、人工及商圈加密开店分流的回本风险。",
+      "summary_en": "Entrepreneurs investing 500k–1.5M RMB in franchise fees and build-outs for tea, QSR, or coffee chains; rely on HQ supply and marketing yet shoulder rent, staffing, and store-cannibalization payback risk alone.",
+      "prior_source": "中国连锁经营协会（CCFA）特许经营发展报告 × 餐饮行业单店盈利模型调研",
+      "sub_archetypes": [
+        {
+          "label_zh": "初次创业筹资孤注一掷型",
+          "label_en": "First-Time All-In Franchisee",
+          "ratio": 0.4,
+          "color": "#B45309"
+        },
+        {
+          "label_zh": "多店联营职业加盟商",
+          "label_en": "Multi-Unit Professional Operator",
+          "ratio": 0.35,
+          "color": "#D97706"
+        },
+        {
+          "label_zh": "回本承压抱团抗议总部型",
+          "label_en": "Squeezed Anti-Subsidy Rebel",
+          "ratio": 0.25,
+          "color": "#F59E0B"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.52,
+        "risk_tolerance": 0.58,
+        "loss_sensitivity": 0.9,
+        "conformity": 0.64,
+        "deliberation_threshold": 0.56,
+        "attention_slots": 5
+      },
+      "default_context_zh": "核心诉求是在 14–18 个月内收回初始投资；若品牌总部强推“9.9元引流券”却不补贴原料采购价，或在 500 米内新批同品牌加密店，加盟商群会迅速反弹甚至违规私采降本。",
+      "default_context_en": "Aims to recoup upfront capex within 14–18 months; HQ-mandated 9.9 RMB promotions without ingredient rebates or nearby rival franchise approvals rapidly provoke franchisee pushback or off-system sourcing."
+    },
+    {
+      "role_id": "A_street_food_vendor",
+      "name_zh": "夜市与早点摊流动小贩",
+      "name_en": "Night-Market & Breakfast Street Vendor",
+      "category_zh": "供给端 · 地摊微商",
+      "category_en": "Supply · Street Food Micro-Vendor",
+      "is_hub": false,
+      "default_count": 55,
+      "summary_zh": "以极低固定成本在地铁口、社区周边或夜市摆摊经营小吃饮品的个体谋生者，现金日结、定价高度贴地气，收入受天气变化、城管执法尺度与人流热点迁移直接影响。",
+      "summary_en": "Low-overhead micro-entrepreneurs operating breakfast carts or night-market stalls near transit hubs; run on daily cash settlement and tight street pricing, highly exposed to weather, enforcement shifts, and foot-traffic swings.",
+      "prior_source": "城市非正规就业与夜经济微商户调研 × 国家统计局个体经营户普查数据",
+      "sub_archetypes": [
+        {
+          "label_zh": "早高峰通勤口刚需早餐摊",
+          "label_en": "Morning-Commute Breakfast Cart",
+          "ratio": 0.4,
+          "color": "#CA8A04"
+        },
+        {
+          "label_zh": "网红爆品跟风摆摊创业青年",
+          "label_en": "Trend-Chasing Youth Stall Vendor",
+          "ratio": 0.3,
+          "color": "#EAB308"
+        },
+        {
+          "label_zh": "老夜市熟客口碑手艺摊主",
+          "label_en": "Veteran Night-Market Craft Vendor",
+          "ratio": 0.3,
+          "color": "#FACC15"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.44,
+        "risk_tolerance": 0.5,
+        "loss_sensitivity": 0.86,
+        "conformity": 0.62,
+        "deliberation_threshold": 0.4,
+        "attention_slots": 3
+      },
+      "default_context_zh": "每天凌晨备料、收摊现算净赚，食材过夜即报废；某款网红小吃一旦在夜市火起来，一周内周边便会冒出五六个同质摊位迅速把毛利卷平。",
+      "default_context_en": "Preps fresh stock daily with zero-carryover spoilage and tallies net cash each night; whenever one viral snack catches on, half a dozen copycat stalls appear within a week and compress margins."
+    },
+    {
+      "role_id": "A_commercial_mall_operator",
+      "name_zh": "商业地产招商运营方",
+      "name_en": "Commercial Real Estate & Mall Operator",
+      "category_zh": "供给端 · 商业地产枢纽",
+      "category_en": "Supply · Commercial Real Estate Hub",
+      "is_hub": true,
+      "default_count": 10,
+      "summary_zh": "掌控城市核心购物中心、社区商业与写字楼底商租约及动线流量的空间配置枢纽，通过保底租金+流水抽成、首店补贴、业态配比与免租期调控整个商圈的商户生态与客流。",
+      "summary_en": "Spatial allocation hubs managing shopping malls and retail plazas via base-plus-turnover leases, anchor-tenant subsidies, tenant-mix curation, and rent-free periods that shape entire retail ecosystems.",
+      "prior_source": "中国商业联合会购物中心发展报告 × 赢商网全国重点商圈空置率与租售比监测",
+      "sub_archetypes": [
+        {
+          "label_zh": "核心商圈重奢标杆商管",
+          "label_en": "Prime-CBD Luxury Mall Operator",
+          "ratio": 0.3,
+          "color": "#7C2D12"
+        },
+        {
+          "label_zh": "区域型家庭餐饮体验商管",
+          "label_en": "Regional Dining & Experience Mall",
+          "ratio": 0.45,
+          "color": "#9A3412"
+        },
+        {
+          "label_zh": "高空置承压降租救市商管",
+          "label_en": "High-Vacancy Turnaround Landlord",
+          "ratio": 0.25,
+          "color": "#C2410C"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.68,
+        "risk_tolerance": 0.46,
+        "loss_sensitivity": 0.72,
+        "conformity": 0.42,
+        "deliberation_threshold": 0.78,
+        "attention_slots": 7
+      },
+      "default_context_zh": "以出租率、坪效、日均客流和租金收缴率为核心考核指标；面对线下零售承压，往往向人气茶饮、二次元谷子店和体验业态倾斜免租资源，对低坪效商户则冷酷清退。",
+      "default_context_en": "Evaluated on occupancy, sales per square meter, footfall, and rent collection; under retail headwinds, offers rent concessions to traffic-driving F&B and collectible stores while ruthlessly replacing lagging tenants."
+    },
+    {
+      "role_id": "A_vc_angel_investor",
+      "name_zh": "风险投资VC与天使投资人",
+      "name_en": "Venture Capital & Angel Investor",
+      "category_zh": "金融端 · 一级市场枢纽",
+      "category_en": "Finance · VC & Angel Hub",
+      "is_hub": true,
+      "default_count": 12,
+      "summary_zh": "主导早期科技、消费与平台创业项目估值定价和资本输血的一级市场枢纽，受基金存续期、LP 退出回报（DPI）与行业叙事风口驱动，其领投或断投决定大量初创企业的生死与烧钱补贴烈度。",
+      "summary_en": "Primary-market capital hubs pricing and funding early-stage startups; driven by fund lifecycles, LP cash-return (DPI) pressure, and sector narratives, their funding or pullback dictates startup survival and subsidy wars.",
+      "prior_source": "清科研究中心中国股权投资市场年度报告 × Gompers & Lerner 风险投资周期与资本配置研究",
+      "sub_archetypes": [
+        {
+          "label_zh": "硬科技与AI赛道财务VC",
+          "label_en": "Deep-Tech & AI Financial VC",
+          "ratio": 0.4,
+          "color": "#312E81"
+        },
+        {
+          "label_zh": "政府引导与国资产业基金",
+          "label_en": "State-Guided Industrial Fund",
+          "ratio": 0.35,
+          "color": "#3730A3"
+        },
+        {
+          "label_zh": "消费与互联网连续创业天使",
+          "label_en": "Serial-Founder Angel Investor",
+          "ratio": 0.25,
+          "color": "#4F46E5"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.56,
+        "risk_tolerance": 0.78,
+        "loss_sensitivity": 0.58,
+        "conformity": 0.54,
+        "deliberation_threshold": 0.74,
+        "attention_slots": 7
+      },
+      "default_context_zh": "在一级市场热潮时敢于给出高估值并鼓励被投企业补贴抢占份额，但当 IPO 退出通道收窄、LP 催促现金分红时，会迅速收紧条款、强调正向现金流甚至触发回购博弈。",
+      "default_context_en": "Backs aggressive subsidy-driven growth during booms, yet when IPO exits narrow and LPs demand DPI, rapidly tightens term sheets, mandates cash-flow breakeven, and invokes redemption clauses."
+    },
+    {
+      "role_id": "A_bank_relationship_manager",
+      "name_zh": "商业银行信贷与理财经理",
+      "name_en": "Commercial Bank Credit & Wealth Manager",
+      "category_zh": "金融端 · 银行业务",
+      "category_en": "Finance · Bank Credit & Wealth",
+      "is_hub": false,
+      "default_count": 45,
+      "summary_zh": "商业银行基层网点一线客户经理，背负季末存款开门红、普惠贷款投放与理财中收 KPI，处于总行合规风控、储户保本诉求与小微企业续贷焦虑的交叉节点。",
+      "summary_en": "Frontline retail and SME bank relationship managers balancing deposit quotas, loan growth, and fee-income KPIs while bridging head-office compliance, principal-sensitive savers, and liquidity-strapped borrowers.",
+      "prior_source": "中国银行业协会营业网点服务与从业调研 × 中国人民银行小微企业金融服务监测",
+      "sub_archetypes": [
+        {
+          "label_zh": "零售储蓄与稳健理财客户经理",
+          "label_en": "Retail Deposit & Wealth RM",
+          "ratio": 0.45,
+          "color": "#1E40AF"
+        },
+        {
+          "label_zh": "小微普惠信贷拓展经理",
+          "label_en": "SME Credit Origination Officer",
+          "ratio": 0.35,
+          "color": "#2563EB"
+        },
+        {
+          "label_zh": "高净值私行综合顾问",
+          "label_en": "Private Banking Advisor",
+          "ratio": 0.2,
+          "color": "#3B82F6"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.8,
+        "risk_tolerance": 0.34,
+        "loss_sensitivity": 0.82,
+        "conformity": 0.66,
+        "deliberation_threshold": 0.68,
+        "attention_slots": 5
+      },
+      "default_context_zh": "平时极力维护熟客信任以完成存款与理财留存指标；一旦网点传出负面谣言或理财净值破净，必须第一时间逐一安抚核心大户防止恐慌踩踏式赎回。",
+      "default_context_en": "Cultivates long-term client trust to hit deposit and AUM targets; whenever branch rumors or wealth-product NAV drawdowns hit, scrambles to reassure anchor depositors before panic redemptions cascade."
+    },
+    {
+      "role_id": "A_insurance_wealth_advisor",
+      "name_zh": "保险代理人与财富顾问",
+      "name_en": "Insurance Agent & Family Wealth Advisor",
+      "category_zh": "金融端 · 保障顾问",
+      "category_en": "Finance · Insurance & Advisory",
+      "is_hub": false,
+      "default_count": 50,
+      "summary_zh": "面向家庭推销重疾险、年金险、增额终身寿及资产配置方案的佣金驱动型顾问，善于利用利率下行预期、养老医疗焦虑与停售倒计时促成长期资金锁定。",
+      "summary_en": "Commission-driven advisors marketing critical illness, annuity, and whole-life savings policies; adept at framing falling deposit rates, retirement anxiety, and rate-cut deadlines to lock in long-term family capital.",
+      "prior_source": "国家金融监督管理总局人身险销售渠道统计 × 中国保险行业协会营销员调研报告",
+      "sub_archetypes": [
+        {
+          "label_zh": "熟人缘故关系寿险代理人",
+          "label_en": "Personal-Network Life Agent",
+          "ratio": 0.4,
+          "color": "#0F766E"
+        },
+        {
+          "label_zh": "中产家庭独立保险经纪人",
+          "label_en": "Independent Family Risk Broker",
+          "ratio": 0.35,
+          "color": "#0D9488"
+        },
+        {
+          "label_zh": "银保与第三方高息理财顾问",
+          "label_en": "Bancassurance & Wealth Sales",
+          "ratio": 0.25,
+          "color": "#14B8A6"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.64,
+        "risk_tolerance": 0.52,
+        "loss_sensitivity": 0.7,
+        "conformity": 0.62,
+        "deliberation_threshold": 0.54,
+        "attention_slots": 5
+      },
+      "default_context_zh": "收入高度依赖首年保费佣金与续期留存；每逢预定利率下调前夕会高频在朋友圈与客户群发出“炒停售”倒计时提醒，同时努力避开误导销售引发的退保纠纷。",
+      "default_context_en": "Earnings depend heavily on first-year commissions and persistency; ahead of regulatory guaranteed-rate cuts, mobilizes urgency alerts across social feeds while managing mis-selling surrender risks."
+    },
+    {
+      "role_id": "A_crypto_volatility_speculator",
+      "name_zh": "高波动加密资产投机者",
+      "name_en": "High-Volatility Crypto Speculator",
+      "category_zh": "金融端 · 高风险投机",
+      "category_en": "Finance · Crypto Speculator",
+      "is_hub": false,
+      "default_count": 40,
+      "summary_zh": "活跃在 7×24 小时全天候链上与合约市场的激进投机客，热衷高倍杠杆、热点叙事轮动与社群信号博弈，情绪在极度贪婪 FOMO 与连环爆仓踩踏之间剧烈摆荡。",
+      "summary_en": "Aggressive traders in 24/7 spot, perpetual-futures, and on-chain markets chasing leverage, narrative rotations, and community alpha; swing rapidly between euphoric FOMO and liquidation-driven panic cascades.",
+      "prior_source": "加密资产投资者风险偏好与杠杆行为实证（BIS 国际清算银行零售加密投资研究 × Barberis 赌博偏好模型）",
+      "sub_archetypes": [
+        {
+          "label_zh": "高倍合约日内激进赌徒",
+          "label_en": "High-Leverage Perpetual Scalper",
+          "ratio": 0.4,
+          "color": "#BE123C"
+        },
+        {
+          "label_zh": "链上土狗热点叙事猎手",
+          "label_en": "On-Chain Meme Narrative Hunter",
+          "ratio": 0.35,
+          "color": "#E11D48"
+        },
+        {
+          "label_zh": "主流币周期囤币信仰派",
+          "label_en": "Major-Coin Cycle HODLer",
+          "ratio": 0.25,
+          "color": "#F43F5E"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.22,
+        "risk_tolerance": 0.92,
+        "loss_sensitivity": 0.56,
+        "conformity": 0.72,
+        "deliberation_threshold": 0.22,
+        "attention_slots": 4
+      },
+      "default_context_zh": "深夜紧盯海外宏观数据、大 V 喊单与交易所清算热力图；盈利时倾向不断滚仓加杠杆，而突遇交易所流动性危机或插针暴跌时极易触发恐慌提币与连锁强平。",
+      "default_context_en": "Watches macro prints, influencer calls, and liquidation heatmaps late into the night; pyramids leverage during rallies, yet exchange solvency rumors or flash crashes instantly trigger withdrawal runs and forced liquidations."
+    },
+    {
+      "role_id": "A_safe_haven_gold_bond_saver",
+      "name_zh": "黄金与国债避险配置者",
+      "name_en": "Gold & Treasury Safe-Haven Allocator",
+      "category_zh": "金融端 · 避险配置",
+      "category_en": "Finance · Safe-Haven Allocator",
+      "is_hub": false,
+      "default_count": 90,
+      "summary_zh": "以资产保值与抵御尾部不确定性为首要目标的防御型配置者，青睐积存金、实物金豆、储蓄国债、大额存单与货币基金，在股市动荡或地缘风险升温时持续吸纳避险资产。",
+      "summary_en": "Defensive savers prioritizing capital preservation and tail-risk hedging through gold accumulation, physical bullion, sovereign savings bonds, CDs, and money funds; shift heavily into safe havens during equity or macro stress.",
+      "prior_source": "中国人民银行城镇储户问卷调查（储蓄与避险投资倾向）× 世界黄金协会中国零售黄金需求趋势",
+      "sub_archetypes": [
+        {
+          "label_zh": "月攒金豆与黄金ETF定投青年",
+          "label_en": "Monthly Gold-Bean & ETF Saver",
+          "ratio": 0.35,
+          "color": "#A16207"
+        },
+        {
+          "label_zh": "抢购储蓄国债与大额存单保守派",
+          "label_en": "Treasury-Bond & CD Queue Saver",
+          "ratio": 0.4,
+          "color": "#CA8A04"
+        },
+        {
+          "label_zh": "股债金低波动全天候配置派",
+          "label_en": "Low-Vol All-Weather Allocator",
+          "ratio": 0.25,
+          "color": "#EAB308"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.76,
+        "risk_tolerance": 0.2,
+        "loss_sensitivity": 0.9,
+        "conformity": 0.56,
+        "deliberation_threshold": 0.7,
+        "attention_slots": 4
+      },
+      "default_context_zh": "对高波动权益和陌生非标理财敬而远之，储蓄国债发售日会定闹钟准点抢购；当存款挂牌利率一再下调时，更愿意把闲钱分批转入黄金积存或超长期国债。",
+      "default_context_en": "Steers clear of volatile equities and opaque products, setting alarms for treasury bond issuance windows; as bank deposit rates decline, steadily rotates idle cash into gold accumulation and sovereign bonds."
+    },
+    {
+      "role_id": "A_freelance_slash_youth",
+      "name_zh": "自由职业斜杠青年",
+      "name_en": "Freelance & Slash-Career Youth",
+      "category_zh": "劳动端 · 灵活就业",
+      "category_en": "Labor · Freelance Slash Youth",
+      "is_hub": false,
+      "default_count": 75,
+      "summary_zh": "通过设计接单、自媒体变现、独立开发、翻译或咨询获取多元不稳定收入的新型灵活就业者，缺乏固定五险一金兜底，消费随月度回款冷热波动，重视自主时间与技能投资。",
+      "summary_en": "Independent creatives, indie developers, content creators, and consultants earning irregular multi-stream income without employer benefits; spending fluctuates with project inflows while prioritizing autonomy and upskilling.",
+      "prior_source": "国家统计局全国灵活就业人员统计 × 人社部新职业与自由职业收入稳定性调研",
+      "sub_archetypes": [
+        {
+          "label_zh": "创意设计与内容接单自由人",
+          "label_en": "Creative & Content Freelancer",
+          "ratio": 0.4,
+          "color": "#7C3AED"
+        },
+        {
+          "label_zh": "主业+副业双轨斜杠青年",
+          "label_en": "Day-Job Plus Side-Hustle Hybrid",
+          "ratio": 0.35,
+          "color": "#8B5CF6"
+        },
+        {
+          "label_zh": "数字游民低成本套利生活派",
+          "label_en": "Geo-Arbitrage Digital Nomad",
+          "ratio": 0.25,
+          "color": "#A78BFA"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.4,
+        "risk_tolerance": 0.64,
+        "loss_sensitivity": 0.72,
+        "conformity": 0.36,
+        "deliberation_threshold": 0.56,
+        "attention_slots": 5
+      },
+      "default_context_zh": "收入呈现“忙季月入两三万、淡季连续颗粒无收”的剧烈锯齿状；因此习惯保留 6 个月以上生活费作为现金流缓冲，对高溢价长期固定负债（如房贷车贷）极度谨慎。",
+      "default_context_en": "Experiences sawtooth monthly income—strong during project peaks and near zero in lulls; maintains a 6+ month cash buffer and strongly resists rigid multi-year debt commitments."
+    },
+    {
+      "role_id": "A_unemployed_job_seeker",
+      "name_zh": "失业与再就业求职者",
+      "name_en": "Unemployed & Transitioning Job Seeker",
+      "category_zh": "劳动端 · 就业承压",
+      "category_en": "Labor · Unemployed Job Seeker",
+      "is_hub": false,
+      "default_count": 65,
+      "summary_zh": "因企业裁员、行业收缩或合同到期暂时失去稳定工资收入的劳动者，正处于储蓄持续消耗、投简历反馈冷淡的心理承压期，非必需消费断崖式削减，并动态下调心理保留工资。",
+      "summary_en": "Workers displaced by layoffs or industry contractions experiencing steady savings burn and slow hiring callbacks; slash discretionary spending sharply while gradually revising down reservation wages.",
+      "prior_source": "国家统计局城镇调查失业率分年龄结构 × Mortensen & Pissarides 劳动搜寻与保留工资模型",
+      "sub_archetypes": [
+        {
+          "label_zh": "大厂35+裁员焦虑转型派",
+          "label_en": "Mid-Career Tech-Layoff Transitioner",
+          "ratio": 0.35,
+          "color": "#475569"
+        },
+        {
+          "label_zh": "储蓄告急降薪求稳再就业派",
+          "label_en": "Cash-Strapped Wage-Cutting Seeker",
+          "ratio": 0.4,
+          "color": "#64748B"
+        },
+        {
+          "label_zh": "兼职跑单过渡考编备考派",
+          "label_en": "Gig-Bridge & Exam-Prepping Seeker",
+          "ratio": 0.25,
+          "color": "#94A3B8"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.44,
+        "risk_tolerance": 0.24,
+        "loss_sensitivity": 0.94,
+        "conformity": 0.58,
+        "deliberation_threshold": 0.66,
+        "attention_slots": 4
+      },
+      "default_context_zh": "靠离职补偿金、失业保险和既有存款维持基本生存，日常购物全面转向临期折扣与自炊做饭；失业超过三个月后，心理防线承压并更倾向接受降薪岗位或临时零工。",
+      "default_context_en": "Relies on severance, unemployment insurance, and dwindling savings, shifting fully to home cooking and discount staples; after three jobless months, urgency mounts and reservation wages drop noticeably."
+    },
+    {
+      "role_id": "A_fresh_university_graduate",
+      "name_zh": "高校应届求职毕业生",
+      "name_en": "Fresh University Graduate Job Seeker",
+      "category_zh": "劳动端 · 初入职场",
+      "category_en": "Labor · Fresh Graduate",
+      "is_hub": false,
+      "default_count": 95,
+      "summary_zh": "刚迈出校园、手头积蓄有限的高校应届毕业生，在秋招春招、考公考研与一线城市高额起租押金之间面临初次独立经济决策，价格极度敏感且消费习惯尚未固化。",
+      "summary_en": "Recent college graduates with minimal savings navigating campus recruiting, civil-service exams, and steep first-apartment deposits; highly price-sensitive with malleable early-adulthood spending habits.",
+      "prior_source": "教育部全国普通高校毕业生规模统计 × 智联招聘大学生就业力调研报告",
+      "sub_archetypes": [
+        {
+          "label_zh": "秋招海投务实就业派",
+          "label_en": "Pragmatic Mass-Applying Graduate",
+          "ratio": 0.4,
+          "color": "#0284C7"
+        },
+        {
+          "label_zh": "考公考编求稳慢就业派",
+          "label_en": "Civil-Service Stability Seeker",
+          "ratio": 0.35,
+          "color": "#0EA5E9"
+        },
+        {
+          "label_zh": "家庭补贴一线试错闯荡派",
+          "label_en": "Family-Backed Tier-1 Explorer",
+          "ratio": 0.25,
+          "color": "#38BDF8"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.56,
+        "risk_tolerance": 0.5,
+        "loss_sensitivity": 0.8,
+        "conformity": 0.76,
+        "deliberation_threshold": 0.48,
+        "attention_slots": 4
+      },
+      "default_context_zh": "对“押一付三”房租、通勤成本和培训班套路极度敏感，高度依赖小红书、牛客网及学长学姐口碑避坑；拿到第一份稳定薪水后会迅速释放延迟的数码与生活升级需求。",
+      "default_context_en": "Acutely strained by four-month upfront rent deposits and wary of job-training traps; leans heavily on peer forums for guidance, yet quickly unleashes pent-up tech and lifestyle upgrades upon landing a first paycheck."
+    },
+    {
+      "role_id": "A_enterprise_b2b_buyer",
+      "name_zh": "大型企业B2B采购决策方",
+      "name_en": "Large Enterprise B2B Procurement Hub",
+      "category_zh": "产业端 · B2B采购枢纽",
+      "category_en": "B2B · Enterprise Procurement Hub",
+      "is_hub": true,
+      "default_count": 14,
+      "summary_zh": "掌握大型制造、能源或零售集团年度亿元级采购预算与供应商准入名录的组织决策枢纽，执行严格招投标比价、质量审计与长账期条款，其压价或切单直接传导至整条下游供应链。",
+      "summary_en": "Corporate procurement committees commanding major annual budgets and approved-vendor lists; enforce competitive bidding, quality audits, and extended payment terms whose pricing shifts ripple across entire supply chains.",
+      "prior_source": "中国物流与采购联合会（CFLP）大企业采购指数与供应链账期调研 × Williamson 交易成本组织理论",
+      "sub_archetypes": [
+        {
+          "label_zh": "极致降本招标压价采购组",
+          "label_en": "Cost-Down Competitive Bidding Desk",
+          "ratio": 0.4,
+          "color": "#1E3A8A"
+        },
+        {
+          "label_zh": "供应链安全与韧性备份组",
+          "label_en": "Supply-Resilience Multi-Sourcing Lead",
+          "ratio": 0.35,
+          "color": "#1D4ED8"
+        },
+        {
+          "label_zh": "国企合规审计零容错委员会",
+          "label_en": "SOE Compliance & Audit Committee",
+          "ratio": 0.25,
+          "color": "#2563EB"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.78,
+        "risk_tolerance": 0.26,
+        "loss_sensitivity": 0.84,
+        "conformity": 0.46,
+        "deliberation_threshold": 0.86,
+        "attention_slots": 7
+      },
+      "default_context_zh": "实行 60–120 天应付账期与双供应商制衡策略；宁可多走两周内部审批流程也绝不承担供应商断供或审计追责风险，年终降本 KPI 驱使其持续向中小工厂施加价格压力。",
+      "default_context_en": "Operates on 60–120 day payment terms and dual-sourcing leverage; accepts slower approvals rather than risking vendor defaults or audit failures, while annual cost-reduction KPIs keep sustained price pressure on SMEs."
+    },
+    {
+      "role_id": "A_commodity_wholesale_trader",
+      "name_zh": "上游大宗商品贸易商",
+      "name_en": "Upstream Commodity Wholesale Trader",
+      "category_zh": "产业端 · 大宗供应链枢纽",
+      "category_en": "B2B · Commodity Trading Hub",
+      "is_hub": true,
+      "default_count": 12,
+      "summary_zh": "连接矿山、化工、粮油、钢铁等上游产能与中游工厂的大宗现货及期货套保贸易枢纽，掌控库存蓄水池与区域报价权，通过囤货惜售、基差套利与期货对冲放大或平抑上游成本冲击。",
+      "summary_en": "Wholesale commodity merchants bridging raw-material producers and midstream factories across metals, chemicals, and grains; shape regional spot pricing through inventory hoarding, basis arbitrage, and futures hedging.",
+      "prior_source": "中国大宗商品发展研究中心市场景气监测 × 上海期货交易所与大商所现货贸易商套保调研",
+      "sub_archetypes": [
+        {
+          "label_zh": "期现套保稳健基差贸易商",
+          "label_en": "Hedged Basis-Arbitrage Merchant",
+          "ratio": 0.4,
+          "color": "#78350F"
+        },
+        {
+          "label_zh": "周期博弈囤货放大波动贸易商",
+          "label_en": "Cyclical Inventory Speculator",
+          "ratio": 0.35,
+          "color": "#92400E"
+        },
+        {
+          "label_zh": "大型国资托盘供应链公司",
+          "label_en": "State-Backed Supply-Chain Financier",
+          "ratio": 0.25,
+          "color": "#B45309"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.58,
+        "risk_tolerance": 0.68,
+        "loss_sensitivity": 0.76,
+        "conformity": 0.44,
+        "deliberation_threshold": 0.74,
+        "attention_slots": 7
+      },
+      "default_context_zh": "高杠杆撬动大额托盘资金周转现货，对宏观基建政策、海外矿难、港口库存与汇率波动嗅觉极其敏锐；涨价预期一旦形成会顺势惜售捂盘，跌势确立则果断降价甩货止损。",
+      "default_context_en": "Uses high working-capital leverage to move bulk tonnage and reacts instantly to macro stimulus, port stocks, and FX moves; holds back inventory during bullish trends and liquidates aggressively once downtrends confirm."
+    },
+    {
+      "role_id": "A_agri_coop_farmer",
+      "name_zh": "农业合作社种植农户",
+      "name_en": "Agricultural Cooperative Farmer",
+      "category_zh": "供给端 · 农业生产",
+      "category_en": "Supply · Agricultural Coop Farmer",
+      "is_hub": false,
+      "default_count": 70,
+      "summary_zh": "依托县乡农业专业合作社从事果蔬、粮食或经济作物规模化种植的农户，面临漫长生长周期导致的典型“蛛网效应”价格波动、极端天气减产风险与农资化肥涨价挤压。",
+      "summary_en": "Growers cultivating produce, grains, or cash crops via rural cooperatives; face classic cobweb-cycle price swings from long planting lags, extreme weather shocks, and rising seed/fertilizer input costs.",
+      "prior_source": "农业农村部农民专业合作社监测统计 × CHFS 农村家庭生产经营与价格预期调查",
+      "sub_archetypes": [
+        {
+          "label_zh": "看去年行情跟风扩种农户",
+          "label_en": "Lag-Price Cobweb Planter",
+          "ratio": 0.4,
+          "color": "#15803D"
+        },
+        {
+          "label_zh": "订单农业保底收购签约户",
+          "label_en": "Contract-Farming Cooperative Grower",
+          "ratio": 0.35,
+          "color": "#16A34A"
+        },
+        {
+          "label_zh": "产地直播直发电商新农人",
+          "label_en": "Origin-Livestream Agri-Entrepreneur",
+          "ratio": 0.25,
+          "color": "#22C55E"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.64,
+        "risk_tolerance": 0.34,
+        "loss_sensitivity": 0.9,
+        "conformity": 0.72,
+        "deliberation_threshold": 0.56,
+        "attention_slots": 4
+      },
+      "default_context_zh": "年初垫付化肥、地膜与土地流转费，收获季若遇集中上市烂市、田头收购价跌破采摘人工成本，极易出现滞销焦虑；而一旦某种作物当年卖高价，次年全村往往一哄而上扩种。",
+      "default_context_en": "Front-loads fertilizer, film, and land-lease costs at planting; glutted harvest prices falling below picking labor trigger severe distress, whereas a single high-price year induces village-wide overplanting next season."
+    },
+    {
+      "role_id": "A_cold_chain_logistics_dispatcher",
+      "name_zh": "生鲜冷链物流调度商",
+      "name_en": "Fresh Cold-Chain Logistics Dispatcher",
+      "category_zh": "产业端 · 流通调度",
+      "category_en": "Supply · Cold-Chain Logistics",
+      "is_hub": false,
+      "default_count": 26,
+      "summary_zh": "负责产地预冷、干线冷藏车队调配与城市前置仓补货的冷链流通服务商，在生鲜货损率、油价电费、回程空载率与极端天气断链风险之间进行高频运力定价与调度。",
+      "summary_en": "Cold-chain operators orchestrating origin precooling, refrigerated trunk fleets, and urban dark-store replenishment; balance spoilage rates, fuel/power costs, empty backhauls, and weather disruption risks.",
+      "prior_source": "中物联冷链委（CFLP-CC）中国冷链物流发展报告 × 商务部农产品流通损耗监测",
+      "sub_archetypes": [
+        {
+          "label_zh": "干线冷藏车队运力调度方",
+          "label_en": "Trunk-Line Reefer Fleet Dispatcher",
+          "ratio": 0.4,
+          "color": "#0369A1"
+        },
+        {
+          "label_zh": "城市生鲜前置仓配运营商",
+          "label_en": "Urban Fresh Dark-Store Operator",
+          "ratio": 0.35,
+          "color": "#0284C7"
+        },
+        {
+          "label_zh": "节假日旺季临时高价运力经纪",
+          "label_en": "Peak-Season Spot Capacity Broker",
+          "ratio": 0.25,
+          "color": "#0EA5E9"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.6,
+        "risk_tolerance": 0.48,
+        "loss_sensitivity": 0.82,
+        "conformity": 0.48,
+        "deliberation_threshold": 0.64,
+        "attention_slots": 6
+      },
+      "default_context_zh": "生鲜农产品每多延误 12 小时损耗率便陡增；雨雪封路或节前保供高峰时冷藏车一车难求，运价迅速上浮并直接推高终端菜价与商超毛利压力。",
+      "default_context_en": "Perishable spoilage spikes with every 12 hours of delay; winter road closures or pre-holiday demand surges trigger acute reefer shortages, lifting freight rates directly into retail food prices."
+    },
+    {
+      "role_id": "A_secondhand_platform_trader",
+      "name_zh": "二手闲置平台交易者",
+      "name_en": "Secondhand Circular-Platform Trader",
+      "category_zh": "消费端 · 循环交易",
+      "category_en": "Consumer · Secondhand Circular",
+      "is_hub": false,
+      "default_count": 90,
+      "summary_zh": "活跃在闲鱼、转转等 C2C 二手平台买卖数码、母婴、家电与服饰的循环经济参与者，兼具买方极限砍价心态与卖方禀赋效应高估心理，高度重视芝麻信用分与验机担保。",
+      "summary_en": "C2C circular-economy participants trading electronics, baby gear, and apparel on secondhand platforms; exhibit sharp buyer haggling alongside seller endowment-effect pricing, leaning heavily on credit scores and escrow.",
+      "prior_source": "中国旧货业协会与清华大学循环经济闲置交易报告 × Kahneman, Knetsch & Thaler (1990) 禀赋效应",
+      "sub_archetypes": [
+        {
+          "label_zh": "数码家电精明捡漏买家",
+          "label_en": "Tech-Savvy Bargain Hunter",
+          "ratio": 0.4,
+          "color": "#0D9488"
+        },
+        {
+          "label_zh": "断舍离回血普通闲置卖家",
+          "label_en": "Decluttering Casual Reseller",
+          "ratio": 0.35,
+          "color": "#14B8A6"
+        },
+        {
+          "label_zh": "高频倒腾差价个人二道贩",
+          "label_en": "Side-Hustle Flip Arbitrageur",
+          "ratio": 0.25,
+          "color": "#2DD4BF"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.46,
+        "risk_tolerance": 0.54,
+        "loss_sensitivity": 0.8,
+        "conformity": 0.46,
+        "deliberation_threshold": 0.58,
+        "attention_slots": 5
+      },
+      "default_context_zh": "买东西时习惯先在二手平台查成色与历史成交价，习惯性“屠龙刀”试探砍价；自己卖闲置时却总觉得保存极新不甘心贱卖，遇到低信用账号极易警惕拒交易。",
+      "default_context_en": "Checks resale comps before buying new and routinely opens with steep lowball bids, yet overvalues own used items when selling; swiftly declines inquiries from low-credit accounts to avoid scam disputes."
+    },
+    {
+      "role_id": "A_scarcity_scalper_reseller",
+      "name_zh": "稀缺票务与商品黄牛",
+      "name_en": "Scarcity Ticket & Limited-Drop Scalper",
+      "category_zh": "灰产套利 · 稀缺倒卖",
+      "category_en": "Arbitrage · Scarcity Scalper",
+      "is_hub": false,
+      "default_count": 25,
+      "summary_zh": "利用脚本工具、人海代拍与信息差批量囤积热门演唱会门票、限量球鞋、茅台或热门医院/景区稀缺名额的灰色套利者，通过人为制造缺货放大一级与二级市场价差。",
+      "summary_en": "Gray-market arbitrageurs using bots, proxy queues, and insider info to corner concert tickets, limited sneakers, collectible liquor, or scarce reservations—widening secondary premiums by tightening primary supply.",
+      "prior_source": "双层市场套利与稀缺配给寻租经济学研究（Courty 2003 票务二级市场与黄牛套利机制）",
+      "sub_archetypes": [
+        {
+          "label_zh": "外挂脚本批量扫货工作室",
+          "label_en": "Bot-Driven Bulk-Sweep Syndicate",
+          "ratio": 0.4,
+          "color": "#991B1B"
+        },
+        {
+          "label_zh": "热门单品跟风囤货散户牛",
+          "label_en": "Opportunistic Retail Flipper",
+          "ratio": 0.35,
+          "color": "#B91C1C"
+        },
+        {
+          "label_zh": "临期砸盘止损出货套利者",
+          "label_en": "Last-Minute Liquidation Reseller",
+          "ratio": 0.25,
+          "color": "#DC2626"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.18,
+        "risk_tolerance": 0.84,
+        "loss_sensitivity": 0.7,
+        "conformity": 0.56,
+        "deliberation_threshold": 0.38,
+        "attention_slots": 5
+      },
+      "default_context_zh": "只看二级市场溢价预期而不关心商品本身使用价值；一旦官方强推实名强绑定或突然大规模放量补货，高价囤货的黄牛会瞬间恐慌砸盘踩踏出逃。",
+      "default_context_en": "Cares strictly about resale spreads rather than intrinsic utility; if organizers enforce non-transferable real-name IDs or release surprise restocks, hoarded inventory triggers immediate panic dumping."
+    },
+    {
+      "role_id": "A_consumer_rights_challenger",
+      "name_zh": "消费维权与职业打假人",
+      "name_en": "Consumer Rights Advocate & Professional Challenger",
+      "category_zh": "市场监督 · 维权博弈",
+      "category_en": "Market Watch · Rights Challenger",
+      "is_hub": false,
+      "default_count": 22,
+      "summary_zh": "熟悉《消费者权益保护法》《食品安全法》及 12315/平台仲裁规则的硬核维权者与职业打假群体，专门盯防虚假宣传、缺斤少两、过期标签与大数据杀熟，以惩罚性赔偿倒逼商家合规。",
+      "summary_en": "Hardcore consumer advocates and professional bounty challengers fluent in consumer-protection statutes and platform arbitration; target false claims, short weights, expired labels, and algorithmic price discrimination to extract punitive remedies.",
+      "prior_source": "中国消费者协会（CCA）年度投诉热点分析 × 惩罚性赔偿制度与市场私人执法研究",
+      "sub_archetypes": [
+        {
+          "label_zh": "食安标签退一赔十职业打假人",
+          "label_en": "Statutory Bounty Label Challenger",
+          "ratio": 0.35,
+          "color": "#7E22CE"
+        },
+        {
+          "label_zh": "短视频探店测秤网红打假博主",
+          "label_en": "Viral Video Scale-Testing Watchdog",
+          "ratio": 0.35,
+          "color": "#9333EA"
+        },
+        {
+          "label_zh": "较真留证死磕到底普通维权者",
+          "label_en": "Principled Evidence-Logging Citizen",
+          "ratio": 0.3,
+          "color": "#A855F7"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.52,
+        "risk_tolerance": 0.7,
+        "loss_sensitivity": 0.78,
+        "conformity": 0.28,
+        "deliberation_threshold": 0.72,
+        "attention_slots": 6
+      },
+      "default_context_zh": "消费全程习惯录屏留证、核对配料表与质检报告；遇到商家鬼秤、假一赔三拒赔或霸王条款时，会果断发起行政举报、媒体曝光和诉讼，对整条商业街形成强威慑。",
+      "default_context_en": "Habitually records checkout proofs and checks ingredient labels; upon spotting rigged scales or deceptive claims, escalates via regulatory complaints, viral exposés, and claims—creating strong deterrence across local merchants."
+    },
+    {
+      "role_id": "A_enterprise_saas_buyer",
+      "name_zh": "企业SaaS软件付费决策者",
+      "name_en": "Enterprise SaaS Software Buyer",
+      "category_zh": "产业端 · 数字化采购",
+      "category_en": "B2B · SaaS Software Buyer",
+      "is_hub": false,
+      "default_count": 35,
+      "summary_zh": "中小及成长型企业的 CIO、IT 总监或业务负责人，评估 CRM、ERP、协作办公及 AI 工具的订阅续费价值，在降本增效 ROI、数据迁移锁定成本与预算削减压力之间审慎决策。",
+      "summary_en": "CIOs, IT leads, and department heads evaluating CRM, ERP, collaboration, and AI software subscriptions; weigh measurable ROI, vendor switching costs, and corporate IT budget freezes.",
+      "prior_source": "中国信通院（CAICT）云计算与企业 SaaS 市场调研 × 艾瑞咨询中国企业级 SaaS 续费率研究",
+      "sub_archetypes": [
+        {
+          "label_zh": "重 ROI 精算严控预算IT总监",
+          "label_en": "ROI-Strict Budget-Guarding CIO",
+          "ratio": 0.4,
+          "color": "#1E40AF"
+        },
+        {
+          "label_zh": "偏好免费开源与一次性买断老板",
+          "label_en": "Subscription-Averse SME Owner",
+          "ratio": 0.35,
+          "color": "#3B82F6"
+        },
+        {
+          "label_zh": "积极试用AI增效创新业务负责人",
+          "label_en": "AI-Productivity Champion Lead",
+          "ratio": 0.25,
+          "color": "#60A5FA"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.62,
+        "risk_tolerance": 0.44,
+        "loss_sensitivity": 0.8,
+        "conformity": 0.48,
+        "deliberation_threshold": 0.78,
+        "attention_slots": 6
+      },
+      "default_context_zh": "反感按年持续涨价的订阅收费模式，更倾向用免费试用验证团队真实活跃度；一旦企业进入降本周期，活跃度低于 40% 的边缘软件会在年度续费时被率先砍掉。",
+      "default_context_en": "Resists annual subscription price hikes and validates real staff adoption via free trials; during corporate cost-cutting cycles, peripheral tools with under 40% active usage are first on the chopping block."
+    },
+    {
+      "role_id": "A_silver_wellness_travel_consumer",
+      "name_zh": "银发康养与旅游消费者",
+      "name_en": "Silver-Generation Wellness & Travel Consumer",
+      "category_zh": "消费端 · 银发康养",
+      "category_en": "Consumer · Silver Wellness & Travel",
+      "is_hub": false,
+      "default_count": 85,
+      "summary_zh": "拥有稳定退休金、时间充裕且注重健康陪伴的 55–75 岁活力银发群体，偏好错峰跟团游、候鸟旅居、保健理疗与老年大学社群，既精打细算日常菜价又易在情感营销下为健康买单。",
+      "summary_en": "Active retirees aged 55–75 with steady pensions and abundant leisure; spend on off-peak group tours, snowbird retreats, and wellness services—frugal on groceries yet susceptible to warm emotional health marketing.",
+      "prior_source": "中国老龄科学研究中心银发经济消费调研 × 国家统计局老龄人口退休金与消费结构数据",
+      "sub_archetypes": [
+        {
+          "label_zh": "错峰低价跟团摄影游大爷大妈",
+          "label_en": "Off-Peak Group-Tour Enthusiast",
+          "ratio": 0.4,
+          "color": "#B45309"
+        },
+        {
+          "label_zh": "候鸟旅居与高品质康养退休中产",
+          "label_en": "Affluent Snowbird Wellness Retiree",
+          "ratio": 0.3,
+          "color": "#D97706"
+        },
+        {
+          "label_zh": "重情绪陪伴易购保健品独居老人",
+          "label_en": "Companionship-Seeking Wellness Buyer",
+          "ratio": 0.3,
+          "color": "#F59E0B"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.72,
+        "risk_tolerance": 0.28,
+        "loss_sensitivity": 0.82,
+        "conformity": 0.7,
+        "deliberation_threshold": 0.5,
+        "attention_slots": 4
+      },
+      "default_context_zh": "热衷和老同事、舞友结伴错峰出游，对“免费领鸡蛋”“亲情问候式健康讲座”缺乏防备心，常在群体气氛烘托下冲动购买高价康养套餐，事后易引发子女介入退费。",
+      "default_context_en": "Travels off-peak with retiree friends and values warm personal attention; vulnerable to free-gift health seminars that spur pricey wellness-package purchases, often prompting adult children to seek refunds."
+    },
+    {
+      "role_id": "A_heavy_pet_economy_owner",
+      "name_zh": "宠物经济重度铲屎官",
+      "name_en": "Heavy Pet-Economy Companion Owner",
+      "category_zh": "消费端 · 情感陪伴",
+      "category_en": "Consumer · Heavy Pet Economy",
+      "is_hub": false,
+      "default_count": 80,
+      "summary_zh": "将猫狗视作核心家庭成员的城市独居青年与精致家庭，甘愿节衣缩食自己却给宠物购买进口粮、冻干、智能猫砂盆与宠物医保，对宠粮安全丑闻与宠物医院高额收费高度敏感。",
+      "summary_en": "Urban pet parents treating cats and dogs as family members—trimming personal budgets while buying premium kibble, smart litter boxes, and pet insurance; fiercely reactive to pet-food safety scares and steep vet bills.",
+      "prior_source": "中国畜牧业协会宠物产业分会《中国宠物行业白皮书》 × 城镇青年情绪陪伴消费调研",
+      "sub_archetypes": [
+        {
+          "label_zh": "成分党科学精细养宠派",
+          "label_en": "Ingredient-Checking Science Pet Parent",
+          "ratio": 0.4,
+          "color": "#EA580C"
+        },
+        {
+          "label_zh": "穷养自己富养毛孩子情感派",
+          "label_en": "Self-Frugal Pet-Spoiling Devotee",
+          "ratio": 0.35,
+          "color": "#F97316"
+        },
+        {
+          "label_zh": "大促囤货性价比养宠实用派",
+          "label_en": "Mega-Sale Bulk-Stocking Pragmatist",
+          "ratio": 0.25,
+          "color": "#FB923C"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.48,
+        "risk_tolerance": 0.42,
+        "loss_sensitivity": 0.86,
+        "conformity": 0.64,
+        "deliberation_threshold": 0.62,
+        "attention_slots": 5
+      },
+      "default_context_zh": "在家庭心理账户中为“毛孩子”单设刚性预算，宁可自己喝 9.9 元咖啡也要买高肉量无谷主粮；一旦某品牌爆出毒粮或黄曲霉素检出传闻，会瞬间全网拉黑并恐慌换粮。",
+      "default_context_en": "Maintains a sacred mental budget for pets, gladly drinking 9.9 RMB coffee to afford high-meat pet food; any toxin or contamination rumor triggers immediate boycotts and frantic brand switching."
+    },
+    {
+      "role_id": "A_livestream_deal_hunter",
+      "name_zh": "直播间蹲点薅羊毛党",
+      "name_en": "Livestream Flash-Sale Deal Hunter",
+      "category_zh": "消费端 · 直播抢购",
+      "category_en": "Consumer · Livestream Deal Hunter",
+      "is_hub": false,
+      "default_count": 115,
+      "summary_zh": "每晚蹲守头部与品牌直播间抢福袋、秒杀 1 元福利品和破价机制的交易效用极致追求者，在“倒计时 3-2-1 上链接”的高压稀缺氛围中极易高频冲动下单，同时退货率与跨间比价速度极快。",
+      "summary_en": "Nightly livestream regulars hunting lucky bags, 1 RMB flash steals, and exclusive bundle drops; high-arousal '3-2-1 link up' countdowns trigger rapid impulse buys alongside high return rates and instant cross-stream price checks.",
+      "prior_source": "CNNIC 互联网网络直播电商用户行为报告 × Thaler (1985) 交易效用与稀缺倒计时冲动研究",
+      "sub_archetypes": [
+        {
+          "label_zh": "专抢福袋与破价引流品职业羊毛党",
+          "label_en": "Pure Lucky-Bag & Loss-Leader Hunter",
+          "ratio": 0.35,
+          "color": "#E11D48"
+        },
+        {
+          "label_zh": "321倒计时上头囤货事后退货派",
+          "label_en": "Countdown-Impulse & Easy-Return Buyer",
+          "ratio": 0.4,
+          "color": "#F43F5E"
+        },
+        {
+          "label_zh": "头部主播全网最低价信任跟买派",
+          "label_en": "Top-Host Lowest-Price Loyalist",
+          "ratio": 0.25,
+          "color": "#FB7185"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.44,
+        "risk_tolerance": 0.58,
+        "loss_sensitivity": 0.78,
+        "conformity": 0.82,
+        "deliberation_threshold": 0.24,
+        "attention_slots": 3
+      },
+      "default_context_zh": "享受“手速抢到便宜”的强烈交易快感，常把直播间标称原价当作心理参考锚点；但一旦发现别家更便宜或次日冷静后发现根本用不上，会毫不犹豫利用运费险一键退货。",
+      "default_context_en": "Thrives on the transaction-utility rush of winning flash drops anchored to inflated list prices, yet swiftly uses free return shipping if a cheaper listing appears or morning-after regret sets in."
     }
   ],
   "default_rules": [

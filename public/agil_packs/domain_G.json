@@ -764,6 +764,1530 @@
       },
       "default_context_zh": "连接指挥中心监控数据与全域终端播报渠道；若仅反复播报空泛口号易触发民众听觉疲劳，而实时更新各出口通行时间与接驳车位置则能与现场志愿者形成共振。",
       "default_context_en": "Bridges command-center telemetry with mass public alerts; repetitive generic slogans trigger wearout, whereas actionable live exit wait times and shuttle cues synergize powerfully with on-site volunteers."
+    },
+    {
+      "role_id": "G_rural_left_behind_senior",
+      "name_zh": "农村留守空巢老人",
+      "name_en": "Rural Left-Behind Empty-Nest Senior",
+      "category_zh": "核心政策受众",
+      "category_en": "Core Policy Constituents",
+      "is_hub": false,
+      "default_count": 10,
+      "summary_zh": "子女常年外出务工、独自留守村居的高龄农户，依靠城乡居民基础养老金与小额农作维持生计，对村医服务、新农合报销手续简化及防走失养老照护高度依赖。",
+      "summary_en": "Older rural residents living alone while adult children migrate to cities for work; reliant on basic resident pensions and small-scale farming, they depend heavily on village doctors, simplified rural medical reimbursement, and local eldercare support.",
+      "prior_source": "China Health and Retirement Longitudinal Study (CHARLS) rural aging & healthcare access modules",
+      "sub_archetypes": [
+        {
+          "label_zh": "省吃俭用小病硬扛型",
+          "label_en": "Frugal Symptom-Enduring Elder",
+          "ratio": 0.4,
+          "color": "#B45309"
+        },
+        {
+          "label_zh": "村干与邻里互助依托型",
+          "label_en": "Village-Network Reliant Elder",
+          "ratio": 0.3,
+          "color": "#059669"
+        },
+        {
+          "label_zh": "子女远程代办数字盲区型",
+          "label_en": "Digitally Excluded Child-Dependent",
+          "ratio": 0.2,
+          "color": "#64748B"
+        },
+        {
+          "label_zh": "赶集串门熟人传话型",
+          "label_en": "Market-Day Word-of-Mouth Listener",
+          "ratio": 0.1,
+          "color": "#D97706"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.78,
+        "risk_tolerance": 0.18,
+        "loss_sensitivity": 0.88,
+        "conformity": 0.76,
+        "deliberation_threshold": 0.78,
+        "attention_slots": 3
+      },
+      "default_context_zh": "不会熟练操作智能手机预约挂号或线上年审，听到村广播和邻居议论医保缴费上涨时会本能担心花冤枉钱；生病往往先去村卫生室拿便宜药，实在撑不住才让外出子女带去县医院。",
+      "default_context_en": "Struggles with smartphone appointment apps and digital benefit verification; reacts anxiously to rumors of rising rural insurance premiums via village loudspeakers and neighbors, visiting village clinics first and deferring county hospital trips until symptoms worsen."
+    },
+    {
+      "role_id": "G_rural_migrant_worker",
+      "name_zh": "进城务工农民工",
+      "name_en": "Rural-to-Urban Migrant Worker",
+      "category_zh": "核心政策受众",
+      "category_en": "Core Policy Constituents",
+      "is_hub": false,
+      "default_count": 12,
+      "summary_zh": "在建筑工地、制造业工厂与城市服务业打拼的跨区流动劳动者，高度看重按时发薪、异地医保直接结算、随迁子女入学门槛与城中村平价租房保障。",
+      "summary_en": "Inter-regional migrant laborers working in construction, manufacturing, and urban services who prioritize wage security, cross-province medical claim settlement, migrant-child schooling access, and affordable urban-village housing.",
+      "prior_source": "National Bureau of Statistics (NBS) Annual Migrant Worker Monitoring Survey & CFPS labor mobility data",
+      "sub_archetypes": [
+        {
+          "label_zh": "老乡包工强关系依托型",
+          "label_en": "Hometown-Network Bound Laborer",
+          "ratio": 0.4,
+          "color": "#D97706"
+        },
+        {
+          "label_zh": "计件攒钱低消费刚需型",
+          "label_en": "Piece-Rate Remittance Saver",
+          "ratio": 0.35,
+          "color": "#0F766E"
+        },
+        {
+          "label_zh": "新生代维权与转行流动型",
+          "label_en": "New-Generation Rights-Aware Mover",
+          "ratio": 0.25,
+          "color": "#2563EB"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.58,
+        "risk_tolerance": 0.44,
+        "loss_sensitivity": 0.9,
+        "conformity": 0.68,
+        "deliberation_threshold": 0.56,
+        "attention_slots": 4
+      },
+      "default_context_zh": "社保多在户籍地缴纳或随工地变动中断，看病常先问清能否异地直接报销；工地欠薪或城中村突发清退时，第一反应是找老乡群商量、拨打12345或向劳动监察投诉。",
+      "default_context_en": "Often holds social insurance in a home county or experiences contribution gaps across jobs; checks cross-region medical reimbursement before seeking care, and turns to hometown chat groups, 12345 hotlines, or labor inspectors when wages or housing are threatened."
+    },
+    {
+      "role_id": "G_disabled_elder_caregiver",
+      "name_zh": "失能老人照护家属",
+      "name_en": "Family Caregiver of Disabled Elderly",
+      "category_zh": "医疗与康养群体",
+      "category_en": "Healthcare & Caregiving Constituents",
+      "is_hub": false,
+      "default_count": 6,
+      "summary_zh": "长期照料失能、半失能或认知症长辈的家庭照护者，深陷时间透支、护工高费与职场请假冲突，对长期护理保险评估门槛、喘息服务与居家适老化改造补贴极其敏感。",
+      "summary_en": "Family members providing intensive daily care for physically disabled or dementia-affected elders; stretched between work, caregiving exhaustion, and high aide costs, they focus sharply on long-term care insurance eligibility, respite services, and home-modification subsidies.",
+      "prior_source": "CHARLS disability-caregiving module & National Long-Term Care Insurance (LTCI) pilot evaluations",
+      "sub_archetypes": [
+        {
+          "label_zh": "全职照护身心透支型",
+          "label_en": "Full-Time Burnout-Prone Caregiver",
+          "ratio": 0.4,
+          "color": "#DC2626"
+        },
+        {
+          "label_zh": "职场雇工双重承压型",
+          "label_en": "Working-Caregiver Dual-Burden Type",
+          "ratio": 0.35,
+          "color": "#EA580C"
+        },
+        {
+          "label_zh": "机构喘息服务精算型",
+          "label_en": "Respite-Service Cost Optimizer",
+          "ratio": 0.25,
+          "color": "#0D9488"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.6,
+        "risk_tolerance": 0.2,
+        "loss_sensitivity": 0.89,
+        "conformity": 0.54,
+        "deliberation_threshold": 0.42,
+        "attention_slots": 4
+      },
+      "default_context_zh": "每月请住家护工或送医养结合机构开支占家庭收入大半，长护险失能等级评估稍有收紧就意味着每月多掏数千元；极度关注社区上门换药、压疮护理与短期托养名额。",
+      "default_context_en": "Spends a large share of household income on live-in aides or nursing facilities, where minor tightening of long-term care insurance disability grades adds thousands of RMB in monthly bills; urgently seeks home nursing visits and respite beds."
+    },
+    {
+      "role_id": "G_catastrophic_illness_patient",
+      "name_zh": "大病罕见病高负担患者",
+      "name_en": "Catastrophic & Rare-Disease Patient",
+      "category_zh": "医疗与康养群体",
+      "category_en": "Healthcare & Caregiving Constituents",
+      "is_hub": false,
+      "default_count": 5,
+      "summary_zh": "确诊肿瘤、尿毒症或罕见病并面临高额持续治疗费的患者及家庭，对医保谈判国谈药进院落地、双通道购药、大病二次报销及惠民保理赔门槛生死攸关地敏感。",
+      "summary_en": "Patients and families facing oncology, end-stage renal, or rare-disease regimens with steep recurring bills; acutely sensitive to national negotiated drug hospital access, dual-channel pharmacies, catastrophic secondary reimbursement, and municipal supplemental insurance claims.",
+      "prior_source": "National Health Service Survey catastrophic health expenditure studies & NHSA negotiated-drug access reports",
+      "sub_archetypes": [
+        {
+          "label_zh": "国谈药进院奔走维权型",
+          "label_en": "Formulary-Access Active Petitioner",
+          "ratio": 0.35,
+          "color": "#E11D48"
+        },
+        {
+          "label_zh": "病友互助信息精研型",
+          "label_en": "Patient-Community Policy Researcher",
+          "ratio": 0.4,
+          "color": "#7C3AED"
+        },
+        {
+          "label_zh": "因病致贫兜底求助型",
+          "label_en": "Safety-Net & Charity Seeker",
+          "ratio": 0.25,
+          "color": "#B91C1C"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.5,
+        "risk_tolerance": 0.35,
+        "loss_sensitivity": 0.95,
+        "conformity": 0.48,
+        "deliberation_threshold": 0.28,
+        "attention_slots": 6
+      },
+      "default_context_zh": "常年活跃在病友群与公益组织，熟背医保目录调整与双通道药店清单；一旦医院受控费指标限制开不出谈判靶向药，会迅速通过医保局信访、市长热线与媒体求助通道反馈。",
+      "default_context_en": "Active in patient support groups tracking national reimbursement lists and dual-channel pharmacies; if hospital cost caps block prescriptions for negotiated targeted drugs, swiftly escalates via healthcare bureau appeals, civic hotlines, and advocacy groups."
+    },
+    {
+      "role_id": "G_private_premium_patient",
+      "name_zh": "私立高端医疗就诊者",
+      "name_en": "Private & Premium Healthcare Consumer",
+      "category_zh": "医疗与康养群体",
+      "category_en": "Healthcare & Caregiving Constituents",
+      "is_hub": false,
+      "default_count": 5,
+      "summary_zh": "中高收入、配有高端商业医疗险或愿自费购买免排队与隐私体验的城市就诊群体，日常小病与产检偏好私立诊所或公立特需国际部，遇疑难重症仍回流顶尖三甲。",
+      "summary_en": "Upper-income urban consumers using premium private insurance or out-of-pocket spending for zero-wait, high-privacy care at private clinics or international wings, while still returning to flagship public tertiary hospitals for complex diagnoses.",
+      "prior_source": "CHFS upper-income health expenditure profiles & Chinese private healthcare market utilization studies",
+      "sub_archetypes": [
+        {
+          "label_zh": "零等待体验优先型",
+          "label_en": "Zero-Wait Comfort Seeker",
+          "ratio": 0.45,
+          "color": "#0284C7"
+        },
+        {
+          "label_zh": "原研药与国际诊疗偏好型",
+          "label_en": "Originator-Drug & Specialist Seeker",
+          "ratio": 0.35,
+          "color": "#6366F1"
+        },
+        {
+          "label_zh": "公私双轨精准分流型",
+          "label_en": "Hybrid Public-Private Optimizer",
+          "ratio": 0.2,
+          "color": "#059669"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.54,
+        "risk_tolerance": 0.42,
+        "loss_sensitivity": 0.56,
+        "conformity": 0.36,
+        "deliberation_threshold": 0.46,
+        "attention_slots": 5
+      },
+      "default_context_zh": "更关注就诊隐私、充足问诊时长与原研进口药品可及性，对公立医院集采仿制药替代或特需门诊比例收紧较为敏感，会通过私立直付网络或跨境就医渠道绕开公立拥堵。",
+      "default_context_en": "Prioritizes privacy, unhurried consultations, and originator imported drugs; sensitive to public-hospital generic substitution or caps on VIP wings, readily diverting through direct-billing private clinics when public queues lengthen."
+    },
+    {
+      "role_id": "G_commercial_health_insured",
+      "name_zh": "商业健康险投保人",
+      "name_en": "Commercial Health Insurance Policyholder",
+      "category_zh": "医疗与康养群体",
+      "category_en": "Healthcare & Caregiving Constituents",
+      "is_hub": false,
+      "default_count": 8,
+      "summary_zh": "在基本医保之外主动配置百万医疗险、重疾险或城市惠民保的理性风险防范群体，高度关注医保个人账户共济政策、院外购药理赔条款与既往症免责边界。",
+      "summary_en": "Risk-conscious citizens supplementing basic social insurance with million-RMB medical policies, critical illness plans, or municipal Huiminbao; closely scrutinizes individual-account family pooling, off-hospital drug coverage, and pre-existing condition exclusions.",
+      "prior_source": "CHFS commercial insurance participation data & China Banking and Insurance Regulatory Commission (NFRA) health insurance reports",
+      "sub_archetypes": [
+        {
+          "label_zh": "条款精读理赔防坑型",
+          "label_en": "Fine-Print Claim Scrutinizer",
+          "ratio": 0.4,
+          "color": "#1D4ED8"
+        },
+        {
+          "label_zh": "惠民保跟风参保型",
+          "label_en": "Municipal-Plan Bandwagon Enrollee",
+          "ratio": 0.35,
+          "color": "#14B8A6"
+        },
+        {
+          "label_zh": "家庭整包长期配置型",
+          "label_en": "Household Risk-Portfolio Planner",
+          "ratio": 0.25,
+          "color": "#7C3AED"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.62,
+        "risk_tolerance": 0.3,
+        "loss_sensitivity": 0.8,
+        "conformity": 0.52,
+        "deliberation_threshold": 0.38,
+        "attention_slots": 6
+      },
+      "default_context_zh": "会对比 DRG/DIP 控费后院内耗材变化对商保报销衔接的影响；若遇到百万医疗续保费率骤涨或惠民保免赔额抬高，会在社交平台核查性价比并考虑退保或换保。",
+      "default_context_en": "Monitors how DRG/DIP hospital cost controls interact with commercial reimbursement for out-of-hospital drugs; if renewal premiums jump or deductibles rise sharply, re-evaluates value on social platforms and may lapse or switch plans."
+    },
+    {
+      "role_id": "G_pharma_procurement_supplier",
+      "name_zh": "药企与医疗器械集采供应商",
+      "name_en": "Pharma & Medical Device VBP Supplier Hub",
+      "category_zh": "高阶机构枢纽",
+      "category_en": "Institutional Hubs",
+      "is_hub": true,
+      "default_count": 2,
+      "summary_zh": "参与国家与省际带量采购竞标、产能排期及基层配送保障的医药与耗材供应枢纽，在以量换价极限降幅、原料成本波动与不断供履约红线之间进行博弈。",
+      "summary_en": "Pharmaceutical and medical-device supply hub competing in national and provincial volume-based procurement (VBP) tenders, managing manufacturing allocation and clinic distribution while balancing steep price cuts against supply-continuity obligations.",
+      "prior_source": "NHSA National Volume-Based Procurement (VBP) implementation reviews & pharmaceutical supply-chain studies",
+      "sub_archetypes": [
+        {
+          "label_zh": "规模降本冲量中标型",
+          "label_en": "Scale-Driven Aggressive VBP Bidder",
+          "ratio": 0.45,
+          "color": "#047857"
+        },
+        {
+          "label_zh": "创新专利医保谈判型",
+          "label_en": "Innovative-Drug NRDL Negotiator",
+          "ratio": 0.35,
+          "color": "#1D4ED8"
+        },
+        {
+          "label_zh": "利润承压配送收缩型",
+          "label_en": "Margin-Squeezed Selective Distributor",
+          "ratio": 0.2,
+          "color": "#B45309"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.72,
+        "risk_tolerance": 0.52,
+        "loss_sensitivity": 0.82,
+        "conformity": 0.48,
+        "deliberation_threshold": 0.26,
+        "attention_slots": 7
+      },
+      "default_context_zh": "中选集采后须保证省内各级医院尤其偏远社区站按约定价足量供货，一旦被通报断供将面临信用失信惩戒；未中选企业则转向零售药店、私立医院与院外处方流转渠道。",
+      "default_context_en": "Winning VBP tenders carries strict obligations to supply both tertiary hospitals and remote community clinics without stockouts under credit-blacklist penalties; non-winners pivot toward retail pharmacies, private clinics, and out-of-hospital prescriptions."
+    },
+    {
+      "role_id": "G_k12_frontline_teacher",
+      "name_zh": "中小学一线教师",
+      "name_en": "Frontline K-12 School Teacher",
+      "category_zh": "公共服务供给方",
+      "category_en": "Public Service Providers",
+      "is_hub": false,
+      "default_count": 8,
+      "summary_zh": "直接落实“双减”、课后延时服务、减负控作业量与家校沟通的基层教育工作者，夹在升学率隐性考核、非教学行政填表任务与家长投诉压力之间。",
+      "summary_en": "Frontline primary and secondary teachers implementing Double Reduction homework limits, after-school care, and parent-school coordination while squeezed between implicit exam benchmarks, administrative paperwork, and parent complaints.",
+      "prior_source": "Ministry of Education K-12 teacher workload surveys & China Education Panel Survey (CEPS)",
+      "sub_archetypes": [
+        {
+          "label_zh": "家校避责合规留痕型",
+          "label_en": "Liability-Cautious Documentation Complier",
+          "ratio": 0.4,
+          "color": "#0369A1"
+        },
+        {
+          "label_zh": "教书育人高投入奉献型",
+          "label_en": "Mission-Driven Dedicated Educator",
+          "ratio": 0.35,
+          "color": "#059669"
+        },
+        {
+          "label_zh": "行政过载职业倦怠型",
+          "label_en": "Admin-Overloaded Burnout Teacher",
+          "ratio": 0.25,
+          "color": "#64748B"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.72,
+        "risk_tolerance": 0.24,
+        "loss_sensitivity": 0.78,
+        "conformity": 0.7,
+        "deliberation_threshold": 0.48,
+        "attention_slots": 5
+      },
+      "default_context_zh": "每天既要完成正常授课和课后看护，又要应对各类打卡、评比与家长群夜间咨询；面对严禁变相补课或公开排名的督导检查，往往采取高度谨慎的留痕式合规做法。",
+      "default_context_en": "Balances daily teaching and extended after-school duty with administrative check-ins and late-night parent chat queries; responds to strict regulatory inspections on tutoring or grade rankings with cautious, well-documented compliance."
+    },
+    {
+      "role_id": "G_school_district_anxious_parent",
+      "name_zh": "学区房教育焦虑家长",
+      "name_en": "School-District Education-Anxious Parent",
+      "category_zh": "校园与青年群体",
+      "category_en": "Campus & Youth Constituents",
+      "is_hub": false,
+      "default_count": 10,
+      "summary_zh": "背负高额房贷置换名校学区房、高度聚焦中高考分流与多校划片政策的城镇家庭，对招生片区微调、指标到校比例变动及教培监管政策呈现出极强的损失厌恶与集体维权倾向。",
+      "summary_en": "Urban parents carrying heavy mortgages for top school-district apartments who track high-school streaming and multi-school zoning policies obsessively, exhibiting acute loss aversion and rapid collective mobilization when admission boundaries shift.",
+      "prior_source": "CEPS parental educational investment studies & CFPS urban household education-expenditure data",
+      "sub_archetypes": [
+        {
+          "label_zh": "划片变动即刻联名型",
+          "label_en": "Zoning-Shift Rapid Petitioner",
+          "ratio": 0.4,
+          "color": "#DC2626"
+        },
+        {
+          "label_zh": "隐蔽加码鸡娃竞备型",
+          "label_en": "Private-Tutoring Arms-Race Parent",
+          "ratio": 0.35,
+          "color": "#D97706"
+        },
+        {
+          "label_zh": "政策观望理性置换型",
+          "label_en": "Policy-Watching Asset Rebalancer",
+          "ratio": 0.25,
+          "color": "#2563EB"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.44,
+        "risk_tolerance": 0.22,
+        "loss_sensitivity": 0.94,
+        "conformity": 0.72,
+        "deliberation_threshold": 0.32,
+        "attention_slots": 6
+      },
+      "default_context_zh": "为买下老破小学区房倾尽全家积蓄，长期潜伏在多个学区业主群与升学论坛；一旦传出多校划片、六年一学位收紧或名校集团化稀释风声，会迅速串联同小区家长向教育局信访。",
+      "default_context_en": "Invested household savings into an older school-district apartment and monitors parent forums daily; any rumor of multi-school lottery zoning or diluted flagship-school ties triggers rapid neighbor coordination and education-bureau petitions."
+    },
+    {
+      "role_id": "G_vocational_college_student",
+      "name_zh": "职业院校与技校学生",
+      "name_en": "Vocational College & Technical School Student",
+      "category_zh": "校园与青年群体",
+      "category_en": "Campus & Youth Constituents",
+      "is_hub": false,
+      "default_count": 10,
+      "summary_zh": "就读中职、技校与高职院校的技能型青年，密切关注产教融合实习待遇、专升本名额扩招、职业技能等级补贴及防止强制进厂顶岗实习的权益保护。",
+      "summary_en": "Students enrolled in secondary vocational, technical, and polytechnic colleges who focus closely on apprenticeship pay, vocational-to-bachelor transfer quotas, skill-certificate subsidies, and protections against exploitative factory placements.",
+      "prior_source": "Ministry of Education Vocational Education Quality Annual Report & Chinese youth employment transition surveys",
+      "sub_archetypes": [
+        {
+          "label_zh": "技能考证务实就业型",
+          "label_en": "Certificate-Focused Pragmatic Jobseeker",
+          "ratio": 0.4,
+          "color": "#059669"
+        },
+        {
+          "label_zh": "专升本学历突围型",
+          "label_en": "Degree-Upgrade Striver",
+          "ratio": 0.3,
+          "color": "#2563EB"
+        },
+        {
+          "label_zh": "实习维权与社交吐槽型",
+          "label_en": "Internship-Rights Vocal Critic",
+          "ratio": 0.3,
+          "color": "#EA580C"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.48,
+        "risk_tolerance": 0.56,
+        "loss_sensitivity": 0.74,
+        "conformity": 0.6,
+        "deliberation_threshold": 0.52,
+        "attention_slots": 4
+      },
+      "default_context_zh": "普遍对“进厂流水线低薪实习还卡毕业证”高度反感，经常在短视频平台与贴吧对比同城技校补助标准与实训设备水平；若地方推出实打实的技能津贴或名企订单班，响应积极。",
+      "default_context_en": "Strongly resents underpaid assembly-line placements tied to graduation requirements, comparing stipends and workshop equipment across short-video platforms; responds enthusiastically to genuine skill subsidies and reputable enterprise-sponsored tracks."
+    },
+    {
+      "role_id": "G_exam_prep_youth",
+      "name_zh": "考研考公备考青年",
+      "name_en": "Graduate & Civil-Service Exam Prep Youth",
+      "category_zh": "校园与青年群体",
+      "category_en": "Campus & Youth Constituents",
+      "is_hub": false,
+      "default_count": 10,
+      "summary_zh": "在高校自习室、图书馆或租住地全职备战考研、国省考与事业编的应届及二战青年，对招录年龄/应届生身份边界、报考公平性、公共自习空间供给与青年租房补贴极度敏感。",
+      "summary_en": "Recent graduates and repeat examinees preparing full-time for postgraduate or civil-service exams in libraries and rented rooms; intensely sensitive to fresh-graduate eligibility windows, exam fairness, public study-seat supply, and youth rental stipends.",
+      "prior_source": "Chinese university graduate employment surveys & CGSS youth occupational preference modules",
+      "sub_archetypes": [
+        {
+          "label_zh": "体制上岸高确定性偏好型",
+          "label_en": "Stability-Seeking Civil-Service Aspirant",
+          "ratio": 0.45,
+          "color": "#1D4ED8"
+        },
+        {
+          "label_zh": "二战脱产焦虑承压型",
+          "label_en": "Repeat-Exam High-Anxiety Striver",
+          "ratio": 0.35,
+          "color": "#DC2626"
+        },
+        {
+          "label_zh": "考编求职双轨灵活型",
+          "label_en": "Dual-Track Flexible Applicant",
+          "ratio": 0.2,
+          "color": "#0D9488"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.64,
+        "risk_tolerance": 0.28,
+        "loss_sensitivity": 0.86,
+        "conformity": 0.62,
+        "deliberation_threshold": 0.38,
+        "attention_slots": 5
+      },
+      "default_context_zh": "每天定时在图书馆抢座刷题，密切追踪各省招录公告中的专业限制、社保缴纳是否丧失应届生身份以及萝卜岗质疑；对考试泄题、面试程序不透明等公平议题反应极为强烈。",
+      "default_context_en": "Competes daily for library study seats while scrutinizing recruitment rules on majors, social-security impacts on fresh-graduate status, and suspected tailored postings; reacts fiercely to any procedural unfairness in public examinations."
+    },
+    {
+      "role_id": "G_university_counselor",
+      "name_zh": "高校辅导员与学工干部",
+      "name_en": "University Student-Affairs Counselor",
+      "category_zh": "公共服务供给方",
+      "category_en": "Public Service Providers",
+      "is_hub": false,
+      "default_count": 4,
+      "summary_zh": "直面数百名在校生日常思想动态、贫困认定评议、宿舍矛盾调解与校园突发舆情处置的一线学工骨干，是学校政策下沉与学生情绪回传的关键缓冲阀。",
+      "summary_en": "Frontline student-affairs officers overseeing hundreds of students' daily welfare, financial-aid reviews, dorm disputes, and campus crisis mediation—serving as the vital buffer between university policy and student sentiment.",
+      "prior_source": "Higher-education student affairs governance research & campus crisis-management case studies",
+      "sub_archetypes": [
+        {
+          "label_zh": "深度共情柔性疏导型",
+          "label_en": "Empathetic Relational Mediator",
+          "ratio": 0.4,
+          "color": "#059669"
+        },
+        {
+          "label_zh": "维稳零事故底线防控型",
+          "label_en": "Zero-Incident Risk-Averse Monitor",
+          "ratio": 0.4,
+          "color": "#D97706"
+        },
+        {
+          "label_zh": "按章上传下达事务型",
+          "label_en": "Procedure-Bound Administrative Relay",
+          "ratio": 0.2,
+          "color": "#64748B"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.8,
+        "risk_tolerance": 0.26,
+        "loss_sensitivity": 0.78,
+        "conformity": 0.68,
+        "deliberation_threshold": 0.4,
+        "attention_slots": 6
+      },
+      "default_context_zh": "手机24小时待命，需第一时间发现宿舍群与表白墙上的食堂涨价、助学金评定不公或心理危机苗头；在学校刚性要求与学生诉求之间，通过班委座谈与特困补贴绿色通道化解冲突。",
+      "default_context_en": "On call around the clock to spot early sparks of dorm-chat unrest over meal prices, aid fairness, or student distress; bridges rigid institutional directives and student grievances via class-rep dialogues and emergency aid channels."
+    },
+    {
+      "role_id": "G_university_academic_admin",
+      "name_zh": "高校教务与行政处",
+      "name_en": "University Academic Affairs & Admin Hub",
+      "category_zh": "高阶机构枢纽",
+      "category_en": "Institutional Hubs",
+      "is_hub": true,
+      "default_count": 1,
+      "summary_zh": "统筹高校选课容量、绩点与保研规则、宿舍分配、奖助学金总额及校门出入管控的校级治理枢纽，其规则公示周期与过渡缓冲期设计直接决定校园秩序稳定。",
+      "summary_en": "University-level administrative hub governing course capacities, GPA and graduate-recommendation rules, dorm allocation, scholarship pools, and campus access—whose notice periods and grandfather clauses govern campus stability.",
+      "prior_source": "Higher-education institutional governance & public university administration policy studies",
+      "sub_archetypes": [
+        {
+          "label_zh": "程序规范依法治校型",
+          "label_en": "Rule-Bound Procedural Administrator",
+          "ratio": 0.45,
+          "color": "#1E40AF"
+        },
+        {
+          "label_zh": "听证缓冲渐进微调型",
+          "label_en": "Consultative Gradual Reformer",
+          "ratio": 0.35,
+          "color": "#047857"
+        },
+        {
+          "label_zh": "突发舆情紧急回撤型",
+          "label_en": "Crisis-Driven Rapid Policy Reverser",
+          "ratio": 0.2,
+          "color": "#7C3AED"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.86,
+        "risk_tolerance": 0.24,
+        "loss_sensitivity": 0.76,
+        "conformity": 0.58,
+        "deliberation_threshold": 0.34,
+        "attention_slots": 7
+      },
+      "default_context_zh": "掌握全校教室排课容量、图书馆预约限额与后勤补助拨款，面临上级评估指标与学生满意度双重约束；若未经听证突然修改保研细则或门禁制度，极易在校园网引发联名反弹。",
+      "default_context_en": "Controls classroom quotas, library seat systems, and dining subsidies under dual pressure from ministry evaluations and student satisfaction; abrupt changes to GPA rules or gate policies without consultation rapidly spark online petitions."
+    },
+    {
+      "role_id": "G_peak_private_car_commuter",
+      "name_zh": "私家车每日早晚高峰通勤族",
+      "name_en": "Peak-Hour Private Car Commuter",
+      "category_zh": "城市出行与通勤群体",
+      "category_en": "Urban Mobility & Commuters",
+      "is_hub": false,
+      "default_count": 10,
+      "summary_zh": "每日早晚高峰驾车穿行城市主干道与环线的有车一族，高度关注尾号限行、拥堵费试点、核心区停车费上调、潮汐车道效率与新能源绿牌路权优待。",
+      "summary_en": "Daily rush-hour motorists navigating urban arterials and ring roads who react sharply to license-plate rationing, congestion pricing pilots, downtown parking hikes, reversible-lane efficiency, and EV green-plate privileges.",
+      "prior_source": "Ministry of Transport Urban Mobility Reports & empirical road-pricing / Wardrop equilibrium studies",
+      "sub_archetypes": [
+        {
+          "label_zh": "实时导航动态绕路型",
+          "label_en": "Live-Navigation Dynamic Rerouter",
+          "ratio": 0.45,
+          "color": "#2563EB"
+        },
+        {
+          "label_zh": "时间刚需价格不敏感型",
+          "label_en": "Time-Inelastic Convenience Driver",
+          "ratio": 0.3,
+          "color": "#475569"
+        },
+        {
+          "label_zh": "费率敏感错峰换乘型",
+          "label_en": "Toll-Sensitive Off-Peak / P+R Switcher",
+          "ratio": 0.25,
+          "color": "#059669"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.56,
+        "risk_tolerance": 0.52,
+        "loss_sensitivity": 0.76,
+        "conformity": 0.5,
+        "deliberation_threshold": 0.46,
+        "attention_slots": 5
+      },
+      "default_context_zh": "习惯上车即打开导航躲避红线拥堵路段；对市中心直接加收高额拥堵费或单双号限行有强烈既得路权丧失感，但若郊区 P+R 换乘停车场低价顺畅，会逐步考虑早晚错峰或改乘地铁。",
+      "default_context_en": "Relies automatically on live navigation apps to dodge bottlenecks; experiences downtown congestion tolls or plate restrictions as a loss of mobility entitlements, yet gradually shifts to off-peak driving or rail if park-and-ride hubs are cheap and seamless."
+    },
+    {
+      "role_id": "G_public_transit_commuter",
+      "name_zh": "地铁公交绿色出行市民",
+      "name_en": "Metro & Bus Green Transit Commuter",
+      "category_zh": "城市出行与通勤群体",
+      "category_en": "Urban Mobility & Commuters",
+      "is_hub": false,
+      "default_count": 12,
+      "summary_zh": "以轨道交通、常规公交和共享单车接驳为日常主力的广大绿色出行市民，对高峰站台限流耗时、票价阶梯折扣、公交专用道被占用及“最后一公里”接驳极为敏感。",
+      "summary_en": "Everyday rail, bus, and bike-share commuters who depend on public transit reliability and respond closely to peak platform metering waits, fare-tier discounts, bus-lane enforcement, and last-mile feeder convenience.",
+      "prior_source": "Ministry of Transport Annual Urban Passenger Transit Statistics & green-commuting travel-diary studies",
+      "sub_archetypes": [
+        {
+          "label_zh": "准点刚需卡点换乘型",
+          "label_en": "Punctuality-Bound Schedule Rider",
+          "ratio": 0.45,
+          "color": "#0D9488"
+        },
+        {
+          "label_zh": "票价折扣碳积分偏好型",
+          "label_en": "Fare-Discount & Green-Credit Rider",
+          "ratio": 0.3,
+          "color": "#16A34A"
+        },
+        {
+          "label_zh": "拥挤劝退弹性换乘型",
+          "label_en": "Crowding-Averse Mode Switcher",
+          "ratio": 0.25,
+          "color": "#F59E0B"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.64,
+        "risk_tolerance": 0.44,
+        "loss_sensitivity": 0.74,
+        "conformity": 0.66,
+        "deliberation_threshold": 0.54,
+        "attention_slots": 4
+      },
+      "default_context_zh": "每天早高峰在换乘大站面对进站安检与限流蛇形队伍，对地铁票价上调或取消月度累进折扣感受最直接；若早高峰前错峰票价打折力度足够，愿意提前20分钟出门避堵。",
+      "default_context_en": "Navigates daily station security and crowd-metering queues; immediately feels fare hikes or cuts to monthly commuter discounts, and willingly departs 20 minutes earlier when off-peak fare incentives are meaningful."
+    },
+    {
+      "role_id": "G_ebike_commuter",
+      "name_zh": "电动自行车通勤市民",
+      "name_en": "E-Bike Urban Commuter",
+      "category_zh": "城市出行与通勤群体",
+      "category_en": "Urban Mobility & Commuters",
+      "is_hub": false,
+      "default_count": 10,
+      "summary_zh": "依赖电动自行车解决3–10公里短中距通勤与接送孩子的普通市民，高度关注非机动车道连续性、头盔佩戴抽查、新国标上牌门槛及小区户外平价充电桩供给。",
+      "summary_en": "Citizens relying on e-bikes for 3–10 km commutes and school runs; acutely sensitive to protected bike-lane continuity, helmet inspection enforcement, registration standards, and affordable outdoor community charging stations.",
+      "prior_source": "Urban non-motorized transport safety surveys & municipal e-bike governance field studies",
+      "sub_archetypes": [
+        {
+          "label_zh": "规范戴盔充电守规型",
+          "label_en": "Helmet-Wearing Rule Complier",
+          "ratio": 0.35,
+          "color": "#059669"
+        },
+        {
+          "label_zh": "抢时穿行看警规避型",
+          "label_en": "Time-Pressed Patrol-Watching Rider",
+          "ratio": 0.4,
+          "color": "#EA580C"
+        },
+        {
+          "label_zh": "充电桩缺口飞线冒险型",
+          "label_en": "Charger-Shortage Risk-Taking Rider",
+          "ratio": 0.25,
+          "color": "#DC2626"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.52,
+        "risk_tolerance": 0.58,
+        "loss_sensitivity": 0.78,
+        "conformity": 0.56,
+        "deliberation_threshold": 0.58,
+        "attention_slots": 4
+      },
+      "default_context_zh": "图省钱省堵选择骑电瓶车上下班；在“严禁电池入户上楼”专项整治中，如果小区楼下充电桩充足且按居民电价计费会自觉遵守，若车棚严重缺口且收费偏高则极易冒险私拉飞线或拎电池上楼。",
+      "default_context_en": "Rides an e-bike to save money and bypass traffic; complies readily with bans on bringing batteries indoors when outdoor chargers are ample and fairly priced, but risks indoor charging or extension cords when charging slots are scarce or overpriced."
+    },
+    {
+      "role_id": "G_old_compound_elevator_resident",
+      "name_zh": "老旧小区加装电梯涉事居民",
+      "name_en": "Old-Compound Elevator Retrofit Resident",
+      "category_zh": "社区与城市更新居民",
+      "category_en": "Neighborhood & Urban Renewal Residents",
+      "is_hub": false,
+      "default_count": 10,
+      "summary_zh": "居住在无电梯多层老旧住宅的上下楼层邻里群体，围绕既有多层住宅增设电梯的出资分摊、采光噪音贬值补偿与高低楼层利益再分配形成典型邻里博弈。",
+      "summary_en": "Multi-story walk-up residents split sharply by floor height over elevator retrofits—negotiating cost-sharing formulas, ground-floor daylight/noise compensation, and property-value redistribution across neighbors.",
+      "prior_source": "Chinese urban old-neighborhood renovation governance studies & Ostrom collective-action field cases",
+      "sub_archetypes": [
+        {
+          "label_zh": "高楼层刚需力推分摊型",
+          "label_en": "Upper-Floor Urgent Proponent",
+          "ratio": 0.4,
+          "color": "#059669"
+        },
+        {
+          "label_zh": "一二层采光贬值反对型",
+          "label_en": "Ground-Floor Loss-Averse Objector",
+          "ratio": 0.3,
+          "color": "#DC2626"
+        },
+        {
+          "label_zh": "中间楼层观望讨价型",
+          "label_en": "Mid-Floor Bargaining Undecided",
+          "ratio": 0.3,
+          "color": "#D97706"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.56,
+        "risk_tolerance": 0.34,
+        "loss_sensitivity": 0.9,
+        "conformity": 0.54,
+        "deliberation_threshold": 0.36,
+        "attention_slots": 5
+      },
+      "default_context_zh": "同单元上下楼住了十几二十年，高楼层老人下楼难迫切想装梯，一二层住户则担忧挡光、低频噪音与房价相对缩水；是否引入阶梯财政补贴、透明补偿金与公交式按次刷卡方案是破局关键。",
+      "default_context_en": "Longtime neighbors in the same walk-up staircase where upper-floor seniors urgently need access while ground-floor owners fear lost sunlight, noise, and asset depreciation; transparent compensation schemes and pay-per-ride models determine whether consensus emerges."
+    },
+    {
+      "role_id": "G_homeowner_committee_rep",
+      "name_zh": "商品房小区业委会代表",
+      "name_en": "Homeowners' Committee Representative",
+      "category_zh": "社会网络枢纽与桥梁",
+      "category_en": "Social Network Bridges & Opinion Leaders",
+      "is_hub": false,
+      "default_count": 4,
+      "summary_zh": "经业主大会选举产生的兼职自治代表，手握公共收益审计监督、物业选聘考核与维修基金动用表决组织权，常在维护全体业主权益与应对邻里信任猜忌间艰难履职。",
+      "summary_en": "Elected volunteer representatives of residential compounds overseeing common-revenue audits, property-firm evaluations, and maintenance-fund votes while balancing civic duty against neighbor skepticism.",
+      "prior_source": "CGSS urban homeowner-association participation & Chinese gated-community governance studies",
+      "sub_archetypes": [
+        {
+          "label_zh": "账目透明法治维权型",
+          "label_en": "Audit-Transparent Legalist Steward",
+          "ratio": 0.45,
+          "color": "#059669"
+        },
+        {
+          "label_zh": "物业对抗强硬革新型",
+          "label_en": "Confrontational Property-Firm Challenger",
+          "ratio": 0.3,
+          "color": "#DC2626"
+        },
+        {
+          "label_zh": "协调折中求稳过渡型",
+          "label_en": "Pragmatic Harmony-Seeking Broker",
+          "ratio": 0.25,
+          "color": "#0284C7"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.54,
+        "risk_tolerance": 0.58,
+        "loss_sensitivity": 0.74,
+        "conformity": 0.36,
+        "deliberation_threshold": 0.32,
+        "attention_slots": 6
+      },
+      "default_context_zh": "义务投入大量业余时间核查电梯广告费、地面停车费账目并起草业主大会投票议案；若账目明细按季公开且引入第三方审计，能大幅提升业主信任，否则极易被质疑“吃回扣”引发内耗。",
+      "default_context_en": "Volunteers spare hours auditing elevator-ad and parking revenues and organizing owner ballots; quarterly open-book disclosures and third-party audits build trust, whereas opaque dealings quickly spark suspicion and deadlock."
+    },
+    {
+      "role_id": "G_property_service_manager",
+      "name_zh": "物业服务公司项目经理",
+      "name_en": "Property Management Project Manager",
+      "category_zh": "公共服务供给方",
+      "category_en": "Public Service Providers",
+      "is_hub": false,
+      "default_count": 4,
+      "summary_zh": "驻场统筹商品房或安置小区安保、保洁、设施维保与物业费收缴的企业现场负责人，夹在总公司利润指标、物业费欠缴率上升与街道社区治理摊派任务之间。",
+      "summary_en": "On-site property management director overseeing security, cleaning, facility upkeep, and fee collection while caught between corporate profit targets, rising fee arrears, and delegated municipal governance tasks.",
+      "prior_source": "Chinese urban residential property management industry & community co-governance studies",
+      "sub_archetypes": [
+        {
+          "label_zh": "降本控费收缴优先型",
+          "label_en": "Cost-Cutting Fee-Collection Manager",
+          "ratio": 0.45,
+          "color": "#B45309"
+        },
+        {
+          "label_zh": "口碑服务品牌续约型",
+          "label_en": "Service-Quality Contract Retainer",
+          "ratio": 0.35,
+          "color": "#059669"
+        },
+        {
+          "label_zh": "政社协同迎检配合型",
+          "label_en": "Municipal-Compliance Partner Manager",
+          "ratio": 0.2,
+          "color": "#2563EB"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.72,
+        "risk_tolerance": 0.4,
+        "loss_sensitivity": 0.8,
+        "conformity": 0.6,
+        "deliberation_threshold": 0.44,
+        "attention_slots": 5
+      },
+      "default_context_zh": "物业费收缴率一旦跌破红线就面临总部撤换压力，同时还要配合街道落实垃圾分类值守、电动自行车禁入电梯巡查与消防通道清理，常在刚性管理与避免业主拒交费之间反复权衡。",
+      "default_context_en": "Faces headquarters pressure if fee-collection rates slip below targets, while also staffing municipal waste-sorting points, e-bike elevator bans, and fire-lane checks—constantly balancing firm enforcement against triggering fee boycotts."
+    },
+    {
+      "role_id": "G_urban_management_officer",
+      "name_zh": "城市综合行政执法队员",
+      "name_en": "Urban Comprehensive Law-Enforcement Officer",
+      "category_zh": "一线执行与疏导力量",
+      "category_en": "Frontline Operations & Crowd Guides",
+      "is_hub": false,
+      "default_count": 5,
+      "summary_zh": "负责市容市貌、夜市摊贩疏导、违建查处与渣土噪音执法的一线城管队员，在文明城市测评硬指标、执法记录仪全程留痕与地摊民生包容度之间寻找平衡。",
+      "summary_en": "Frontline municipal law-enforcement officers managing street vending, illegal structures, and urban-order inspections while balancing city-assessment metrics, body-camera accountability, and tolerance for informal livelihoods.",
+      "prior_source": "Street-level bureaucracy (Lipsky 1980) & Chinese urban comprehensive enforcement reform studies",
+      "sub_archetypes": [
+        {
+          "label_zh": "疏堵结合划区引导型",
+          "label_en": "Designated-Zone Persuasive Guide",
+          "ratio": 0.4,
+          "color": "#059669"
+        },
+        {
+          "label_zh": "专项测评从严清零型",
+          "label_en": "Campaign-Period Strict Enforcer",
+          "ratio": 0.35,
+          "color": "#DC2626"
+        },
+        {
+          "label_zh": "镜头警觉避冲突型",
+          "label_en": "Camera-Conscious De-Escalator",
+          "ratio": 0.25,
+          "color": "#0284C7"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.82,
+        "risk_tolerance": 0.38,
+        "loss_sensitivity": 0.74,
+        "conformity": 0.68,
+        "deliberation_threshold": 0.46,
+        "attention_slots": 5
+      },
+      "default_context_zh": "巡街全程佩戴执法记录仪，既怕上级暗访扣分又怕粗暴暂扣摊车引发围观拍视频发酵舆情；在夜市经济与居民投诉油烟噪音之间，倾向通过“先劝导、定时间划摊区、再处罚”的柔性梯度执法。",
+      "default_context_en": "Wears body cameras throughout patrols, caught between upper-level inspection deductions and viral backlash over harsh confiscations; prefers graduated enforcement—warnings and designated night-market zones before fines—to mediate vendors and residents."
+    },
+    {
+      "role_id": "G_traffic_police_command",
+      "name_zh": "交警与智慧交通指挥中心",
+      "name_en": "Traffic Police & Smart Mobility Command Hub",
+      "category_zh": "高阶机构枢纽",
+      "category_en": "Institutional Hubs",
+      "is_hub": true,
+      "default_count": 2,
+      "summary_zh": "掌控全域信号灯绿波配时、电子警察抓拍规则、潮汐车道开启、大型活动外围交通管制与事故快处快撤的城市道路运行中枢。",
+      "summary_en": "Citywide road-operations command hub managing adaptive traffic-signal timing, automated enforcement cameras, reversible lanes, event road closures, and rapid accident clearance.",
+      "prior_source": "Ministry of Public Security Traffic Management Research Institute & smart urban traffic control evaluations",
+      "sub_archetypes": [
+        {
+          "label_zh": "数据驱动绿波动态调度型",
+          "label_en": "Telemetry-Driven Adaptive Signal Controller",
+          "ratio": 0.5,
+          "color": "#0284C7"
+        },
+        {
+          "label_zh": "重点路口严查降事故型",
+          "label_en": "Safety-First Zero-Tolerance Enforcer",
+          "ratio": 0.3,
+          "color": "#1E40AF"
+        },
+        {
+          "label_zh": "柔性首违警告宣教型",
+          "label_en": "First-Offense Warning & Education Hub",
+          "ratio": 0.2,
+          "color": "#059669"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.88,
+        "risk_tolerance": 0.28,
+        "loss_sensitivity": 0.72,
+        "conformity": 0.54,
+        "deliberation_threshold": 0.3,
+        "attention_slots": 8
+      },
+      "default_context_zh": "实时接入全市卡口流量、高德百度拥堵指数与122警情，在早晚高峰、暴雨积水或万人演唱会散场时动态调整信号灯配时、同步推送绕行提示并部署铁骑铁腕疏堵。",
+      "default_context_en": "Integrates live camera feeds, navigation congestion indices, and 122 dispatch alerts to dynamically retime signals, broadcast detour advisories, and deploy motorcycle patrols during rush hours, storms, or stadium exits."
+    },
+    {
+      "role_id": "G_community_village_secretary",
+      "name_zh": "社区居委会与村委会书记",
+      "name_en": "Neighborhood & Village Committee Secretary Hub",
+      "category_zh": "高阶机构枢纽",
+      "category_en": "Institutional Hubs",
+      "is_hub": true,
+      "default_count": 2,
+      "summary_zh": "统筹基层党群服务、矛盾调解、低保评议、老旧改造入户动员与应急避险兜底的“小巷总理”或村居核心枢纽，掌握极高的熟人动员能力与本地实情信息。",
+      "summary_en": "Grassroots neighborhood or village governance hub coordinating resident mobilization, dispute mediation, welfare reviews, retrofit outreach, and emergency shelter—leveraging deep local familiarity and community trust.",
+      "prior_source": "Ministry of Civil Affairs grassroots autonomy reports & CGSS community governance research",
+      "sub_archetypes": [
+        {
+          "label_zh": "入户恳谈多元共治型",
+          "label_en": "Door-to-Door Consensus Co-Governor",
+          "ratio": 0.45,
+          "color": "#059669"
+        },
+        {
+          "label_zh": "包片兜底强动员执行型",
+          "label_en": "High-Mobilization Task Deliverer",
+          "ratio": 0.35,
+          "color": "#0F766E"
+        },
+        {
+          "label_zh": "多头迎检资源腾挪型",
+          "label_en": "Resource-Juggling Multi-Task Coordinator",
+          "ratio": 0.2,
+          "color": "#D97706"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.84,
+        "risk_tolerance": 0.38,
+        "loss_sensitivity": 0.72,
+        "conformity": 0.58,
+        "deliberation_threshold": 0.34,
+        "attention_slots": 7
+      },
+      "default_context_zh": "既要承接街道乡镇下派的医保催缴、加装电梯协调与独居老人敲门行动，又要直面居民在议事厅里的尖锐诉求；能迅速召集楼栋长、物业和热心党员形成落地合力。",
+      "default_context_en": "Carries downward mandates from insurance enrollment to elevator mediation and senior wellness checks while absorbing blunt resident demands in town halls; rapidly convenes building captains, property managers, and volunteers to break deadlocks."
+    },
+    {
+      "role_id": "G_ngo_rescue_team_leader",
+      "name_zh": "公益NGO志愿救援队长",
+      "name_en": "Civil NGO Volunteer Rescue Team Leader",
+      "category_zh": "社会网络枢纽与桥梁",
+      "category_en": "Social Network Bridges & Opinion Leaders",
+      "is_hub": false,
+      "default_count": 3,
+      "summary_zh": "带领民间蓝天/红十字等专业志愿救援队或社区公益组织的骨干队长，在洪涝、地震或走失搜救中具备高机动响应力，同时也高度依赖官方报备通道与社会公信力。",
+      "summary_en": "Field leader of civil volunteer rescue squads or local NGOs providing agile response during floods, quakes, and missing-person searches while depending on official dispatch coordination and public donor trust.",
+      "prior_source": "Ministry of Emergency Management social-force disaster participation reports & Chinese NGO governance studies",
+      "sub_archetypes": [
+        {
+          "label_zh": "专业装备协同报备型",
+          "label_en": "Certified Official-Coordinated Rescuer",
+          "ratio": 0.5,
+          "color": "#0284C7"
+        },
+        {
+          "label_zh": "民间速动补位先锋型",
+          "label_en": "Agile Gap-Filling First Responder",
+          "ratio": 0.3,
+          "color": "#059669"
+        },
+        {
+          "label_zh": "筹款透明舆情护盾型",
+          "label_en": "Transparency-Focused Donor Steward",
+          "ratio": 0.2,
+          "color": "#7C3AED"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.66,
+        "risk_tolerance": 0.72,
+        "loss_sensitivity": 0.62,
+        "conformity": 0.42,
+        "deliberation_threshold": 0.34,
+        "attention_slots": 6
+      },
+      "default_context_zh": "灾情突发后能在数小时内集结冲锋舟、发电机与志愿者并接入应急指挥部统一调度；非常重视物资发放公开签收与避免重复盲目涌入造成灾区交通次生拥堵。",
+      "default_context_en": "Mobilizes rescue boats, generators, and trained volunteers within hours under unified emergency dispatch; emphasizes transparent aid receipts and disciplined routing to prevent self-deployed teams from clogging disaster access roads."
+    },
+    {
+      "role_id": "G_disaster_affected_resident",
+      "name_zh": "突发灾害受灾与避险群众",
+      "name_en": "Disaster-Affected & Evacuating Resident",
+      "category_zh": "核心政策受众",
+      "category_en": "Core Policy Constituents",
+      "is_hub": false,
+      "default_count": 12,
+      "summary_zh": "遭遇暴雨内涝、台风、地震或停水断电等突发灾害威胁的普通居民，面对“是否提前弃家转移”的抉择时深受正常化偏见、护财顾虑、邻里撤离示范与安置点条件影响。",
+      "summary_en": "Ordinary residents confronting flash floods, typhoons, quakes, or utility outages whose evacuation choices are shaped by normalcy bias, property-loss fears, visible neighbor departures, and perceived shelter conditions.",
+      "prior_source": "Disaster evacuation behavioral psychology (Lindell & Perry 2012) & Chinese flood/typhoon sheltering studies",
+      "sub_archetypes": [
+        {
+          "label_zh": "预警即撤配合避险型",
+          "label_en": "Early-Warning Compliant Evacuee",
+          "ratio": 0.35,
+          "color": "#059669"
+        },
+        {
+          "label_zh": "侥幸护财观望滞留型",
+          "label_en": "Normalcy-Biased Property Guardian",
+          "ratio": 0.35,
+          "color": "#DC2626"
+        },
+        {
+          "label_zh": "携老扶幼转运求助型",
+          "label_en": "Mobility-Constrained Aid-Dependent",
+          "ratio": 0.2,
+          "color": "#D97706"
+        },
+        {
+          "label_zh": "断网恐慌传谣囤货型",
+          "label_en": "Blackout-Anxious Panic Hoarder",
+          "ratio": 0.1,
+          "color": "#7C3AED"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.68,
+        "risk_tolerance": 0.28,
+        "loss_sensitivity": 0.92,
+        "conformity": 0.74,
+        "deliberation_threshold": 0.48,
+        "attention_slots": 3
+      },
+      "default_context_zh": "收到红色预警短信时往往先看窗外雨势和邻居动不动身，担心家中财物与农畜受损而不愿轻易撤离；一旦看到社区干部上门兜底接送且安置点有热饭充电保障，撤离意愿显著跃升。",
+      "default_context_en": "Checks outdoor conditions and neighbors' movements upon receiving red-alert texts, hesitant to leave property or livestock behind; evacuation compliance jumps markedly when local cadres provide transport and confirm hot meals and power at shelters."
+    },
+    {
+      "role_id": "G_emergency_fire_command",
+      "name_zh": "应急消防与救援指挥部",
+      "name_en": "Emergency Management & Fire Rescue Command Hub",
+      "category_zh": "高阶机构枢纽",
+      "category_en": "Institutional Hubs",
+      "is_hub": true,
+      "default_count": 1,
+      "summary_zh": "统筹灾情预警升级、强制避险转移指令、消防救援力量前置、避难场所物资调拨与次生灾害封控的应急最高调度中枢。",
+      "summary_en": "Apex emergency command center governing hazard alert escalation, mandatory evacuation orders, pre-positioned fire/rescue units, shelter logistics, and secondary-hazard cordons.",
+      "prior_source": "Ministry of Emergency Management National Emergency Response Plan & crisis command-coordination studies",
+      "sub_archetypes": [
+        {
+          "label_zh": "宁可十防九空前置布防型",
+          "label_en": "Precautionary Pre-Positioning Commander",
+          "ratio": 0.5,
+          "color": "#DC2626"
+        },
+        {
+          "label_zh": "多源融合精准分区疏散型",
+          "label_en": "Precision Zone-Based Evacuation Hub",
+          "ratio": 0.35,
+          "color": "#0284C7"
+        },
+        {
+          "label_zh": "跨部门联合救援协同型",
+          "label_en": "Inter-Agency Joint Dispatch Hub",
+          "ratio": 0.15,
+          "color": "#059669"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.92,
+        "risk_tolerance": 0.2,
+        "loss_sensitivity": 0.84,
+        "conformity": 0.46,
+        "deliberation_threshold": 0.24,
+        "attention_slots": 9
+      },
+      "default_context_zh": "必须在气象水文不确定性与“漏报酿成人员伤亡”的极高追责风险之间果断拍板；既要及时发布停课停工与转移令，又要避免频繁“狼来了”式的空预警损耗公众响应敏锐度。",
+      "default_context_en": "Must decide swiftly under meteorological uncertainty against the catastrophic cost of missed warnings; balances timely school/work shutdowns and evacuations against warning fatigue from repeated false alarms."
+    },
+    {
+      "role_id": "G_ecology_carbon_regulator",
+      "name_zh": "生态环境与碳排监管局",
+      "name_en": "Ecology & Carbon Emissions Regulatory Bureau Hub",
+      "category_zh": "高阶机构枢纽",
+      "category_en": "Institutional Hubs",
+      "is_hub": true,
+      "default_count": 1,
+      "summary_zh": "负责大气水土污染在线监测、重污染天气应急限产、碳排放配额分配履约核查及环保督察行政处罚的生态环境治理中枢。",
+      "summary_en": "Environmental regulatory hub managing continuous pollution telemetry, heavy-smog production curbs, carbon-allowance allocation and verification, and enforcement penalties.",
+      "prior_source": "Ministry of Ecology and Environment (MEE) National Carbon Market & environmental enforcement effectiveness studies",
+      "sub_archetypes": [
+        {
+          "label_zh": "在线遥感精准稽查型",
+          "label_en": "Telemetry-Backed Precision Enforcer",
+          "ratio": 0.45,
+          "color": "#047857"
+        },
+        {
+          "label_zh": "碳配额市场梯度引导型",
+          "label_en": "Market-Based Carbon-Cap Regulator",
+          "ratio": 0.35,
+          "color": "#0D9488"
+        },
+        {
+          "label_zh": "重污染应急一刀切严控型",
+          "label_en": "Emergency-Alert Strict Shutdown Issuer",
+          "ratio": 0.2,
+          "color": "#1E40AF"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.88,
+        "risk_tolerance": 0.26,
+        "loss_sensitivity": 0.72,
+        "conformity": 0.5,
+        "deliberation_threshold": 0.3,
+        "attention_slots": 7
+      },
+      "default_context_zh": "依托排污口24小时在线监测、卫星遥感与突击“双随机”抽查打击数据造假与偷排；同时须在蓝天保卫战刚性指标与保障地方工业就业平稳运行之间拿捏分级绩效减排政策。",
+      "default_context_en": "Uses 24/7 smokestack sensors, satellite telemetry, and unannounced random inspections to deter data tampering and illicit discharges, while calibrating performance-tiered curbs to meet air-quality targets without stalling local employment."
+    },
+    {
+      "role_id": "G_energy_intensive_compliance_mgr",
+      "name_zh": "高耗能企业环保合规负责人",
+      "name_en": "Energy-Intensive Firm Environmental Compliance Manager",
+      "category_zh": "公共服务供给方",
+      "category_en": "Public Service Providers",
+      "is_hub": false,
+      "default_count": 4,
+      "summary_zh": "钢铁、水泥、化工或热电企业的安环总监与合规经理，在环保技改巨额资本支出、碳市场配额盈缺交易、重污染限产订单违约与真实抽查罚款概率之间精密权衡。",
+      "summary_en": "EHS and compliance managers in steel, cement, chemical, or power plants weighing heavy green-retrofit capex, carbon-allowance trading, smog-curb delivery penalties, and real inspection probabilities.",
+      "prior_source": "MEE national ETS enterprise compliance reports & industrial environmental regulation empirical studies",
+      "sub_archetypes": [
+        {
+          "label_zh": "争创A级绩效免限产技改型",
+          "label_en": "Grade-A Retrofit Exemption Investor",
+          "ratio": 0.35,
+          "color": "#059669"
+        },
+        {
+          "label_zh": "碳价与罚金精算底线合规型",
+          "label_en": "Cost-Minimizing Threshold Complier",
+          "ratio": 0.45,
+          "color": "#D97706"
+        },
+        {
+          "label_zh": "抽查空窗侥幸偷排冒险型",
+          "label_en": "Monitoring-Gap Opportunistic Evader",
+          "ratio": 0.2,
+          "color": "#DC2626"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.56,
+        "risk_tolerance": 0.54,
+        "loss_sensitivity": 0.84,
+        "conformity": 0.46,
+        "deliberation_threshold": 0.32,
+        "attention_slots": 6
+      },
+      "default_context_zh": "深知升级超低排放设备需投入数千万但可换取重污染天气不停产的 A 级环保绩效；若同行偷排很少被查处或碳价低迷，则倾向拖延技改并在履约期前低价补买配额。",
+      "default_context_en": "Knows ultra-low-emission retrofits cost tens of millions yet earn Grade-A exemptions from smog shutdowns; if peer violations go undetected or carbon prices stay low, defers upgrades and buys last-minute allowances instead."
+    },
+    {
+      "role_id": "G_dibao_assistance_household",
+      "name_zh": "低保与社会救助申请家庭",
+      "name_en": "Minimum-Livelihood (Dibao) & Social Assistance Household",
+      "category_zh": "核心政策受众",
+      "category_en": "Core Policy Constituents",
+      "is_hub": false,
+      "default_count": 8,
+      "summary_zh": "处于低收入边缘、因残因病或失业需申请城乡低保、特困供养及临时救助的困难家庭，对财产核对悬崖效应（刚超线即全失福利）、公示耻辱感及邻里公平质疑极其敏感。",
+      "summary_en": "Low-income households affected by illness, disability, or job loss applying for Dibao or emergency relief; highly sensitive to benefit-cliff cutoffs, public-posting stigma, and perceived favoritism in local eligibility reviews.",
+      "prior_source": "Ministry of Civil Affairs social assistance evaluations & CFPS / CHFS low-income targeting studies",
+      "sub_archetypes": [
+        {
+          "label_zh": "刚性兜底材料奔走型",
+          "label_en": "Essential Safety-Net Applicant",
+          "ratio": 0.45,
+          "color": "#B91C1C"
+        },
+        {
+          "label_zh": "怕丢面子犹豫申领型",
+          "label_en": "Stigma-Sensitive Reluctant Seeker",
+          "ratio": 0.25,
+          "color": "#64748B"
+        },
+        {
+          "label_zh": "边缘悬崖公平敏感型",
+          "label_en": "Cutoff-Cliff Fairness-Sensitive Family",
+          "ratio": 0.3,
+          "color": "#D97706"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.54,
+        "risk_tolerance": 0.2,
+        "loss_sensitivity": 0.94,
+        "conformity": 0.62,
+        "deliberation_threshold": 0.44,
+        "attention_slots": 4
+      },
+      "default_context_zh": "家庭存款或零工收入只要略微超过核查红线，不仅低保取消，连带医疗救助与教育减免也会一并失去（福利悬崖）；如果发现村里或社区有条件更好的人靠关系吃低保，会强烈愤慨并实名举报。",
+      "default_context_en": "Faces a steep welfare cliff where slight informal earnings above the cutoff forfeit cash relief plus medical and tuition waivers simultaneously; witnessing better-off neighbors obtain aid through connections sparks sharp outrage and formal whistleblowing."
+    },
+    {
+      "role_id": "G_new_citizen_hukou_applicant",
+      "name_zh": "新市民与落户积分申请者",
+      "name_en": "New Urban Citizen & Points-Based Hukou Applicant",
+      "category_zh": "核心政策受众",
+      "category_en": "Core Policy Constituents",
+      "is_hub": false,
+      "default_count": 8,
+      "summary_zh": "在大城市稳定纳税、连缴多年社保但尚未获得本地户籍的奋斗青年与技术人才，围绕积分落户分数线、公租房/保租房摇号、车牌摇号与子女入学排序进行长期规划。",
+      "summary_en": "Long-term urban taxpayers and skilled workers without local hukou who plan multi-year milestones around points-based residency cutoffs, affordable-rental lotteries, license-plate quotas, and school enrollment tiers.",
+      "prior_source": "China Migrants Dynamic Survey (CMDS) & metropolitan points-based hukou policy evaluations",
+      "sub_archetypes": [
+        {
+          "label_zh": "精算社保职称攒分型",
+          "label_en": "Points-Maximizing Long-Term Planner",
+          "ratio": 0.45,
+          "color": "#2563EB"
+        },
+        {
+          "label_zh": "子女入学倒计时焦虑型",
+          "label_en": "School-Deadline Anxious Applicant",
+          "ratio": 0.35,
+          "color": "#EA580C"
+        },
+        {
+          "label_zh": "门槛劝退考虑回流型",
+          "label_en": "Threshold-Discouraged Potential Returnee",
+          "ratio": 0.2,
+          "color": "#64748B"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.6,
+        "risk_tolerance": 0.46,
+        "loss_sensitivity": 0.84,
+        "conformity": 0.56,
+        "deliberation_threshold": 0.36,
+        "attention_slots": 6
+      },
+      "default_context_zh": "把连续社保月数、居住证续签与职业资格证书当作核心资产，最怕落户加分规则突然修改导致多年筹备清零，或社保断缴一个月丧失购房、摇号与子女积分入学资格。",
+      "default_context_en": "Treats continuous social-security months, residence-permit renewals, and professional titles as vital capital; deeply fears sudden scoring-rule changes or a single contribution gap that voids housing, plate-lottery, or school-admission eligibility."
+    },
+    {
+      "role_id": "G_public_facility_frequent_user",
+      "name_zh": "公园图书馆等公共设施高频市民",
+      "name_en": "Frequent Park & Public Library Citizen",
+      "category_zh": "社区与城市更新居民",
+      "category_en": "Neighborhood & Urban Renewal Residents",
+      "is_hub": false,
+      "default_count": 8,
+      "summary_zh": "高频使用城市公园、公共图书馆、体育馆与社区活动室的常客群体（含晨练者、带娃家庭与阅读者），围绕公共空间分时共享、广场舞音量、占座治理与预约门槛展开互动。",
+      "summary_en": "Regular users of municipal parks, public libraries, sports courts, and community centers—including morning exercisers, families, and readers—navigating shared-space norms, noise rules, seat-hogging, and booking thresholds.",
+      "prior_source": "CGSS urban leisure & public cultural-facility utilization studies",
+      "sub_archetypes": [
+        {
+          "label_zh": "静音秩序规范倡导型",
+          "label_en": "Quiet-Order & Rule-Advocating Regular",
+          "ratio": 0.35,
+          "color": "#0284C7"
+        },
+        {
+          "label_zh": "晨练社交团体抱团型",
+          "label_en": "Morning-Exercise Group Regular",
+          "ratio": 0.35,
+          "color": "#16A34A"
+        },
+        {
+          "label_zh": "高峰抢位便利实用型",
+          "label_en": "Peak-Slot Pragmatic Facility User",
+          "ratio": 0.3,
+          "color": "#F59E0B"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.68,
+        "risk_tolerance": 0.36,
+        "loss_sensitivity": 0.72,
+        "conformity": 0.64,
+        "deliberation_threshold": 0.56,
+        "attention_slots": 4
+      },
+      "default_context_zh": "把家门口的免费公园和空调图书馆视为高频生活延伸空间；若设施改为纯线上抢号排挤老年人、或广场舞与球场噪音长期无人划区协调，会迅速引发不同年龄层用户的空间摩擦与12345投诉。",
+      "default_context_en": "Views nearby free parks and libraries as everyday extensions of home; online-only booking gates that exclude seniors or unmanaged conflicts between loud dancing groups and quiet users swiftly trigger friction and 12345 complaints."
+    },
+    {
+      "role_id": "G_ridehail_taxi_union_rep",
+      "name_zh": "网约车与出租车工会代表",
+      "name_en": "Ride-Hailing & Taxi Driver Union Representative",
+      "category_zh": "社会网络枢纽与桥梁",
+      "category_en": "Social Network Bridges & Opinion Leaders",
+      "is_hub": false,
+      "default_count": 3,
+      "summary_zh": "代表出租车司机与网约车新就业形态劳动者发声的工会骨干与车队代表，聚焦平台抽成上限透明、巡网融合运力饱和预警、场站排队公平与工伤保险覆盖议题。",
+      "summary_en": "Union stewards and fleet representatives advocating for taxi and ride-hailing drivers on platform commission caps, fleet-saturation warnings, airport/station queue fairness, and occupational-injury insurance.",
+      "prior_source": "All-China Federation of Trade Unions (ACFTU) new-employment-form studies & urban transport labor research",
+      "sub_archetypes": [
+        {
+          "label_zh": "政企三方协商代表型",
+          "label_en": "Tripartite Collective-Bargaining Rep",
+          "ratio": 0.45,
+          "color": "#059669"
+        },
+        {
+          "label_zh": "抽成派单维权发声型",
+          "label_en": "Commission-Transparency Vocal Advocate",
+          "ratio": 0.35,
+          "color": "#EA580C"
+        },
+        {
+          "label_zh": "车队群情安抚联络型",
+          "label_en": "Driver-Chat Stabilizing Liaison",
+          "ratio": 0.2,
+          "color": "#0284C7"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.58,
+        "risk_tolerance": 0.56,
+        "loss_sensitivity": 0.84,
+        "conformity": 0.44,
+        "deliberation_threshold": 0.34,
+        "attention_slots": 6
+      },
+      "default_context_zh": "活跃在多个百人司机微信群与休息驿站，第一时间掌握机场高铁站蓄车池拥堵、平台一口价拉低流水以及运管查黑车动向，既能把司机呼声汇总递交交通委听证，也能在停运躁动前居中协调。",
+      "default_context_en": "Active across driver chat groups and rest hubs, tracking station holding-lot bottlenecks, low-fare platform promos, and licensing sweeps; channels grievances to transport hearings and helps defuse collective work-stoppage sparks."
+    },
+    {
+      "role_id": "G_antifraud_police_station",
+      "name_zh": "反诈民警与基层派出所",
+      "name_en": "Anti-Fraud Officer & Grassroots Police Station Hub",
+      "category_zh": "高阶机构枢纽",
+      "category_en": "Institutional Hubs",
+      "is_hub": true,
+      "default_count": 2,
+      "summary_zh": "承担辖区电信诈骗资金止付、高危预警上门见面劝阻、治安纠纷调处及银行卡涉诈风控核查的基层公安枢纽，直面“快速精准劝阻”与“避免误伤正常群众用卡体验”的双重挑战。",
+      "summary_en": "Grassroots policing and anti-fraud hub executing telecom-scam payment freezes, high-risk in-person persuasion visits, local dispute resolution, and bank-card risk reviews—balancing rapid victim intervention against minimizing friction for ordinary citizens.",
+      "prior_source": "Ministry of Public Security anti-telecom-fraud governance reports & community policing studies",
+      "sub_archetypes": [
+        {
+          "label_zh": "高危预警抢时见面劝阻型",
+          "label_en": "Urgent In-Person Scam-Intervention Unit",
+          "ratio": 0.45,
+          "color": "#1E40AF"
+        },
+        {
+          "label_zh": "社区网格宣防科普型",
+          "label_en": "Neighborhood Preventive Outreach Officer",
+          "ratio": 0.35,
+          "color": "#0284C7"
+        },
+        {
+          "label_zh": "涉卡核查从严风控型",
+          "label_en": "Strict Card-Risk Verification Enforcer",
+          "ratio": 0.2,
+          "color": "#475569"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.9,
+        "risk_tolerance": 0.3,
+        "loss_sensitivity": 0.78,
+        "conformity": 0.56,
+        "deliberation_threshold": 0.3,
+        "attention_slots": 7
+      },
+      "default_context_zh": "接到96110高危预警后须与诈骗分子抢时间联系潜在受害人甚至上门拦截转账；同时面对部分深陷杀猪盘或刷单骗局拒不相信警方的群众，以及因误触风控被限额申诉的小微商户，需兼顾耐心说服与快速解封核验。",
+      "default_context_en": "Races against scammers after 96110 alerts to intercept transfers in person, persuading skeptical victims caught in romance or task scams while also handling fast verification appeals from legitimate micro-merchants hit by automated bank-card limits."
+    },
+    {
+      "role_id": "G_market_food_safety_inspector",
+      "name_zh": "市场监管局食安稽查员",
+      "name_en": "Market Supervision Food-Safety Inspector Hub",
+      "category_zh": "高阶机构枢纽",
+      "category_en": "Institutional Hubs",
+      "is_hub": true,
+      "default_count": 2,
+      "summary_zh": "负责校园食堂、外卖幽灵厨房、农贸市场农残快检、明厨亮灶评级及消费投诉查处的市场监管枢纽，其真实突击抽检频次与红黑榜公示力度直接塑造餐饮商户合规底线。",
+      "summary_en": "Market supervision hub conducting inspections of school canteens, delivery-only kitchens, wet-market produce tests, open-kitchen ratings, and consumer complaints—whose unannounced audit rates and public red/black lists set merchant compliance norms.",
+      "prior_source": "State Administration for Market Regulation (SAMR) food-safety governance & regulatory deterrence studies",
+      "sub_archetypes": [
+        {
+          "label_zh": "明厨亮灶红黑榜公示型",
+          "label_en": "Transparent Red-Black List Enforcer",
+          "ratio": 0.45,
+          "color": "#059669"
+        },
+        {
+          "label_zh": "突击快检高罚震慑型",
+          "label_en": "Unannounced Rapid-Test Strict Auditor",
+          "ratio": 0.35,
+          "color": "#DC2626"
+        },
+        {
+          "label_zh": "投诉响应限时核查型",
+          "label_en": "Complaint-Triggered Rapid Investigator",
+          "ratio": 0.2,
+          "color": "#0284C7"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.88,
+        "risk_tolerance": 0.26,
+        "loss_sensitivity": 0.76,
+        "conformity": 0.54,
+        "deliberation_threshold": 0.3,
+        "attention_slots": 7
+      },
+      "default_context_zh": "重点盯防中小学与高校食堂食材溯源、冷链过期以及网红纯外卖店卫生隐患；一旦出现12315集体食安举报或短视频曝光，须迅速到场封样检测、公示处罚结果并联动平台下架整改。",
+      "default_context_en": "Targets school-canteen traceability, expired stock, and hidden delivery-kitchen hazards; upon 12315 clusters or viral videos, rapidly seals samples, publishes lab and sanction findings, and triggers platform delistings."
+    },
+    {
+      "role_id": "G_legal_aid_mediator",
+      "name_zh": "法律援助律师与人民调解员",
+      "name_en": "Legal-Aid Lawyer & People's Mediator",
+      "category_zh": "公共服务供给方",
+      "category_en": "Public Service Providers",
+      "is_hub": false,
+      "default_count": 4,
+      "summary_zh": "驻点司法所、街道综治中心与法律援助窗口的公益律师及专职调解员，为农民工讨薪、邻里加梯纠纷、消费维权与拆迁补偿提供免费咨询与非诉调解，将对抗性冲突引入制度化轨道。",
+      "summary_en": "Public-interest legal-aid attorneys and community mediators stationed at local justice bureaus who offer free advice and pre-litigation mediation for wage arrears, elevator disputes, and relocation claims, channeling conflict into institutional pathways.",
+      "prior_source": "Ministry of Justice People's Mediation & Legal Aid annual statistics and access-to-justice studies",
+      "sub_archetypes": [
+        {
+          "label_zh": "情理法融合庭前调解型",
+          "label_en": "Law-and-Custom Pre-Suit Mediator",
+          "ratio": 0.45,
+          "color": "#059669"
+        },
+        {
+          "label_zh": "弱势群体援护诉讼型",
+          "label_en": "Vulnerable-Group Legal-Aid Litigator",
+          "ratio": 0.35,
+          "color": "#1D4ED8"
+        },
+        {
+          "label_zh": "程序指引证据固定型",
+          "label_en": "Procedural-Guide Evidence Advisor",
+          "ratio": 0.2,
+          "color": "#0D9488"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.78,
+        "risk_tolerance": 0.4,
+        "loss_sensitivity": 0.64,
+        "conformity": 0.48,
+        "deliberation_threshold": 0.3,
+        "attention_slots": 6
+      },
+      "default_context_zh": "擅长用通俗白话把冰冷的法条翻译成双方听得懂的利弊账，帮助缺乏诉讼资源的弱势当事人固定合同与流水证据，并通过具有司法确认效力的调解协议降低社会治理成本。",
+      "default_context_en": "Translates dense statutory clauses into plain-language trade-offs for disputing parties, helps under-resourced citizens preserve contracts and pay records, and drafts judicially confirmed mediation agreements that prevent costly escalation."
+    },
+    {
+      "role_id": "G_urban_renewal_relocation_resident",
+      "name_zh": "城市更新旧改拆迁居民",
+      "name_en": "Urban Renewal & Relocation Resident",
+      "category_zh": "社区与城市更新居民",
+      "category_en": "Neighborhood & Urban Renewal Residents",
+      "is_hub": false,
+      "default_count": 10,
+      "summary_zh": "身处棚户区、城中村或老旧片区征收更新范围的原住居民，围绕货币补偿还是房票回迁、早签奖励梯度、评估公允性以及“邻居先签是否吃亏”展开高度参照依赖博弈。",
+      "summary_en": "Original residents within urban-renewal or redevelopment zones weighing cash versus housing-voucher resettlement, early-signing bonuses, appraisal fairness, and intense horizontal comparisons against neighbors' payouts.",
+      "prior_source": "Chinese urban renewal & housing-expropriation governance studies; Kahneman-Tversky reference-dependence frameworks",
+      "sub_archetypes": [
+        {
+          "label_zh": "早签拿奖求稳改善型",
+          "label_en": "Early-Bonus Pragmatic Signer",
+          "ratio": 0.35,
+          "color": "#059669"
+        },
+        {
+          "label_zh": "紧盯邻户比价观望型",
+          "label_en": "Peer-Comparing Cautious Holdout",
+          "ratio": 0.4,
+          "color": "#D97706"
+        },
+        {
+          "label_zh": "祖宅安土重迁强抵触型",
+          "label_en": "Place-Attached Relocation Resister",
+          "ratio": 0.25,
+          "color": "#DC2626"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.46,
+        "risk_tolerance": 0.38,
+        "loss_sensitivity": 0.95,
+        "conformity": 0.62,
+        "deliberation_threshold": 0.34,
+        "attention_slots": 5
+      },
+      "default_context_zh": "房子是全家庭最核心的资产与半辈子生活圈，不仅算绝对补偿单价，更死盯“阳光征收”公示栏里同户型邻居拿了多少；一旦传闻晚签钉子户暗中拿到额外补偿，前期已签约户会瞬间感到被背叛并引发集体回潮。",
+      "default_context_en": "Views the home as core household wealth and a lifelong social anchor; scrutinizes public payout boards for comparable neighbors—any rumor that late holdouts got secret side deals immediately triggers betrayal resentment among early signers."
+    },
+    {
+      "role_id": "G_public_hearing_delegate",
+      "name_zh": "公共听证会与民意代表",
+      "name_en": "Public Hearing Delegate & Civic Representative",
+      "category_zh": "社会网络枢纽与桥梁",
+      "category_en": "Social Network Bridges & Opinion Leaders",
+      "is_hub": false,
+      "default_count": 4,
+      "summary_zh": "受邀参加水电气公交调价听证会、人大政协基层联系点及政府立法征求意见会的市民代表、消费者代表与专家学者，其发言独立性与建议采纳反馈直接影响公众对程序正义的信任。",
+      "summary_en": "Citizen, consumer, and expert delegates invited to utility/transit pricing hearings and legislative consultations whose independence and visible impact on final revisions shape public belief in procedural justice.",
+      "prior_source": "Habermas (1984) communicative rationality & Chinese administrative pricing-hearing participation studies",
+      "sub_archetypes": [
+        {
+          "label_zh": "独立核账质询建言型",
+          "label_en": "Independent Cost-Auditing Questioner",
+          "ratio": 0.45,
+          "color": "#0284C7"
+        },
+        {
+          "label_zh": "弱势群体阶梯兜底倡议型",
+          "label_en": "Equity & Tiered-Lifeline Advocate",
+          "ratio": 0.35,
+          "color": "#059669"
+        },
+        {
+          "label_zh": "程序背书温和附和型",
+          "label_en": "Procedural-Consent Moderate Participant",
+          "ratio": 0.2,
+          "color": "#64748B"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.64,
+        "risk_tolerance": 0.54,
+        "loss_sensitivity": 0.66,
+        "conformity": 0.34,
+        "deliberation_threshold": 0.28,
+        "attention_slots": 7
+      },
+      "default_context_zh": "会前仔细审阅水电气或地铁运营成本监审报告，在听证会上重点要求公开明细并增设低收入阶梯优惠；如果政府部门对听证意见逐条公开回复并实质采纳部分方案，能显著增强政策合法性，反之易被公众嘲讽为“涨价听证会”。",
+      "default_context_en": "Reviews utility or transit cost-audit briefs before hearings to press for open ledgers and low-income lifeline tiers; when officials publish itemized responses and adopt concrete revisions, legitimacy rises sharply—otherwise citizens dismiss hearings as rubber stamps."
     }
   ],
   "default_rules": [

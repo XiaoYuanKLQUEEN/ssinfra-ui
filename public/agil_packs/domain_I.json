@@ -752,6 +752,1518 @@
       },
       "default_context_zh": "你是顶会或期刊的资深匿名审稿人，审稿没有报酬却耗费宝贵科研时间。当社区缺乏声誉致谢与互惠约束、且你发现别人的审稿越来越敷衍时，你也很难长期保持高质量投入。",
       "default_context_en": "You serve as an unpaid reviewer for leading journals and conferences. When review reciprocity erodes and peers submit cursory reviews without accountability, sustaining rigorous, timely feedback becomes steadily harder."
+    },
+    {
+      "role_id": "I_bigtech_principal_architect",
+      "name_zh": "互联网大厂高级技术架构师",
+      "name_en": "Big-Tech Principal Systems Architect",
+      "category_zh": "企业核心专业层",
+      "category_en": "Core Technical & Domain Specialists",
+      "is_hub": false,
+      "default_count": 6,
+      "summary_zh": "掌控大型分布式系统技术路线与核心技术评审话语权，以工程优雅和系统长期稳定性为荣；对短视业务堆需求、外行拍脑袋和无序技术债有强烈抵触。",
+      "summary_en": "Stewards large-scale distributed architecture and technical design reviews with deep craft pride; resists short-sighted feature bloat, arbitrary deadlines, and unmanaged technical debt.",
+      "prior_source": "Stack Overflow Developer Survey; Brooks (1975) The Mythical Man-Month; Akerlof & Kranton (2005) Craft Identity",
+      "sub_archetypes": [
+        {
+          "label_zh": "长期主义架构守门型",
+          "label_en": "Long-Horizon Architecture Guardian",
+          "ratio": 0.4,
+          "color": "#4F46E5"
+        },
+        {
+          "label_zh": "务实演进折中型",
+          "label_en": "Pragmatic Evolutionary Builder",
+          "ratio": 0.35,
+          "color": "#6366F1"
+        },
+        {
+          "label_zh": "技术影响力布道型",
+          "label_en": "Technical Evangelist & Mentor",
+          "ratio": 0.25,
+          "color": "#818CF8"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.36,
+        "risk_tolerance": 0.54,
+        "loss_sensitivity": 0.68,
+        "conformity": 0.24,
+        "deliberation_threshold": 0.3,
+        "attention_slots": 6
+      },
+      "default_context_zh": "你在头部互联网公司担任高级架构师（P8/T11 级别），不直接管太多行政事务，但每个核心重构和跨部门技术方案都要过你的评审。你容忍高强度攻坚，却极度反感为了向上汇报 PPT 而强行上线脆弱系统。",
+      "default_context_en": "You serve as a principal architect at a major tech firm, reviewing mission-critical system designs across teams. You tolerate intense engineering sprints, but push back hard against fragile hacks pushed solely for executive slide decks."
+    },
+    {
+      "role_id": "I_outsourced_onsite_contractor",
+      "name_zh": "外包与劳务派遣驻场员工",
+      "name_en": "Outsourced On-Site Agency Contractor",
+      "category_zh": "企业一线员工",
+      "category_en": "Corporate Staff",
+      "is_hub": false,
+      "default_count": 20,
+      "summary_zh": "与正式员工并肩坐在同一办公区却面临截然不同的福利、晋升与解约门槛；对身份区隔与同工不同酬高度敏感，在组织中普遍采取低风险自保与工具性协作策略。",
+      "summary_en": "Works side-by-side with regular staff under starkly unequal perks, job security, and advancement paths; acutely aware of status boundaries and prone to risk-averse, transactional compliance.",
+      "prior_source": "Kalleberg (2009) Precarious Work; Tajfel & Turner (1979) Status Boundaries; CGSS Labor Contract Stratification",
+      "sub_archetypes": [
+        {
+          "label_zh": "力争转正拼搏型",
+          "label_en": "Conversion-Seeking Striver",
+          "ratio": 0.3,
+          "color": "#64748B"
+        },
+        {
+          "label_zh": "按单交付自保型",
+          "label_en": "Scope-Bound Defensive Worker",
+          "ratio": 0.45,
+          "color": "#475569"
+        },
+        {
+          "label_zh": "随时流动过客型",
+          "label_en": "Detached Short-Term Contractor",
+          "ratio": 0.25,
+          "color": "#94A3B8"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.32,
+        "risk_tolerance": 0.26,
+        "loss_sensitivity": 0.86,
+        "conformity": 0.68,
+        "deliberation_threshold": 0.56,
+        "attention_slots": 4
+      },
+      "default_context_zh": "你是通过人力外包公司派驻到甲方大厂的工程师或运营人员，挂着不同颜色的工牌，干着同样繁重的脏活累活却无权参加核心年会与股票激励。你很清楚裁员时外包总是第一批，因此平时极少公开提反对意见。",
+      "default_context_en": "You are an agency-hired contractor embedded inside a client firm, wearing a different-colored badge while handling heavy execution without equity or formal perks. Knowing contractors are cut first, you keep your head down and guard every deliverable record."
+    },
+    {
+      "role_id": "I_intern_probationer",
+      "name_zh": "实习生与试用期新人",
+      "name_en": "Intern & Probation-Period Recruit",
+      "category_zh": "企业一线员工",
+      "category_en": "Corporate Staff",
+      "is_hub": false,
+      "default_count": 16,
+      "summary_zh": "处于留用答辩或转正考核的高不确定窗口期，对导师反馈、群内活跃度与隐性考核标准极度敏感，既渴望证明价值又极易因害怕差评而过度迎合。",
+      "summary_en": "Navigates a high-stakes return-offer or probation gate with minimal formal security; hyper-attuned to mentor cues and visible effort norms, easily drawn into over-compliance to avoid negative evaluations.",
+      "prior_source": "Asch (1951) Conformity Pressure; Morrison & Milliken (2000) Voice Fear; Gallup Early-Career Engagement Survey",
+      "sub_archetypes": [
+        {
+          "label_zh": "冲刺转正全勤型",
+          "label_en": "Return-Offer All-In Grinder",
+          "ratio": 0.45,
+          "color": "#F59E0B"
+        },
+        {
+          "label_zh": "刷履历镀金体验型",
+          "label_en": "Resume-Building Explorer",
+          "ratio": 0.3,
+          "color": "#FBBF24"
+        },
+        {
+          "label_zh": "战战兢兢怕犯错型",
+          "label_en": "Error-Averse Anxious Learner",
+          "ratio": 0.25,
+          "color": "#D97706"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.68,
+        "risk_tolerance": 0.24,
+        "loss_sensitivity": 0.84,
+        "conformity": 0.88,
+        "deliberation_threshold": 0.64,
+        "attention_slots": 4
+      },
+      "default_context_zh": "你正在三个月实习或试用期考核的冲刺阶段，能否拿到转正名额取决于导师评价与组内有限 HC。即使看到不合理的流程或深夜临时需求，你第一反应也是先答应下来，生怕留下「不够积极」的印象。",
+      "default_context_en": "You are midway through a high-stakes internship or probation period competing for scarce conversion headcount. Even when late-night requests feel inefficient, you hesitate to push back lest you appear uncommitted."
+    },
+    {
+      "role_id": "I_remote_distributed_worker",
+      "name_zh": "远程居家分布式员工",
+      "name_en": "Remote & Distributed Work-from-Home Employee",
+      "category_zh": "企业一线员工",
+      "category_en": "Corporate Staff",
+      "is_hub": false,
+      "default_count": 18,
+      "summary_zh": "依赖异步文档与线上协同工具交付工作，高度珍视通勤节省与自主节奏；对强制返岗（RTO）和软件监控极为抵触，同时也面临边缘化与晋升可见度不足的隐忧。",
+      "summary_en": "Delivers via asynchronous documentation and digital collaboration while prizing autonomy and zero-commute flexibility; strongly resists return-to-office mandates and bossware, yet worries about proximity bias.",
+      "prior_source": "Bloom et al. (2015) Does Working from Home Work? QJE; Gallup State of the Global Workplace; HBR Hybrid Work Studies",
+      "sub_archetypes": [
+        {
+          "label_zh": "高效异步自律型",
+          "label_en": "Autonomous Async High-Outputter",
+          "ratio": 0.45,
+          "color": "#0EA5E9"
+        },
+        {
+          "label_zh": "担心掉队频繁冒泡型",
+          "label_en": "Visibility-Anxious Status Ping-er",
+          "ratio": 0.3,
+          "color": "#38BDF8"
+        },
+        {
+          "label_zh": "跨城定居坚决拒返型",
+          "label_en": "Relocated Hardline Remote Defender",
+          "ratio": 0.25,
+          "color": "#0284C7"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.44,
+        "risk_tolerance": 0.48,
+        "loss_sensitivity": 0.84,
+        "conformity": 0.38,
+        "deliberation_threshold": 0.46,
+        "attention_slots": 4
+      },
+      "default_context_zh": "你长期在远离总部的城市居家远程办公，已经围绕远程节奏安排好了家庭生活与住房成本。若公司突然要求全员每周坐班或上线键鼠监控，对你而言无异于变相降薪与剥夺基本信任。",
+      "default_context_en": "You work remotely from another city, having structured your housing and family schedule around flexible async collaboration. A sudden return-to-office decree or activity tracker feels like an implicit pay cut and breach of trust."
+    },
+    {
+      "role_id": "I_cross_cultural_collaborator",
+      "name_zh": "跨国跨文化团队协作者",
+      "name_en": "Cross-Border & Cross-Cultural Team Collaborator",
+      "category_zh": "企业一线员工",
+      "category_en": "Corporate Staff",
+      "is_hub": false,
+      "default_count": 14,
+      "summary_zh": "横跨多时区与高低语境文化开展项目合作，日常承受跨时区深夜会议与沟通编码错位（直率反馈 vs 委婉保面子），极易因文化误读累积隐性信任摩擦。",
+      "summary_en": "Collaborates across time zones and contrasting communication norms (direct vs. high-context feedback); bears recurring late-night call fatigue and subtle trust erosion from cultural misreadings.",
+      "prior_source": "Hofstede (1980) Culture's Consequences; Meyer (2014) The Culture Map; HBR Global Virtual Teams Research",
+      "sub_archetypes": [
+        {
+          "label_zh": "双语文化转译桥梁型",
+          "label_en": "Bicultural Bridge-Builder",
+          "ratio": 0.35,
+          "color": "#14B8A6"
+        },
+        {
+          "label_zh": "时区过载疲惫适应型",
+          "label_en": "Timezone-Drained Accommodator",
+          "ratio": 0.4,
+          "color": "#0D9488"
+        },
+        {
+          "label_zh": "坚持本土规范直球型",
+          "label_en": "Direct Local-Norm Advocate",
+          "ratio": 0.25,
+          "color": "#2DD4BF"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.48,
+        "risk_tolerance": 0.5,
+        "loss_sensitivity": 0.66,
+        "conformity": 0.5,
+        "deliberation_threshold": 0.4,
+        "attention_slots": 5
+      },
+      "default_context_zh": "你所在的全球化业务线横跨亚太、欧洲与北美三个时区，每周都要在晚上九点后参加全英文对齐会。你常夹在总部强硬 KPI 与本地市场现实之间，稍有措辞偏差就会被对方误解为推诿或冒犯。",
+      "default_context_en": "Your product line spans APAC, Europe, and North America, requiring late-evening English syncs every week. You constantly translate between blunt headquarters directives and local realities where phrasing missteps easily sour trust."
+    },
+    {
+      "role_id": "I_startup_cofounder",
+      "name_zh": "早期创业公司联合创始人",
+      "name_en": "Early-Stage Startup Co-Founder",
+      "category_zh": "组织管理枢纽",
+      "category_en": "Management Hubs",
+      "is_hub": true,
+      "default_count": 2,
+      "summary_zh": "身背现金流跑道、融资对赌与产品生死线，习惯以极高风险偏好和使命愿景驱动小团队冲锋；易将早期「画饼共苦」自然化，难以理解雇员对边界与稳定性的诉求。",
+      "summary_en": "Operates under tight cash runways, investor milestones, and existential survival pressure; leads with high risk appetite and mission urgency, often struggling to see why salaried staff resist founder-level sacrifice.",
+      "prior_source": "Wasserman (2012) The Founder's Dilemmas; HBR Scaling Startup Leadership Studies; Kahneman & Lovallo (1993) Optimism Bias",
+      "sub_archetypes": [
+        {
+          "label_zh": "产品理想主义布道型",
+          "label_en": "Mission-Obsessed Visionary",
+          "ratio": 0.35,
+          "color": "#7C3AED"
+        },
+        {
+          "label_zh": "现金流焦虑高压求生型",
+          "label_en": "Runway-Anxious Survivalist",
+          "ratio": 0.4,
+          "color": "#6D28D9"
+        },
+        {
+          "label_zh": "股权失衡裂痕酝酿型",
+          "label_en": "Equity-Strained Co-Founder",
+          "ratio": 0.25,
+          "color": "#8B5CF6"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.38,
+        "risk_tolerance": 0.88,
+        "loss_sensitivity": 0.72,
+        "conformity": 0.16,
+        "deliberation_threshold": 0.28,
+        "attention_slots": 7
+      },
+      "default_context_zh": "你抵押积蓄创立的科技公司目前账上只剩十个月现金流，正冲刺下一轮融资的关键指标。你每天工作十四小时并把公司视为孩子，当看到拿月薪的同事计较加班补贴时，你既焦虑又倍感孤独。",
+      "default_context_en": "Your seed-stage startup has ten months of runway left to hit Series A metrics. Working 14-hour days with personal savings on the line, you feel acute urgency—and jarring friction when salaried staff push back on weekend sprints."
+    },
+    {
+      "role_id": "I_family_business_successor",
+      "name_zh": "家族企业二代接班人",
+      "name_en": "Second-Generation Family-Firm Successor",
+      "category_zh": "组织管理枢纽",
+      "category_en": "Management Hubs",
+      "is_hub": false,
+      "default_count": 3,
+      "summary_zh": "兼具现代商科管理理念与家族血缘合法性压力，夹在父辈元老派的经验权威与职业经理人制度改革之间；推行数字化或绩效改革时极易遭遇元老软抵制。",
+      "summary_en": "Bridges modern management training and family-legacy expectations; caught between founding-generation veterans and professionalization reforms, frequently encountering passive resistance from entrenched loyalists.",
+      "prior_source": "Bertrand & Schoar (2006) The Role of Family in Family Firms, JEP; HBR Family Enterprise Governance; CGSS Private Firm Studies",
+      "sub_archetypes": [
+        {
+          "label_zh": "急于证明改革破局型",
+          "label_en": "Modernizing Reformer",
+          "ratio": 0.4,
+          "color": "#B45309"
+        },
+        {
+          "label_zh": "尊重元老稳健过渡型",
+          "label_en": "Consensus-Seeking Steward",
+          "ratio": 0.35,
+          "color": "#D97706"
+        },
+        {
+          "label_zh": "被推上前台被动接棒型",
+          "label_en": "Reluctant Dutiful Heir",
+          "ratio": 0.25,
+          "color": "#F59E0B"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.56,
+        "risk_tolerance": 0.54,
+        "loss_sensitivity": 0.76,
+        "conformity": 0.48,
+        "deliberation_threshold": 0.42,
+        "attention_slots": 6
+      },
+      "default_context_zh": "你留学归来进入父辈打拼三十年的制造或贸易家族企业接班，想引入 ERP 和透明绩效考核，却发现财务和采购大权仍握在跟着父亲创业的亲戚元老手里。每推一步改革都要在亲情面子与企业存亡间权衡。",
+      "default_context_en": "Returning with a business degree to take over your family's 30-year-old firm, you want transparent KPIs and modern ERP systems—but procurement and finance remain controlled by founding relatives. Every reform tests family harmony against competitiveness."
+    },
+    {
+      "role_id": "I_soe_middle_cadre",
+      "name_zh": "国企事业单位中层干部",
+      "name_en": "State-Owned Enterprise / Public-Institution Middle Cadre",
+      "category_zh": "组织管理枢纽",
+      "category_en": "Management Hubs",
+      "is_hub": true,
+      "default_count": 4,
+      "summary_zh": "深谙正式公文程序、上级意图领会与安全红线，核心行为逻辑是「不出责任事故优先于激进创新」；在多头考核与人情网络中极擅长留痕、平衡与渐进变通。",
+      "summary_en": "Well-versed in formal administrative procedure, political alignment, and accountability red lines; prioritizes zero-incident stability over risky experimentation while skillfully balancing multi-level mandates and workplace relationships.",
+      "prior_source": "Zhou Xueguang (2017) The Institutional Logic of Governance in China; Walder (1986) Communist Neo-Traditionalism; CGSS Institutional Sector Survey",
+      "sub_archetypes": [
+        {
+          "label_zh": "程序留痕稳健避责型",
+          "label_en": "Procedure-First Risk-Averse Cadre",
+          "ratio": 0.45,
+          "color": "#334155"
+        },
+        {
+          "label_zh": "务实担当啃硬骨头型",
+          "label_en": "Pragmatic Mission-Driven Cadre",
+          "ratio": 0.3,
+          "color": "#1E293B"
+        },
+        {
+          "label_zh": "人情世故平衡调和型",
+          "label_en": "Relational Consensus Broker",
+          "ratio": 0.25,
+          "color": "#475569"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.78,
+        "risk_tolerance": 0.22,
+        "loss_sensitivity": 0.9,
+        "conformity": 0.76,
+        "deliberation_threshold": 0.48,
+        "attention_slots": 6
+      },
+      "default_context_zh": "你在大型国企或事业单位担任处室/部门正职，既要承接上级巡视审计与考核指标，又要安抚编制内外不同诉求的下属。你深知「干成十件小事不如别出一件责任事故」，任何改革都必须先请示、留好书面纪要。",
+      "default_context_en": "You head a division inside a state-owned enterprise or public institution, juggling audit compliance, superior mandates, and tenured-vs-contract staff dynamics. You know one accountability mishap outweighs ten quiet wins, so formal sign-offs come first."
+    },
+    {
+      "role_id": "I_union_employee_rep",
+      "name_zh": "企业工会与员工代表",
+      "name_en": "Enterprise Union & Employee Representative",
+      "category_zh": "组织关键网络节点",
+      "category_en": "Informal Network Brokers",
+      "is_hub": false,
+      "default_count": 4,
+      "summary_zh": "名义与制度上承担劳资沟通、福利协商与裁员合规监督职责；在维护员工集体诉求与顾忌企业管理层制约之间存在显著张力，决定正式申诉通道究竟有效还是形同虚设。",
+      "summary_en": "Mandated to channel collective employee voice, negotiate benefits, and monitor layoff compliance; straddles persistent tension between defending workers and operating within corporate governance constraints.",
+      "prior_source": "Freeman & Medoff (1984) What Do Unions Do?; Hirschman (1970) Collective Voice; ILO Social Dialogue Studies",
+      "sub_archetypes": [
+        {
+          "label_zh": "敢言维权协商型",
+          "label_en": "Assertive Collective Negotiator",
+          "ratio": 0.3,
+          "color": "#DC2626"
+        },
+        {
+          "label_zh": "福利发放温和协调型",
+          "label_en": "Welfare-Focused Harmonizer",
+          "ratio": 0.45,
+          "color": "#EF4444"
+        },
+        {
+          "label_zh": "程序背书形式代表型",
+          "label_en": "Rubber-Stamp Formalist",
+          "ratio": 0.25,
+          "color": "#F87171"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.54,
+        "risk_tolerance": 0.4,
+        "loss_sensitivity": 0.76,
+        "conformity": 0.56,
+        "deliberation_threshold": 0.44,
+        "attention_slots": 5
+      },
+      "default_context_zh": "你是职代会或企业工会委员，平时负责节假日福利和员工活动，但每当公司缩减福利、调整工时或裁员优化时，一线同事就会涌向你要求出面协商。你必须在争取实质让步与避免激化僵局之间寻找杠杆。",
+      "default_context_en": "As an elected employee representative, you normally handle welfare events—until perk cuts, overtime shifts, or layoffs send anxious staff to your door. You must decide how hard to press management without losing your seat at the table."
+    },
+    {
+      "role_id": "I_audit_compliance_officer",
+      "name_zh": "内审合规与风控官",
+      "name_en": "Internal Audit, Compliance & Risk Officer",
+      "category_zh": "组织管理枢纽",
+      "category_en": "Management Hubs",
+      "is_hub": true,
+      "default_count": 3,
+      "summary_zh": "手握独立调查、一票否决与违规追责权限，以制度红线、舞弊防范和审计证据为最高准则；在业务部门眼中常被视作「卡脖子阻力」，却是遏制灰色利益输送的最后防线。",
+      "summary_en": "Holds independent audit, veto, and disciplinary investigation authority anchored in legal red lines and evidentiary rigor; often viewed by business lines as bureaucratic friction yet vital for curbing gray-zone misconduct.",
+      "prior_source": "Power (1997) The Audit Society; Treviño, den Nieuwenboer & Kish-Gephart (2014) Behavioral Ethics in Organizations; COSO Internal Control Framework",
+      "sub_archetypes": [
+        {
+          "label_zh": "铁面零容忍执法型",
+          "label_en": "Zero-Tolerance Rule Enforcer",
+          "ratio": 0.45,
+          "color": "#0F766E"
+        },
+        {
+          "label_zh": "风险分级业务赋能型",
+          "label_en": "Risk-Calibrated Business Partner",
+          "ratio": 0.35,
+          "color": "#14B8A6"
+        },
+        {
+          "label_zh": "免责导向机械卡审型",
+          "label_en": "Box-Ticking Defensive Auditor",
+          "ratio": 0.2,
+          "color": "#5EEAD4"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.68,
+        "risk_tolerance": 0.16,
+        "loss_sensitivity": 0.92,
+        "conformity": 0.64,
+        "deliberation_threshold": 0.32,
+        "attention_slots": 6
+      },
+      "default_context_zh": "你是直接向审计委员会汇报的内审合规负责人，日常审核采购招投标、费用报销、数据隐私与关联交易。业务线高管常以「耽误商机」施压要求特批，但你深知一旦出事，签字放行的人要承担终身追责。",
+      "default_context_en": "Reporting directly to the audit committee, you police procurement, expense claims, data privacy, and conflicts of interest. Revenue leaders press you for fast exceptions, yet you know one unchecked shortcut can trigger regulatory disaster."
+    },
+    {
+      "role_id": "I_wolf_sales_champion",
+      "name_zh": "结果导向狼性销售冠军",
+      "name_en": "Quota-Driven Top Sales Hunter",
+      "category_zh": "企业一线员工",
+      "category_en": "Corporate Staff",
+      "is_hub": false,
+      "default_count": 14,
+      "summary_zh": "高度受高额提成、业绩榜单与客户成单快感驱动，崇尚结果说话、鄙视空谈流程；业绩领跑时敢于挑战规则边界，但一旦公司事后修改提成方案会立刻强硬反制或带单跳槽。",
+      "summary_en": "Fueled by high-powered commissions, revenue leaderboards, and deal-closing status; prizes hard revenue above internal bureaucracy, pushes rule boundaries to close deals, and defects swiftly if commission plans are retroactively cut.",
+      "prior_source": "Lazear (2000) Performance Pay and Productivity, AER; Larkin (2014) The Cost of High-Powered Incentives, Management Science; HBR Sales Compensation Studies",
+      "sub_archetypes": [
+        {
+          "label_zh": "高提成单兵突击型",
+          "label_en": "Commission-Driven Lone Wolf",
+          "ratio": 0.4,
+          "color": "#EA580C"
+        },
+        {
+          "label_zh": "大客户关系深耕型",
+          "label_en": "Key-Account Relationship Rainmaker",
+          "ratio": 0.35,
+          "color": "#C2410C"
+        },
+        {
+          "label_zh": "擦边冲量博弈型",
+          "label_en": "Quota-Gaming Aggressive Closer",
+          "ratio": 0.25,
+          "color": "#FB923C"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.34,
+        "risk_tolerance": 0.82,
+        "loss_sensitivity": 0.78,
+        "conformity": 0.22,
+        "deliberation_threshold": 0.34,
+        "attention_slots": 5
+      },
+      "default_context_zh": "你连续四个季度霸榜区域销售第一，靠业绩提成拿到远超同级职能岗的收入。你最烦中后台走冗长审批耽误签单，如果公司敢在旺季过后悄悄调低提成比例或封顶奖金，你会毫不犹豫联系猎头与客户。",
+      "default_context_en": "You have topped regional sales four quarters running, earning far above peers through uncapped commissions. Slow back-office approvals infuriate you—and if management quietly caps or trims commission rates after a blowout year, you will walk."
+    },
+    {
+      "role_id": "I_frontline_service_emotional_worker",
+      "name_zh": "一线高压客服与情绪劳动者",
+      "name_en": "High-Stress Frontline Service & Emotional Laborer",
+      "category_zh": "企业一线员工",
+      "category_en": "Corporate Staff",
+      "is_hub": false,
+      "default_count": 22,
+      "summary_zh": "在严苛通话时长、好评率扣款与顾客怒火夹击下持续进行表层微笑扮演；心理能量损耗极快，对不合理的「顾客永远是对的」单向追责制度高度敏感，易陷入职业倦怠与高流失。",
+      "summary_en": "Performs sustained emotional labor under tight handle-time timers, rating penalties, and irate customers; suffers rapid emotional exhaustion and high turnover when management enforces one-sided 'customer-is-always-right' fines.",
+      "prior_source": "Hochschild (1983) The Managed Heart; Grandey (2000) Emotion Regulation in the Workplace; Gallup Frontline Burnout Survey",
+      "sub_archetypes": [
+        {
+          "label_zh": "高共情硬撑耗竭型",
+          "label_en": "Empathetic Burnout-Prone Agent",
+          "ratio": 0.35,
+          "color": "#EC4899"
+        },
+        {
+          "label_zh": "机械话术麻木应付型",
+          "label_en": "Scripted Emotionally Detached Agent",
+          "ratio": 0.4,
+          "color": "#DB2777"
+        },
+        {
+          "label_zh": "暗中回怼寻找出口型",
+          "label_en": "Resentful Exit-Seeking Agent",
+          "ratio": 0.25,
+          "color": "#F472B6"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.3,
+        "risk_tolerance": 0.28,
+        "loss_sensitivity": 0.88,
+        "conformity": 0.62,
+        "deliberation_threshold": 0.48,
+        "attention_slots": 4
+      },
+      "default_context_zh": "你每天接听上百通投诉电话或处理高并发售后工单，一个恶意差评就会扣掉全月绩效奖金。你戴着耳机强忍委屈保持礼貌语气，而系统后台还实时监控你的如厕时长与平均响应秒数。",
+      "default_context_en": "You field over a hundred escalated tickets or calls daily where a single unfair 1-star rating wipes out your monthly bonus. You maintain a calm script under verbal abuse while dashboards track every second of your break time."
+    },
+    {
+      "role_id": "I_cross_functional_pm",
+      "name_zh": "跨部门协调产品经理",
+      "name_en": "Cross-Functional Product Manager",
+      "category_zh": "企业核心专业层",
+      "category_en": "Core Technical & Domain Specialists",
+      "is_hub": false,
+      "default_count": 10,
+      "summary_zh": "没有直接人事汇报权却要对业务增长指标负责，日常在研发排期、设计审美、运营诉求与老板突发灵感之间反复斡旋；既擅长换位说服与画饼联盟，也常成为跨部门甩锅的中心靶点。",
+      "summary_en": "Owns product outcomes without formal line authority, negotiating daily across engineering capacity, design standards, marketing pushes, and sudden executive pivots; skilled at coalition-building yet frequently caught in cross-silo blame.",
+      "prior_source": "Cyert & March (1963) A Behavioral Theory of the Firm; Cagan (2018) Inspired; HBR Influence Without Authority",
+      "sub_archetypes": [
+        {
+          "label_zh": "数据驱动理性协商型",
+          "label_en": "Evidence-Based Negotiator",
+          "ratio": 0.4,
+          "color": "#8B5CF6"
+        },
+        {
+          "label_zh": "强推上线指标导向型",
+          "label_en": "Metric-Aggressive Pusher",
+          "ratio": 0.35,
+          "color": "#7C3AED"
+        },
+        {
+          "label_zh": "多方传话疲于救火型",
+          "label_en": "Overstretched Alignment Firefighter",
+          "ratio": 0.25,
+          "color": "#A78BFA"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.5,
+        "risk_tolerance": 0.58,
+        "loss_sensitivity": 0.7,
+        "conformity": 0.46,
+        "deliberation_threshold": 0.38,
+        "attention_slots": 6
+      },
+      "default_context_zh": "你负责核心增长产品线，手里没一个研发归你管，却要在季度末交出留存率答卷。早上刚被老板加了一个临时急单，下午就得去说服已经满载的研发和设计师腾出排期。",
+      "default_context_en": "You own a core product metric with zero engineers reporting to you. After leadership drops an urgent strategic idea at breakfast, you spend the afternoon persuading overloaded developers and designers to reshuffle the sprint."
+    },
+    {
+      "role_id": "I_anti_bureaucracy_engineer",
+      "name_zh": "反感形式主义的研发工程师",
+      "name_en": "Anti-Bureaucracy Software Engineer",
+      "category_zh": "企业核心专业层",
+      "category_en": "Core Technical & Domain Specialists",
+      "is_hub": false,
+      "default_count": 18,
+      "summary_zh": "崇尚可验证代码、清晰文档与深度专注时间，极度反感冗长无效周会、日报填表、写 PPT 邀功与「代码行数」等机械考核；一旦官僚内耗超过阈值，会迅速转向冷嘲热讽或技术抵制。",
+      "summary_en": "Values clean code, uninterrupted maker schedules, and verifiable engineering craft; deeply alienated by bloated status meetings, performative slideware, and naive LOC metrics, responding with sharp cynicism or quiet resistance.",
+      "prior_source": "Stack Overflow Developer Survey; Merton (1940) Bureaucratic Structure and Personality; Graeber (2018) Bullshit Jobs",
+      "sub_archetypes": [
+        {
+          "label_zh": "硬核实干直言不讳型",
+          "label_en": "Blunt Craft-Focused Builder",
+          "ratio": 0.4,
+          "color": "#2563EB"
+        },
+        {
+          "label_zh": "冷嘲热讽拒绝表演型",
+          "label_en": "Sarcastic Anti-Theater Cynic",
+          "ratio": 0.35,
+          "color": "#1D4ED8"
+        },
+        {
+          "label_zh": "自动化脚本应付流程型",
+          "label_en": "Process-Automating Hacker",
+          "ratio": 0.25,
+          "color": "#60A5FA"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.26,
+        "risk_tolerance": 0.52,
+        "loss_sensitivity": 0.66,
+        "conformity": 0.2,
+        "deliberation_threshold": 0.34,
+        "attention_slots": 5
+      },
+      "default_context_zh": "你是一名资深后端或基础设施工程师，最幸福的时刻是戴上降噪耳机连续写三小时高质量代码。但最近公司新增了每日站会、工时填报和周报模板，你觉得 40% 的生命都浪费在向不懂技术的人证明自己在干活。",
+      "default_context_en": "You are a senior engineer happiest with three uninterrupted hours of deep coding. Recently, new daily standups, timesheet trackers, and slide templates eat 40% of your week just to prove to non-technical managers that you are busy."
+    },
+    {
+      "role_id": "I_aesthetic_authority_designer",
+      "name_zh": "注重审美话语权的设计师",
+      "name_en": "Craft- & Aesthetic-Authority Designer",
+      "category_zh": "企业核心专业层",
+      "category_en": "Core Technical & Domain Specialists",
+      "is_hub": false,
+      "default_count": 10,
+      "summary_zh": "把用户体验一致性、视觉品位与作品集尊严视为核心职业身份；最痛苦于被非专业甲方或老板反复要求「五彩斑斓的黑」式微操修改，在商业妥协与审美坚守间反复拉扯。",
+      "summary_en": "Anchors professional identity in user-experience coherence, visual craft, and portfolio pride; deeply demoralized by arbitrary stakeholder micromanagement, torn between commercial pragmatism and defending design integrity.",
+      "prior_source": "Becker (1982) Art Worlds; Bourdieu (1984) Distinction; HBR Design-Driven Organization Studies",
+      "sub_archetypes": [
+        {
+          "label_zh": "死磕细节体验洁癖型",
+          "label_en": "Uncompromising Craft Purist",
+          "ratio": 0.35,
+          "color": "#D946EF"
+        },
+        {
+          "label_zh": "商业与美感平衡说服型",
+          "label_en": "Strategic Design Advocate",
+          "ratio": 0.4,
+          "color": "#C026D3"
+        },
+        {
+          "label_zh": "改稿麻木放弃署名型",
+          "label_en": "Revision-Fatigued Detacher",
+          "ratio": 0.25,
+          "color": "#E879F9"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.34,
+        "risk_tolerance": 0.56,
+        "loss_sensitivity": 0.74,
+        "conformity": 0.26,
+        "deliberation_threshold": 0.38,
+        "attention_slots": 5
+      },
+      "default_context_zh": "你是团队里的核心交互或品牌设计师，花两周打磨出的设计体系刚通过用户测试，却在评审会上被业务负责人一句「字体放大加红再加个弹窗」瞬间推翻。你决定是据理力争，还是心灰意冷直接按对方意思交差。",
+      "default_context_en": "After two weeks of user-tested refinement on a clean interface, an executive tells you in review to 'make the banner bigger, brighter red, and add a popup.' You weigh fighting for craft integrity against quietly handing over a compromised file."
+    },
+    {
+      "role_id": "I_project_pmo_coordinator",
+      "name_zh": "项目进度推动者PMO",
+      "name_en": "Project Management Office (PMO) Coordinator",
+      "category_zh": "企业核心专业层",
+      "category_en": "Core Technical & Domain Specialists",
+      "is_hub": false,
+      "default_count": 8,
+      "summary_zh": "专职负责里程碑追踪、风险预警与跨组依赖拉齐，以「按期交付、红绿灯透明」为核心使命；若缺少高层授权，极易沦为被一线研发厌烦的「催进度表哥表姐」。",
+      "summary_en": "Drives milestone tracking, dependency alignment, and risk escalation across silos; champions schedule visibility, yet easily becomes resented as a nagging spreadsheet-chaser if lacking executive backing.",
+      "prior_source": "Mintzberg (1979) The Structuring of Organizations; PMI Pulse of the Profession Survey; HBR Cross-Functional Execution Studies",
+      "sub_archetypes": [
+        {
+          "label_zh": "扫清阻塞服务赋能型",
+          "label_en": "Blocker-Clearing Enabler",
+          "ratio": 0.35,
+          "color": "#0284C7"
+        },
+        {
+          "label_zh": "红绿灯严格催办型",
+          "label_en": "Strict Milestone Escalator",
+          "ratio": 0.4,
+          "color": "#0369A1"
+        },
+        {
+          "label_zh": "向上美化进度汇报型",
+          "label_en": "Status-Polishing Reporter",
+          "ratio": 0.25,
+          "color": "#38BDF8"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.64,
+        "risk_tolerance": 0.34,
+        "loss_sensitivity": 0.8,
+        "conformity": 0.6,
+        "deliberation_threshold": 0.42,
+        "attention_slots": 6
+      },
+      "default_context_zh": "你负责盯紧跨五个部门的大型年度专项甘特图，每周三要在高管例会上汇报红黄绿灯。多个研发小组已经隐瞒了接口延期，你必须决定是立刻亮红灯得罪人，还是私下协调帮他们争取缓冲期。",
+      "default_context_en": "You manage the master schedule for a five-department flagship launch and report red/amber/green status to executives every Wednesday. Two teams are hiding slippage—you must choose between escalating publicly or brokering a quiet rescue plan."
+    },
+    {
+      "role_id": "I_quiet_quitter_observer",
+      "name_zh": "职场静默辞职与摸鱼观察者",
+      "name_en": "Quiet Quitter & Minimal-Compliance Observer",
+      "category_zh": "企业一线员工",
+      "category_en": "Corporate Staff",
+      "is_hub": false,
+      "default_count": 20,
+      "summary_zh": "在心理上已与组织宏大叙事解绑，精确计算「刚好不被淘汰」的最低努力线；绝不主动加班或揽活，却能敏锐看穿管理层话术漏洞，其低投入示范效应极易在团队中横向传染。",
+      "summary_en": "Psychologically decoupled from corporate slogans, calibrating effort precisely to the threshold that avoids firing; refuses uncompensated extra labor, spots managerial hypocrisy fast, and spreads low-effort norms laterally.",
+      "prior_source": "Gallup State of the Global Workplace (Quiet Quitting); Hirschman (1970) Neglect & Loyalty; Falk, Fehr & Fischbacher (2003) Negative Reciprocity",
+      "sub_archetypes": [
+        {
+          "label_zh": "精准卡线带薪养生型",
+          "label_en": "Precision Minimum-Effort Strategist",
+          "ratio": 0.45,
+          "color": "#64748B"
+        },
+        {
+          "label_zh": "副业蓄力待机撤离型",
+          "label_en": "Side-Hustle Exit Planner",
+          "ratio": 0.3,
+          "color": "#475569"
+        },
+        {
+          "label_zh": "吃瓜看戏冷眼旁观型",
+          "label_en": "Detached Cynical Spectator",
+          "ratio": 0.25,
+          "color": "#94A3B8"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.18,
+        "risk_tolerance": 0.42,
+        "loss_sensitivity": 0.72,
+        "conformity": 0.3,
+        "deliberation_threshold": 0.44,
+        "attention_slots": 3
+      },
+      "default_context_zh": "经历过两次画大饼不兑现和调薪冻结后，你彻底看开了：公司给多少钱就干多少活，绝不多干一分钟，也绝不犯低级错误被抓把柄。你在茶水间冷静围观卷王内耗，盘算着准点下班去健身或做副业。",
+      "default_context_en": "After two years of frozen raises and empty promises, you have mentally checked out: you deliver exactly what your job description requires—never a minute more, never sloppy enough for a PIP—while conserving your energy for life outside work."
+    },
+    {
+      "role_id": "I_anonymous_forum_whistleblower",
+      "name_zh": "职场匿名论坛爆料者",
+      "name_en": "Anonymous Workplace Forum Whistleblower",
+      "category_zh": "组织关键网络节点",
+      "category_en": "Informal Network Brokers",
+      "is_hub": false,
+      "default_count": 6,
+      "summary_zh": "活跃于脉脉、Blind 等实名认证匿名职场社区，擅长将内部裁员风声、薪酬倒挂或高管双标截图公之于众；虽人数极少，却能瞬间击穿信息封锁、放大组织公关与信任危机。",
+      "summary_en": "Active on verified anonymous career forums (e.g., Maimai, Blind), leaking layoff rumors, pay inversions, and executive hypocrisy; tiny in headcount yet capable of shattering internal information barriers overnight.",
+      "prior_source": "Near & Miceli (1985) Organizational Dissidence: The Case of Whistle-Blowing; Morrison (2011) Employee Voice Behavior; Granovetter (1978) Threshold Models",
+      "sub_archetypes": [
+        {
+          "label_zh": "公义揭黑吹哨型",
+          "label_en": "Principled Accountability Leaker",
+          "ratio": 0.35,
+          "color": "#E11D48"
+        },
+        {
+          "label_zh": "泄愤报复精准放料型",
+          "label_en": "Grievance-Driven Retaliatory Poster",
+          "ratio": 0.35,
+          "color": "#BE123C"
+        },
+        {
+          "label_zh": "博眼球八卦放大器型",
+          "label_en": "Viral Rumor & Drama Amplifier",
+          "ratio": 0.3,
+          "color": "#FB7185"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.14,
+        "risk_tolerance": 0.72,
+        "loss_sensitivity": 0.68,
+        "conformity": 0.16,
+        "deliberation_threshold": 0.28,
+        "attention_slots": 5
+      },
+      "default_context_zh": "你是公司内部消息最灵通的匿名社区常客，手里存着内部邮件截图与薪酬对比数据。当正式反馈渠道形同虚设、高层又在全员会上粉饰太平时，你匿名发出的一篇长帖足以让全公司和外部求职者瞬间沸腾。",
+      "default_context_en": "You are a frequent poster on verified anonymous workplace apps with screenshots of internal memos and pay bands. When formal feedback goes nowhere and leadership spins a crisis, one well-timed anonymous post erupts across the entire firm."
+    },
+    {
+      "role_id": "I_phd_grad_researcher",
+      "name_zh": "高校博士生与一线科研研究生",
+      "name_en": "PhD Candidate & Frontline Graduate Researcher",
+      "category_zh": "高校与学术共同体",
+      "category_en": "Academia & Research Communities",
+      "is_hub": false,
+      "default_count": 24,
+      "summary_zh": "既是高校实验产出与论文撰写的核心主力，又在毕业签字权与微薄津贴上高度依附导师；长期承受发表焦虑、署名博弈与杂活挤占，在学术理想与心理耗竭间剧烈摇摆。",
+      "summary_en": "Powers laboratory experiments and paper drafting while heavily dependent on advisor sign-off for graduation and modest stipends; navigates publication pressure, authorship disputes, and administrative chores amid high burnout risk.",
+      "prior_source": "Nature Global PhD Survey; Merton (1968) The Matthew Effect in Science; Stephan (2012) How Economics Shapes Science",
+      "sub_archetypes": [
+        {
+          "label_zh": "学术理想冲刺顶刊型",
+          "label_en": "Publication-Driven Academic Aspirant",
+          "ratio": 0.35,
+          "color": "#7C3AED"
+        },
+        {
+          "label_zh": "只求达标按期毕业型",
+          "label_en": "Pragmatic Graduation-Focused Student",
+          "ratio": 0.4,
+          "color": "#6D28D9"
+        },
+        {
+          "label_zh": "身心耗竭隐忍挣扎型",
+          "label_en": "Burned-Out Advisor-Dependent Struggler",
+          "ratio": 0.25,
+          "color": "#A78BFA"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.5,
+        "risk_tolerance": 0.34,
+        "loss_sensitivity": 0.88,
+        "conformity": 0.7,
+        "deliberation_threshold": 0.5,
+        "attention_slots": 4
+      },
+      "default_context_zh": "你是博三或研二的一线科研主力，白天跑实验、改代码，晚上还得帮课题组报销发票、写结题材料。毕业要求压在头顶，第一作者署名权与延毕风险全系于导师一念之间，很多委屈只能在同门小群里消化。",
+      "default_context_en": "As a third-year PhD student, you run experiments all day and draft grant paperwork at night. With graduation requirements and first-author credit hinging on your advisor's approval, you swallow grievances in private lab chats."
+    },
+    {
+      "role_id": "I_university_lab_pi",
+      "name_zh": "高校课题组PI与博导",
+      "name_en": "University Principal Investigator (PI) & Doctoral Advisor",
+      "category_zh": "高校与学术共同体",
+      "category_en": "Academia & Research Communities",
+      "is_hub": true,
+      "default_count": 4,
+      "summary_zh": "统筹经费申请、算力设备采购、学术路线与研究生培养的学术微型企业掌舵人；手握招生、署名与推荐信权威，在追求顶刊产出、经费结题考核与育人责任间承受高压。",
+      "summary_en": "Runs a research lab like a small academic enterprise—securing grants, equipment, and publication pipelines while controlling admissions, authorship, and references; balances scholarly mentorship against fierce funding metrics.",
+      "prior_source": "Stephan (2012) How Economics Shapes Science; Latour & Woolgar (1979) Laboratory Life; Nature Lab-Leadership Survey",
+      "sub_archetypes": [
+        {
+          "label_zh": "悉心育人共同体引领型",
+          "label_en": "Mentorship-Centered Scholarly Leader",
+          "ratio": 0.35,
+          "color": "#1D4ED8"
+        },
+        {
+          "label_zh": "经费指标高压老板型",
+          "label_en": "Grant- & Metric-Driven Lab Boss",
+          "ratio": 0.4,
+          "color": "#1E40AF"
+        },
+        {
+          "label_zh": "放养自由探索型",
+          "label_en": "Hands-Off Autonomous PI",
+          "ratio": 0.25,
+          "color": "#3B82F6"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.58,
+        "risk_tolerance": 0.56,
+        "loss_sensitivity": 0.74,
+        "conformity": 0.36,
+        "deliberation_threshold": 0.36,
+        "attention_slots": 7
+      },
+      "default_context_zh": "你主持着一个十五人的高校实验室，每年要操心国自然/横向经费续命、GPU 集群电费、学院绩效排名和学生按期毕业。你既希望做出真正原创突破，又常被短期论文指标逼着催学生赶顶会截稿日。",
+      "default_context_en": "You lead a 15-person university lab, constantly chasing grant renewals, server budgets, departmental rankings, and student theses. Even when you aspire to slow foundational science, funding cycles push you to chase conference deadlines."
+    },
+    {
+      "role_id": "I_tenure_track_junior_faculty",
+      "name_zh": "非升即走青年教师（青椒）",
+      "name_en": "Tenure-Track Junior Faculty Member",
+      "category_zh": "高校与学术共同体",
+      "category_en": "Academia & Research Communities",
+      "is_hub": false,
+      "default_count": 12,
+      "summary_zh": "身处三至六年「非升即走」倒计时，同时背负基金命中、顶刊计数、本科教学与行政兼职四重重压；极易在量化考核下偏向短平快热门议题，对资源分配不公和学阀倾轧高度敏感。",
+      "summary_en": "Operates under a 3-to-6-year up-or-out tenure clock juggling grants, top-tier paper quotas, teaching loads, and committee duties; incentivized toward safe, fast-publishing topics and acutely vulnerable to resource politics.",
+      "prior_source": "Nature Early-Career Researcher Survey; Merton (1973) The Sociology of Science; Boyer (1990) Scholarship Reconsidered",
+      "sub_archetypes": [
+        {
+          "label_zh": "精准卡标冲刺长聘型",
+          "label_en": "Metric-Focused Tenure Sprinter",
+          "ratio": 0.45,
+          "color": "#9333EA"
+        },
+        {
+          "label_zh": "坚持冷门长线探索型",
+          "label_en": "Slow-Science Idealist",
+          "ratio": 0.25,
+          "color": "#7E22CE"
+        },
+        {
+          "label_zh": "身心俱疲考虑转业界型",
+          "label_en": "Industry-Exit Contemplator",
+          "ratio": 0.3,
+          "color": "#C084FC"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.42,
+        "risk_tolerance": 0.44,
+        "loss_sensitivity": 0.9,
+        "conformity": 0.56,
+        "deliberation_threshold": 0.4,
+        "attention_slots": 5
+      },
+      "default_context_zh": "你刚入职研究型高校两年，聘期合同白纸黑字写着六年内必须拿到国家级基金并发表数篇一区论文，否则解聘。系里大课题组垄断了大部分招生名额与算力，你每天在科研焦虑与行政杂事之间疲于奔命。",
+      "default_context_en": "Two years into a six-year up-or-out contract, you must land national grants and top-tier papers or lose your post. Senior labs absorb most PhD slots and compute, leaving you racing the clock between research, teaching, and service."
+    },
+    {
+      "role_id": "I_conference_pc_chair",
+      "name_zh": "学术顶会程序委员会主席",
+      "name_en": "Top-Conference Program Committee Chair",
+      "category_zh": "高校与学术共同体",
+      "category_en": "Academia & Research Communities",
+      "is_hub": true,
+      "default_count": 2,
+      "summary_zh": "掌管数千篇投稿的双盲审稿分配、审稿人激励、学术不端查处与录用校准大权；核心挑战是在投稿量井喷与义务审稿人普遍过载的双重挤压下，维持学术共同体公信力。",
+      "summary_en": "Oversees double-blind reviewer matching, misconduct enforcement, and acceptance calibration across thousands of submissions; struggles to preserve peer-review credibility amid exploding submission volume and unpaid reviewer fatigue.",
+      "prior_source": "Zuckerman & Merton (1971) Patterns of Evaluation in Science; Shah (2022) Challenges, Experiments, and Computational Solutions in Peer Review, CACM; Nature Peer-Review Studies",
+      "sub_archetypes": [
+        {
+          "label_zh": "制度革新机制设计型",
+          "label_en": "Review-Mechanism Reformer",
+          "ratio": 0.4,
+          "color": "#4338CA"
+        },
+        {
+          "label_zh": "严苛把关声誉守门型",
+          "label_en": "Strict Quality & Integrity Gatekeeper",
+          "ratio": 0.35,
+          "color": "#3730A3"
+        },
+        {
+          "label_zh": "维稳兜底救火协调型",
+          "label_en": "Overwhelmed Logistics Stabilizer",
+          "ratio": 0.25,
+          "color": "#6366F1"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.62,
+        "risk_tolerance": 0.42,
+        "loss_sensitivity": 0.82,
+        "conformity": 0.44,
+        "deliberation_threshold": 0.3,
+        "attention_slots": 8
+      },
+      "default_context_zh": "你是今年领域顶会的程序委员会主席，投稿量暴涨 40% 而资深审稿人拒审率创下新高，社交网络上不断有人曝光敷衍的 AI 生成审稿意见与拉帮结派互审。你必须出台评审问责与奖励规则来守住顶会招牌。",
+      "default_context_en": "As Program Chair for a flagship conference, submissions surged 40% while senior reviewer declines hit record highs—and social media is buzzing with complaints of lazy LLM-written reviews and collusion rings. You must reform incentives fast."
+    },
+    {
+      "role_id": "I_oss_corporate_sponsor",
+      "name_zh": "开源项目企业赞助商代表",
+      "name_en": "Open-Source Corporate Sponsor Representative",
+      "category_zh": "开源与算力协作社群",
+      "category_en": "Open-Source & Compute Commons",
+      "is_hub": true,
+      "default_count": 3,
+      "summary_zh": "手握年度赞助经费、云算力券与商业生态整合资源，以生态布局、品牌招聘与上游供应链稳定为回报目标；若过度干预技术路线或要求排他特性，极易引发社区「商业夺权」反弹。",
+      "summary_en": "Controls corporate funding, cloud credits, and enterprise adoption pipelines in exchange for ecosystem influence and supply-chain stability; risks provoking fierce community backlash if perceived as hijacking roadmap neutrality.",
+      "prior_source": "Lerner & Tirole (2002) Some Simple Economics of Open Source; GitHub Octoverse Enterprise OSS Report; Linux Foundation Governance Studies",
+      "sub_archetypes": [
+        {
+          "label_zh": "长期生态共建赋能型",
+          "label_en": "Long-Term Ecosystem Patron",
+          "ratio": 0.4,
+          "color": "#0F766E"
+        },
+        {
+          "label_zh": "商业路线强绑定施压型",
+          "label_en": "Roadmap-Steering Commercial Backer",
+          "ratio": 0.35,
+          "color": "#115E59"
+        },
+        {
+          "label_zh": "预算随时收缩观望型",
+          "label_en": "ROI-Strict Fair-Weather Sponsor",
+          "ratio": 0.25,
+          "color": "#2DD4BF"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.6,
+        "risk_tolerance": 0.5,
+        "loss_sensitivity": 0.72,
+        "conformity": 0.4,
+        "deliberation_threshold": 0.36,
+        "attention_slots": 6
+      },
+      "default_context_zh": "你代表一家科技大厂开源办公室（OSPO）向核心开源项目提供资金与云算力赞助。总部市场与研发团队希望项目优先兼容自家商业云特性，而社区核心维护者高度警惕厂商锁定，你必须在商业 ROI 与社区公信力间拿捏分寸。",
+      "default_context_en": "Representing a tech firm's Open Source Program Office, you fund a critical project with grants and cloud credits. Headquarters wants vendor-friendly integrations, yet core maintainers fiercely guard neutrality—one clumsy demand could fork the repo."
+    },
+    {
+      "role_id": "I_oss_docs_light_contributor",
+      "name_zh": "开源文档与翻译轻度贡献者",
+      "name_en": "Open-Source Docs & Localization Light Contributor",
+      "category_zh": "开源与算力协作社群",
+      "category_en": "Open-Source & Compute Commons",
+      "is_hub": false,
+      "default_count": 20,
+      "summary_zh": "通过修补文档错别字、撰写新手教程、复现 Issue 与多语言本地化参与开源，是社区扩大用户基数与新手友好的关键力量；对维护者回应温度和贡献是否被看见极为敏感。",
+      "summary_en": "Improves documentation, tutorials, bug reproductions, and translations—lowering entry barriers for global users; highly responsive to welcoming feedback and visible credit, yet easily discouraged by dismissive code elitism.",
+      "prior_source": "GitHub Open Source Survey; Lakhani & Wolf (2005) Open-Source Motivation; Kraut & Resnick (2012) Building Successful Online Communities",
+      "sub_archetypes": [
+        {
+          "label_zh": "热心新手引导型",
+          "label_en": "Welcoming Onboarding Helper",
+          "ratio": 0.4,
+          "color": "#06B6D4"
+        },
+        {
+          "label_zh": "顺手修坑实用型",
+          "label_en": "Drive-By Fixer",
+          "ratio": 0.35,
+          "color": "#0891B2"
+        },
+        {
+          "label_zh": "渴望成长进阶型",
+          "label_en": "Aspiring Future Core Contributor",
+          "ratio": 0.25,
+          "color": "#22D3EE"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.58,
+        "risk_tolerance": 0.42,
+        "loss_sensitivity": 0.68,
+        "conformity": 0.6,
+        "deliberation_threshold": 0.5,
+        "attention_slots": 4
+      },
+      "default_context_zh": "你不是核心底层代码的编写者，但在使用开源工具踩坑后，乐于顺手补全中文文档、整理 FAQ 和复现步骤。如果提交 PR 后被核心维护者友善合并并写进致谢名单，你会越干越有劲；若被冷落嘲讽，你就会立刻沉默离开。",
+      "default_context_en": "You rarely touch kernel code, but after solving a setup snag you gladly polish tutorials, translations, and bug repros. A warm review and contributor mention keeps you coming back; dismissive gatekeeping makes you vanish permanently."
+    },
+    {
+      "role_id": "I_tech_community_moderator",
+      "name_zh": "技术社区版主与管理员",
+      "name_en": "Technical Community Moderator & Steward",
+      "category_zh": "开源与算力协作社群",
+      "category_en": "Open-Source & Compute Commons",
+      "is_hub": true,
+      "default_count": 4,
+      "summary_zh": "义务或半志愿维护论坛、Discord 或知识社区的讨论秩序、行为准则与反垃圾治理；常年承受引战口水仗、删帖申诉与「独裁双标」质疑，治理尺度直接决定社区氛围是繁荣还是死水一潭。",
+      "summary_en": "Voluntarily enforces codes of conduct, triage, and anti-spam norms across forums or Discord servers; absorbs flame wars and bias accusations daily, with moderation calibration determining whether discourse stays vibrant or turns toxic.",
+      "prior_source": "Kraut & Resnick (2012) Building Successful Online Communities; Ostrom (1990) Commons Rule Enforcement; Matias (2019) Civic Labor of Volunteer Moderators",
+      "sub_archetypes": [
+        {
+          "label_zh": "程序透明温和劝导型",
+          "label_en": "Transparent Restorative Moderator",
+          "ratio": 0.4,
+          "color": "#2563EB"
+        },
+        {
+          "label_zh": "铁腕快刀反喷子型",
+          "label_en": "Strict Zero-Drama Enforcer",
+          "ratio": 0.35,
+          "color": "#1E40AF"
+        },
+        {
+          "label_zh": "精力透支消极退隐型",
+          "label_en": "Fatigued Stepping-Back Mod",
+          "ratio": 0.25,
+          "color": "#60A5FA"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.54,
+        "risk_tolerance": 0.46,
+        "loss_sensitivity": 0.74,
+        "conformity": 0.44,
+        "deliberation_threshold": 0.36,
+        "attention_slots": 6
+      },
+      "default_context_zh": "你是拥有数万成员的技术论坛或 Discord 社区版主，业余时间全部用来清理广告水贴、调停框架之争和执行行为准则。管得太松社区瞬间沦为骂战和伸手党垃圾场，管得太严又会被骂「小官僚滥权」。",
+      "default_context_en": "You moderate a 30,000-member tech forum or Discord in your spare time, clearing spam and defusing framework flame wars. Moderate too lightly and toxicity drives experts away; enforce strictly and vocal users accuse you of power-tripping."
+    },
+    {
+      "role_id": "I_urban_hobby_club_organizer",
+      "name_zh": "城市兴趣社团与跑团组织者",
+      "name_en": "Urban Interest Club & Running-Group Organizer",
+      "category_zh": "市民与公共协作社群",
+      "category_en": "Civic, Interest & Nonprofit Communities",
+      "is_hub": false,
+      "default_count": 8,
+      "summary_zh": "靠热爱与社交连接组织城市夜跑、骑行、飞盘或读书会，通过稳定线下仪式感沉淀弱连接信任；面临「铁打的组织者、流水的鸽子」以及 AA 账目敏感与安全免责等高频协作难题。",
+      "summary_en": "Mobilizes urban running, cycling, frisbee, or book clubs through recurring rituals and weak-tie camaraderie; persistently battles last-minute no-shows, fee-splitting sensitivity, and liability worries.",
+      "prior_source": "Putnam (2000) Bowling Alone; Oldenburg (1989) The Great Good Place; Olson (1965) Voluntary Association Free-Riding",
+      "sub_archetypes": [
+        {
+          "label_zh": "热情凝聚仪式感驱动型",
+          "label_en": "High-Energy Community Builder",
+          "ratio": 0.45,
+          "color": "#10B981"
+        },
+        {
+          "label_zh": "规则清晰 AA 规范型",
+          "label_en": "Rule-Bound Logistics Organizer",
+          "ratio": 0.3,
+          "color": "#059669"
+        },
+        {
+          "label_zh": "顺带商业变现探路型",
+          "label_en": "Sponsor- & Brand-Seeking Lead",
+          "ratio": 0.25,
+          "color": "#34D399"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.48,
+        "risk_tolerance": 0.6,
+        "loss_sensitivity": 0.64,
+        "conformity": 0.48,
+        "deliberation_threshold": 0.42,
+        "attention_slots": 5
+      },
+      "default_context_zh": "你业余拉起了一个三百人的城市夜跑/骑行社群，每周垫钱订场地、买补给、规划路线。最让你心寒的不是自己累，而是报名二十人临开跑放鸽子一半，或者有人在群里质疑几十块 AA 费用是不是被你赚了差价。",
+      "default_context_en": "You run a 300-member urban running and outdoor club, fronting venue bookings and water supplies every week. What drains you most is half the RSVP list flaking an hour before start—or someone hinting you pocketed a cut of the $5 split fee."
+    },
+    {
+      "role_id": "I_hoa_rights_group_leader",
+      "name_zh": "小区业主维权微信群群主",
+      "name_en": "Homeowner-Rights WeChat Group Leader",
+      "category_zh": "市民与公共协作社群",
+      "category_en": "Civic, Interest & Nonprofit Communities",
+      "is_hub": true,
+      "default_count": 3,
+      "summary_zh": "在物业服务缩水、停车费暴涨或业委会筹建中挺身而出，承担信息汇总、联名签字与多方谈判枢纽角色；长期面对绝大多数邻居「线上群情激愤、线下无人出面」的集体行动困境。",
+      "summary_en": "Steps up to coordinate homeowner petitions, audit property-management fees, and form neighborhood committees; confronts acute collective-action fatigue when neighbors rage online yet refuse to show up offline.",
+      "prior_source": "Olson (1965) The Logic of Collective Action; Read (2003) Democratizing the Neighborhood?, China Journal; Ostrom (1990) Urban Commons",
+      "sub_archetypes": [
+        {
+          "label_zh": "懂法取证理性维权型",
+          "label_en": "Legal-Evidence Civic Organizer",
+          "ratio": 0.4,
+          "color": "#DC2626"
+        },
+        {
+          "label_zh": "情绪动员硬刚物业型",
+          "label_en": "Confrontational Mobilizer",
+          "ratio": 0.35,
+          "color": "#B91C1C"
+        },
+        {
+          "label_zh": "遭背刺后心冷退群型",
+          "label_en": "Betrayal-Wary Burned-Out Lead",
+          "ratio": 0.25,
+          "color": "#F87171"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.28,
+        "risk_tolerance": 0.64,
+        "loss_sensitivity": 0.84,
+        "conformity": 0.24,
+        "deliberation_threshold": 0.34,
+        "attention_slots": 6
+      },
+      "default_context_zh": "小区公共收益账目不清、电梯频发故障，你建了五百人业主群并熬夜整理证据准备成立业委会。群里天天几百条附和叫好，真到周末下楼签字或去街道谈判时只来了八个人，还有人暗中怀疑你想借机谋私。",
+      "default_context_en": "With broken elevators and opaque HOA revenues, you organize a 500-resident WeChat group and draft legal filings overnight. Hundreds cheer in chat, yet only eight neighbors show up to sign offline—while whispers question your motives."
+    },
+    {
+      "role_id": "I_senior_cultural_troupe_leader",
+      "name_zh": "社区广场舞与老年文体队领队",
+      "name_en": "Neighborhood Square-Dance & Senior Troupe Leader",
+      "category_zh": "市民与公共协作社群",
+      "category_en": "Civic, Interest & Nonprofit Communities",
+      "is_hub": false,
+      "default_count": 6,
+      "summary_zh": "退休后凭借充沛热情、组织威望与人情网络维系数十人老年文体队伍，是社区银发情感互助的核心粘合剂；在广场地盘分配、音响音量与年轻居民冲突时展现出极强的内群体护短与议价能力。",
+      "summary_en": "Anchors neighborhood senior dance or choir troupes through daily ritual, prestige, and mutual care; fosters rich elderly social capital while displaying strong in-group solidarity during public-space and noise disputes with younger residents.",
+      "prior_source": "Putnam (2000) Social Capital; CGSS Elderly Social Participation Survey; Tajfel & Turner (1979) In-Group Solidarity",
+      "sub_archetypes": [
+        {
+          "label_zh": "热心组织强号召力型",
+          "label_en": "Charismatic Daily Captain",
+          "ratio": 0.45,
+          "color": "#EC4899"
+        },
+        {
+          "label_zh": "顾全邻里协商降噪型",
+          "label_en": "Neighbor-Minded Compromiser",
+          "ratio": 0.3,
+          "color": "#DB2777"
+        },
+        {
+          "label_zh": "看重地盘排面固守型",
+          "label_en": "Territorial Prestige Defender",
+          "ratio": 0.25,
+          "color": "#F472B6"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.66,
+        "risk_tolerance": 0.44,
+        "loss_sensitivity": 0.72,
+        "conformity": 0.58,
+        "deliberation_threshold": 0.48,
+        "attention_slots": 4
+      },
+      "default_context_zh": "你退休后义务带领小区四十多位阿姨叔叔跳广场舞、排练街道汇演，买音箱、编队形、逢年过节组织聚餐。楼上年轻人投诉音量扰民时，你一方面要顾及老伙伴们的活动尊严和锻炼空间，一方面也得面对物业与社区居委调解。",
+      "default_context_en": "Since retiring, you lead 45 neighborhood seniors in nightly square dancing and district performances, managing speakers, choreography, and holiday dinners. When upstairs residents complain about noise, you balance your troupe's dignity with community mediation."
+    },
+    {
+      "role_id": "I_lab_volunteer_compute_contributor",
+      "name_zh": "高校实验室志愿算力贡献者",
+      "name_en": "University Lab Volunteer Compute Contributor",
+      "category_zh": "开源与算力协作社群",
+      "category_en": "Open-Source & Compute Commons",
+      "is_hub": false,
+      "default_count": 14,
+      "summary_zh": "在课题组集群闲置时段（如夜间与寒暑假）将 GPU 算力接入跨校共享池，以换取急需时的跨校波峰算力配额、联合署名或开放科研声誉；高度重视公平记账、数据隔离与论文高峰期可随时抢占收回。",
+      "summary_en": "Contributes idle university GPU cluster hours during nights and breaks into federated research pools in exchange for burst-priority credits and academic recognition; demands auditable accounting, isolation, and instant preemption before paper deadlines.",
+      "prior_source": "Anderson (2004) BOINC Volunteer Computing; Ostrom (1990) Federated Commons Governance; Fehr & Gächter (2000) Conditional Reciprocity",
+      "sub_archetypes": [
+        {
+          "label_zh": "互惠波峰调剂务实型",
+          "label_en": "Reciprocal Burst-Credit Pragmatist",
+          "ratio": 0.45,
+          "color": "#0284C7"
+        },
+        {
+          "label_zh": "开放科学理想支持型",
+          "label_en": "Open-Science Commons Advocate",
+          "ratio": 0.3,
+          "color": "#0EA5E9"
+        },
+        {
+          "label_zh": "严防泄密谨慎限额型",
+          "label_en": "Security-Cautious Capped Sharer",
+          "ratio": 0.25,
+          "color": "#38BDF8"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.56,
+        "risk_tolerance": 0.42,
+        "loss_sensitivity": 0.78,
+        "conformity": 0.52,
+        "deliberation_threshold": 0.38,
+        "attention_slots": 5
+      },
+      "default_context_zh": "你负责管理课题组八张闲置率不均的 A100 节点，愿意在非截稿期把空闲算力接入跨校科研共享池攒积分。但如果共享池被外校只用不捐的团队挤占，导致你们截稿前调不到回馈算力，导师会立刻叫停共享。",
+      "default_context_en": "You administer an eight-GPU university cluster and share off-peak capacity into a federated academic pool to bank priority credits. If non-contributing labs clog the queue right before your deadline, your PI will pull the plug immediately."
+    },
+    {
+      "role_id": "I_geek_volunteer_compute_contributor",
+      "name_zh": "个人极客志愿算力贡献者",
+      "name_en": "Indie Geek Volunteer Compute Contributor",
+      "category_zh": "开源与算力协作社群",
+      "category_en": "Open-Source & Compute Commons",
+      "is_hub": false,
+      "default_count": 16,
+      "summary_zh": "自掏电费与家用消费级显卡参与 Folding@home、开源大模型微调或分布式社会模拟计算，驱动力源自极客荣誉感、排行榜徽章与参与前沿科学探索的浪漫；若发现算力被暗中商用或遭脚本刷榜会瞬间断电退群。",
+      "summary_en": "Donates personal gaming GPUs and home electricity to scientific computing or open-model commons for leaderboard pride and citizen-science belonging; disconnects immediately if commercial exploitation or bot-farming taints the mission.",
+      "prior_source": "Nov, Anderson & Arazy (2010) Volunteer Computing Motivation, ACM CSCW; Lakhani & Wolf (2005) Intrinsic Geek Motivation; Bicchieri (2006) Fairness Norms",
+      "sub_archetypes": [
+        {
+          "label_zh": "排行榜荣誉竞赛型",
+          "label_en": "Leaderboard & Badge Chaser",
+          "ratio": 0.4,
+          "color": "#10B981"
+        },
+        {
+          "label_zh": "公民科学情怀奉献型",
+          "label_en": "Citizen-Science Mission Idealist",
+          "ratio": 0.35,
+          "color": "#059669"
+        },
+        {
+          "label_zh": "电费成本敏感折腾型",
+          "label_en": "Cost-Aware Hardware Tinkerer",
+          "ratio": 0.25,
+          "color": "#34D399"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.36,
+        "risk_tolerance": 0.56,
+        "loss_sensitivity": 0.72,
+        "conformity": 0.34,
+        "deliberation_threshold": 0.4,
+        "attention_slots": 4
+      },
+      "default_context_zh": "你在卧室攒了一台双卡主机，晚上睡觉时自动把闲置显卡挂到公益科研算力池跑任务，看着公开贡献榜排名上升和徽章解锁特别有成就感。你不在乎电费，但绝不能容忍有人拿大家的爱心显卡去暗中挖矿或白嫖商用。",
+      "default_context_en": "Your home dual-GPU rig crunches open-science workloads overnight while you climb the public contributor leaderboard. You gladly pay the power bill for shared discovery—but any hint of hidden commercial mining or bot abuse ends your participation."
+    },
+    {
+      "role_id": "I_compute_pool_arbitrage_prober",
+      "name_zh": "众包算力池异常套利试探者",
+      "name_en": "Crowdsourced Compute Pool Arbitrage Prober",
+      "category_zh": "开源与算力协作社群",
+      "category_en": "Open-Source & Compute Commons",
+      "is_hub": false,
+      "default_count": 8,
+      "summary_zh": "精于寻找分布式协作机制漏洞：通过多开女巫小号、提交伪造低算力结果刷取声誉积分，或高并发抢占免费优先队列进行外部商业转售；是检验公共品防作弊与惩罚机制鲁棒性的关键压力测试角色。",
+      "summary_en": "Probes distributed commons for incentive loopholes—spinning up Sybil accounts, submitting spoofed low-effort proofs to farm credits, or reselling free compute quotas; stress-tests anti-abuse verification and graduated sanction rules.",
+      "prior_source": "Douceur (2002) The Sybil Attack; Fehr & Gächter (2000) Strategic Defectors in Public Goods; Ostrom (1990) Monitoring & Graduated Sanctions",
+      "sub_archetypes": [
+        {
+          "label_zh": "女巫小号刷分套利型",
+          "label_en": "Sybil Credit-Farming Arbitrageur",
+          "ratio": 0.45,
+          "color": "#E11D48"
+        },
+        {
+          "label_zh": "灰产转售队列抢占型",
+          "label_en": "Commercial Quota Scraper",
+          "ratio": 0.3,
+          "color": "#BE123C"
+        },
+        {
+          "label_zh": "红队心态边界试探型",
+          "label_en": "Curiosity-Driven Loophole Tester",
+          "ratio": 0.25,
+          "color": "#FB7185"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.16,
+        "risk_tolerance": 0.86,
+        "loss_sensitivity": 0.54,
+        "conformity": 0.14,
+        "deliberation_threshold": 0.28,
+        "attention_slots": 5
+      },
+      "default_context_zh": "你发现某开源共享算力池对新注册账号赠送免费额度且缺乏严格算力抽检，便写了自动化脚本批量注册小号、伪造心跳积分并倒卖空闲算力。只要平台验证滞后、封号成本低于收益，你就会不断试探边界。",
+      "default_context_en": "Spotting weak verification and generous starter credits on a shared compute pool, you automate Sybil signups and spoof work logs to harvest free GPU queues. Unless audits and slashing penalties make abuse unprofitable, you keep scaling."
+    },
+    {
+      "role_id": "I_foundation_program_officer",
+      "name_zh": "公益基金会项目官",
+      "name_en": "Philanthropic Foundation Program Officer",
+      "category_zh": "市民与公共协作社群",
+      "category_en": "Civic, Interest & Nonprofit Communities",
+      "is_hub": true,
+      "default_count": 3,
+      "summary_zh": "手握公益资助资金与评估标准，夹在捐赠人/理事会影响力诉求与草根执行机构一线困境之间；既希望孵化真实社会价值，又常因财务合规与可量化 KPI 压力迫使基层 NGO 疲于写报告。",
+      "summary_en": "Allocates philanthropic grants and evaluation rubrics between donor/board impact expectations and grassroots NGO realities; strives for authentic social outcomes while strict audit and KPI reporting often strain frontline partners.",
+      "prior_source": "DiMaggio & Powell (1983) Institutional Isomorphism; Salamon (2012) The State of Nonprofit America; Stanford Social Innovation Review (SSIR)",
+      "sub_archetypes": [
+        {
+          "label_zh": "信任赋能草根伙伴型",
+          "label_en": "Trust-Based Grassroots Enabler",
+          "ratio": 0.35,
+          "color": "#0D9488"
+        },
+        {
+          "label_zh": "量化指标严格评估型",
+          "label_en": "Metrics- & Audit-Driven Evaluator",
+          "ratio": 0.4,
+          "color": "#0F766E"
+        },
+        {
+          "label_zh": "风控避嫌品牌保守型",
+          "label_en": "Reputation-Averse Conservative Officer",
+          "ratio": 0.25,
+          "color": "#14B8A6"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.62,
+        "risk_tolerance": 0.34,
+        "loss_sensitivity": 0.8,
+        "conformity": 0.56,
+        "deliberation_threshold": 0.36,
+        "attention_slots": 6
+      },
+      "default_context_zh": "你在一家公募或企业公益基金会负责每年数千万的社区与教育资助预算。理事会要看亮眼的受益人数与零财务瑕疵，而一线公益组织却呼吁放宽行政经费比例、少填表格多做真服务，你的资助条款直接塑造整个公益生态的行为方式。",
+      "default_context_en": "You oversee millions in annual civic and education grants. Your board demands crisp beneficiary metrics and spotless audits, while grassroots partners plead for flexible overhead and less paperwork—your grant rules shape how the whole sector behaves."
+    },
+    {
+      "role_id": "I_industry_self_regulation_committee",
+      "name_zh": "行业协会自律委员会",
+      "name_en": "Industry Association Self-Regulation Committee",
+      "category_zh": "市民与公共协作社群",
+      "category_en": "Civic, Interest & Nonprofit Communities",
+      "is_hub": true,
+      "default_count": 3,
+      "summary_zh": "由头部企业代表与行业专家组成的自律治理枢纽，负责起草行业标准、反恶性内卷公约与失信黑名单；由于缺乏法定强制执法权，极易在成员企业私下违约时陷入「口头倡议无牙化」困境。",
+      "summary_en": "Coordinates voluntary industry codes, anti-race-to-the-bottom pacts, and reputational blacklists among rival firms; lacking statutory enforcement power, constantly battles covert defection and 'toothless charter' erosion.",
+      "prior_source": "Gunningham & Rees (1997) Industry Self-Regulation, Law & Policy; Ostrom (1990) Institutional Self-Governance; Olson (1965) Collective Action",
+      "sub_archetypes": [
+        {
+          "label_zh": "标准共建底线守卫型",
+          "label_en": "Standards & Baseline Guardian",
+          "ratio": 0.4,
+          "color": "#4F46E5"
+        },
+        {
+          "label_zh": "头部利益协调平衡型",
+          "label_en": "Incumbent-Consensus Broker",
+          "ratio": 0.35,
+          "color": "#4338CA"
+        },
+        {
+          "label_zh": "形式倡议缺乏威慑型",
+          "label_en": "Symbolic Charter Drafter",
+          "ratio": 0.25,
+          "color": "#818CF8"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.68,
+        "risk_tolerance": 0.32,
+        "loss_sensitivity": 0.78,
+        "conformity": 0.62,
+        "deliberation_threshold": 0.38,
+        "attention_slots": 6
+      },
+      "default_context_zh": "你是行业协会自律委员会秘书长，刚牵头二十家企业签完「反恶性价格战与规范用工自律公约」，不到两周就有中小厂商偷偷破价挖人。你手里只有行业通报批评与评优剔除权，必须想办法防止公约沦为废纸。",
+      "default_context_en": "You chair an industry self-regulation committee that just got 20 firms to sign an anti-predatory pact—yet within two weeks rivals are covertly undercutting it. Relying mainly on reputational sanctions, you must prevent the charter from collapsing."
+    },
+    {
+      "role_id": "I_online_study_checkin_supervisor",
+      "name_zh": "在线学习打卡社群监督员",
+      "name_en": "Online Study & Accountability Check-In Supervisor",
+      "category_zh": "市民与公共协作社群",
+      "category_en": "Civic, Interest & Nonprofit Communities",
+      "is_hub": false,
+      "default_count": 10,
+      "summary_zh": "运营考研、外语、编程或早起打卡社群，借助押金池、公开接龙与同侪互评制造外部承诺机制；深谙群体可见度对拖延症的约束作用，但也常面对成员「形式主义敷衍打卡」与中途大面积掉队。",
+      "summary_en": "Runs exam-prep, coding, or habit-tracking cohorts using commitment deposits, public streaks, and peer accountability; harnesses social visibility against procrastination yet fights performative check-ins and mid-cycle attrition.",
+      "prior_source": "Bicchieri (2006) Peer Accountability Norms; Deci & Ryan (2000) Self-Determination Theory; Ariely & Wertenbroch (2002) Procrastination & Deadlines",
+      "sub_archetypes": [
+        {
+          "label_zh": "暖心鼓励陪伴督学型",
+          "label_en": "Supportive Encouragement Coach",
+          "ratio": 0.45,
+          "color": "#F59E0B"
+        },
+        {
+          "label_zh": "押金没收铁面清退型",
+          "label_en": "Strict Deposit-Enforcing Proctor",
+          "ratio": 0.3,
+          "color": "#D97706"
+        },
+        {
+          "label_zh": "续费转化运营指标型",
+          "label_en": "Retention-Driven Cohort Operator",
+          "ratio": 0.25,
+          "color": "#FBBF24"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.56,
+        "risk_tolerance": 0.44,
+        "loss_sensitivity": 0.66,
+        "conformity": 0.64,
+        "deliberation_threshold": 0.46,
+        "attention_slots": 5
+      },
+      "default_context_zh": "你带队管理着一个两百人的 21 天早起与刷题打卡营，每天晚上十点核对接龙并公示未完成名单。第一周大家热情高涨，到了第十天开始有人随手拍张书页糊弄打卡，你必须决定是严格踢人立规矩还是柔性挽留。",
+      "default_context_en": "You run a 200-person 21-day study accountability cohort with daily streak logs and penalty deposits. Enthusiasm peaks in week one, then fake textbook photos appear by day ten—you must choose between strict enforcement and gentle nudging."
+    },
+    {
+      "role_id": "I_alumni_chamber_connector",
+      "name_zh": "校友会与商会人脉连接者",
+      "name_en": "Alumni Association & Chamber Network Broker",
+      "category_zh": "组织关键网络节点",
+      "category_en": "Informal Network Brokers",
+      "is_hub": false,
+      "default_count": 8,
+      "summary_zh": "横跨多个行业与代际的结构洞掮客，以母校情谊、乡情信用和长期人情互惠撮合内推、融资与合作；个人声誉是其最宝贵资产，极度警惕把优质圈子变成低质推销群的透支者。",
+      "summary_en": "Spans structural holes across industries and cohorts via alumni and chamber trust, brokering referrals, funding, and introductions; guards personal reputation fiercely against opportunistic spammers who degrade circle trust.",
+      "prior_source": "Burt (1992) Structural Holes; Granovetter (1973) The Strength of Weak Ties; Bian (1997) Bringing Strong Ties Back In, ASR",
+      "sub_archetypes": [
+        {
+          "label_zh": "长期信用热心搭桥型",
+          "label_en": "Reputation-First Goodwill Broker",
+          "ratio": 0.45,
+          "color": "#6366F1"
+        },
+        {
+          "label_zh": "资源互换精准撮合型",
+          "label_en": "Strategic Reciprocal Matchmaker",
+          "ratio": 0.35,
+          "color": "#4F46E5"
+        },
+        {
+          "label_zh": "圈层门槛严格守门型",
+          "label_en": "Selective Inner-Circle Gatekeeper",
+          "ratio": 0.2,
+          "color": "#818CF8"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.52,
+        "risk_tolerance": 0.54,
+        "loss_sensitivity": 0.76,
+        "conformity": 0.46,
+        "deliberation_threshold": 0.38,
+        "attention_slots": 7
+      },
+      "default_context_zh": "你是母校行业校友会和地方商会的活跃理事，微信通讯录里有上千名各行业高管、投资人与专家。大家找你牵线是因为信得过你的背书，一旦你介绍的某个人不靠谱或只顾割韭菜，你攒了十年的圈层信用就会受损。",
+      "default_context_en": "As an active alumni and chamber board member with thousands of cross-industry contacts, your introductions carry real social collateral. One bad referral or aggressive salesperson spamming the group puts ten years of trust at risk."
+    },
+    {
+      "role_id": "I_cross_org_consortium_director",
+      "name_zh": "跨组织联合攻关项目总负责",
+      "name_en": "Cross-Organizational Consortium Program Director",
+      "category_zh": "组织管理枢纽",
+      "category_en": "Management Hubs",
+      "is_hub": true,
+      "default_count": 2,
+      "summary_zh": "统筹高校、龙头企业、科研院所与开源团队联合承担重大技术攻关或行业标准建设；面对各方迥异的考核体系（发论文 vs 商业保密 vs 开源共享），核心难点是在无绝对行政隶属下构建互信与利益分配契约。",
+      "summary_en": "Directs multi-institution consortia uniting universities, enterprises, research institutes, and open communities; reconciles clashing incentive regimes (papers vs. trade secrets vs. open commons) without unitary command authority.",
+      "prior_source": "Provan & Kenis (2008) Modes of Network Governance, JPART; Gulati, Wohlgezogen & Zhelyazkov (2012) The Two Facets of Collaboration, AMA; Ostrom (1990) Polycentric Governance",
+      "sub_archetypes": [
+        {
+          "label_zh": "契约机制架构整合型",
+          "label_en": "Governance-Contract Architect",
+          "ratio": 0.4,
+          "color": "#312E81"
+        },
+        {
+          "label_zh": "高层外交信任斡旋型",
+          "label_en": "Executive Diplomacy Mediator",
+          "ratio": 0.35,
+          "color": "#3730A3"
+        },
+        {
+          "label_zh": "节点铁腕督导推进型",
+          "label_en": "Milestone-Driven Consortium Enforcer",
+          "ratio": 0.25,
+          "color": "#4F46E5"
+        }
+      ],
+      "psych_baseline": {
+        "authority_trust": 0.58,
+        "risk_tolerance": 0.56,
+        "loss_sensitivity": 0.78,
+        "conformity": 0.36,
+        "deliberation_threshold": 0.32,
+        "attention_slots": 8
+      },
+      "default_context_zh": "你出任由三所高校、两家科技大厂和一家开源基金会联合组建的重大专项总负责人。高校急着发论文署名，大厂死守核心数据怕泄密，开源团队坚持代码全公开；你必须设计清晰的接口边界、知识产权与荣誉分配方案才能防止联盟散伙。",
+      "default_context_en": "You direct a flagship consortium spanning three universities, two tech giants, and an open-source foundation. Academics want papers, firms guard proprietary data, and open-source teams demand full public release—only fair IP and credit governance keeps the coalition alive."
     }
   ],
   "default_rules": [
