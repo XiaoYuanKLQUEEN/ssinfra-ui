@@ -888,70 +888,1402 @@
     };
   }
 
-  function buildSSProtocolV2Spec() {
-    const pack = getPack(V14.domain);
-    const zh = isZh();
-    const entries = getSelectedEntries();
-    const backendSpec = buildBackendSimSpec();
-    const totalN = backendSpec.num_agents;
+  function getSelectedEntriesOrFallback() {
+    let entries = getSelectedEntries();
+    if (!entries.length) {
+      const pack = getPack(V14.domain);
+      const fallbackRoles = (pack && pack.role_pool ? pack.role_pool.slice(0, 4) : []);
+      entries = fallbackRoles.map((r) => ({ role: r, count: Math.max(1, parseInt(r.default_count, 10) || 10) }));
+    }
+    return entries;
+  }
 
+  function buildAgilFunctionalLinks(domainCode) {
+    const map = {
+      L: [
+        {
+          source: 'L',
+          target: 'A',
+          medium: 'attention_to_consumption',
+          agil_axis: 'L',
+          weight_bp: 2800,
+          description: 'Parsons (1951) L->A interchange: symbolic salience and peer seeding steer economic demand.',
+        },
+        {
+          source: 'L',
+          target: 'I',
+          medium: 'cultural_norms',
+          agil_axis: 'I',
+          weight_bp: 3200,
+          description: 'Parsons (1951) L->I interchange: shared discourse shapes community norm expectations.',
+        },
+      ],
+      A: [
+        {
+          source: 'A',
+          target: 'G',
+          medium: 'fiscal_liquidity',
+          agil_axis: 'A',
+          weight_bp: 3000,
+          description: 'Parsons (1951) A->G interchange: market liquidity and tax base constrain policy capacity.',
+        },
+        {
+          source: 'A',
+          target: 'I',
+          medium: 'fairness_reciprocity',
+          agil_axis: 'I',
+          weight_bp: 2600,
+          description: 'Parsons (1951) A->I interchange: perceived price fairness modulates social trust and churn.',
+        },
+      ],
+      G: [
+        {
+          source: 'G',
+          target: 'A',
+          medium: 'regulatory_budget',
+          agil_axis: 'G',
+          weight_bp: 3400,
+          description: 'Parsons (1951) G->A interchange: public fiscal allocation and rules reshape resource flows.',
+        },
+        {
+          source: 'G',
+          target: 'I',
+          medium: 'procedural_legitimacy',
+          agil_axis: 'I',
+          weight_bp: 3100,
+          description: 'Parsons (1951) G->I interchange: institutional fairness governs voluntary civic compliance.',
+        },
+      ],
+      I: [
+        {
+          source: 'I',
+          target: 'G',
+          medium: 'collective_mandate',
+          agil_axis: 'I',
+          weight_bp: 3500,
+          description: 'Parsons (1951) I->G interchange: collective voting and norms enact enforceable workplace rules.',
+        },
+        {
+          source: 'I',
+          target: 'A',
+          medium: 'cooperative_productivity',
+          agil_axis: 'A',
+          weight_bp: 2900,
+          description: 'Parsons (1951) I->A interchange: team reciprocity and morale govern discretionary output.',
+        },
+      ],
+    };
+    return map[domainCode] || map.L;
+  }
+
+  function buildMertonRoleRelations(entries, domainCode, layerIds) {
+    if (!entries.length || !layerIds.length) return [];
+    const hubs = entries.filter((e) => e.role.is_hub);
+    const nonHubs = entries.filter((e) => !e.role.is_hub);
+    const primaryLayer = layerIds[0];
+    const communityLayer = layerIds[1] || layerIds[0];
+    const hubLayer = layerIds[2] || layerIds[0];
+    const rels = [];
+
+    if (hubs.length && nonHubs.length) {
+      nonHubs.slice(0, 3).forEach((nh) => {
+        rels.push({
+          source_role: nh.role.role_id,
+          target_role: hubs[0].role.role_id,
+          relation: domainCode === 'L' ? 'follows_opinion_leader' : (domainCode === 'A' ? 'tracks_market_signal' : (domainCode === 'G' ? 'receives_policy_guidance' : 'coordinates_with_lead')),
+          symmetric: false,
+          layer_id: hubLayer,
+          strength_bp: 7600,
+        });
+      });
+    }
+
+    if (entries.length >= 1) {
+      rels.push({
+        source_role: entries[0].role.role_id,
+        target_role: entries[0].role.role_id,
+        relation: 'peer_strong_tie_circle',
+        symmetric: true,
+        layer_id: communityLayer,
+        strength_bp: 7200,
+      });
+    }
+
+    if (entries.length >= 2) {
+      rels.push({
+        source_role: entries[0].role.role_id,
+        target_role: entries[1].role.role_id,
+        relation: 'cross_role_bridge',
+        symmetric: true,
+        layer_id: primaryLayer,
+        strength_bp: 5400,
+      });
+    }
+
+    return rels;
+  }
+
+  function compileRuleToSafeConstraint(rule, domainCode, primaryIntent, idx) {
+    const zh = isZh();
+    const rawId = String(rule.rule_id || `rule_${idx}`).replace(/[^A-Za-z0-9_.-]/g, '_');
+    const desc = (zh ? (rule.nl_example_zh || rule.name_zh) : (rule.nl_example_en || rule.name_en)) || rawId;
+    const rType = String(rule.type || 'guardrail').toLowerCase();
+
+    if (domainCode === 'A') {
+      if (rType === 'circuit_breaker') {
+        return {
+          id: `rule_${rawId}`,
+          kind: 'hard',
+          scope: 'item',
+          intent_types: [primaryIntent],
+          expr: 'not public.market_halted and intent.price >= mul_bp(public.ref_price, 8000) and intent.price <= mul_bp(public.ref_price, 12000)',
+          on_violation: 'reject',
+          message: desc,
+        };
+      }
+      if (rType === 'hard_conservation') {
+        return {
+          id: `rule_${rawId}`,
+          kind: 'hard',
+          scope: 'item',
+          intent_types: [primaryIntent],
+          expr: 'balances.cash >= 0 and intent.qty >= 1',
+          on_violation: 'reject',
+          message: desc,
+        };
+      }
+      return {
+        id: `rule_${rawId}`,
+        kind: 'hard',
+        scope: 'item',
+        intent_types: [primaryIntent],
+        expr: 'intent.price >= 1 and intent.qty >= 1',
+        on_violation: 'reject',
+        message: desc,
+      };
+    }
+
+    if (domainCode === 'G') {
+      if (rType === 'hard_conservation') {
+        return {
+          id: `rule_${rawId}`,
+          kind: 'hard',
+          scope: 'item',
+          intent_types: [primaryIntent],
+          expr: 'balances.cash >= mul_bp(intent.bill_amount, 2500) and intent.bill_amount > 0',
+          on_violation: 'reject',
+          message: desc,
+        };
+      }
+      return {
+        id: `rule_${rawId}`,
+        kind: 'hard',
+        scope: 'item',
+        intent_types: [primaryIntent],
+        expr: 'intent.qty >= 1 and intent.qty <= 10 and intent.priority_bp >= 0 and intent.priority_bp <= 10000',
+        on_violation: 'reject',
+        message: desc,
+      };
+    }
+
+    if (domainCode === 'I') {
+      return {
+        id: `rule_${rawId}`,
+        kind: 'hard',
+        scope: 'item',
+        intent_types: [primaryIntent],
+        expr: 'intent.choice == "YES" or intent.choice == "NO" or intent.choice == "ABSTAIN"',
+        on_violation: 'reject',
+        message: desc,
+      };
+    }
+
+    // Domain L (Culture, Media & Opinion)
     return {
-      protocol: 'ss-protocol/v2.0',
-      generated_at: new Date().toISOString(),
-      agil_domain: {
-        code: V14.domain,
-        name: pack ? (zh ? pack.agil_name_zh : pack.agil_name_en) : V14.domain,
-        theory_anchor: pack ? pack.theory_anchor : '',
-        coordination_medium: pack ? (zh ? pack.medium_zh : pack.medium_en) : '',
+      id: `rule_${rawId}`,
+      kind: 'hard',
+      scope: 'item',
+      intent_types: [primaryIntent],
+      expr: 'intent.attention_budget_k >= 1 and intent.attention_budget_k <= 12',
+      on_violation: 'reject',
+      message: desc,
+    };
+  }
+
+  function buildSocietyIRSpec() {
+    const domain = DOMAIN_ORDER.includes(V14.domain) ? V14.domain : 'L';
+    const pack = getPack(domain);
+    const dm = DOMAIN_META[domain] || DOMAIN_META.L;
+    const zh = isZh();
+    const entries = getSelectedEntriesOrFallback();
+    const backendSpec = buildBackendSimSpec();
+    const totalN = Math.max(1, entries.reduce((acc, e) => acc + e.count, 0));
+    const ratios = normalizeRatiosExact(entries);
+    const ef = (pack && pack.exposure_funnel_weights) ? pack.exposure_funnel_weights : {
+      strong_ties: 0.28,
+      weak_ties: 0.20,
+      hub_broadcast: 0.26,
+      algo_env_visibility: 0.26,
+      attention_slots_default: 5,
+      wearout_threshold: 3,
+      decay_half_life_steps: 4.0,
+    };
+
+    const allRoleIds = entries.map((e) => e.role.role_id);
+    const hubRoleIds = entries.filter((e) => e.role.is_hub).map((e) => e.role.role_id);
+    const nonHubRoleIds = entries.filter((e) => !e.role.is_hub).map((e) => e.role.role_id);
+    const broadcastSourceRoles = hubRoleIds.length ? hubRoleIds : allRoleIds;
+
+    const agilDomainsSet = new Set([domain]);
+    entries.forEach((e) => {
+      if (e.role._domain && DOMAIN_ORDER.includes(e.role._domain)) {
+        agilDomainsSet.add(e.role._domain);
+      }
+    });
+    const agilDomains = Array.from(agilDomainsSet).sort();
+
+    const slugSrc = V14.activeScenarioId || (V14.prompt || `agil_${domain}`).slice(0, 32);
+    const slugHash = hashStr(`${domain}:${slugSrc}:${allRoleIds.join(',')}`).toString(36).slice(0, 6);
+    const worldId = `ssinfra_agil_${domain.toLowerCase()}_${slugHash}`;
+    const rootSeed = 202600 + (hashStr(`${worldId}:${totalN}`) % 790000);
+    const defaultSlots = Math.max(1, Math.min(12, Math.round(Number(ef.attention_slots_default || 5))));
+    const wearoutThresh = Math.max(1, Math.round(Number(ef.wearout_threshold || 3)));
+
+    const shortTitle = (V14.activeScenarioId && CHIP_SHORT_LABELS[V14.activeScenarioId])
+      ? (zh ? CHIP_SHORT_LABELS[V14.activeScenarioId].zh : CHIP_SHORT_LABELS[V14.activeScenarioId].en)
+      : (V14.prompt || (zh ? `AGIL-${domain} 社会推演` : `AGIL-${domain} Social Simulation`)).slice(0, 64);
+
+    // 1. Canonical Types (fixed-point Money, BasisPoint, discrete Count)
+    const types = {
+      Money: {
+        name: 'Money',
+        kind: 'fixed',
+        unit: 'CNY',
+        scale: 2,
+        min_value: 0,
+        description: 'Exact integer CNY currency in cents (scale=2, zero floating-point drift).',
       },
-      research_prompt: (V14.prompt || '').trim(),
-      population_cast: {
-        total_agents: totalN,
-        sampling_strategy: 'conditional_prior_stratified_multinomial',
-        roles: entries.map((e) => ({
-          role_id: e.role.role_id,
-          domain: e.role._domain,
-          name: zh ? e.role.name_zh : e.role.name_en,
-          count: e.count,
-          is_hub: !!e.role.is_hub,
-          prior_source: e.role.prior_source,
-          sub_archetypes: (e.role.sub_archetypes || []).map((sa) => ({
-            label: zh ? sa.label_zh : sa.label_en,
-            ratio: sa.ratio,
-          })),
-          psych_baseline: getRolePsych(e.role),
-          context_prompt: getRoleContext(e.role, zh),
-        })),
+      BasisPoint: {
+        name: 'BasisPoint',
+        kind: 'fixed',
+        unit: 'BP',
+        scale: 4,
+        min_value: 0,
+        max_value: 10000,
+        description: 'Exact integer basis points (10000 BP = 1.0000).',
       },
-      exposure_funnel_5layer: pack ? pack.exposure_funnel_weights : {},
-      active_mechanisms: (pack && pack.mechanisms ? pack.mechanisms : []).map((m) => ({
-        id: m.id,
-        name: zh ? m.name_zh : m.name_en,
-        causal_level: m.causal_level,
-        citation: m.citation,
-      })),
-      hard_rule_guardrails: V14.activeRules.map((r) => ({
-        rule_id: r.rule_id,
-        type: r.type,
-        description: zh ? r.nl_example_zh : r.nl_example_en,
-        compiled_spec: r.compiled_spec,
-      })),
-      counterfactual_ab: {
-        enabled: !!V14.abEnabled,
-        fork_mode: '248ms_zero_replay_snapshot_fork',
-        control_arm: V14.abControl,
-        treatment_arm: V14.abTreatment,
-      },
-      distributed_runtime_spec: {
-        domain: backendSpec.domain,
-        num_agents: backendSpec.num_agents,
-        total_steps: backendSpec.total_steps,
-        memory_mode: backendSpec.memory_mode,
-        circles: backendSpec.circles,
-        layers: backendSpec.layers,
-        bridges: backendSpec.bridges,
+      Count: {
+        name: 'Count',
+        kind: 'int',
+        unit: 'UNIT',
+        scale: 0,
+        min_value: 0,
+        description: 'Exact non-negative integer discrete unit count.',
       },
     };
+
+    // 2. Domain-Specific Resources, Public State, Communication Layers, Intents, Institutions, Invariants, Metrics
+    let resources;
+    let publicState;
+    let commLayers;
+    let obsLedgers;
+    let intents;
+    let primaryIntent;
+    let hardConstraints;
+    let softConstraints;
+    let institutions;
+    let clearingOrder;
+    let invariants;
+    let evalMetrics;
+    let kernelTag;
+
+    if (domain === 'L') {
+      kernelTag = 'K6';
+      resources = {
+        attention_slot: {
+          name: 'attention_slot',
+          asset: 'Count',
+          kind: 'EPHEMERAL',
+          unit: 'UNIT',
+          scale: 0,
+          reset_each_tick: true,
+          description: 'Per-tick bounded human cognitive attention slots (Simon 1971).',
+        },
+        post_count: {
+          name: 'post_count',
+          asset: 'Count',
+          kind: 'MONOTONIC_COUNTER',
+          unit: 'UNIT',
+          scale: 0,
+          description: 'Cumulative feed posts and ranked exposure impressions.',
+        },
+        cash: {
+          name: 'cash',
+          asset: 'Money',
+          kind: 'CONSERVED',
+          unit: 'CNY',
+          scale: 2,
+          allow_negative: false,
+          description: 'Conserved creator/audience economic capital ledger (Bourdieu 1986).',
+        },
+      };
+      publicState = {
+        domain_code: 'L',
+        focal_topic: (V14.prompt || shortTitle).trim(),
+        geo_tag_boost_bp: 2500,
+        wearout_threshold: wearoutThresh,
+        viral_pool: [],
+        exposures: [],
+        active_rules_count: V14.activeRules.length,
+        ab_enabled: !!V14.abEnabled,
+      };
+      commLayers = {
+        hub_broadcast: {
+          layer_id: 'hub_broadcast',
+          generator: 'broadcast',
+          representation: 'IMPLICIT_DESCRIPTOR',
+          directed: true,
+          source_roles: broadcastSourceRoles,
+          p_deliver_bp: 10000,
+          delay_ticks: 0,
+          weight_bp: Math.round(Number(ef.hub_broadcast || 0.24) * 10000),
+          fidelity_bp: 9500,
+        },
+        peer_communities: {
+          layer_id: 'peer_communities',
+          generator: 'sbm_community',
+          representation: 'CSR_STATIC',
+          directed: false,
+          p_deliver_bp: 9200,
+          delay_ticks: 1,
+          weight_bp: Math.round(Number(ef.strong_ties || 0.26) * 10000),
+          fidelity_bp: 9200,
+          params: { intra_p: 0.28, inter_p: 0.04 },
+        },
+        kol_follower_graph: {
+          layer_id: 'kol_follower_graph',
+          generator: 'power_law_hub',
+          representation: 'CSR_STATIC',
+          directed: true,
+          p_deliver_bp: 9500,
+          delay_ticks: 0,
+          weight_bp: Math.round(Number(ef.weak_ties || 0.18) * 10000),
+          fidelity_bp: 9000,
+          params: { mode: 'chung_lu', hub_roles: broadcastSourceRoles, hub_boost: 6.0, mean_degree: 6.0 },
+        },
+        algo_feed_exposure: {
+          layer_id: 'algo_feed_exposure',
+          generator: 'dynamic_rank_exposure',
+          representation: 'EPHEMERAL_TICK',
+          directed: true,
+          p_deliver_bp: 10000,
+          delay_ticks: 0,
+          weight_bp: Math.round(Number(ef.algo_env_visibility || 0.32) * 10000),
+          fidelity_bp: 9600,
+          params: { top_k: defaultSlots, creator_roles: allRoleIds },
+        },
+      };
+      obsLedgers = ['attention_slot', 'post_count', 'cash'];
+      primaryIntent = 'request_feed';
+      intents = {
+        request_feed: {
+          intent_type: 'request_feed',
+          allowed_roles: allRoleIds,
+          fields: {
+            action: { type: 'str', default: 'REQUEST_FEED' },
+            attention_budget_k: { type: 'int', unit: 'UNIT', min: 1, max: 12, default: defaultSlots, required: true },
+            interest_tags: { type: 'array' },
+          },
+          description: 'Request Top-K ranked algorithmic feed exposure subject to bounded attention slots.',
+        },
+        publish_engage: {
+          intent_type: 'publish_engage',
+          allowed_roles: allRoleIds,
+          fields: {
+            action: { type: 'enum', enum: dm.actionSpace, required: true },
+            quality_bp: { type: 'int', unit: 'BP', min: 0, max: 10000, default: 7000 },
+            engagement_bp: { type: 'int', unit: 'BP', min: 0, max: 10000, default: 3000 },
+            tags: { type: 'array' },
+          },
+          description: 'Publish content or emit social engagement signal into the K6 ranking pool.',
+        },
+      };
+      hardConstraints = [
+        {
+          id: 'hard_bounded_attention_slots',
+          kind: 'hard',
+          scope: 'item',
+          intent_types: ['request_feed'],
+          expr: 'intent.attention_budget_k >= 1 and intent.attention_budget_k <= 12',
+          on_violation: 'reject',
+          message: 'Bounded attention budget K_i must remain in [1, 12] (Simon 1971).',
+        },
+      ];
+      softConstraints = [
+        {
+          id: 'soft_wearout_fatigue_penalty',
+          kind: 'soft',
+          scope: 'item',
+          expr: 'intent.attention_budget_k <= 6',
+          weight_bp: 2500,
+          description: 'Inverted-U exposure wear-out penalty beyond optimal attention load (Berlyne 1970).',
+        },
+      ];
+      institutions = {
+        agil_l_feed_ranker: {
+          institution_id: 'agil_l_feed_ranker',
+          version: 1,
+          phase: 'resolve',
+          priority: 10,
+          kernel: 'std.rank.feed_exposure@1',
+          intent_types: ['request_feed', 'publish_engage'],
+          resource_scope: ['attention_slot', 'post_count'],
+          staleness_class: 'DYNAMIC_TIGHTEN',
+          params: {
+            w_quality: 2500,
+            w_engagement: 2800,
+            w_tag: 3700,
+            w_explore: 1000,
+            tier1_threshold_bp: 2200,
+            tier2_threshold_bp: 5000,
+            viral_threshold_bp: 7200,
+            viral_pool_limit: 8,
+            creator_diversity_cap: 2,
+            default_k: defaultSlots,
+            allow_self_content: false,
+            full_corpus_recall: true,
+            graph_layer: 'algo_feed_exposure',
+          },
+          description: 'K6 pure integer basis-point algorithmic feed ranker with diversity cap and viral pool tier promotion.',
+        },
+      };
+      clearingOrder = ['agil_l_feed_ranker'];
+      invariants = [
+        {
+          invariant_id: 'inv_cash_balanced',
+          kind: 'balanced_journal',
+          asset: 'Money',
+          severity: 'fatal',
+          check_every_tick: true,
+          description: 'Zero-drift double-entry conservation of Money ledger.',
+        },
+        {
+          invariant_id: 'inv_cash_nonneg',
+          kind: 'nonnegative',
+          resource: 'cash',
+          asset: 'Money',
+          severity: 'fatal',
+          check_every_tick: true,
+          description: 'All non-system cash balances remain non-negative.',
+        },
+        {
+          invariant_id: 'inv_post_count_nonneg',
+          kind: 'nonnegative',
+          resource: 'post_count',
+          asset: 'Count',
+          severity: 'fatal',
+          check_every_tick: true,
+          description: 'Monotonic post and impression counter never becomes negative.',
+        },
+      ];
+      evalMetrics = [
+        {
+          metric_id: 'viral_pool_reach',
+          name: 'viral_pool_reach',
+          kind: 'exposure_count',
+          aggregation: 'sum',
+          description: 'Cumulative ranked exposures across focal content and viral traffic pool.',
+        },
+        {
+          metric_id: 'geo_tag_boost_bp',
+          name: 'geo_tag_boost_bp',
+          kind: 'policy_signal',
+          expr: 'public.geo_tag_boost_bp',
+          aggregation: 'mean',
+          description: 'Active algorithmic geo-tag salience weight in basis points.',
+        },
+      ];
+    } else if (domain === 'A') {
+      kernelTag = 'K3';
+      resources = {
+        cash: {
+          name: 'cash',
+          asset: 'Money',
+          kind: 'CONSERVED',
+          unit: 'CNY',
+          scale: 2,
+          allow_negative: false,
+          description: 'Conserved monetary settlement ledger in exact integer CNY cents.',
+        },
+        asset_units: {
+          name: 'asset_units',
+          asset: 'Count',
+          kind: 'CONSERVED',
+          unit: 'UNIT',
+          scale: 0,
+          allow_negative: false,
+          description: 'Conserved tradable shares / goods inventory units.',
+        },
+      };
+      publicState = {
+        domain_code: 'A',
+        asset_id: 'asset_units',
+        ref_price: 10000,
+        last_price: 10000,
+        prev_price: 10000,
+        price_limit_bp: 2000,
+        market_halted: false,
+        active_rules_count: V14.activeRules.length,
+        ab_enabled: !!V14.abEnabled,
+      };
+      commLayers = {
+        market_broadcast: {
+          layer_id: 'market_broadcast',
+          generator: 'broadcast',
+          representation: 'IMPLICIT_DESCRIPTOR',
+          directed: true,
+          source_roles: broadcastSourceRoles,
+          p_deliver_bp: 10000,
+          delay_ticks: 0,
+          weight_bp: Math.round(Number(ef.hub_broadcast || 0.30) * 10000),
+          fidelity_bp: 9800,
+        },
+        investor_communities: {
+          layer_id: 'investor_communities',
+          generator: 'sbm_community',
+          representation: 'CSR_STATIC',
+          directed: false,
+          p_deliver_bp: 9000,
+          delay_ticks: 1,
+          weight_bp: Math.round(Number(ef.strong_ties || 0.24) * 10000),
+          fidelity_bp: 9000,
+          params: { intra_p: 0.24, inter_p: 0.03 },
+        },
+        analyst_hub_network: {
+          layer_id: 'analyst_hub_network',
+          generator: 'power_law_hub',
+          representation: 'CSR_STATIC',
+          directed: true,
+          p_deliver_bp: 9500,
+          delay_ticks: 0,
+          weight_bp: Math.round(Number(ef.weak_ties || 0.21) * 10000),
+          fidelity_bp: 9400,
+          params: { mode: 'chung_lu', gamma: 2.4, mean_degree: 6.0, hub_roles: broadcastSourceRoles, hub_boost: 6.0 },
+        },
+      };
+      obsLedgers = ['cash', 'asset_units'];
+      primaryIntent = 'place_order';
+      intents = {
+        place_order: {
+          intent_type: 'place_order',
+          allowed_roles: allRoleIds,
+          fields: {
+            side: { type: 'enum', enum: ['BUY', 'SELL'], required: true },
+            price: { type: 'fixed', unit: 'CNY', min: 1, required: true },
+            qty: { type: 'int', unit: 'UNIT', min: 1, max: 1000, required: true },
+            action_tag: { type: 'enum', enum: dm.actionSpace },
+          },
+          description: 'Submit priced buy/sell order intent into K3 uniform call auction clearing.',
+        },
+        hold_wait: {
+          intent_type: 'hold_wait',
+          allowed_roles: allRoleIds,
+          fields: {
+            action_tag: { type: 'str', default: 'hold_wait' },
+          },
+          description: 'Hold cash and inventory positions without submitting an order this tick.',
+        },
+      };
+      hardConstraints = [
+        {
+          id: 'hard_price_limit_band',
+          kind: 'hard',
+          scope: 'item',
+          intent_types: ['place_order'],
+          expr: 'not public.market_halted and intent.price >= mul_bp(public.ref_price, 8000) and intent.price <= mul_bp(public.ref_price, 12000)',
+          on_violation: 'reject',
+          message: 'Orders must lie within ±20% circuit-breaker price band and non-halted session.',
+        },
+        {
+          id: 'hard_positive_order_qty',
+          kind: 'hard',
+          scope: 'item',
+          intent_types: ['place_order'],
+          expr: 'intent.qty >= 1 and balances.cash >= 0',
+          on_violation: 'reject',
+          message: 'Order quantity must be positive and non-system cash cannot overdraft.',
+        },
+      ];
+      softConstraints = [
+        {
+          id: 'soft_reference_price_fairness',
+          kind: 'soft',
+          scope: 'item',
+          expr: 'abs(intent.price - public.ref_price) <= mul_bp(public.ref_price, 1000)',
+          weight_bp: 3000,
+          asset: 'Money',
+          penalty_account: '@sink',
+          description: 'Prospect-theory reference-price & fairness disutility outside ±10% anchor band (Kahneman & Tversky 1979).',
+        },
+      ];
+      institutions = {
+        agil_a_uniform_call_auction: {
+          institution_id: 'agil_a_uniform_call_auction',
+          version: 1,
+          phase: 'resolve',
+          priority: 10,
+          kernel: 'std.auction.uniform_call@1',
+          intent_types: ['place_order'],
+          resource_scope: ['cash', 'asset_units'],
+          staleness_class: 'STRICT_LOGICAL_BATCH',
+          params: {
+            asset_id: 'asset_units',
+            cash_asset: 'cash',
+            price_limit_bp: 2000,
+            tick_size: 1,
+            allocation_policy: 'PRO_RATA',
+            enforce_balances: true,
+          },
+          description: 'K3 deterministic uniform-price call auction clearing conserved cash and asset_units.',
+        },
+      };
+      clearingOrder = ['agil_a_uniform_call_auction'];
+      invariants = [
+        {
+          invariant_id: 'inv_cash_balanced',
+          kind: 'balanced_journal',
+          asset: 'Money',
+          severity: 'fatal',
+          check_every_tick: true,
+          description: 'Strict double-entry conservation of Money across all accounts.',
+        },
+        {
+          invariant_id: 'inv_cash_nonneg',
+          kind: 'nonnegative',
+          resource: 'cash',
+          asset: 'Money',
+          severity: 'fatal',
+          check_every_tick: true,
+          description: 'No non-system cash account may become negative.',
+        },
+        {
+          invariant_id: 'inv_asset_units_balanced',
+          kind: 'balanced_journal',
+          asset: 'Count',
+          severity: 'fatal',
+          check_every_tick: true,
+          description: 'Strict double-entry conservation of tradable asset_units.',
+        },
+        {
+          invariant_id: 'inv_asset_units_nonneg',
+          kind: 'nonnegative',
+          resource: 'asset_units',
+          asset: 'Count',
+          severity: 'fatal',
+          check_every_tick: true,
+          description: 'No non-system asset_units account may become negative.',
+        },
+      ];
+      evalMetrics = [
+        {
+          metric_id: 'clearing_price_cny',
+          name: 'clearing_price_cny',
+          kind: 'price',
+          expr: 'public.last_price',
+          aggregation: 'mean',
+          description: 'Uniform call auction clearing price trajectory in CNY cents.',
+        },
+        {
+          metric_id: 'wealth_gini',
+          name: 'wealth_gini',
+          kind: 'inequality',
+          asset: 'Money',
+          aggregation: 'gini',
+          description: 'End-of-tick Gini concentration across agent cash holdings.',
+        },
+      ];
+    } else if (domain === 'G') {
+      kernelTag = 'K2_K1';
+      const capSlots = Math.max(20, totalN);
+      resources = {
+        cash: {
+          name: 'cash',
+          asset: 'Money',
+          kind: 'CONSERVED',
+          unit: 'CNY',
+          scale: 2,
+          allow_negative: false,
+          description: 'Conserved citizen out-of-pocket / fee settlement ledger in CNY cents.',
+        },
+        public_fund: {
+          name: 'public_fund',
+          asset: 'Money',
+          kind: 'CONSERVED',
+          unit: 'CNY',
+          scale: 2,
+          allow_negative: false,
+          initial_supply: 50000000,
+          description: 'Conserved public fiscal / insurance reimbursement pool (zero-overdraft).',
+        },
+        service_capacity: {
+          name: 'service_capacity',
+          asset: 'Count',
+          kind: 'CAPACITATED',
+          unit: 'UNIT',
+          scale: 0,
+          capacity: capSlots,
+          reset_each_tick: true,
+          description: 'Hard physical per-tick public service capacity (clinic slots / gates / windows).',
+        },
+      };
+      publicState = {
+        domain_code: 'G',
+        reimbursement_rate_bp: 7500,
+        copay_rate_bp: 2500,
+        inspection_prob_bp: 3500,
+        capacity_slots: capSlots,
+        active_rules_count: V14.activeRules.length,
+        ab_enabled: !!V14.abEnabled,
+      };
+      commLayers = {
+        policy_broadcast: {
+          layer_id: 'policy_broadcast',
+          generator: 'broadcast',
+          representation: 'IMPLICIT_DESCRIPTOR',
+          directed: true,
+          source_roles: broadcastSourceRoles,
+          p_deliver_bp: 10000,
+          delay_ticks: 0,
+          weight_bp: Math.round(Number(ef.hub_broadcast || 0.30) * 10000),
+          fidelity_bp: 9800,
+        },
+        household_cliques: {
+          layer_id: 'household_cliques',
+          generator: 'cliques',
+          representation: 'GROUP_MAILBOX',
+          directed: false,
+          p_deliver_bp: 9800,
+          delay_ticks: 0,
+          weight_bp: Math.round(Number(ef.strong_ties || 0.32) * 10000),
+          fidelity_bp: 9500,
+          params: { partition_by: 'role', group_size: 4, clique_threshold: 16 },
+        },
+        civic_communities: {
+          layer_id: 'civic_communities',
+          generator: 'sbm_community',
+          representation: 'CSR_STATIC',
+          directed: false,
+          p_deliver_bp: 9000,
+          delay_ticks: 1,
+          weight_bp: Math.round(Number(ef.weak_ties || 0.18) * 10000),
+          fidelity_bp: 9100,
+          params: { intra_p: 0.22, inter_p: 0.05 },
+        },
+      };
+      obsLedgers = ['cash', 'public_fund', 'service_capacity'];
+      primaryIntent = 'request_public_service';
+      intents = {
+        request_public_service: {
+          intent_type: 'request_public_service',
+          allowed_roles: allRoleIds,
+          fields: {
+            provider_id: { type: 'str', required: true, default: 'local_hub_01' },
+            bill_amount: { type: 'fixed', unit: 'CNY', min: 1, required: true },
+            qty: { type: 'int', unit: 'UNIT', min: 1, max: 10, required: true },
+            priority_bp: { type: 'int', unit: 'BP', min: 0, max: 10000, required: true },
+            action_tag: { type: 'enum', enum: dm.actionSpace },
+          },
+          description: 'Request public facility slot allocation (K2) and budgeted policy reimbursement/settlement (K1).',
+        },
+        comply_or_voice: {
+          intent_type: 'comply_or_voice',
+          allowed_roles: allRoleIds,
+          fields: {
+            action_tag: { type: 'enum', enum: dm.actionSpace, required: true },
+            compliance_bp: { type: 'int', unit: 'BP', min: 0, max: 10000, default: 7000 },
+          },
+          description: 'Emit policy compliance, local rerouting, or collective voice signal.',
+        },
+      };
+      hardConstraints = [
+        {
+          id: 'hard_copay_solvency',
+          kind: 'hard',
+          scope: 'item',
+          intent_types: ['request_public_service'],
+          expr: 'intent.bill_amount > 0 and balances.cash >= mul_bp(intent.bill_amount, 2500)',
+          on_violation: 'reject',
+          message: 'Citizen must hold sufficient cash to cover minimum co-pay share.',
+        },
+        {
+          id: 'hard_service_qty_bound',
+          kind: 'hard',
+          scope: 'item',
+          intent_types: ['request_public_service'],
+          expr: 'intent.qty >= 1 and intent.qty <= 10',
+          on_violation: 'reject',
+          message: 'Per-tick public service slot request must stay within [1, 10].',
+        },
+      ];
+      softConstraints = [
+        {
+          id: 'soft_congestion_disutility',
+          kind: 'soft',
+          scope: 'item',
+          expr: 'intent.priority_bp >= 4000',
+          weight_bp: 3000,
+          description: 'Congestion wait-time disutility nudging non-urgent users toward local clinics/exits (Wardrop 1952).',
+        },
+      ];
+      institutions = {
+        agil_g_capacity_allocator: {
+          institution_id: 'agil_g_capacity_allocator',
+          version: 1,
+          phase: 'resolve',
+          priority: 10,
+          kernel: 'std.allocate.capacity@1',
+          intent_types: ['request_public_service'],
+          resource_scope: ['service_capacity'],
+          staleness_class: 'STRICT_CONSISTENT_OR_QUOTA',
+          params: {
+            method: 'seeded_lottery',
+            score_field: 'priority_bp',
+            allow_partial: false,
+            capacity: capSlots,
+          },
+          description: 'K2 capacitated public service slot allocator enforcing hard physical throughput limits.',
+        },
+        agil_g_budgeted_policy: {
+          institution_id: 'agil_g_budgeted_policy',
+          version: 1,
+          phase: 'resolve',
+          priority: 20,
+          depends_on: ['agil_g_capacity_allocator'],
+          kernel: 'std.formula_budgeted@1',
+          intent_types: ['request_public_service', 'comply_or_voice'],
+          resource_scope: ['cash', 'public_fund'],
+          staleness_class: 'STRICT_CONSISTENT_OR_QUOTA',
+          params: {
+            mode: 'medical_reimbursement',
+            asset: 'cash',
+            fund_account: 'public_fund',
+            treasury_account: '@treasury',
+            default_copay_bp: 2500,
+            insolvency_policy: 'PRO_RATA_HAIRCUT',
+          },
+          description: 'K1 budgeted formula-based reimbursement / subsidy / fine settlement with zero-overdraft pro-rata haircut.',
+        },
+      };
+      clearingOrder = ['agil_g_capacity_allocator', 'agil_g_budgeted_policy'];
+      invariants = [
+        {
+          invariant_id: 'inv_cash_balanced',
+          kind: 'balanced_journal',
+          asset: 'Money',
+          severity: 'fatal',
+          check_every_tick: true,
+          description: 'Strict zero-drift conservation across citizen cash and public_fund.',
+        },
+        {
+          invariant_id: 'inv_cash_nonneg',
+          kind: 'nonnegative',
+          resource: 'cash',
+          asset: 'Money',
+          severity: 'fatal',
+          check_every_tick: true,
+          description: 'Citizen cash accounts cannot become negative.',
+        },
+        {
+          invariant_id: 'inv_public_fund_nonneg',
+          kind: 'nonnegative',
+          resource: 'public_fund',
+          asset: 'Money',
+          severity: 'fatal',
+          check_every_tick: true,
+          description: 'Public fiscal pool cannot overdraft below zero.',
+        },
+        {
+          invariant_id: 'inv_service_capacity_bound',
+          kind: 'capacity_bound',
+          resource: 'service_capacity',
+          asset: 'Count',
+          max_value: capSlots,
+          severity: 'fatal',
+          check_every_tick: true,
+          description: 'Allocated service slots never exceed hard physical facility capacity.',
+        },
+      ];
+      evalMetrics = [
+        {
+          metric_id: 'reimbursement_rate_bp',
+          name: 'reimbursement_rate_bp',
+          kind: 'policy_param',
+          expr: 'public.reimbursement_rate_bp',
+          aggregation: 'mean',
+          description: 'Active public reimbursement / subsidy ratio in basis points.',
+        },
+        {
+          metric_id: 'public_fund_solvency',
+          name: 'public_fund_solvency',
+          kind: 'ledger_balance',
+          asset: 'Money',
+          aggregation: 'sum',
+          description: 'Aggregate Money balance conservation across public_fund and citizens.',
+        },
+      ];
+    } else {
+      // Domain I (Organization, Workplace & Cooperation)
+      kernelTag = 'K7';
+      const commonsCap = Math.max(20, totalN * 2);
+      resources = {
+        cash: {
+          name: 'cash',
+          asset: 'Money',
+          kind: 'CONSERVED',
+          unit: 'CNY',
+          scale: 2,
+          allow_negative: false,
+          description: 'Conserved organizational welfare / compensation / sanction settlement ledger.',
+        },
+        commons_quota: {
+          name: 'commons_quota',
+          asset: 'Count',
+          kind: 'CAPACITATED',
+          unit: 'UNIT',
+          scale: 0,
+          capacity: commonsCap,
+          description: 'Capacitated shared organizational public-good / compute commons pool (Ostrom 1990).',
+        },
+        reputation_score: {
+          name: 'reputation_score',
+          asset: 'BasisPoint',
+          kind: 'MONOTONIC_COUNTER',
+          unit: 'BP',
+          scale: 4,
+          description: 'Cumulative reciprocity and peer-reputation counter in basis points.',
+        },
+      };
+      publicState = {
+        domain_code: 'I',
+        active_proposal_id: 'prop_org_norm_reform_v1',
+        quorum_bp: 5000,
+        threshold_bp: 5500,
+        anonymous_ballot: true,
+        cooperation_rate_bp: 5200,
+        active_rules_count: V14.activeRules.length,
+        ab_enabled: !!V14.abEnabled,
+      };
+      commLayers = {
+        org_announcement_broadcast: {
+          layer_id: 'org_announcement_broadcast',
+          generator: 'broadcast',
+          representation: 'IMPLICIT_DESCRIPTOR',
+          directed: true,
+          source_roles: broadcastSourceRoles,
+          p_deliver_bp: 10000,
+          delay_ticks: 0,
+          weight_bp: Math.round(Number(ef.hub_broadcast || 0.22) * 10000),
+          fidelity_bp: 9600,
+        },
+        team_cliques: {
+          layer_id: 'team_cliques',
+          generator: 'cliques',
+          representation: 'GROUP_MAILBOX',
+          directed: false,
+          p_deliver_bp: 9800,
+          delay_ticks: 0,
+          weight_bp: Math.round(Number(ef.strong_ties || 0.42) * 10000),
+          fidelity_bp: 9600,
+          params: { partition_by: 'role', group_size: 6, clique_threshold: 12 },
+        },
+        cross_team_communities: {
+          layer_id: 'cross_team_communities',
+          generator: 'sbm_community',
+          representation: 'CSR_STATIC',
+          directed: false,
+          p_deliver_bp: 9000,
+          delay_ticks: 1,
+          weight_bp: Math.round(Number(ef.weak_ties || 0.24) * 10000),
+          fidelity_bp: 9200,
+          params: { intra_p: 0.26, inter_p: 0.06 },
+        },
+      };
+      obsLedgers = ['cash', 'commons_quota', 'reputation_score'];
+      primaryIntent = 'cast_collective_vote';
+      intents = {
+        cast_collective_vote: {
+          intent_type: 'cast_collective_vote',
+          allowed_roles: allRoleIds,
+          fields: {
+            proposal_id: { type: 'str', required: true, default: 'prop_org_norm_reform_v1' },
+            choice: { type: 'enum', enum: ['YES', 'NO', 'ABSTAIN'], required: true },
+            anonymous: { type: 'bool', default: true },
+          },
+          description: 'Cast collective choice / anonymous norm-reform ballot into K7 voting institution.',
+        },
+        org_contribution: {
+          intent_type: 'org_contribution',
+          allowed_roles: allRoleIds,
+          fields: {
+            action_tag: { type: 'enum', enum: dm.actionSpace, required: true },
+            effort_bp: { type: 'int', unit: 'BP', min: 0, max: 10000, required: true },
+          },
+          description: 'Submit discretionary cooperation, feedback, or public-good contribution.',
+        },
+      };
+      hardConstraints = [
+        {
+          id: 'hard_valid_ballot_choice',
+          kind: 'hard',
+          scope: 'item',
+          intent_types: ['cast_collective_vote'],
+          expr: 'intent.choice == "YES" or intent.choice == "NO" or intent.choice == "ABSTAIN"',
+          on_violation: 'reject',
+          message: 'Collective ballot choice must be one of YES, NO, or ABSTAIN.',
+        },
+        {
+          id: 'hard_effort_bp_range',
+          kind: 'hard',
+          scope: 'item',
+          intent_types: ['org_contribution'],
+          expr: 'intent.effort_bp >= 0 and intent.effort_bp <= 10000',
+          on_violation: 'reject',
+          message: 'Organizational effort level must lie in [0, 10000] basis points.',
+        },
+      ];
+      softConstraints = [
+        {
+          id: 'soft_normative_conformity_cost',
+          kind: 'soft',
+          scope: 'item',
+          expr: 'intent.effort_bp >= 5000',
+          weight_bp: 2800,
+          description: 'Bicchieri (2006) empirical/normative expectation pressure on workplace reciprocity.',
+        },
+      ];
+      institutions = {
+        agil_i_collective_vote: {
+          institution_id: 'agil_i_collective_vote',
+          version: 1,
+          phase: 'resolve',
+          priority: 10,
+          kernel: 'std.vote.collective@1',
+          enacts_rule: true,
+          intent_types: ['cast_collective_vote'],
+          resource_scope: ['reputation_score'],
+          staleness_class: 'STRICT_LOGICAL_BATCH',
+          params: {
+            proposal_id: 'prop_org_norm_reform_v1',
+            abstention_mode: 'exclude_from_denom',
+            quorum_denominator: 'eligible',
+            quorum_bp: 5000,
+            threshold_bp: 5500,
+            strict_majority: true,
+            tie_rule: 'status_quo',
+          },
+          description: 'K7 collective-choice voting kernel with exact integer cross-multiplication quorum and threshold rules (Ostrom 1990).',
+        },
+      };
+      clearingOrder = ['agil_i_collective_vote'];
+      invariants = [
+        {
+          invariant_id: 'inv_cash_balanced',
+          kind: 'balanced_journal',
+          asset: 'Money',
+          severity: 'fatal',
+          check_every_tick: true,
+          description: 'Zero-drift double-entry conservation across organizational Money accounts.',
+        },
+        {
+          invariant_id: 'inv_cash_nonneg',
+          kind: 'nonnegative',
+          resource: 'cash',
+          asset: 'Money',
+          severity: 'fatal',
+          check_every_tick: true,
+          description: 'All non-system member cash balances remain non-negative.',
+        },
+        {
+          invariant_id: 'inv_commons_capacity',
+          kind: 'capacity_bound',
+          resource: 'commons_quota',
+          asset: 'Count',
+          max_value: commonsCap,
+          severity: 'fatal',
+          check_every_tick: true,
+          description: 'Shared organizational commons pool never exceeds carrying capacity.',
+        },
+      ];
+      evalMetrics = [
+        {
+          metric_id: 'cooperation_rate_bp',
+          name: 'cooperation_rate_bp',
+          kind: 'cooperation',
+          expr: 'public.cooperation_rate_bp',
+          aggregation: 'mean',
+          description: 'Organization-wide voluntary cooperation rate in basis points.',
+        },
+        {
+          metric_id: 'quorum_threshold_bp',
+          name: 'quorum_threshold_bp',
+          kind: 'governance',
+          expr: 'public.quorum_bp',
+          aggregation: 'mean',
+          description: 'Active collective-choice quorum threshold in basis points.',
+        },
+      ];
+    }
+
+    // Append compiled user-selected / custom hard guardrails safely
+    const seenConstraintIds = new Set(hardConstraints.map((c) => c.id));
+    (V14.activeRules || []).forEach((rule, idx) => {
+      const compiled = compileRuleToSafeConstraint(rule, domain, primaryIntent, idx);
+      if (compiled && !seenConstraintIds.has(compiled.id)) {
+        seenConstraintIds.add(compiled.id);
+        hardConstraints.push(compiled);
+      }
+    });
+
+    const layerIds = Object.keys(commLayers);
+
+    // 3. Build population.roles map with exact quotas, sub_archetypes prior ratios & psych_baseline
+    const rolesMap = {};
+    entries.forEach((e, idx) => {
+      const r = e.role;
+      const psych = getRolePsych(r);
+      const initBal = { cash: r.is_hub ? 500000 : 100000 };
+      if (domain === 'A') {
+        initBal.asset_units = r.is_hub ? 100 : 20;
+      }
+      rolesMap[r.role_id] = {
+        role_id: r.role_id,
+        name: zh ? r.name_zh : r.name_en,
+        quota: e.count,
+        count: e.count,
+        weight: ratios[idx],
+        weight_bp: Math.round(ratios[idx] * 10000),
+        is_hub: !!r.is_hub,
+        initial_balances: initBal,
+        sub_archetypes: (r.sub_archetypes || []).map((sa) => ({
+          label: zh ? sa.label_zh : sa.label_en,
+          label_zh: sa.label_zh,
+          label_en: sa.label_en,
+          ratio: Number(sa.ratio || 0),
+          ratio_bp: Math.round(Number(sa.ratio || 0) * 10000),
+        })),
+        psych_baseline: psych,
+        attrs: {
+          agil_domain: r._domain || domain,
+          prior_source: r.prior_source || '',
+          context_prompt: getRoleContext(r, zh),
+        },
+      };
+    });
+
+    // 4. Decoupled Decisions (Agency-Institution Separation; Kahneman 2011 Dual-System)
+    const intentNames = Object.keys(intents);
+    const decisions = {};
+    if (hubRoleIds.length) {
+      decisions.hub_deliberative_policy = {
+        decision_id: 'hub_deliberative_policy',
+        roles: hubRoleIds,
+        trigger: 'every_tick',
+        cognitive_mode: 'system2_deliberative',
+        observation_view: 'default_view',
+        allowed_intents: intentNames,
+        policy_binding: {
+          adapter: 'System15Adapter',
+          tier: 'tier2_slow',
+          agil_domain: domain,
+          backend_domain: dm.backendDomain,
+          action_space: dm.actionSpace,
+        },
+        priority: 10,
+        enabled: true,
+      };
+    }
+    if (nonHubRoleIds.length || !hubRoleIds.length) {
+      decisions.member_dual_system_policy = {
+        decision_id: 'member_dual_system_policy',
+        roles: nonHubRoleIds.length ? nonHubRoleIds : allRoleIds,
+        trigger: 'every_tick',
+        cognitive_mode: 'dual_system',
+        observation_view: 'default_view',
+        allowed_intents: intentNames,
+        policy_binding: {
+          adapter: 'System15Adapter',
+          tier: 'tier1_sys15',
+          agil_domain: domain,
+          backend_domain: dm.backendDomain,
+          action_space: dm.actionSpace,
+        },
+        priority: 20,
+        enabled: true,
+      };
+    }
+
+    // 5. Scheduled Events (counterfactual A/B intervention if enabled)
+    const events = [];
+    if (V14.abEnabled && (V14.abTreatment || '').trim()) {
+      events.push({
+        event_id: `ev_${domain.toLowerCase()}_treatment_b_intervention`,
+        kind: 'emit',
+        topic: 'counterfactual_policy_ab',
+        tick: 3,
+        target_phase: 0,
+        payload: {
+          arm: 'treatment_B',
+          domain,
+          strength_bp: 8500,
+          message: V14.abTreatment.trim(),
+        },
+      });
+    }
+
+    return {
+      ir_version: '1.0',
+      semantic_profile: {
+        profile_id: 'societyir_core_v1',
+        strict_conservation: true,
+        allow_oracle: true,
+        version: '1.0-rc1',
+      },
+      metadata: {
+        world_id: worldId,
+        title: `[AGIL-${domain}] ${shortTitle}`,
+        description: (V14.prompt || (pack ? (zh ? pack.summary_zh : pack.summary_en) : shortTitle)).trim(),
+        domain,
+        version: '1.0-rc1',
+        authors: ['ssinfra AGIL Studio v14'],
+        tags: [`agil_${domain}`, 'societyir_v1', kernelTag, backendSpec.domain],
+        root_seed: rootSeed,
+        determinism_level: 'R2_SEEDED_REEXEC',
+        fixed_point_scale: 4,
+        system_accounts: ['@treasury', '@sink', '@escrow', '@tax_pool', '@external_source', '@external_sink'],
+        created_at: new Date().toISOString(),
+      },
+      types,
+      population: {
+        mode: 'agil_calibrated',
+        generator: 'agil_calibrated',
+        total_agents: totalN,
+        agil_domain: domain,
+        agil_domains: agilDomains,
+        roles: rolesMap,
+        role_relations: buildMertonRoleRelations(entries, domain, layerIds),
+        capitals: {
+          economic: {
+            name: 'economic',
+            kind: 'CONSERVED_RESOURCE',
+            unit: 'CNY',
+            description: 'Bourdieu (1986) economic capital mirrored into conserved Money ledger.',
+          },
+          cultural: {
+            name: 'cultural',
+            kind: 'NONCONSERVED_ATTRIBUTE',
+            unit: 'BP',
+            description: 'Bourdieu (1986) cultural capital (domain literacy & cognitive priors).',
+          },
+          social: {
+            name: 'social',
+            kind: 'RELATIONAL_MEASURE',
+            unit: 'BP',
+            description: 'Bourdieu (1986) social capital (multiplex peer ties & bridge reach).',
+          },
+          symbolic: {
+            name: 'symbolic',
+            kind: 'SYMBOLIC_STATUS',
+            unit: 'BP',
+            description: 'Bourdieu (1986) symbolic capital (institutional legitimacy & hub prestige).',
+          },
+        },
+        functional_links: buildAgilFunctionalLinks(domain),
+      },
+      resources,
+      public_state: publicState,
+      clock: {
+        unit: 'tick',
+        total_ticks: backendSpec.total_steps || 12,
+        step_minutes: 60,
+        phases: ['activate', 'observe', 'decide', 'admit', 'resolve', 'settle', 'publish'],
+        max_microsteps: 8,
+        start_tick: 0,
+      },
+      communication: {
+        layers: commLayers,
+        default_delay: 0,
+        exposure_funnel: {
+          strong_ties_bp: Math.round(Number(ef.strong_ties || 0.28) * 10000),
+          weak_ties_bp: Math.round(Number(ef.weak_ties || 0.20) * 10000),
+          hub_broadcast_bp: Math.round(Number(ef.hub_broadcast || 0.26) * 10000),
+          algo_env_visibility_bp: Math.round(Number(ef.algo_env_visibility || 0.26) * 10000),
+          default_attention_slots: defaultSlots,
+          wearout_threshold: wearoutThresh,
+          decay_half_life_steps: Number(ef.decay_half_life_steps || 4.0),
+          layers_5: EXPOSURE_LAYERS.map((l) => l.id),
+        },
+      },
+      observations: {
+        default_view: {
+          view_id: 'default_view',
+          roles: allRoleIds,
+          public_fields: Object.keys(publicState),
+          self_fields: ['agent_id', 'role', 'psych_baseline', 'capitals'],
+          ledgers: obsLedgers,
+          layers: layerIds,
+          snapshot_lag: 0,
+          attention_slots: defaultSlots,
+          fidelity_bp: 9500,
+          include_last_intent: true,
+          include_last_outcome: true,
+          include_last_settlement: true,
+        },
+      },
+      intents,
+      decisions,
+      constraints: {
+        hard: hardConstraints,
+        soft: softConstraints,
+      },
+      institutions,
+      events,
+      settlement: {
+        mode: 'double_entry_strict',
+        clearing_order: clearingOrder,
+        default_escrow_account: '@escrow',
+        default_sink_account: '@sink',
+        default_treasury_account: '@treasury',
+        fail_on_invariant_violation: true,
+        atomic: true,
+      },
+      invariants,
+      evaluation: {
+        sample_every_ticks: 1,
+        checkpoints: [0, 3, 6, 9, 12],
+        metrics: evalMetrics,
+        hypotheses: (pack && pack.mechanisms ? pack.mechanisms : []).map((m) => ({
+          id: m.id,
+          name: zh ? m.name_zh : m.name_en,
+          causal_level: m.causal_level,
+          citation: m.citation,
+        })),
+        counterfactuals: V14.abEnabled
+          ? [
+              {
+                id: `cf_${domain.toLowerCase()}_ab_fork`,
+                fork_tick: 3,
+                fork_mode: '248ms_zero_replay_snapshot_fork',
+                control_arm: V14.abControl || '',
+                treatment_arm: V14.abTreatment || '',
+              },
+            ]
+          : [],
+      },
+    };
+  }
+
+  function buildSSProtocolV2Spec() {
+    return buildSocietyIRSpec();
   }
 
   /* ==================== OUTCOME NORMALIZER & SYNTHESIZER ==================== */
@@ -1385,19 +2717,19 @@
       return;
     }
     box.style.display = 'block';
-    const jsonStr = JSON.stringify(buildSSProtocolV2Spec(), null, 2);
+    const jsonStr = JSON.stringify(buildSocietyIRSpec(), null, 2);
 
     box.innerHTML = `
       <div class="v14-expert-proto-head">
         <div class="v14-expert-proto-title">
           <span>📜</span>
-          <span>${escHtml(zh ? '实时编译 SS-Protocol v2.0 标准协议（.sspec.json）' : 'Live Compiled SS-Protocol v2.0 (.sspec.json)')}</span>
+          <span>${escHtml(zh ? '实时编译 SocietyIR v1.0-rc1 标准协议（.societyir.json）' : 'Live Compiled SocietyIR v1.0-rc1 (.societyir.json)')}</span>
           <span class="v14-mode-tag">AGIL-${escHtml(V14.domain)} · N=${getTotalSelectedAgents() || 20}</span>
         </div>
         <div class="v14-mode-actions">
           <button type="button" class="v14-pill-btn" id="v14SyncToExpertBtn">🔄 ${escHtml(zh ? '同步到下方专业表单' : 'Sync to Expert Form')}</button>
           <button type="button" class="v14-pill-btn" id="v14CopyExpertProtoBtn">📋 ${escHtml(zh ? '复制协议' : 'Copy JSON')}</button>
-          <button type="button" class="v14-pill-btn" id="v14DlExpertProtoBtn">⬇ ${escHtml(zh ? '导出 .sspec.json' : 'Export .sspec.json')}</button>
+          <button type="button" class="v14-pill-btn" id="v14DlExpertProtoBtn">⬇ ${escHtml(zh ? '导出 .societyir.json' : 'Export .societyir.json')}</button>
         </div>
       </div>
       <div class="v14-expert-proto-body"><pre id="v14ExpertProtoPre">${escHtml(jsonStr)}</pre></div>
@@ -2559,7 +3891,7 @@
     const zh = isZh();
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(jsonStr)
-        .then(() => safeToast(zh ? '已复制 SS-Protocol v2.0 协议 JSON 到剪贴板！' : 'Copied SS-Protocol v2.0 JSON to clipboard!'))
+        .then(() => safeToast(zh ? '已复制 SocietyIR v1.0-rc1 协议 JSON 到剪贴板！' : 'Copied SocietyIR v1.0-rc1 JSON to clipboard!'))
         .catch(() => safeToast(zh ? '复制失败，请手动选中复制' : 'Clipboard copy failed', true));
     } else {
       safeToast(zh ? '当前浏览器不支持一键剪贴板，请点击导出文件' : 'Clipboard unavailable — use Export instead', true);
@@ -2571,12 +3903,12 @@
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `ssinfra_agil_${V14.domain.toLowerCase()}_v2.sspec.json`;
+    a.download = `ssinfra_agil_${V14.domain.toLowerCase()}_societyir_v1.societyir.json`;
     document.body.appendChild(a);
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-    safeToast(isZh() ? '已导出标准协议文件 (.sspec.json)' : 'Exported standard .sspec.json file');
+    safeToast(isZh() ? '已导出 SocietyIR v1.0-rc1 协议文件 (.societyir.json)' : 'Exported SocietyIR v1.0-rc1 (.societyir.json) file');
   }
 
   function openProtocolModal() {
@@ -2584,26 +3916,26 @@
     const backdrop = document.getElementById('v14ProtoModal');
     if (!backdrop) return;
     const zh = isZh();
-    const specObj = (V14.lastRun && V14.lastRun.sspec) ? V14.lastRun.sspec : buildSSProtocolV2Spec();
+    const specObj = buildSocietyIRSpec();
     const jsonStr = JSON.stringify(specObj, null, 2);
 
     backdrop.innerHTML = `
       <div class="v14-modal">
         <div class="v14-modal-head">
-          <div class="v14-modal-title">📜 ${escHtml(zh ? 'SS-Protocol v2.0 通用社会模拟协议 (.sspec.json)' : 'SS-Protocol v2.0 Universal Social Spec (.sspec.json)')}</div>
+          <div class="v14-modal-title">📜 ${escHtml(zh ? 'SocietyIR v1.0-rc1 通用社会模拟协议 (.societyir.json)' : 'SocietyIR v1.0-rc1 Universal Social Spec (.societyir.json)')}</div>
           <button type="button" class="v14-modal-close" data-v14-close>×</button>
         </div>
         <div class="v14-modal-body">
           <p class="v14-step-sub" style="margin-bottom:12px;">
             ${escHtml(zh
-              ? '该协议文件完整记录 AGIL 域理论锚点、人群条件先验、5 层触达权重、确定性硬规则与 A/B 反事实分叉参数，可直接跨平台复现或导入论文附录。'
-              : 'Captures the AGIL domain anchor, population conditional priors, 5-layer exposure funnel, deterministic hard guardrails, and A/B counterfactual fork spec for full scientific reproducibility.')}
+              ? '该协议文件严格遵循 SocietyIR v1.0-rc1 静态可验证中间表示标准，完整记录 AGIL 域人群先验、类型化守恒账本、多圈层图拓扑、K1..K8 制度核、硬/软约束与不变量，可直接由 societyir.compile_world() 编译复现。'
+              : 'Strictly conforms to SocietyIR v1.0-rc1 statically verifiable IR—capturing AGIL calibrated populations, typed conserved ledgers, multiplex graphs, canonical K1..K8 kernels, hard/soft constraints, and formal invariants ready for societyir.compile_world().')}
           </p>
           <pre class="v14-json-pre">${escHtml(jsonStr)}</pre>
         </div>
         <div class="v14-modal-foot">
           <button type="button" class="v14-res-btn" id="v14ModalCopyProto">📋 ${escHtml(zh ? '复制 JSON' : 'Copy JSON')}</button>
-          <button type="button" class="v14-res-btn primary" id="v14ModalDlProto">⬇ ${escHtml(zh ? '下载 .sspec.json' : 'Download .sspec.json')}</button>
+          <button type="button" class="v14-res-btn primary" id="v14ModalDlProto">⬇ ${escHtml(zh ? '下载 .societyir.json' : 'Download .societyir.json')}</button>
           <button type="button" class="v14-res-btn" data-v14-close>${escHtml(zh ? '关闭' : 'Close')}</button>
         </div>
       </div>
@@ -2809,6 +4141,7 @@
     openQualTestsModal,
     setMode,
     jumpWithPrompt,
+    buildSocietyIRSpec,
   };
 
   // Auto-boot cleanly once DOM is ready
