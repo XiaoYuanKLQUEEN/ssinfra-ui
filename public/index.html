@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<meta name="ssinfra-ui-build" content="14.0"/>
+<meta name="ssinfra-ui-build" content="15.0"/>
 <title>ssinfra — 众包异构社会模拟基础设施</title>
 <style>
 :root {
@@ -2273,6 +2273,7 @@ pre.code {
 }
 </style>
 <link rel="stylesheet" href="/agil_studio_v14.css?v=14.2"/>
+<link rel="stylesheet" href="/motion_v15.css?v=15.0"/>
 </head>
 <body>
 
@@ -2321,12 +2322,13 @@ pre.code {
 
 <!-- ===================== 0. EDITORIAL MINIMALIST PUBLIC LANDING (v9.0) ===================== -->
 <div id="introSplash" class="intro-shell">
+  <div id="v15ScrollProgress" class="v15-scroll-progress" aria-hidden="true"></div>
   <header class="intro-header">
     <div class="intro-nav">
       <div class="brand" onclick="scrollIntroTo('introHeroSec')">
         <span class="brand-mark">S</span>
         <span>ssinfra</span>
-        <span class="badge b-accent">v14.3</span>
+        <span class="badge b-accent">v15.0</span>
       </div>
       <nav class="intro-nav-links" aria-label="Landing Sections">
         <button class="intro-nav-link" onclick="scrollIntroTo('secHow')" data-i18n="ln_how">如何运转</button>
@@ -2384,9 +2386,13 @@ pre.code {
         </div>
       </div>
     </div>
+    <!-- Subtle First-Visit Interactive Signal Hint + Live Cascade Readout (v15.0) -->
+    <div id="v15HeroHint" class="v15-hero-hint" aria-hidden="true">
+      <span class="v15-hero-hint-dot"></span>
+      <span id="v15HeroHintTxt">点击画布，向这个社会发送一条消息</span>
+    </div>
+    <div id="v15HeroCascadePill" class="v15-hero-cascade-pill" aria-live="polite"></div>
   </section>
-
-  <!-- Borderless 3-Pillar Hairline Strip (Original Pillar Titles & Descriptions Preserved!) -->
   <div class="intro-pillars-wrap">
     <div class="intro-pillars">
       <div class="pillar-item">
@@ -2454,28 +2460,8 @@ pre.code {
       </div>
     </div>
 
-    <!-- Dynamic Component #2: Interactive "What if Fact-Check Arrived Earlier?" Widget -->
-    <div class="debunk-widget reveal" style="--d:100ms;">
-      <div>
-        <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
-          <span class="badge b-accent" data-i18n="db_badge">互动体验 · 教学示意</span>
-        </div>
-        <h3 style="font-size:20px;font-weight:700;color:var(--ink);letter-spacing:-0.02em;" data-i18n="db_title">如果官方辟谣早发几个小时呢？</h3>
-        <p style="font-size:13.5px;color:var(--text-2);line-height:1.7;margin-top:8px;" data-i18n="db_desc">左右拖动下方滑块，调整权威辟谣发出的时刻，观察跨圈层谣言的最终波及比例变化。</p>
-        <div style="margin-top:18px;">
-          <div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:600;margin-bottom:6px;">
-            <span data-i18n="db_slider_lbl">辟谣发布时刻</span>
-            <span class="mono" style="color:var(--steel-dark);" id="dbHourVal">T = 8 h</span>
-          </div>
-          <input type="range" class="prop-range" style="width:100%;" id="dbSlider" min="3" max="22" step="1" value="8" oninput="renderDebunkWidget(Number(this.value))"/>
-        </div>
-        <div class="debunk-delta" id="dbDeltaVal">−38.4%</div>
-        <div style="font-size:12.5px;color:var(--text-3);" id="dbSummary">相比未干预基线，最终受谣言误导人群减少 38.4 个百分点</div>
-      </div>
-      <div>
-        <svg id="debunkSvg" viewBox="0 0 460 200" style="width:100%;height:200px;display:block;"></svg>
-      </div>
-    </div>
+    <!-- Dynamic Component #2: v15.0 3-Tab Live Interactive Playground (Rumor Ghost Trail / Ticket Race / Dual-Algebra Crystal) -->
+    <div id="v15Playground" class="v15-playground reveal" style="--d:100ms;"></div>
   </section>
 
   <!-- Section 02: Why ssinfra (Editorial Platform Comparison, v11.0) -->
@@ -2713,7 +2699,7 @@ pre.code {
           <span class="brand-mark">S</span>
           <span class="sb-brand-txt" style="display:inline-flex;align-items:center;gap:7px;">
             <span>ssinfra</span>
-            <span class="badge b-accent">v14.3</span>
+            <span class="badge b-accent">v15.0</span>
           </span>
         </div>
         <button type="button" class="sb-collapse-btn" id="sbCollapseBtn" onclick="toggleSidebarRail()" title="折叠/展开侧边栏">
@@ -3212,6 +3198,10 @@ pre.code {
       <div class="section-head" style="margin-bottom:20px;">
         <div class="section-title" data-i18n="st_title">社会模拟工坊</div>
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="v15-drawer-btn" id="v15OpenStrategyDrawerBtn">
+            <svg class="ico ico-sm"><use href="#i-layers"/></svg>
+            <span id="v15DrawerBtnTxt">v1.1 规律与策略库</span>
+          </button>
           <button type="button" class="btn" onclick="openAiAssistModal(1)">
             <svg class="ico ico-sm"><use href="#i-wand"/></svg>
             <span data-i18n="st_ai_assist">AI 辅助生成</span>
@@ -6522,6 +6512,7 @@ function applyI18nStatic() {
   applyWorkspaceRoleUI(true);
   if (document.getElementById('view-benchmarks').classList.contains('active')) loadBenchmarks();
   if (window.SSINFRA_V14 && typeof window.SSINFRA_V14.onLangChange === 'function') window.SSINFRA_V14.onLangChange();
+  if (window.SSINFRA_V15 && typeof window.SSINFRA_V15.onLangChange === 'function') window.SSINFRA_V15.onLangChange();
   requestAnimationFrame(() => syncAllGlides(true));
 }
 function setLang(lang) {
@@ -10565,9 +10556,12 @@ requestAnimationFrame(() => syncAllGlides(true));
 loadPresets().then(() => {
   if (STATE._pendingPresetId) { selectPreset(STATE._pendingPresetId); STATE._pendingPresetId = null; }
 });
+window.STATE = STATE;
+window.BRAIN_FX = BRAIN_FX;
 pollStatus();
 setInterval(pollStatus, 2000);
 </script>
 <script src="/agil_studio_v14.js?v=14.3"></script>
+<script src="/motion_v15.js?v=15.0"></script>
 </body>
 </html>
