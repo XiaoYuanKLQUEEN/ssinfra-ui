@@ -508,7 +508,12 @@
       const mobile = W < 820;
 
       ctx.clearRect(0, 0, W, H);
-      const leftAttn = (x) => mobile ? 0.86 : (0.06 + 0.94 * smoothstep(0.18, 0.52, x / W));
+      const narrow = W < 640;
+      const leftAttn = (x, y) => {
+        if (narrow) return 0.14 + 0.86 * smoothstep(0.28, 0.54, (y || 0) / H);
+        if (mobile) return 0.86;
+        return 0.06 + 0.94 * smoothstep(0.18, 0.52, x / W);
+      };
 
       // Keep max 6 gentle ambient signal packets flowing
       if (!REDUCED && now >= st.nextPacketAt) {
@@ -554,7 +559,7 @@
       // 2. Soft pale sapphire/indigo community auroras (cached sprites, zero gradient churn)
       for (let i = 0; i < st.commHubs.length; i++) {
         const hub = st.commHubs[i];
-        const attn = leftAttn(hub.x);
+        const attn = leftAttn(hub.x, hub.y);
         if (attn < 0.08) continue;
         const breathe = 1 + 0.05 * Math.sin((tSec * 2 * Math.PI) / (16 + i * 1.3) + hub.phase);
         const sz = (mobile ? 150 : 230) * breathe;
@@ -568,7 +573,7 @@
       for (let i = 0; i < st.edges.length; i++) {
         const e = st.edges[i];
         e.glow = Math.max(0, e.glow - dt * 1.25);
-        const attn = leftAttn((e.a.x + e.b.x) * 0.5);
+        const attn = leftAttn((e.a.x + e.b.x) * 0.5, (e.a.y + e.b.y) * 0.5);
         if (attn < 0.05) continue;
         const hw = Math.max(e.a.hoverW || 0, e.b.hoverW || 0);
         const ce = Math.max(e.glow, Math.max(e.a.cascadeEnergy, e.b.cascadeEnergy) * 0.5);
@@ -613,7 +618,7 @@
           continue;
         }
         const [px, py] = drawBezierPt(pl.from, pl.to, pl.edge.bend, u);
-        const attn = leftAttn(px);
+        const attn = leftAttn(px, py);
         if (attn > 0.08) {
           const rgb = pl.isBridge ? '13,148,136' : '37,99,235';
           const [tx, ty] = drawBezierPt(pl.from, pl.to, pl.edge.bend, Math.max(0, u - 0.16));
@@ -688,7 +693,7 @@
       // 7. Depth-sorted luminous nodes (r = 1.5–4.1px)
       for (let i = 0; i < st.nodes.length; i++) {
         const p = st.nodes[i];
-        const attn = leftAttn(p.x);
+        const attn = leftAttn(p.x, p.y);
         if (attn < 0.05) continue;
         const hw = p.hoverW || 0;
         const ce = p.cascadeEnergy || 0;
@@ -858,15 +863,15 @@
     ];
 
     const KERNELS = [
-      { id: 'K1', zh: 'K1 收益/公共品', en: 'K1 Payoff/PGG' },
-      { id: 'K2', zh: 'K2 容量/拥挤', en: 'K2 Capacity' },
-      { id: 'K3', zh: 'K3 观测遥测', en: 'K3 Telemetry' },
-      { id: 'K4', zh: 'K4 信息暴露', en: 'K4 Exposure' },
-      { id: 'K5', zh: 'K5 声誉惩罚', en: 'K5 Sanction' },
-      { id: 'K7', zh: 'K7 价格/市场', en: 'K7 Market' },
-      { id: 'K8', zh: 'K8 观点/拓扑', en: 'K8 Opinion' },
-      { id: 'K10', zh: 'K10 博弈协议', en: 'K10 Protocol' },
-      { id: 'K11', zh: 'K11 动态改边', en: 'K11 Rewiring' },
+      { id: 'K1', zh: 'K1 收益/公共品', en: 'K1 Payoff/PGG', shortZh: 'K1 收益', shortEn: 'K1 Payoff' },
+      { id: 'K2', zh: 'K2 容量/拥挤', en: 'K2 Capacity', shortZh: 'K2 容量', shortEn: 'K2 Cap' },
+      { id: 'K3', zh: 'K3 观测遥测', en: 'K3 Telemetry', shortZh: 'K3 遥测', shortEn: 'K3 Telem' },
+      { id: 'K4', zh: 'K4 信息暴露', en: 'K4 Exposure', shortZh: 'K4 暴露', shortEn: 'K4 Expos' },
+      { id: 'K5', zh: 'K5 声誉惩罚', en: 'K5 Sanction', shortZh: 'K5 惩罚', shortEn: 'K5 Sanct' },
+      { id: 'K7', zh: 'K7 价格/市场', en: 'K7 Market', shortZh: 'K7 市场', shortEn: 'K7 Mkt' },
+      { id: 'K8', zh: 'K8 观点/拓扑', en: 'K8 Opinion', shortZh: 'K8 观点', shortEn: 'K8 Opin' },
+      { id: 'K10', zh: 'K10 博弈协议', en: 'K10 Protocol', shortZh: 'K10 协议', shortEn: 'K10 Proto' },
+      { id: 'K11', zh: 'K11 动态改边', en: 'K11 Rewiring', shortZh: 'K11 改边', shortEn: 'K11 Rewire' },
     ];
 
     const st = {
@@ -891,6 +896,8 @@
       ticketElapsed: 0,
       ticketFansWon: 2,
       ticketScalpersWon: 10,
+      ticketSpeedFans: 2,
+      ticketLotteryFans: 10,
       // Tab 3: Dual-Algebra Crystal
       selectedPreset: 'B3',
       crystalHover: { x: 0, y: 0, active: false },
@@ -1038,10 +1045,12 @@
     function assignTicketWinners() {
       const slots = 12;
       st.ticketParticles.forEach(p => { p.wonSlot = -1; });
-      const ranked = st.ticketParticles.slice().sort((a, b) => {
-        if (st.ticketMode === 'priority_score') return b.speedScore - a.speedScore;
-        return b.lotteryRoll - a.lotteryRoll;
-      });
+      const speedRank = st.ticketParticles.slice().sort((a, b) => b.speedScore - a.speedScore);
+      const lotteryRank = st.ticketParticles.slice().sort((a, b) => b.lotteryRoll - a.lotteryRoll);
+      st.ticketSpeedFans = speedRank.slice(0, slots).filter(p => !p.isScalper).length;
+      st.ticketLotteryFans = lotteryRank.slice(0, slots).filter(p => !p.isScalper).length;
+
+      const ranked = st.ticketMode === 'priority_score' ? speedRank : lotteryRank;
       let fans = 0, scalpers = 0;
       ranked.slice(0, slots).forEach((p, idx) => {
         p.wonSlot = idx;
@@ -1050,7 +1059,7 @@
       });
       st.ticketFansWon = fans;
       st.ticketScalpersWon = scalpers;
-      st.ticketElapsed = REDUCED ? 2.6 : 0;
+      st.ticketElapsed = REDUCED ? 2.8 : 0;
       updatePlaygroundReadout();
     }
 
@@ -1278,21 +1287,30 @@
         const diffCount = Math.max(0, baseFinal - curFinal);
         const diffPp = ((diffCount / 60) * 100).toFixed(1);
         kpi.classList.remove('teal');
-        kpi.textContent = zh ? `少影响了 ${diffCount} 人（−${diffPp} pp）` : `${diffCount} Fewer Affected (−${diffPp} pp)`;
+        kpi.innerHTML = zh
+          ? `<span>少影响了</span><span class="v15-pg-kpi-num">${diffCount}</span><span>人</span><span class="v15-pg-lift-badge">−${diffPp} pp</span>`
+          : `<span class="v15-pg-kpi-num">${diffCount}</span><span>Fewer Affected</span><span class="v15-pg-lift-badge">−${diffPp} pp</span>`;
         sum.textContent = zh
           ? `未干预基线波及 ${baseFinal}/60 人；第 ${st.debunkHour} 小时辟谣将受谣言误导人数压降至 ${curFinal}/60 人。`
           : `Unintervened baseline reaches ${baseFinal}/60 agents; debunking at T=${st.debunkHour}h limits reach to ${curFinal}/60.`;
       } else if (st.tab === 'ticket') {
         const pct = Math.round((st.ticketFansWon / 12) * 100);
+        const gainFans = Math.max(0, st.ticketLotteryFans - st.ticketSpeedFans);
+        const gainPp = Math.round((gainFans / 12) * 100);
         kpi.classList.toggle('teal', st.ticketMode === 'seeded_lottery');
-        kpi.textContent = zh ? `普通粉丝中签 ${st.ticketFansWon} / 12（${pct}%）` : `Ordinary Fans: ${st.ticketFansWon} / 12 (${pct}%)`;
+        const liftTag = st.ticketMode === 'seeded_lottery' && gainFans > 0
+          ? `<span class="v15-pg-lift-badge">${zh ? `较手速 +${gainPp}pp · 多 ${gainFans} 位粉丝` : `+${gainPp}pp vs Speed · +${gainFans} fans`}</span>`
+          : '';
+        kpi.innerHTML = zh
+          ? `<span>普通粉丝中签</span><span class="v15-pg-kpi-num">${st.ticketFansWon} / 12（${pct}%）</span>${liftTag}`
+          : `<span>Ordinary Fans:</span><span class="v15-pg-kpi-num">${st.ticketFansWon} / 12 (${pct}%)</span>${liftTag}`;
         sum.textContent = st.ticketMode === 'priority_score'
           ? (zh ? `手速排队下，10 名外挂黄牛抢走 ${st.ticketScalpersWon} 张票；切换“公平摇号”立即在原地重跑对比。` : `Under speed-queue, 10 scalpers grab ${st.ticketScalpersWon} tickets. Switch to Seeded Lottery to re-run in place.`)
           : (zh ? `公平摇号下，同一批人群中普通粉丝中签跃升至 ${st.ticketFansWon}/12，黄牛被压降至 ${st.ticketScalpersWon} 张。` : `Under seeded lottery, the exact same crowd yields ${st.ticketFansWon}/12 tickets to fans and only ${st.ticketScalpersWon} to scalpers.`);
       } else {
         const p = ALGEBRA_PRESETS.find(x => x.id === st.selectedPreset) || ALGEBRA_PRESETS[0];
         kpi.classList.add('teal');
-        kpi.textContent = `${p.code} ↔ ${p.kernels.join(' + ')} · ${p.gt}`;
+        kpi.innerHTML = `<span class="v15-pg-kpi-num">${escHtml(p.code)} ↔ ${escHtml(p.kernels.join(' + '))}</span><span class="v15-pg-lift-badge">${escHtml(p.gt)}</span>`;
         sum.textContent = zh ? p.lawZh : p.lawEn;
       }
     }
@@ -1350,7 +1368,7 @@
       const clk = document.getElementById('v15PgClockPill');
       if (clk) clk.textContent = `T = ${curT.toFixed(0)}h / 30h`;
 
-      const graphTop = 36, graphH = H * 0.56;
+      const graphTop = W < 460 ? 44 : 36, graphH = H * (W < 460 ? 0.52 : 0.56);
       // 1. Small-world edges
       for (let i = 0; i < st.rumorEdges.length; i++) {
         const e = st.rumorEdges[i];
@@ -1507,14 +1525,18 @@
         ? (isLottery ? (isZh() ? '随机抽签中…' : 'Drawing…') : (isZh() ? '抢票冲刺中…' : 'Racing…'))
         : (isZh() ? '12 票已分配' : '12 Allocated');
 
-      const slotX = Math.min(W * 0.78, W - 92);
-      const slotTop = 58, slotBot = H - 28;
+      const compact = W < 460;
+      const slotW = compact ? 74 : 98;
+      const slotX = compact ? (W - slotW - 10) : Math.min(W * 0.78, W - 92);
+      const slotTop = 54, slotBot = H - 24;
       const slotGap = (slotBot - slotTop) / 11;
-      const gateX = Math.min(W * 0.56, slotX - 96);
+      const gateX = compact ? (slotX - 44) : Math.min(W * 0.56, slotX - 96);
 
-      // Zone 1: Left Waiting Crowd Arena (soft structured backdrop — eliminates empty white space!)
+      // Zone 1: Left Waiting Crowd Arena (soft structured backdrop — balanced even on 390px mobile!)
+      const arenaLeft = compact ? 10 : 18;
+      const arenaW = Math.max(88, gateX - (compact ? 26 : 42));
       ctx.beginPath();
-      ctx.roundRect(18, 50, gateX - 42, H - 68, 16);
+      ctx.roundRect(arenaLeft, 48, arenaW, H - 64, 14);
       ctx.fillStyle = 'rgba(255,255,255,0.68)';
       ctx.fill();
       ctx.strokeStyle = 'rgba(71,85,105,0.10)';
@@ -1522,9 +1544,14 @@
       ctx.stroke();
 
       ctx.fillStyle = '#64748B';
-      ctx.font = '600 10.5px sans-serif';
+      ctx.font = `600 ${compact ? 9.5 : 10.5}px sans-serif`;
       ctx.textAlign = 'left';
-      ctx.fillText(isZh() ? '候补人群池 · 30 粉丝 + 10 黄牛' : 'Applicant Pool · 30 Fans + 10 Bots', 30, 69);
+      ctx.fillText(
+        compact
+          ? (isZh() ? '候补池 · 40人' : 'Pool · 40')
+          : (isZh() ? '候补人群池 · 30 粉丝 + 10 黄牛' : 'Applicant Pool · 30 Fans + 10 Bots'),
+        arenaLeft + 10, 66
+      );
 
       // Zone 2: Center Allocation Mechanism Gate (Speed Gate vs Seeded Lottery Ring)
       ctx.beginPath();
@@ -1571,7 +1598,7 @@
         const winRgb = winner ? (winner.isScalper ? '234,88,12' : '37,99,235') : '13,148,136';
 
         ctx.beginPath();
-        ctx.roundRect(slotX - 14, sy - 9, 98, 18, 9);
+        ctx.roundRect(slotX - (compact ? 4 : 14), sy - 8.5, slotW, 17, 8.5);
         ctx.fillStyle = arrived ? `rgba(${winRgb},0.10)` : '#FFFFFF';
         ctx.fill();
         ctx.strokeStyle = arrived ? `rgba(${winRgb},0.55)` : 'rgba(13,148,136,0.32)';
@@ -1579,33 +1606,36 @@
         ctx.stroke();
 
         ctx.fillStyle = arrived ? `rgb(${winRgb})` : '#0F766E';
-        ctx.font = '600 10px "JetBrains Mono", monospace';
+        ctx.font = `600 ${compact ? 9 : 10}px "JetBrains Mono", monospace`;
         ctx.textAlign = 'left';
         const tag = arrived && winner
           ? (winner.isScalper ? (isZh() ? '黄牛' : 'BOT') : (isZh() ? '粉丝' : 'FAN'))
           : `#${String(s + 1).padStart(2, '0')}`;
-        ctx.fillText(`TKT ${String(s + 1).padStart(2, '0')} · ${tag}`, slotX - 5, sy + 3.5);
+        const prefix = compact ? `T${String(s + 1).padStart(2, '0')}` : `TKT ${String(s + 1).padStart(2, '0')}`;
+        ctx.fillText(`${prefix} · ${tag}`, slotX - (compact ? 0 : 5), sy + 3.2);
       }
 
-      // Draw 40 animated participants with balanced spatial distribution inside Zone 1 + winner Bezier trails!
+      // Draw 40 animated participants cleanly inside Zone 1 + winner Bezier trails!
       let nonWinIdx = 0;
+      const cols = compact ? 4 : 5;
+      const innerPadX = compact ? 14 : 20;
+      const innerW = Math.max(40, arenaW - innerPadX * 2);
       for (let i = 0; i < st.ticketParticles.length; i++) {
         const p = st.ticketParticles[i];
-        const col = i % 5;
-        const row = Math.floor(i / 5);
-        const sx = 38 + col * ((gateX - 108) / 4) + (p.isScalper ? 12 : 0);
-        const sy = 88 + row * ((H - 120) / 7);
+        const col = i % cols;
+        const row = Math.floor(i / cols);
+        const sx = arenaLeft + innerPadX + (col / Math.max(1, cols - 1)) * innerW;
+        const sy = 84 + row * ((H - 114) / (Math.ceil(40 / cols) - 1));
         let tx, ty;
         if (p.wonSlot >= 0) {
-          tx = slotX - 24;
+          tx = slotX - (compact ? 11 : 24);
           ty = slotTop + p.wonSlot * slotGap;
         } else {
-          // Spread non-winners evenly across the waiting arena (5 columns x 6 rows!)
-          const nc = nonWinIdx % 5;
-          const nr = Math.floor(nonWinIdx / 5);
+          const nc = nonWinIdx % cols;
+          const nr = Math.floor(nonWinIdx / cols);
           nonWinIdx++;
-          tx = 46 + nc * ((gateX - 114) / 4);
-          ty = 92 + nr * ((H - 128) / 5.5);
+          tx = arenaLeft + innerPadX + (nc / Math.max(1, cols - 1)) * innerW;
+          ty = 86 + nr * ((H - 118) / (Math.ceil(28 / cols) - 1));
         }
 
         if (!isLottery) {
@@ -1668,10 +1698,13 @@
       st.crystalTiltX += (tgtX - st.crystalTiltX) * Math.min(1, dt * 6);
       st.crystalTiltY += (tgtY - st.crystalTiltY) * Math.min(1, dt * 6);
 
-      const cx = W * 0.50 + st.crystalTiltX * 18;
-      const cy = H * 0.53 + st.crystalTiltY * 14;
-      const rx = Math.min(W * 0.22, 118);
-      const ry = Math.min(H * 0.30, 108);
+      const compact = W < 460;
+      const leftX = compact ? 42 : W * 0.17;
+      const rightX = compact ? (W - 76) : W * 0.83;
+      const cx = (leftX + rightX) * 0.5 + st.crystalTiltX * (compact ? 8 : 18);
+      const cy = H * 0.54 + st.crystalTiltY * (compact ? 8 : 14);
+      const rx = Math.min((rightX - leftX) * 0.34, 116);
+      const ry = Math.min(H * 0.28, 106);
 
       // Soft translucent prism core in center
       const poly = [
@@ -1703,16 +1736,16 @@
       }
 
       // Left arc: Behavior nodes (B1..B12); Right arc: Institutional kernels (K1..K11)
-      const leftX = W * 0.17, rightX = W * 0.83;
-      const topY = 66, botY = H - 28;
+      const topY = 62, botY = H - 24;
+      const arcPush = compact ? 8 : 18;
       const bCoords = ALGEBRA_PRESETS.map((p, i) => ({
         ...p,
-        x: leftX + Math.sin((i / (ALGEBRA_PRESETS.length - 1)) * Math.PI) * 18,
+        x: leftX + Math.sin((i / (ALGEBRA_PRESETS.length - 1)) * Math.PI) * arcPush,
         y: lerp(topY, botY, i / (ALGEBRA_PRESETS.length - 1)),
       }));
       const kCoords = KERNELS.map((k, i) => ({
         ...k,
-        x: rightX - Math.sin((i / (KERNELS.length - 1)) * Math.PI) * 18,
+        x: rightX - Math.sin((i / (KERNELS.length - 1)) * Math.PI) * arcPush,
         y: lerp(topY, botY, i / (KERNELS.length - 1)),
       }));
 
@@ -1795,9 +1828,10 @@
         ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 1.4; ctx.stroke();
 
         ctx.fillStyle = active ? '#0F766E' : '#64748B';
-        ctx.font = `${active ? '700' : '500'} 10.5px sans-serif`;
+        ctx.font = `${active ? '700' : '500'} ${compact ? 9.5 : 10.5}px sans-serif`;
         ctx.textAlign = 'left';
-        ctx.fillText(isZh() ? k.zh : k.en, k.x + 10, k.y + 3.5);
+        const kLbl = compact ? (isZh() ? k.shortZh : k.shortEn) : (isZh() ? k.zh : k.en);
+        ctx.fillText(kLbl, k.x + (compact ? 8 : 10), k.y + 3.5);
       });
     }
 
@@ -2285,6 +2319,56 @@
     }
   }
 
+  function initConsolePolish() {
+    // 1. Immediately clear #v14HoverCard whenever view tabs switch so no faded ghost card ever lingers!
+    const hideHoverCard = () => {
+      const hc = document.getElementById('v14HoverCard');
+      if (hc) hc.classList.remove('visible');
+    };
+    const origSwitch = window.switchTab;
+    if (typeof origSwitch === 'function') {
+      window.switchTab = function (...args) {
+        hideHoverCard();
+        const res = origSwitch.apply(this, args);
+        if (args[0] === 'benchmarks') animateBenchmarkKpisOnce();
+        return res;
+      };
+    }
+    const origEnter = window.enterConsole;
+    if (typeof origEnter === 'function') {
+      window.enterConsole = function (...args) {
+        hideHoverCard();
+        return origEnter.apply(this, args);
+      };
+    }
+
+    // 2. Smooth 600ms tabular-nums count-up on #benchKpis first reveal (respects prefers-reduced-motion)
+    let benchAnimated = false;
+    function animateBenchmarkKpisOnce() {
+      if (benchAnimated || REDUCED) return;
+      setTimeout(() => {
+        const vals = Array.from(document.querySelectorAll('#benchKpis .kpi-val'));
+        if (!vals.length) return;
+        benchAnimated = true;
+        vals.forEach(el => {
+          const raw = (el.textContent || '').trim();
+          const m = raw.match(/^([\d.]+)(.*)$/);
+          if (!m) return;
+          const target = parseFloat(m[1]), suffix = m[2];
+          const dec = (m[1].split('.')[1] || '').length;
+          const t0 = performance.now(), dur = 600;
+          const step = (now) => {
+            const u = easeOutCubic((now - t0) / dur);
+            el.textContent = (target * u).toFixed(dec) + suffix;
+            if (u < 1) requestAnimationFrame(step);
+            else el.textContent = raw;
+          };
+          requestAnimationFrame(step);
+        });
+      }, 120);
+    }
+  }
+
   function boot() {
     initScrollProgress();
     initSubtleSpotlights();
@@ -2292,6 +2376,7 @@
     Playground.init();
     BrainInspector.init();
     StudioDrawer.init();
+    initConsolePolish();
     updateHeroHintLang();
   }
 

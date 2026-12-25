@@ -30,6 +30,12 @@ html {
   scroll-padding-bottom: calc(116px + env(safe-area-inset-bottom, 0px));
 }
 
+.story-sec,
+#introHeroSec,
+#v15Playground {
+  scroll-margin-top: 76px;
+}
+
 .intro-shell {
   padding-bottom: calc(132px + env(safe-area-inset-bottom, 0px)) !important;
 }
@@ -352,13 +358,36 @@ html {
 }
 
 .v15-pg-kpi {
+  font-family: var(--sans);
+  font-variant-numeric: tabular-nums lining-nums;
+  font-size: clamp(20px, 2.2vw, 25px);
+  font-weight: 800;
+  letter-spacing: -0.028em;
+  color: var(--v15-cobalt);
+  line-height: 1.24;
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.v15-pg-kpi-num {
   font-family: var(--mono);
   font-variant-numeric: tabular-nums;
-  font-size: 26px;
-  font-weight: 800;
-  letter-spacing: -0.03em;
-  color: var(--v15-cobalt);
-  line-height: 1.15;
+}
+
+.v15-pg-lift-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0;
+  background: rgba(13, 148, 136, 0.12);
+  color: #0F766E;
+  border: 1px solid rgba(13, 148, 136, 0.22);
 }
 
 .v15-pg-kpi.teal {
@@ -479,9 +508,18 @@ html {
   gap: 10px;
   padding: 4px 10px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.84);
+  background: rgba(255, 255, 255, 0.88);
   backdrop-filter: blur(8px);
   border: 1px solid rgba(71, 85, 105, 0.08);
+  white-space: nowrap;
+  max-width: 100%;
+}
+
+/* Subtle live pulse on active Console experiment dots */
+#view-user-home .status-dot.busy,
+#view-experiments .status-dot.busy {
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16);
+  animation: v15HintPulse 2.2s var(--v15-ease) infinite;
 }
 
 .v15-pg-legend-item {
@@ -859,12 +897,50 @@ html {
 
 @media (max-width: 640px) {
   .v15-playground {
-    padding: 18px 16px;
+    padding: 16px 14px;
     border-radius: 18px;
   }
   .v15-pg-tabs {
     width: 100%;
-    overflow-x: auto;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 3px;
+    padding: 3px;
+    overflow: visible;
+  }
+  .v15-pg-tab {
+    justify-content: center;
+    padding: 7px 4px;
+    font-size: 11.5px;
+    gap: 4px;
+    min-width: 0;
+  }
+  .v15-pg-tab-num {
+    display: none;
+  }
+  .v15-pg-stage-legend {
+    top: 8px;
+    left: 8px;
+    right: 8px;
+    gap: 4px;
+    font-size: 10px;
+  }
+  .v15-pg-legend-pills {
+    gap: 6px;
+    padding: 3px 7px;
+    font-size: 10px;
+  }
+  .v15-pg-dot {
+    width: 6px;
+    height: 6px;
+  }
+  .mag-dock {
+    padding: 5px 7px !important;
+    gap: 2px !important;
+  }
+  .dock-item {
+    width: 36px !important;
+    height: 36px !important;
   }
 }
 

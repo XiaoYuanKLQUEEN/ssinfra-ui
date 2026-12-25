@@ -2688,6 +2688,10 @@
         </button>
       </div>
       <div class="v14-mode-actions">
+        <button type="button" class="v14-pill-btn" id="v14BtnV15Laws" style="border-color:rgba(37,99,235,0.28);background:#EFF6FF;color:#1D4ED8;">
+          <span>🧭</span>
+          <span>${escHtml(zh ? 'v1.1 规律与策略库' : 'v1.1 Laws & Strategies')}</span>
+        </button>
         <button type="button" class="v14-pill-btn" id="v14BtnProtoTop">
           <span>📜</span>
           <span>${escHtml(zh ? 'SS-Protocol v2.0 (.sspec.json)' : 'SS-Protocol v2.0 (.sspec.json)')}</span>
@@ -2702,8 +2706,14 @@
     modeBar.querySelectorAll('[data-v14-mode]').forEach((btn) => {
       btn.addEventListener('click', () => setMode(btn.getAttribute('data-v14-mode')));
     });
+    const lBtn = modeBar.querySelector('#v14BtnV15Laws');
     const pBtn = modeBar.querySelector('#v14BtnProtoTop');
     const uBtn = modeBar.querySelector('#v14BtnUtTop');
+    if (lBtn) lBtn.addEventListener('click', () => {
+      if (window.SSINFRA_V15 && typeof window.SSINFRA_V15.openStrategyDrawer === 'function') {
+        window.SSINFRA_V15.openStrategyDrawer();
+      }
+    });
     if (pBtn) pBtn.addEventListener('click', () => openProtocolModal());
     if (uBtn) uBtn.addEventListener('click', () => openQualTestsModal(V14.domain));
   }
