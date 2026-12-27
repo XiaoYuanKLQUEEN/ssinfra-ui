@@ -1,93 +1,107 @@
-# ssinfra-ui — 社会模拟众包算力平台前端（v13.1 · Silk Glacial）
+# ssinfra-ui — Living Dual-Process Studio & Frontend Console (`v16.0`)
 
-[![Live Demo](https://img.shields.io/badge/Live%20Demo-ssinfra.pages.dev-2563EB)](https://ssinfra.pages.dev)
-[![UI Build](https://img.shields.io/badge/UI%20Build-v13.1%20Silk%20Glacial-2563EB)](#视觉与交互亮点)
-[![Zero Dependencies](https://img.shields.io/badge/Frontend%20Build-Zero%20NPM%20%2F%20Zero%20CDN-10B981)](#快速启动与后端联动)
-[![Backend Repo](https://img.shields.io/badge/Backend%20Infra-ssinfra--infra-0F766E)](https://github.com/XiaoYuanKLQUEEN/ssinfra-infra)
+<p align="center">
+  <a href="https://ssinfra.pages.dev"><img src="https://img.shields.io/badge/Live%20Demo-ssinfra.pages.dev-2563EB" alt="Live Demo"/></a>
+  <a href="#whats-new-in-v160"><img src="https://img.shields.io/badge/UI%20Build-v16.0%20Living%20Dual--Process-7C3AED" alt="UI v16.0"/></a>
+  <a href="#quickstart--backend-linkage"><img src="https://img.shields.io/badge/Dependencies-Zero%20NPM%20%2F%20Zero%20CDN-059669" alt="Zero Dependencies"/></a>
+  <a href="https://github.com/XiaoYuanKLQUEEN/ssinfra"><img src="https://img.shields.io/badge/Telemetry-H100%20%2B%20RTX%205090%20Real%20Data-D97706" alt="Real Hardware Data"/></a>
+  <a href="https://github.com/XiaoYuanKLQUEEN/ssinfra"><img src="https://img.shields.io/badge/Backend%20Repo-ssinfra-0D9488" alt="Backend Repo"/></a>
+</p>
 
-**在线公开演示（Cloudflare Pages 永久免费托管）**：**[https://ssinfra.pages.dev](https://ssinfra.pages.dev)**
-- **开箱即用**：内置无服务器交互式演示调度引擎（`public/cloud_demo_engine.js`）与真实 `v9` 论文基准图/数据快照，零冷启动、无需后端即可体验 8 节点异构调度、3 并发推演、社会工坊、反事实分叉、匿名脱敏、金丝雀拦截与 CSV/JSON 导出。
-- **随时直连真实后端**：访问 `https://ssinfra.pages.dev/?api=https://<你的ssinfra-infra公网后端>` 即可无缝切换为真实 Python 集群后端。
+**Live Public Demo (Cloudflare Pages)**: **[https://ssinfra.pages.dev](https://ssinfra.pages.dev)**
+- **Zero-Setup Exploration**: Ships with a serverless client-side scheduling engine (`public/cloud_demo_engine.js`) plus real verified `v9 → v11` H100/RTX 5090 benchmark snapshots (`public/results/benchmarks_bundle.json`). No backend required to explore!
+- **Seamless Live Backend Switching**: Visit `https://ssinfra.pages.dev/?api=https://<YOUR_SSINFRA_COORDINATOR>` to connect straight to a live Python cluster.
 
-**`ssinfra-ui`** 是 `ssinfra` 社会模拟众包异构算力平台的**独立前端仓库**，与后端仓库 [**`ssinfra-infra`**](https://github.com/XiaoYuanKLQUEEN/ssinfra-infra) 完全前后端分离，零外部 JS/CSS/CDN 依赖，开箱即用。
+**`ssinfra-ui`** is the standalone, zero-dependency frosted-glass web console for [**`ssinfra`**](https://github.com/XiaoYuanKLQUEEN/ssinfra) — full **中文 / EN** bilingual reactivity, zero build step, zero external CDN/NPM packages.
 
-![ssinfra v13.1 Silk Glacial 用户工作台预览](preview/ssinfra_v13_1_user_workspace.png)
-
----
-
-## 前后端仓库对应关系
-
-| 仓库 | 职责 | GitHub 地址 |
-|---|---|---|
-| **`ssinfra-ui`**（本仓库） | 独立前端控制台（`public/index.html`）、反向代理服务（`serve_ui.py`）、Nginx 模板 | https://github.com/XiaoYuanKLQUEEN/ssinfra-ui |
-| **`ssinfra-infra`** | 后端调度大脑、Canary 准入、SCC 积分结算、Merkle 账本与多图切分 API | https://github.com/XiaoYuanKLQUEEN/ssinfra-infra |
-
-> 详细的前后端接口契约、三种联动模式、鉴权/隐私头与排错手册见：[docs/FRONTEND_BACKEND_INTEGRATION.md](docs/FRONTEND_BACKEND_INTEGRATION.md)。
+![ssinfra UI Workspace Preview](preview/ssinfra_v13_1_user_workspace.png)
 
 ---
 
-## 视觉与交互亮点（`v13.1 · Silk Glacial`）
+## What's New in `v16.0`
 
-- **4 层丝绸玻璃动态背景**：5 点柔润冰川丝绸网格 + 建筑感微晶格点阵 + 非对称玻璃折射光弧与 2.4% 光学细噪点 + 光标氛围流光（自动遵循 `prefers-reduced-motion`）。
-- **用户视图 / 管理员视图双工作空间（RBAC）**：
-  - **用户视图**：聚焦科研主线，开放「算力调度实况」与「公共算力池」透明只读观测（含 SCC 非营利互助激励横幅与首次会话闲置算力互助轻弹框），屏蔽所有停卡/演练/运维入口；动态卡片具备 Hooke 弹簧磁吸微交互。
-  - **管理员视图**：`1440×900` & `1280×800` 首屏完整呈现 68/32 等高 **神经调度中枢** + **3 列对齐实时协议事件流**，内置 **Dispatch Replay 时间胶囊回放（支持自动播放）**、**Wire → Synapse 芯片抵达涟漪**，以及对齐后端真实阈值（`A ≤ 0.020 / B ≤ 0.050`）的 **Canary 准入治理实验室**。
-- **社会模拟工坊 + 底部图文灵感画廊**：4 标签极简配置器 + 实时社会关系网络预览 + 底部 4 张带定制矢量插画的社会实验灵感卡（一键载入并回顶编辑）+ 一键跳顶唤起 **AI 辅助生成**。
-- **实验与反事实分叉 + 实测基准**：3 图同步十字准星、反事实对比条、服务端匿名脱敏隐私模式、全量 CSV/JSON 导出与高清论文图表全屏 Lightbox。
-- **完整中英文双语 & 全局 `⌘K` 命令面板**。
+Built atop the light-mode frosted-glass **Silk Glacial** aesthetic (`agil_studio_v14.*` & `motion_v15.*`), **`v16.0`** introduces [`public/v16_fastslow_lab.css`](public/v16_fastslow_lab.css) and [`public/v16_fastslow_lab.js`](public/v16_fastslow_lab.js), accessible instantly from the **Benchmarks tab** or the floating **`v11 Fast-Slow Stress Lab →`** quick-jump pill:
+
+1. **Interactive v11 Dual-Process Fluid Particle Engine (`<canvas>` 60fps)**
+   - **3-Engine Segmented Switcher**:
+     - `v10 Baseline` (`YN-9b K× Prefill`: `17.6 ag/s @ K=3`, `5.6 ag/s @ K=8`, `50.4 GB H100`)
+     - `Route ① v11-PrefixCache` (`Exact LCP`: `34.8 ag/s @ K=3`, `21.0 ag/s @ K=8`, `JSD 4.69e-6`, `20.7 GB 5090 / 0 OOM`)
+     - `Route ② v11-Asymmetric` (`1.7B+9B`: `383.5 ag/s @ K=3 [31.9×]`, `373.2 ag/s @ K=8 [66.5×]`, `val JSD 0.00423`, `Top-1 96.2%`, `20.36 GB`)
+   - **Real-Time Cognitive Highway**: Agent packets leave social circles, cruise through the sapphire Fast-S1 express lane, and dynamically arc into the violet-amber Slow-S2 `Qwen3.5-9B` deliberation chamber when triggered.
+   - **Interactive Controls**: `⚡ Trigger Policy Shock` (`S2 → 100%`), `🧠 Habituate (hab=2)` (`S2 → 0%`), and stepped Action Menu **`K = 2 / 3 / 5 / 8`** selector updating throughput, latency, and particle velocity live.
+
+2. **Real-Hardware `v9 → v11` Stress Lab (2×2 Pure-SVG Interactive Charts + Hover Tooltips)**
+   - **① 4-Stage Fast S1 Throughput & K-Scaling** (LIN/LOG toggle)
+   - **② RTX 5090 32GB OOM Elimination & Long-Memory (5,476 chars)**: `291 → 0 OOM`, `30.8 → 20.7 GB`, `16.15s → 6.77s (2.34×)`
+   - **③ Route ② 4-Epoch H100 KL Distillation Curve**: `JSD 0.0639 → 0.00423 (−93.4%)`, `Top-1 66.0% → 96.2%`
+   - **④ Coordinator 48-Thread HTTP `/v1/status` P99 Drop**: `1,051.6 ms → 118.2 ms (8.9×)`, `140,639` polls, `0` errors
+   - **6-Scenario AGIL Validity Pill Strip**: Hover/click any scenario (`med_jev_care`, `info_cascade`, `fin_market_run`, `workplace_org`, `campus_gov`, `market_ticket`) for exact S1/S1.5/S2 lift bars, JSD drop (`71.0%–83.6%`), and cross-card H100↔5090 `JSD ≤ 7.0e-5`.
+
+3. **`SocietyIR v1.1` 7-Phase Deterministic Pipeline & `K1–K8` Kernel Matrix**
+   - Auto-pulsing horizontal stepper (`P0 Activate → P1 Observe → P2 Decide → P3 Admit → P4 Resolve → P5 Settle → P6 Publish`) with click-to-inspect micro-popovers.
+   - Interactive **`K1–K8`** canonical kernels (plus dashed **`K9–K11`** registered extensions) & **`Seq / Par / GroupBy / Fix`** combinator chips.
+   - Live verification badge: `Theorem 1 Schedule-Invariant Merkle Root · 232/232 Linux & Win PASS`.
+
+4. **Plus All Existing v13–v15 Capabilities**
+   - Multi-role User / Admin workspaces (RBAC), Living Hero Social Field with click-to-propagate cascades, 3-Tab Playground, AGIL Universal Social Studio, Dispatch Replay, Canary Admission Lab, Counterfactual Forking, Privacy Preview Mode, `⌘K` Command Palette, and CSV/JSON Export.
 
 ---
 
-## 快速启动与后端联动
+## Companion Repositories
 
-> **前提**：请先启动后端 [**`ssinfra-infra`**](https://github.com/XiaoYuanKLQUEEN/ssinfra-infra)（例如在 `18080` 端口运行 `python scripts/start_live_demo.py --host 0.0.0.0 --port 18080`）。
+| Repository | Role | URL |
+| :--- | :--- | :--- |
+| **`ssinfra-ui`** *(this repo)* | Standalone **v16.0** console (`public/`), reverse-proxy launcher (`serve_ui.py`), Nginx template | https://github.com/XiaoYuanKLQUEEN/ssinfra-ui |
+| **`ssinfra`** | Coordinator, heterogeneous workers, Route ①/② serving pods, `SocietyIR v1.1` & benchmarks | https://github.com/XiaoYuanKLQUEEN/ssinfra |
 
-### 方式 A：推荐 · 内置同源反向代理启动（零跨域，支持 CSV 导出与图表加载）
+> Full REST API contract, CORS/privacy headers & troubleshooting: [`docs/FRONTEND_BACKEND_INTEGRATION.md`](docs/FRONTEND_BACKEND_INTEGRATION.md).
+
+---
+
+## Quickstart & Backend Linkage
+
+### Option A — Recommended: Built-In Reverse Proxy (`serve_ui.py`)
 
 ```bash
 git clone https://github.com/XiaoYuanKLQUEEN/ssinfra-ui.git
 cd ssinfra-ui
 
-# 指向本地或远端 ssinfra-infra 后端地址
-python serve_ui.py --host 0.0.0.0 --port 3000 --backend http://127.0.0.1:18080
+# Point at a local or remote ssinfra coordinator
+python serve_ui.py --host 0.0.0.0 --port 3000 --backend http://127.0.0.1:9000
 ```
 
-- 本机打开：`http://127.0.0.1:3000`
-- 局域网 / 云端协作者打开：`http://<前端IP>:3000`
-- 健康检查：`http://127.0.0.1:3000/healthz`
+- Local UI: `http://127.0.0.1:3000`
+- Healthcheck: `http://127.0.0.1:3000/healthz`
 
-### 方式 B：纯静态托管 + `?api=` 跨域直连（GitHub Pages / Netlify / 静态服务器）
-
-`public/index.html` 内置 `API_BASE` 动态绑定机制，配合 `ssinfra-infra` 后端默认开启的 CORS：
+### Option B — Static Hosting + `?api=` Direct Connection
 
 ```bash
 cd ssinfra-ui/public
 python -m http.server 3000
 ```
 
-打开浏览器并传入后端地址（会自动记忆在 `localStorage['ssinfra_api_base']`）：
+Open `http://127.0.0.1:3000/?api=http://<COORDINATOR_IP>:9000` (persisted in `localStorage['ssinfra_api_base']`).
 
-```text
-http://127.0.0.1:3000/?api=http://<后端IP>:18080
-```
+### Option C — Production Nginx
 
-### 方式 C：生产 Nginx 反向代理
-
-直接使用仓库根目录的 [`nginx.conf.example`](nginx.conf.example)，将 `/` 指向 `public/index.html`，将 `/health`、`/v1/`、`/v2/`、`/v3/`、`/results/` 转发至后端 `18080` 端口。
+Use [`nginx.conf.example`](nginx.conf.example) to serve `public/` and proxy `/health`, `/v1/`, `/v2/`, `/v3/`, and `/results/` to your `ssinfra` backend.
 
 ---
 
-## 仓库目录结构
+## Repository Structure
 
 ```text
 ssinfra-ui/
 ├── public/
-│   └── index.html                           # 完整 v13.1 Silk Glacial 前端单页（零外部依赖）
-├── serve_ui.py                              # 零依赖 Python 静态托管 + 后端反向代理服务
-├── nginx.conf.example                       # 生产环境 Nginx 前后端分离反代配置模板
-├── docs/
-│   └── FRONTEND_BACKEND_INTEGRATION.md      # 前后端联动详细说明与完整 REST API 契约
-├── preview/
-│   └── ssinfra_v13_1_user_workspace.png     # v13.1 控制台实机预览图
+│   ├── index.html                           # Single-page console shell (zero NPM / CDN)
+│   ├── agil_studio_v14.css / .js            # AGIL Universal Social Simulation Studio
+│   ├── motion_v15.css / .js                 # Living Hero Field & 3-Tab Playground
+│   ├── v16_fastslow_lab.css / .js           # v16.0 Particle Highway, 2×2 Stress Lab & SocietyIR v1.1
+│   ├── cloud_demo_engine.js                 # Serverless interactive demo scheduler
+│   └── results/benchmarks_bundle.json       # Verified v2–v9 + v11_real_hardware_breakthrough bundle
+├── serve_ui.py                              # Zero-dep Python static server + reverse proxy
+├── nginx.conf.example                       # Production Nginx config template
+├── docs/FRONTEND_BACKEND_INTEGRATION.md     # REST API contract & deployment guide
+├── preview/ssinfra_v13_1_user_workspace.png # Workspace screenshot
 └── README.md
 ```

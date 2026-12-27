@@ -13,15 +13,17 @@ from __future__ import annotations
 import argparse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
+import mimetypes
 from pathlib import Path
 from typing import Iterable
 import urllib.error
 import urllib.request
 
 ROOT = Path(__file__).resolve().parent
-INDEX_HTML = ROOT / "public" / "index.html"
+PUBLIC_DIR = (ROOT / "public").resolve()
+INDEX_HTML = PUBLIC_DIR / "index.html"
 
-PROXY_PREFIXES = ("/v1/", "/v2/", "/v3/", "/results/")
+PROXY_PREFIXES = ("/v1/", "/v2/", "/v3/")
 PROXY_EXACT = ("/health",)
 FORWARD_REQ_HEADERS = (
     "Content-Type",
@@ -111,7 +113,7 @@ class UIProxyHandler(BaseHTTPRequestHandler):
     def do_GET(self) -> None:  # noqa: N802
         base = self.path.split("?", 1)[0]
         if base == "/healthz":
-            body = json.dumps({"ok": True, "ui_build": "13.1", "backend": self.server.backend_url}).encode("utf-8")
+            body = json.dumps({"ok": True, "ui_build": "16.0", "backend": self.server.backend_url}).encode("utf-8")
             self._send_bytes(200, body, "application/json; charset=utf-8")
             return
         if self._is_proxy_path(self.path):
@@ -122,6 +124,25 @@ class UIProxyHandler(BaseHTTPRequestHandler):
                 self._send_bytes(404, b"public/index.html not found", "text/plain; charset=utf-8")
                 return
             self._send_bytes(200, self.server.ui_file.read_bytes(), "text/html; charset=utf-8")
+            return
+        # Serve static assets safely from public/ (CSS, JS, JSON, AGIL packs, results snapshots, PNG/SVG)
+        rel = base.lstrip("/")
+        if rel:
+            candidate = (PUBLIC_DIR / rel).resolve()
+            if str(candidate).startswith(str(PUBLIC_DIR)) and candidate.is_file():
+                ctype, _ = mimetypes.guess_type(str(candidate))
+                if candidate.suffix == ".js":
+                    ctype = "application/javascript; charset=utf-8"
+                elif candidate.suffix == ".css":
+                    ctype = "text/css; charset=utf-8"
+                elif candidate.suffix == ".json":
+                    ctype = "application/json; charset=utf-8"
+                elif not ctype:
+                    ctype = "application/octet-stream"
+                self._send_bytes(200, candidate.read_bytes(), ctype)
+                return
+        if base.startswith("/results/"):
+            self._proxy("GET")
             return
         self._send_bytes(404, b"Not Found", "text/plain; charset=utf-8")
 
@@ -151,8 +172,8 @@ def main() -> None:
     args = ap.parse_args()
 
     httpd = UIProxyServer((args.host, args.port), backend_url=args.backend, ui_file=INDEX_HTML)
-    print(f"[ssinfra-ui] Serving v13.1 Silk Glacial at http://127.0.0.1:{args.port} (bind {args.host}:{args.port})", flush=True)
-    print(f"[ssinfra-ui] Proxying /health, /v1/*, /v2/*, /v3/*, /results/* -> {httpd.backend_url}", flush=True)
+    print(f"[ssinfra-ui] Serving v16.0 Living Dual-Process Studio at http://127.0.0.1:{args.port} (bind {args.host}:{args.port})", flush=True)
+    print(f"[ssinfra-ui] Static assets from {PUBLIC_DIR} | Proxying /health, /v1/*, /v2/*, /v3/* -> {httpd.backend_url}", flush=True)
     try:
         httpd.serve_forever()
     except KeyboardInterrupt:
