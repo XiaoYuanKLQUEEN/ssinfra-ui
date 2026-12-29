@@ -2652,13 +2652,31 @@
       viewStudio.insertBefore(modeBar, anchorAfter);
     }
 
+    let schemaHost = document.getElementById('v18StudioSchemaHost');
+    if (!schemaHost) {
+      schemaHost = document.createElement('div');
+      schemaHost.id = 'v18StudioSchemaHost';
+      schemaHost.className = 'v18-studio-schema-host';
+      schemaHost.style.display = 'none';
+      viewStudio.insertBefore(schemaHost, modeBar.nextSibling);
+    }
+
+    let legacyBar = document.getElementById('v18LegacyToggleBar');
+    if (!legacyBar) {
+      legacyBar = document.createElement('div');
+      legacyBar.id = 'v18LegacyToggleBar';
+      legacyBar.className = 'v18-legacy-toggle-bar';
+      legacyBar.style.display = 'none';
+      viewStudio.insertBefore(legacyBar, schemaHost.nextSibling);
+    }
+
     let expertProto = document.getElementById('v14ExpertProto');
     if (!expertProto) {
       expertProto = document.createElement('div');
       expertProto.id = 'v14ExpertProto';
       expertProto.className = 'v14-expert-proto';
       expertProto.style.display = 'none';
-      viewStudio.insertBefore(expertProto, modeBar.nextSibling);
+      viewStudio.insertBefore(expertProto, legacyBar.nextSibling);
     }
 
     let simpleRoot = document.getElementById('v14SimpleRoot');
@@ -2669,7 +2687,7 @@
       viewStudio.insertBefore(simpleRoot, expertProto.nextSibling);
     }
 
-    return { viewStudio, modeBar, expertProto, simpleRoot };
+    return { viewStudio, modeBar, schemaHost, legacyBar, expertProto, simpleRoot };
   }
 
   function renderModeBar() {
@@ -2684,7 +2702,7 @@
           <span class="v14-mode-tag">${escHtml(zh ? '推荐' : 'Default')}</span>
         </button>
         <button type="button" class="v14-mode-btn ${V14.mode === 'expert' ? 'active' : ''}" data-v14-mode="expert">
-          <span>⚙ ${escHtml(zh ? '专业协议模式 · 高级底层' : 'Expert Protocol · Low-Level')}</span>
+          <span>🌳 ${escHtml(zh ? '原语配置模式 · SocietyIR v1.2' : 'Primitive Schema · SocietyIR v1.2')}</span>
         </button>
       </div>
       <div class="v14-mode-actions">
@@ -2722,7 +2740,7 @@
     const box = document.getElementById('v14ExpertProto');
     if (!box) return;
     const zh = isZh();
-    if (V14.mode !== 'expert') {
+    if (V14.mode !== 'expert' || !V14.showLegacyExpert) {
       box.style.display = 'none';
       return;
     }
@@ -2784,26 +2802,67 @@
     }
   }
 
+  function renderLegacyToggleBar() {
+    const bar = document.getElementById('v18LegacyToggleBar');
+    if (!bar) return;
+    if (V14.mode !== 'expert') {
+      bar.style.display = 'none';
+      return;
+    }
+    const zh = isZh();
+    bar.style.display = 'flex';
+    bar.innerHTML = `
+      <button type="button" class="v18-legacy-toggle-btn" id="v18ToggleLegacyBtn">
+        <span>${V14.showLegacyExpert ? '▴' : '▸'}</span>
+        <span>${escHtml(V14.showLegacyExpert
+          ? (zh ? '收起旧版算力与底层协议表单' : 'Hide Legacy Compute & Raw Protocol Form')
+          : (zh ? '展开旧版算力高级表单 (.sspec / 集群槽位)' : 'Show Legacy Compute Form (.sspec / Cluster Slots)'))}</span>
+      </button>
+    `;
+    const btn = bar.querySelector('#v18ToggleLegacyBtn');
+    if (btn) {
+      btn.addEventListener('click', () => {
+        V14.showLegacyExpert = !V14.showLegacyExpert;
+        setMode('expert');
+      });
+    }
+  }
+
   function setMode(mode) {
     V14.mode = mode === 'expert' ? 'expert' : 'simple';
     const mounts = ensureStudioMount();
     if (!mounts) return;
-    const { viewStudio, simpleRoot, expertProto } = mounts;
+    const { viewStudio, simpleRoot, schemaHost, legacyBar, expertProto } = mounts;
 
+    const showLegacy = V14.mode === 'expert' && !!V14.showLegacyExpert;
     Array.from(viewStudio.children).forEach((child) => {
       if (child.dataset.v14Legacy === '1') {
-        child.classList.toggle('v14-hidden-by-simple', V14.mode === 'simple');
+        child.classList.toggle('v14-hidden-by-simple', !showLegacy);
       }
     });
 
     simpleRoot.style.display = V14.mode === 'simple' ? 'flex' : 'none';
-    expertProto.style.display = V14.mode === 'expert' ? 'block' : 'none';
+    schemaHost.style.display = V14.mode === 'expert' ? 'block' : 'none';
+    legacyBar.style.display = V14.mode === 'expert' ? 'flex' : 'none';
+    expertProto.style.display = showLegacy ? 'block' : 'none';
 
     renderModeBar();
+    renderLegacyToggleBar();
     if (V14.mode === 'expert') {
-      updateExpertProtocolPreview();
-      if (typeof window.syncAllGlides === 'function') {
-        requestAnimationFrame(() => window.syncAllGlides(true));
+      if (window.SSINFRA_V17 && typeof window.SSINFRA_V17.mountSchemaStudio === 'function') {
+        window.SSINFRA_V17.mountSchemaStudio(schemaHost);
+      } else {
+        setTimeout(() => {
+          if (V14.mode === 'expert' && window.SSINFRA_V17 && typeof window.SSINFRA_V17.mountSchemaStudio === 'function') {
+            window.SSINFRA_V17.mountSchemaStudio(schemaHost);
+          }
+        }, 120);
+      }
+      if (showLegacy) {
+        updateExpertProtocolPreview();
+        if (typeof window.syncAllGlides === 'function') {
+          requestAnimationFrame(() => window.syncAllGlides(true));
+        }
       }
     }
   }
@@ -4099,8 +4158,13 @@
     }
     renderHomeHero();
     renderModeBar();
+    renderLegacyToggleBar();
     renderSimpleAll();
     updateExpertProtocolPreview();
+    if (V14.mode === 'expert' && window.SSINFRA_V17 && typeof window.SSINFRA_V17.mountSchemaStudio === 'function') {
+      const sh = document.getElementById('v18StudioSchemaHost');
+      if (sh) window.SSINFRA_V17.mountSchemaStudio(sh);
+    }
     const protoModal = document.getElementById('v14ProtoModal');
     if (protoModal && protoModal.classList.contains('open')) openProtocolModal();
     const utModal = document.getElementById('v14UtModal');
@@ -4144,6 +4208,7 @@
   }
 
   // Expose public API
+  window.SSINFRA_V14_SET_MODE = setMode;
   window.SSINFRA_V14 = {
     init,
     onLangChange,

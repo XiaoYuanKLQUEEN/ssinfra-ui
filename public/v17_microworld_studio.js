@@ -367,8 +367,19 @@
       speed: 1,
       showBubbles: true,
       shockOpen: false,
+      observableCap: 18,
+      pinnedIds: new Set(),
+      overflowOpen: false,
+      overflowSearch: '',
+      overflowZone: 'ALL',
+      overflowCog: 'ALL',
+      overflowPage: 1,
+      overflowPageSize: 20,
+      pluginOpen: false,
+      pluginText: '',
+      pluginBusy: false,
       selectedAgentId: null,
-      inspTab: 'mind', // 'mind' | 'persona' | 'interview' | 'process'
+      inspTab: 'events', // 'events' | 'mind' | 'persona' | 'interview' | 'process'
       processScope: 'tick', // 'tick' | 'all'
       hoveredZoneId: null,
       hoveredAgentId: null,
@@ -392,17 +403,18 @@
 
     // Studio 2: Schema Configurator
     sc: {
+      hostEl: null,
       presetId: 'wonderecon_macro',
       formValues: {},
       defaultValues: {},
       modifiedPaths: new Set(),
-      tier: 'standard', // 'quick' | 'standard' | 'expert'
+      tier: 'quick', // 'quick' | 'standard' | 'expert'
       onlyRequired: false,
       onlyV12: false,
       search: '',
-      expandedLayers: new Set(['layer_1_identity', 'layer_2_clock', 'layer_3_population', 'layer_6_institutions']),
+      expandedLayers: new Set(['layer_1_identity', 'layer_2_clock', 'layer_3_population', 'layer_4_resources', 'layer_5_networks', 'layer_6_institutions', 'layer_7_cognition_eval']),
       expandedGroups: new Set(),
-      jsonExpanded: true,
+      jsonExpanded: false,
       running: false,
       flatFields: [],
       fieldByPath: new Map(),
@@ -413,6 +425,7 @@
     // Studio 3: Persona Pool
     pp: {
       search: '',
+      facetTab: 'overview', // 'overview' | 'family' | 'school' | 'work' | 'finance' | 'social' | 'health' | 'psych'
       agil: 'ALL',
       cityTier: 'ALL',
       networkTier: 'ALL',
@@ -503,9 +516,6 @@
       }
       if (ppRes.status === 'fulfilled' && ppRes.value.ok) {
         V17.personaPool = await ppRes.value.json();
-        if (V17.personaPool.personas && V17.personaPool.personas.length && !V17.pp.focusedId) {
-          V17.pp.focusedId = V17.personaPool.personas[0].persona_id;
-        }
       }
       if (trRes.status === 'fulfilled' && trRes.value.ok) {
         const dt = await trRes.value.json();
@@ -1035,6 +1045,35 @@
         },
       ];
 
+      const totalOccByZone = {};
+      agentStates.forEach((st) => { totalOccByZone[st.zone] = (totalOccByZone[st.zone] || 0) + 1; });
+      const zone_stats = {};
+      zones.forEach((z) => {
+        const occ = totalOccByZone[z.id] || 0;
+        const primaryKpi = cfg.kpis[0] ? `${cfg.kpis[0].label_zh} ${kpis[cfg.kpis[0].key]}` : `在场 ${occ} 人`;
+        const primaryKpiEn = cfg.kpis[0] ? `${cfg.kpis[0].label_en} ${kpis[cfg.kpis[0].key]}` : `${occ} present`;
+        zone_stats[z.id] = {
+          count_total: occ,
+          count_spotlight: Math.min(occ, 18),
+          landmark_badge_zh: occ > 0 ? `${primaryKpi} · ${occ} 人` : primaryKpi,
+          landmark_badge_en: occ > 0 ? `${primaryKpiEn} · ${occ}` : primaryKpiEn,
+          active_kernels: z.kernels || activeKernels.slice(0, 2),
+        };
+      });
+      const micro_events = events.map((ev, ei) => ({
+        id: `me:${tk}:${ei}`,
+        time_str: `${String(8 + ei).padStart(2, '0')}:${ei % 2 ? '45' : '30'}`,
+        place_id: zones[ei % zones.length].id,
+        kind: shocked && dtShock === 0 && ei === 0 ? 'shock' : ei === 0 ? 'policy' : ei === 1 ? 'trade' : 'social',
+        title_zh: shocked && dtShock === 0 && ei === 0 ? shockSpec.label_zh : `${zones[ei % zones.length].label_zh}动态`,
+        title_en: shocked && dtShock === 0 && ei === 0 ? shockSpec.label_en : `${zones[ei % zones.length].label_en} Update`,
+        story_zh: ev.text_zh,
+        story_en: ev.text_en,
+        actors: ev.actors || [],
+        impact_tag_zh: `${ev.kernel || 'K12'} · ${cfg.kpis[0] ? kpis[cfg.kpis[0].key] : 'Δ=0'}`,
+        impact_tag_en: `${ev.kernel || 'K12'} · ${cfg.kpis[0] ? kpis[cfg.kpis[0].key] : 'Δ=0'}`,
+      }));
+
       ticks.push({
         tick: tk,
         merkle: hexHash(`${scen}|${seed}|${tk}|${JSON.stringify(kpis)}`, 16),
@@ -1043,7 +1082,10 @@
         shock: shocked && dtShock === 0 ? shockSpec : null,
         kpis,
         active_kernels: activeKernels,
+        zone_stats,
+        micro_events,
         agent_states: agentStates,
+        roster_states: [],
         arcs,
         events,
       });
@@ -1059,6 +1101,7 @@
     ] : [];
 
     return {
+      trace_version: '2.0',
       trace_id: opts.traceId || `${scen}_${hexHash(seed + scen, 6)}`,
       title_zh: cfg.title_zh,
       title_en: cfg.title_en,
@@ -1066,6 +1109,13 @@
       world_id: opts.worldId || scen,
       total_ticks: totalTicks,
       n_agents: cfg.n_agents,
+      population_total: cfg.n_agents,
+      human_agents_count: agents.length,
+      institutions_count: 0,
+      observable_cap_default: 18,
+      observable_cap_options: [12, 18, 24],
+      spotlight_ids: agents.slice(0, 24).map((a) => a.id),
+      institutions: [],
       merkle_final: ticks[ticks.length - 1].merkle,
       conservation_ok: true,
       stylized_facts,
@@ -1179,17 +1229,24 @@
       });
     }
 
-    t.agents = (t.agents || []).map((a) => {
+    // Separate any institutions out of human agents so town sprites remain 100% human!
+    const rawAgents = Array.isArray(t.agents) ? t.agents : [];
+    const instFromAgents = rawAgents.filter((a) => a.is_institution || a.gender === 'Institution');
+    const humanAgents = rawAgents.filter((a) => !(a.is_institution || a.gender === 'Institution'));
+    t.institutions = Array.isArray(t.institutions) ? t.institutions.concat(instFromAgents) : instFromAgents;
+
+    t.agents = humanAgents.map((a) => {
       const traits = (a.traits && typeof a.traits === 'object') ? a.traits : {};
       const basePersona = (a.persona && typeof a.persona === 'object') ? a.persona : {};
       const mergedPersona = Object.assign({}, traits, basePersona);
       ['age', 'gender', 'city_tier', 'education', 'occupation_zh', 'occupation_en', 'is_institution', 'decision_motto_zh', 'decision_motto_en', 'bio_zh', 'bio_en', 'monthly_income_cny', 'liquid_savings_cny', 'debt_cny', 'schwartz_value'].forEach((k) => {
         if (mergedPersona[k] === undefined && a[k] !== undefined) mergedPersona[k] = a[k];
       });
-      mergedPersona.is_institution = !!(a.is_institution || mergedPersona.is_institution || a.gender === 'Institution');
+      mergedPersona.is_institution = false;
       const roleZh = a.role_zh || a.occupation_zh || a.role || '参与者';
       const roleEn = a.role_en || a.occupation_en || a.role || 'Participant';
       return Object.assign({}, a, {
+        is_institution: false,
         agil: a.agil || a.agil_domain || 'A',
         archetype: a.archetype || a.role || 'citizen',
         name_zh: a.name_zh || a.name_en || a.id,
@@ -1199,6 +1256,20 @@
         persona: mergedPersona,
       });
     });
+
+    t.trace_id = t.trace_id || t.world_id || t.preset_id || 'trace';
+    t.trace_version = t.trace_version || '2.0';
+    t.observable_cap_default = Number(t.observable_cap_default) || 18;
+    t.observable_cap_options = Array.isArray(t.observable_cap_options) && t.observable_cap_options.length ? t.observable_cap_options : [12, 18, 24];
+    t.human_agents_count = Number(t.human_agents_count) || t.agents.length;
+    t.population_total = Number(t.population_total) || t.human_agents_count + t.institutions.length;
+    const humanIdSet = new Set(t.agents.map((a) => a.id));
+    if (Array.isArray(t.spotlight_ids) && t.spotlight_ids.length) {
+      t.spotlight_ids = t.spotlight_ids.filter((id) => humanIdSet.has(id));
+    }
+    if (!Array.isArray(t.spotlight_ids) || !t.spotlight_ids.length) {
+      t.spotlight_ids = t.agents.slice(0, 24).map((a) => a.id);
+    }
 
     t.stylized_facts = (t.stylized_facts || []).map((sf) => {
       const preVal = sf.before ?? sf.pre_mean;
@@ -1219,15 +1290,16 @@
 
     const zoneById = new Map(t.zones.map((z) => [z.id, z]));
     (t.ticks || []).forEach((tk) => {
+      tk.agent_states = (tk.agent_states || []).filter((st) => humanIdSet.has(st.id));
+      tk.roster_states = Array.isArray(tk.roster_states) ? tk.roster_states.filter((st) => humanIdSet.has(st.id)) : [];
       const groups = new Map();
-      (tk.agent_states || []).forEach((st) => {
+      tk.agent_states.forEach((st) => {
         const zId = zoneById.has(st.zone) ? st.zone : t.zones[0].id;
         if (!groups.has(zId)) groups.set(zId, []);
         groups.get(zId).push(st);
       });
       groups.forEach((arr, zId) => {
         const zone = zoneById.get(zId);
-        // Sort deterministically by agent id so standing order stays steady & natural across ticks
         arr.sort((a, b) => String(a.id).localeCompare(String(b.id)));
         arr.forEach((st, localIdx) => {
           const rng = makeRng(fnv1a(`${t.trace_id || t.world_id}|${zId}|${st.id}|${tk.tick || 0}`));
@@ -1237,6 +1309,41 @@
           st.y = Math.round(p.y);
         });
       });
+
+      // Ensure zone_stats & micro_events always exist cleanly for universal rendering
+      if (!tk.zone_stats || typeof tk.zone_stats !== 'object') {
+        tk.zone_stats = {};
+        const countByZ = {};
+        tk.agent_states.concat(tk.roster_states).forEach((s) => {
+          const zid = zoneById.has(s.zone) ? s.zone : t.zones[0].id;
+          countByZ[zid] = (countByZ[zid] || 0) + 1;
+        });
+        t.zones.forEach((z) => {
+          const c = countByZ[z.id] || 0;
+          tk.zone_stats[z.id] = {
+            count_total: c,
+            count_spotlight: Math.min(c, t.observable_cap_default),
+            landmark_badge_zh: `在场 ${c} 人`,
+            landmark_badge_en: `${c} present`,
+            active_kernels: z.kernels || [],
+          };
+        });
+      }
+      if (!Array.isArray(tk.micro_events) || !tk.micro_events.length) {
+        tk.micro_events = (tk.events || []).slice(0, 6).map((ev, ei) => ({
+          id: `me:${tk.tick || 0}:${ei}`,
+          time_str: `${String(8 + ei).padStart(2, '0')}:${ei % 2 ? '30' : '00'}`,
+          place_id: t.zones[ei % t.zones.length].id,
+          kind: tk.shock && ei === 0 ? 'shock' : ei === 0 ? 'policy' : 'social',
+          title_zh: `${t.zones[ei % t.zones.length].label_zh}事件`,
+          title_en: `${t.zones[ei % t.zones.length].label_en} Event`,
+          story_zh: ev.text_zh || ev.text_en || '',
+          story_en: ev.text_en || ev.text_zh || '',
+          actors: (ev.actors || []).filter((id) => humanIdSet.has(id)),
+          impact_tag_zh: ev.kernel || 'Event',
+          impact_tag_en: ev.kernel || 'Event',
+        }));
+      }
     });
     return t;
   }
@@ -1251,7 +1358,14 @@
     V17.mw.branchLabel = null;
     V17.mw.isCustomRun = false;
     V17.mw.tick = 0;
-    V17.mw.selectedAgentId = trace.agents && trace.agents[0] ? trace.agents[0].id : null;
+    V17.mw.observableCap = Number(trace.observable_cap_default) || 18;
+    V17.mw.pinnedIds = new Set();
+    V17.mw.overflowPage = 1;
+    V17.mw.overflowSearch = '';
+    V17.mw.overflowZone = 'ALL';
+    V17.mw.overflowCog = 'ALL';
+    V17.mw.inspTab = 'events';
+    V17.mw.selectedAgentId = (trace.spotlight_ids && trace.spotlight_ids[0]) || (trace.agents && trace.agents[0] ? trace.agents[0].id : null);
     V17.mw.agentRenderPos = {};
     V17.mw.zoneCutaway = {};
     V17.mw.smokePuffs = [];
@@ -1270,14 +1384,175 @@
     return tr.ticks[idx];
   }
 
+  function getAgentById(tr, id) {
+    if (!tr || !id) return null;
+    return (tr.agents || []).find((a) => a.id === id) || null;
+  }
+
+  function getPersonaForAgent(ag) {
+    if (!ag) return {};
+    const base = (ag.persona && typeof ag.persona === 'object') ? ag.persona : {};
+    const pid = ag.persona_id || base.persona_id;
+    const pool = (V17.personaPool && V17.personaPool.personas) || [];
+    const hit = pid ? pool.find((p) => p.persona_id === pid) : null;
+    if (hit) return Object.assign({}, hit, base, { _fullRecord: hit });
+    return base;
+  }
+
+  function getStateMapForTick(tk) {
+    const map = new Map();
+    if (!tk) return map;
+    (tk.roster_states || []).forEach((st) => {
+      if (st && st.id) map.set(st.id, Object.assign({ _fromRoster: true }, st));
+    });
+    (tk.agent_states || []).forEach((st) => {
+      if (st && st.id) map.set(st.id, st);
+    });
+    return map;
+  }
+
+  function normalizeRosterState(st, ag, zoneById, tr, tk) {
+    const zId = zoneById.has(st.zone) ? st.zone : tr.zones[0].id;
+    const zone = zoneById.get(zId);
+    const rng = makeRng(fnv1a(`${tr.trace_id || tr.world_id}|pin|${st.id}|${tk.tick || 0}`));
+    const pt = posInZone(zone, fnv1a(st.id) % 6, 6, rng);
+    const probs = Array.isArray(st.probs) && st.probs.length
+      ? st.probs
+      : [{ action: st.action || 'observe', label_zh: formatActionLabel(st.action || 'observe'), label_en: formatActionLabel(st.action || 'observe'), p: 1 }];
+    return Object.assign({}, st, {
+      zone: zId,
+      x: st.x != null ? st.x : Math.round(pt.x),
+      y: st.y != null ? st.y : Math.round(pt.y),
+      s2_prob: st.s2_prob != null ? st.s2_prob : (st.cog === 'S2' ? 0.72 : 0.28),
+      employed: st.employed !== false && st.status !== 'unemployed',
+      wealth_rank: st.wealth_rank || '—',
+      probs,
+      memory_zh: st.memory_zh || [`T${tk.tick || 0}: ${st.thought_zh || st.speech_zh || '持续观测市场与邻里动态'}`],
+      memory_en: st.memory_en || [`T${tk.tick || 0}: ${st.thought_en || st.speech_en || 'Observing market and neighborhood signals'}`],
+    });
+  }
+
+  function getVisibleStageInfo(tr, tk) {
+    if (!tr || !tk) return { visibleStates: [], visibleIdSet: new Set(), totalHumans: 0, overflowCount: 0, onStageCount: 0, stateMap: new Map() };
+    const humanAgents = (tr.agents || []).filter((a) => !a.is_institution);
+    const humanIdSet = new Set(humanAgents.map((a) => a.id));
+    const stateMap = getStateMapForTick(tk);
+    const zoneById = new Map((tr.zones || []).map((z) => [z.id, z]));
+    const cap = clamp(Number(V17.mw.observableCap) || tr.observable_cap_default || 18, 6, 36);
+    const baseSpotlight = (Array.isArray(tr.spotlight_ids) && tr.spotlight_ids.length
+      ? tr.spotlight_ids
+      : humanAgents.map((a) => a.id)).filter((id) => humanIdSet.has(id));
+    const chosen = [];
+    const seen = new Set();
+    baseSpotlight.slice(0, cap).forEach((id) => {
+      if (!seen.has(id) && stateMap.has(id)) { chosen.push(id); seen.add(id); }
+    });
+    if (chosen.length < Math.min(cap, stateMap.size)) {
+      humanAgents.forEach((a) => {
+        if (chosen.length < cap && !seen.has(a.id) && stateMap.has(a.id)) {
+          chosen.push(a.id); seen.add(a.id);
+        }
+      });
+    }
+    V17.mw.pinnedIds.forEach((id) => {
+      if (humanIdSet.has(id) && stateMap.has(id) && !seen.has(id)) {
+        chosen.push(id); seen.add(id);
+      }
+    });
+
+    // Recompute clean non-overlapping courtyard coordinates for visible citizens per zone
+    const visibleRaw = chosen.map((id) => {
+      const st = stateMap.get(id);
+      if (st._fromRoster || st.x == null || st.y == null) {
+        return normalizeRosterState(st, getAgentById(tr, id), zoneById, tr, tk);
+      }
+      return st;
+    });
+    const byZone = new Map();
+    visibleRaw.forEach((st) => {
+      const zId = zoneById.has(st.zone) ? st.zone : tr.zones[0].id;
+      if (!byZone.has(zId)) byZone.set(zId, []);
+      byZone.get(zId).push(st);
+    });
+    const visibleStates = [];
+    byZone.forEach((arr, zId) => {
+      const zone = zoneById.get(zId);
+      arr.sort((a, b) => String(a.id).localeCompare(String(b.id)));
+      arr.forEach((st, idx) => {
+        const rng = makeRng(fnv1a(`${tr.trace_id}|vis|${zId}|${st.id}|${tk.tick || 0}`));
+        const p = posInZone(zone, idx, arr.length, rng);
+        const cloneSt = Object.assign({}, st, { zone: zId, x: Math.round(p.x), y: Math.round(p.y) });
+        visibleStates.push(cloneSt);
+      });
+    });
+
+    const totalHumans = Math.max(humanAgents.length, Number(tr.human_agents_count) || 0);
+    const overflowCount = Math.max(0, humanAgents.length - seen.size);
+    return { visibleStates, visibleIdSet: seen, totalHumans, overflowCount, onStageCount: seen.size, stateMap };
+  }
+
+  function getOverflowRows(tr, tk) {
+    if (!tr || !tk) return [];
+    const { visibleIdSet, stateMap } = getVisibleStageInfo(tr, tk);
+    const humanAgents = (tr.agents || []).filter((a) => !a.is_institution);
+    return humanAgents
+      .filter((a) => !visibleIdSet.has(a.id))
+      .map((ag) => {
+        const raw = stateMap.get(ag.id) || {
+          id: ag.id,
+          zone: tr.zones[0]?.id || '',
+          cog: 'S1',
+          action: 'observe',
+          speech_zh: '静观',
+          speech_en: 'Hold',
+          thought_zh: '保持日常作息',
+          thought_en: 'Following routine',
+          cash: Number(ag.persona?.liquid_savings_cny || 0),
+          status: 'active',
+        };
+        return { agent: ag, state: raw };
+      });
+  }
+
   function getSelectedAgentPair() {
     const tr = V17.mw.trace;
     const tk = getCurrentTickObj();
     if (!tr || !tk) return { agent: null, state: null };
-    const agent = tr.agents.find((a) => a.id === V17.mw.selectedAgentId) || tr.agents[0];
+    const agent = getAgentById(tr, V17.mw.selectedAgentId) || tr.agents[0];
     if (!agent) return { agent: null, state: null };
-    const state = tk.agent_states.find((s) => s.id === agent.id) || tk.agent_states[0];
+    const stateMap = getStateMapForTick(tk);
+    const raw = stateMap.get(agent.id) || (tk.agent_states && tk.agent_states[0]);
+    if (!raw) return { agent, state: null };
+    const zoneById = new Map((tr.zones || []).map((z) => [z.id, z]));
+    const state = raw._fromRoster || raw.x == null ? normalizeRosterState(raw, agent, zoneById, tr, tk) : raw;
     return { agent, state };
+  }
+
+  function pinAndFocusAgent(agentId, openTab) {
+    const tr = V17.mw.trace;
+    const tk = getCurrentTickObj();
+    if (!tr || !tk || !agentId) return;
+    const { visibleIdSet } = getVisibleStageInfo(tr, tk);
+    if (!visibleIdSet.has(agentId)) {
+      V17.mw.pinnedIds.add(agentId);
+      const ag = getAgentById(tr, agentId);
+      showToast(bi(`📍 已将「${ag ? ag.name_zh : agentId}」置顶上台观察！`, `📍 Pinned "${ag ? ag.name_en : agentId}" onto the town stage!`));
+    }
+    V17.mw.selectedAgentId = agentId;
+    V17.mw.flashAgentId = agentId;
+    V17.mw.flashTimer = 1.9;
+    if (openTab) V17.mw.inspTab = openTab;
+    renderMicroWorld();
+    const stage = document.getElementById('v17CanvasStage');
+    if (stage) stage.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  function unpinAgent(agentId) {
+    V17.mw.pinnedIds.delete(agentId);
+    renderMicroWorld();
+    const tr = V17.mw.trace;
+    const ag = getAgentById(tr, agentId);
+    showToast(bi(`已将「${ag ? ag.name_zh : agentId}」移回观测名册`, `Returned "${ag ? ag.name_en : agentId}" to overflow roster`));
   }
 
   function getTakeoverKey(agentId) {
@@ -1295,14 +1570,16 @@
 
     const totalT = Math.max(1, tr.ticks.length - 1);
     const pct = Math.round((V17.mw.tick / totalT) * 100);
+    const visInfo = getVisibleStageInfo(tr, tk);
+    const capOpts = tr.observable_cap_options || [12, 18, 24];
     const scenarios = [
-      { id: 'wonderecon_macro', zh: 'WonderEcon 宏观 (156人)', en: 'WonderEcon Macro (156)' },
+      { id: 'wonderecon_macro', zh: 'WonderEcon 宏观', en: 'WonderEcon Macro' },
       { id: 'medical_insurance', zh: '医保门诊改革', en: 'Medical Insurance' },
       { id: 'xiaohongshu_feed', zh: '小红书传播', en: 'Xiaohongshu Feed' },
       { id: 'collective_governance', zh: '公共治理', en: 'Governance' },
     ];
     if (V17.mw.isCustomRun) {
-      scenarios.push({ id: 'custom', zh: `自定义: ${String(tr.title_zh || tr.title_en || 'Custom').slice(0, 14)}`, en: `Custom: ${String(tr.title_en || tr.title_zh || 'Custom').slice(0, 14)}` });
+      scenarios.push({ id: 'custom', zh: `自定义: ${String(tr.title_zh || tr.title_en || 'Custom').slice(0, 12)}`, en: `Custom: ${String(tr.title_en || tr.title_zh || 'Custom').slice(0, 12)}` });
     }
 
     const shockMarkersHtml = tr.ticks
@@ -1313,20 +1590,22 @@
     root.innerHTML = `
       <div class="v17-hero-head">
         <div>
-          <span class="v17-eyebrow">⚡ SocietyIR v${esc(tr.ir_version || '1.2')} · ${bi('像素微世界过程披露', 'Pixel Micro-World Process Theater')}</span>
+          <span class="v17-eyebrow">⚡ SocietyIR v${esc(tr.ir_version || '1.2')} · ${bi('Smallville 通用小世界过程剧场', 'Universal Smallville Micro-World')}</span>
           <h2 class="v17-h1">${esc(bi(tr.title_zh, tr.title_en))}</h2>
           <p class="v17-sub">${bi(
-            '阳光 2.5D 像素小镇：把鼠标移到任意小人头上，立即偷看此刻他在想什么与输出了什么；悬停房屋可掀开屋顶透视室内！',
-            'Sunlit 2.5D pixel RPG town: hover any citizen to peek at their inner thought & model output; hover any building to fade its roof and inspect the interior!'
+            '画布仅展示可观测人类市民（机构指标直接悬于建筑顶部）；悬停小人偷看心声与输出，点击右栏小事件或展开名册随时把任何居民置顶上台！',
+            'Human-only town canvas with live institutional badges on buildings. Hover any citizen for mind & output, click any Micro-Event actor, or pin anyone from the overflow roster!'
           )}</p>
         </div>
         <div class="v17-head-meta">
           <span class="v17-pill ${V17.mw.apiMode === 'live' ? 'emerald' : 'blue'}">
             <span class="v17-pill-dot"></span>
-            ${V17.mw.apiMode === 'live' ? bi('后端内核实时求解', 'Live Backend IR') : bi('本地引擎实时推演', 'Local Live Sim')}
+            ${V17.mw.apiMode === 'live' ? bi('后端内核求解', 'Live Backend IR') : bi('本地实时推演', 'Local Live Sim')}
           </span>
-          <span class="v17-pill mono">${tr.n_agents} ${bi('居民', 'agents')}</span>
-          <button class="v17-btn sm" data-v17-act="go-schema">${bi('⚙ 修改原语参数', '⚙ Edit in Schema')}</button>
+          <span class="v17-pill blue mono" id="v18StageCountPill">${bi(`画布观测 ${visInfo.onStageCount} / ${visInfo.totalHumans} 位人类市民`, `On Stage ${visInfo.onStageCount} / ${visInfo.totalHumans} Humans`)}</span>
+          ${tr.institutions && tr.institutions.length ? `<span class="v17-pill slate mono">🏛 ${tr.institutions.length} ${bi('机构上墙', 'Institutions')}</span>` : ''}
+          <button class="v17-btn sm" data-v17-act="open-plugin">🔌 ${bi('接入任意模拟', 'Plug In Any Sim')}</button>
+          <button class="v17-btn sm" data-v17-act="go-schema">⚙ ${bi('修改原语参数', 'Edit Schema')}</button>
         </div>
       </div>
 
@@ -1341,20 +1620,26 @@
             `).join('')}
           </div>
           <div class="v17-mw-ribbon-right">
+            <div class="v17-seg" aria-label="Observable Cap" title="${bi('控制画布同时呈现的焦点人类数量，避免人群拥挤', 'Adjust visible spotlight citizen cap')}">
+              <span class="v18-seg-prefix">${bi('画布上限', 'Cap')}</span>
+              ${capOpts.map((c) => `
+                <button class="v17-seg-btn ${Number(V17.mw.observableCap) === Number(c) ? 'active' : ''}" data-v18-cap="${c}">${c}${bi('人', '')}</button>
+              `).join('')}
+            </div>
             ${V17.mw.branchLabel ? `
               <button class="v17-pill amber" style="cursor:pointer;" data-v17-act="toggle-branch" title="${bi('切换基线/冲击分支', 'Toggle Baseline / Shock Branch')}">
                 ⎇ ${esc(V17.mw.branchLabel)}
               </button>
             ` : ''}
-            <span class="v17-pill emerald">🛡️ ${bi('守恒零漂移 Δ=0', 'Conservation Δ=0')}</span>
+            <span class="v17-pill emerald">🛡️ Δ=0</span>
             <button class="v17-pill mono v17-hash-chip" data-v17-act="copy-merkle" title="${bi('点击复制完整 Merkle Hash', 'Click to copy full Merkle Hash')}">
               #${esc(String(tk.merkle || tr.merkle_final || '').slice(0, 8))}…
             </button>
             <button class="v17-btn sm ${V17.mw.showBubbles ? 'active' : ''}" data-v17-act="toggle-bubbles">
-              💬 ${bi('显示气泡', 'Bubbles')}
+              💬 ${bi('气泡', 'Bubbles')}
             </button>
             <button class="v17-btn sm v17-btn-shock" data-v17-act="toggle-shock-pop">
-              ⚡ ${bi('投放政策冲击', 'Inject Shock')}
+              ⚡ ${bi('政策冲击', 'Shock')}
             </button>
             <div class="v17-shock-popover" id="v17ShockPop" ${V17.mw.shockOpen ? '' : 'hidden'}>
               <div style="display:flex;align-items:center;justify-content:space-between;">
@@ -1431,24 +1716,31 @@
               <span class="v17-leg-dot"><span class="v17-leg-swatch" style="background:#059669"></span>${bi('股市/信贷', 'Equity/Credit')}</span>
               <span class="v17-leg-dot"><span class="v17-leg-swatch" style="background:#e11d48"></span>${bi('社交/谣言', 'Social/Rumor')}</span>
             </div>
-            <span class="v17-hud-hint">${bi('🏛 悬停房屋=透视室内 · 🧍 悬停小人=偷看心声与输出 · 🖱 点击小人=访谈与接管', '🏛 Hover House = Cutaway · 🧍 Hover Citizen = Mind & Output · 🖱 Click = Interview & Take Over')}</span>
+            <span class="v17-hud-hint">${bi('🏛 悬停房屋=透视室内 · 🧍 悬停小人=心声与输出 · 🖱 选中仅显示关联连线', '🏛 Hover House = Cutaway · 🧍 Hover Citizen = Mind & Output · 🖱 Selected Shows Focus Arc')}</span>
           </div>
         </div>
 
-        <!-- Right: Unified Mind, Ledger & Process Inspector -->
+        <!-- Right: Unified Micro-Events, Mind, 8-Facet Dossier & Interview Inspector -->
         <div class="v17-glass v17-inspector-card" id="v17MwInspector"></div>
       </div>
 
-      <!-- Bottom Strip: Synchronized KPI Sparklines -->
+      <!-- Synchronized KPI Sparklines -->
       <div class="v17-kpi-strip" id="v17KpiStrip"></div>
+
+      <!-- Collapsible Overflow Roster Drawer (Large-N Visibility) -->
+      <div id="v18OverflowDrawer" class="v17-glass v18-overflow-drawer"></div>
 
       <!-- WonderEcon 6 Stylized Facts Verification Bar -->
       <div id="v17SfBarWrap"></div>
+
+      <!-- Universal External Simulation Plug-In Modal -->
+      ${renderPluginModalHtml()}
     `;
 
     bindMicroWorldEvents(root);
     renderMwInspector();
     renderMwSparklines();
+    renderOverflowDrawer();
     renderMwStylizedFacts();
     mountTownCanvas();
   }
@@ -1480,12 +1772,29 @@
       });
     }
 
+    root.querySelectorAll('[data-v18-cap]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        V17.mw.observableCap = Number(btn.dataset.v18Cap) || 18;
+        V17.mw.overflowPage = 1;
+        V17.mw.lastHoverKey = '';
+        renderMicroWorld();
+      });
+    });
+
     root.querySelectorAll('[data-v17-act]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const act = btn.dataset.v17Act;
         const tr = V17.mw.trace;
         if (act === 'go-schema') {
           if (typeof window.switchTab === 'function') window.switchTab('schema');
+        } else if (act === 'open-plugin') {
+          V17.mw.pluginOpen = true;
+          const m = document.getElementById('v18PluginModal');
+          if (m) m.hidden = false;
+        } else if (act === 'close-plugin') {
+          V17.mw.pluginOpen = false;
+          const m = document.getElementById('v18PluginModal');
+          if (m) m.hidden = true;
         } else if (act === 'toggle-play') {
           V17.mw.playing = !V17.mw.playing;
           if (V17.mw.playing && V17.mw.tick >= tr.ticks.length - 1) V17.mw.tick = 0;
@@ -1531,6 +1840,303 @@
     root.querySelectorAll('[data-v17-shock]').forEach((btn) => {
       btn.addEventListener('click', () => injectPolicyShock(btn.dataset.v17Shock));
     });
+
+    bindPluginModalEvents(root);
+  }
+
+  function renderPluginModalHtml() {
+    return `
+      <div class="v18-modal-backdrop" id="v18PluginModal" ${V17.mw.pluginOpen ? '' : 'hidden'}>
+        <div class="v18-modal-card" role="dialog" aria-modal="true" aria-label="${bi('接入外部模拟', 'Plug In External Simulation')}">
+          <div class="v18-modal-head">
+            <div>
+              <strong style="font-size:15.5px;color:var(--v17-ink);">🔌 ${bi('接入任意外部模拟 (Universal Plug-In)', 'Plug In Any External Simulation')}</strong>
+              <div style="font-size:12px;color:var(--v17-ink-2);margin-top:2px;">${bi('粘贴或上传 SocietyIR 世界 JSON，或任意 { title, agents: [...], ticks: [...] } 日志，立即投射成像素小世界与小事件！', 'Paste or upload any SocietyIR spec or { title, agents: [...], ticks: [...] } trace log to project it into our pixel town & micro-events.')}</div>
+            </div>
+            <button type="button" class="v17-btn sm icon" data-v17-act="close-plugin">×</button>
+          </div>
+          <div class="v18-modal-toolbar">
+            <button type="button" class="v17-btn sm v17-btn-shock" id="v18FillDemoPluginBtn">✨ ${bi('填入示例外部模拟 (1000人校园早高峰)', 'Load Demo: 1000-Student Campus Morning Rush')}</button>
+            <label class="v17-btn sm" style="cursor:pointer;">
+              📁 ${bi('上传 JSON 文件', 'Upload .json')}
+              <input type="file" id="v18PluginFile" accept=".json,application/json" style="display:none;"/>
+            </label>
+          </div>
+          <textarea class="v17-textarea v17-mono v18-plugin-textarea" id="v18PluginTextarea" placeholder='{"title": "My Simulation", "population_total": 1000, "agents": [...], "ticks": [...]}'>${esc(V17.mw.pluginText || '')}</textarea>
+          <div class="v18-modal-foot">
+            <span style="font-size:11.5px;color:var(--v17-ink-3);">${bi('支持自动识别场所、自动限制画布上限并折叠其余居民到观测名册。', 'Auto-maps places, caps visible sprites, and places overflow residents in the roster.')}</span>
+            <div style="display:flex;gap:8px;">
+              <button type="button" class="v17-btn sm" data-v17-act="close-plugin">${bi('取消', 'Cancel')}</button>
+              <button type="button" class="v17-btn v17-btn-primary" id="v18RunPluginBtn" ${V17.mw.pluginBusy ? 'disabled' : ''}>
+                ${V17.mw.pluginBusy ? `⏳ ${bi('正在投射…', 'Projecting…')}` : `🚀 ${bi('生成小世界与小事件', 'Project Town & Micro-Events')}`}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function makeCampusDemoJson() {
+    const names = ['林致远', '陈雨彤', '周嘉禾', '赵明轩', '孙若溪', '吴浩宇', '郑思琪', '王一博', '黄诗涵', '徐子昂', '朱可欣', '李景行'];
+    const roles = ['本科生', '研究生', '食堂阿姨', '辅导员', '图书管理员', '校车司机'];
+    const zones = [
+      { id: 'dorm_north', label_zh: '北苑宿舍楼', label_en: 'North Dorms' },
+      { id: 'canteen', label_zh: '第一食堂', label_en: 'Main Canteen' },
+      { id: 'lecture_hall', label_zh: '中心教学楼', label_en: 'Lecture Hall' },
+      { id: 'library', label_zh: '逸夫图书馆', label_en: 'Central Library' },
+      { id: 'lab_park', label_zh: '科研实验楼', label_en: 'Research Labs' },
+      { id: 'shuttle_plaza', label_zh: '校车接驳广场', label_en: 'Shuttle Plaza' },
+    ];
+    const agents = Array.from({ length: 64 }, (_, i) => ({
+      id: `stu_${String(i + 1).padStart(3, '0')}`,
+      name_zh: i < names.length ? names[i] : `同学 ${i + 1}`,
+      name_en: `Student ${i + 1}`,
+      role_zh: roles[i % roles.length],
+      role_en: ['Undergrad', 'Grad', 'Staff', 'Advisor', 'Librarian', 'Driver'][i % 6],
+      zone: zones[i % zones.length].id,
+      agil_domain: ['L', 'A', 'I', 'G'][i % 4],
+    }));
+    return {
+      title_zh: '1000人校园早高峰通勤模拟 (外部接入)',
+      title_en: '1000-Student Campus Morning Rush (External)',
+      population_total: 1000,
+      zones,
+      agents,
+      ticks: [0, 1, 2, 3, 4, 5].map((t) => ({
+        tick: t,
+        time_str: `07:${String(30 + t * 10).padStart(2, '0')}`,
+        summary_zh: `早高峰第 ${t + 1} 波：食堂排队率 ${42 + t * 9}% ，校车发车 ${6 + t * 2} 班`,
+        summary_en: `Wave ${t + 1}: Canteen queue ${42 + t * 9}%, ${6 + t * 2} shuttles dispatched`,
+        kpis: { queue_pct: 42 + t * 9, on_time: Math.max(71, 98 - t * 4), shuttle_load: Math.min(99, 55 + t * 8) },
+        agent_events: [
+          { actor: agents[t % 12].id, zone: 'canteen', thought_zh: '早餐队列有点长，打包包子赶八点早课', speech_zh: '打包豆浆走人', action: 'grab_breakfast' },
+          { actor: agents[(t + 3) % 12].id, zone: 'shuttle_plaza', thought_zh: '看校车实时定位，还有 3 分钟到站', speech_zh: '快步去排队', action: 'board_shuttle' },
+        ],
+      })),
+    };
+  }
+
+  function projectExternalSimulationClient(raw) {
+    if (raw && Array.isArray(raw.ticks) && raw.ticks.length && Array.isArray(raw.zones) && raw.zones.length && raw.ticks[0].agent_states) {
+      return normalizeTrace(raw);
+    }
+    const titleZh = raw.title_zh || raw.title || raw.name || '外部接入模拟';
+    const titleEn = raw.title_en || raw.title || raw.name || 'External Simulation';
+    const defaultZones = TOWN_ZONES_BY_SCENARIO.collective_governance.map((z, i) => ({
+      id: raw.zones?.[i]?.id || z.id,
+      label_zh: raw.zones?.[i]?.label_zh || raw.zones?.[i]?.name || z.label_zh,
+      label_en: raw.zones?.[i]?.label_en || raw.zones?.[i]?.name || z.label_en,
+      x: TOWN_SLOTS[i].x,
+      y: TOWN_SLOTS[i].y,
+      w: TOWN_SLOTS[i].w,
+      h: TOWN_SLOTS[i].h,
+      color: z.color,
+      roof: z.roof,
+      icon: z.icon,
+      kernels: z.kernels,
+    }));
+    const rawAgents = Array.isArray(raw.agents) && raw.agents.length ? raw.agents : [];
+    const agents = rawAgents.slice(0, 240).map((a, idx) => ({
+      id: String(a.id || `ext_${idx + 1}`),
+      persona_id: a.persona_id || (V17.personaPool?.personas?.[idx % (V17.personaPool.personas.length || 1)]?.persona_id),
+      name_zh: a.name_zh || a.name || `居民 ${idx + 1}`,
+      name_en: a.name_en || a.name || `Agent ${idx + 1}`,
+      role_zh: a.role_zh || a.role || '外部参与者',
+      role_en: a.role_en || a.role || 'Participant',
+      agil_domain: a.agil_domain || a.agil || ['A', 'G', 'I', 'L'][idx % 4],
+      color: ['#2563eb', '#0d9488', '#7c3aed', '#d97706', '#e11d48'][idx % 5],
+      is_institution: false,
+      traits: a.traits || {},
+    }));
+    if (!agents.length) {
+      for (let i = 0; i < 36; i++) {
+        agents.push({ id: `ext_${i + 1}`, name_zh: `参与者 ${i + 1}`, name_en: `Agent ${i + 1}`, role_zh: '市民', role_en: 'Citizen', agil_domain: ['A', 'G', 'I', 'L'][i % 4], color: '#2563eb', is_institution: false, traits: {} });
+      }
+    }
+    const rawTicks = Array.isArray(raw.ticks) && raw.ticks.length ? raw.ticks : [{ tick: 0, summary_zh: '初始时刻', kpis: { count: agents.length } }];
+    const kpiKeys = Object.keys(rawTicks[0].kpis || {}).slice(0, 4);
+    const kpiDefs = (kpiKeys.length ? kpiKeys : ['active']).map((k) => ({ key: k, label_zh: k, label_en: k, fmt: 'num' }));
+    const ticks = rawTicks.map((rt, tIdx) => {
+      const evMap = new Map();
+      (rt.agent_events || []).forEach((e) => { if (e && e.actor) evMap.set(String(e.actor), e); });
+      const rng = makeRng(fnv1a(titleZh + '|' + tIdx));
+      const states = agents.map((ag, idx) => {
+        const hit = evMap.get(ag.id);
+        const z = hit?.zone && defaultZones.some((zz) => zz.id === hit.zone)
+          ? hit.zone
+          : defaultZones[(idx + tIdx) % defaultZones.length].id;
+        const cog = hit || (rng() > 0.68) ? 'S2' : 'S1';
+        return {
+          id: ag.id,
+          zone: z,
+          cog,
+          s2_prob: cog === 'S2' ? 0.74 : 0.25,
+          action: hit?.action || 'participate',
+          speech_zh: hit?.speech_zh || hit?.speech || '按计划推进',
+          speech_en: hit?.speech_en || hit?.speech || 'Proceeding',
+          thought_zh: hit?.thought_zh || hit?.thought || '观察周围拥挤与队列变化',
+          thought_en: hit?.thought_en || hit?.thought || 'Checking local queue & signals',
+          cash: Math.round(1000 + rng() * 6000),
+          employed: true,
+          wealth_rank: idx + 1,
+          probs: [{ action: hit?.action || 'participate', label_zh: hit?.speech_zh || '按计划推进', label_en: hit?.action || 'participate', p: 0.78 }, { action: 'wait', label_zh: '观望调整', label_en: 'Wait', p: 0.22 }],
+          memory_zh: [`T${tIdx}: ${hit?.thought_zh || '参与外部模拟步进'}`],
+          memory_en: [`T${tIdx}: ${hit?.thought_en || 'Active in external tick'}`],
+        };
+      });
+      const zCounts = {};
+      states.forEach((s) => { zCounts[s.zone] = (zCounts[s.zone] || 0) + 1; });
+      const zone_stats = {};
+      defaultZones.forEach((z) => {
+        zone_stats[z.id] = {
+          count_total: zCounts[z.id] || 0,
+          count_spotlight: Math.min(zCounts[z.id] || 0, 4),
+          landmark_badge_zh: `实时在场 ${zCounts[z.id] || 0} 人`,
+          landmark_badge_en: `${zCounts[z.id] || 0} active`,
+          active_kernels: z.kernels,
+        };
+      });
+      const micro_events = (rt.agent_events && rt.agent_events.length
+        ? rt.agent_events
+        : states.slice(0, 3).map((s) => ({ actor: s.id, zone: s.zone, thought_zh: s.thought_zh, speech_zh: s.speech_zh }))
+      ).map((e, ei) => ({
+        id: `extme:${tIdx}:${ei}`,
+        time_str: rt.time_str || `${String(8 + ei).padStart(2, '0')}:00`,
+        place_id: defaultZones.some((z) => z.id === e.zone) ? e.zone : defaultZones[ei % defaultZones.length].id,
+        kind: ei === 0 ? 'policy' : 'social',
+        title_zh: e.speech_zh || `${defaultZones[ei % defaultZones.length].label_zh}动态`,
+        title_en: e.speech_en || `${defaultZones[ei % defaultZones.length].label_en} Update`,
+        story_zh: e.thought_zh || rt.summary_zh || `正在 ${defaultZones[ei % defaultZones.length].label_zh} 互动`,
+        story_en: e.thought_en || rt.summary_en || `Active in ${defaultZones[ei % defaultZones.length].label_en}`,
+        actors: e.actor ? [String(e.actor)] : [],
+        impact_tag_zh: '外部事件',
+        impact_tag_en: 'External',
+      }));
+      return {
+        tick: rt.tick ?? tIdx,
+        merkle: hexHash(`ext|${titleZh}|${tIdx}`, 16),
+        stage_summary_zh: rt.summary_zh || `外部模拟第 ${tIdx} 步`,
+        stage_summary_en: rt.summary_en || `External tick ${tIdx}`,
+        kpis: rt.kpis || { active: agents.length },
+        active_kernels: ['EXT', 'Smallville'],
+        zone_stats,
+        micro_events,
+        agent_states: states.slice(0, 40),
+        roster_states: states.slice(40),
+        arcs: states.length >= 2 ? [{ from: states[0].id, to: states[1].id, color: '#2563eb', kind: 'social', label: bi('互动', 'Interact') }] : [],
+        events: micro_events.map((m) => ({ id: m.id, stage: 'EXT', kernel: 'EXT', actors: m.actors, text_zh: m.story_zh, text_en: m.story_en })),
+      };
+    });
+    return normalizeTrace({
+      trace_version: '2.0',
+      trace_id: `ext_${hexHash(titleZh, 8)}`,
+      world_id: `ext_${hexHash(titleZh, 6)}`,
+      title_zh: titleZh,
+      title_en: titleEn,
+      ir_version: '1.2',
+      population_total: Number(raw.population_total) || agents.length,
+      human_agents_count: agents.length,
+      institutions_count: 0,
+      observable_cap_default: 18,
+      observable_cap_options: [12, 18, 24],
+      spotlight_ids: agents.slice(0, 24).map((a) => a.id),
+      institutions: [],
+      zones: defaultZones,
+      agents,
+      kpi_defs: kpiDefs,
+      ticks,
+      stylized_facts: [],
+    });
+  }
+
+  function bindPluginModalEvents(root) {
+    const modal = root.querySelector('#v18PluginModal');
+    if (!modal) return;
+    modal.addEventListener('click', (ev) => {
+      if (ev.target === modal) {
+        V17.mw.pluginOpen = false;
+        modal.hidden = true;
+      }
+    });
+    const ta = root.querySelector('#v18PluginTextarea');
+    if (ta) {
+      ta.addEventListener('input', () => { V17.mw.pluginText = ta.value; });
+    }
+    const demoBtn = root.querySelector('#v18FillDemoPluginBtn');
+    if (demoBtn) {
+      demoBtn.addEventListener('click', () => {
+        const txt = JSON.stringify(makeCampusDemoJson(), null, 2);
+        V17.mw.pluginText = txt;
+        if (ta) ta.value = txt;
+        showToast(bi('已填入 1000 人校园早高峰示例 JSON，点击下方按钮立即投射！', 'Loaded 1000-student campus morning rush demo JSON!'));
+      });
+    }
+    const fileInp = root.querySelector('#v18PluginFile');
+    if (fileInp) {
+      fileInp.addEventListener('change', () => {
+        const f = fileInp.files && fileInp.files[0];
+        if (!f) return;
+        const r = new FileReader();
+        r.onload = () => {
+          V17.mw.pluginText = String(r.result || '');
+          if (ta) ta.value = V17.mw.pluginText;
+          showToast(bi(`已读取 ${f.name}`, `Loaded ${f.name}`));
+        };
+        r.readAsText(f);
+      });
+    }
+    const runBtn = root.querySelector('#v18RunPluginBtn');
+    if (runBtn) {
+      runBtn.addEventListener('click', async () => {
+        const rawTxt = (ta && ta.value || '').trim();
+        if (!rawTxt) {
+          showToast(bi('请先粘贴 JSON 或点击「填入示例外部模拟」', 'Paste JSON or click the demo fill button first'));
+          return;
+        }
+        let parsed;
+        try {
+          parsed = JSON.parse(rawTxt);
+        } catch (err) {
+          showToast(bi('JSON 解析失败：', 'Invalid JSON: ') + err.message);
+          return;
+        }
+        V17.mw.pluginBusy = true;
+        runBtn.disabled = true;
+        runBtn.textContent = bi('⏳ 正在投射…', '⏳ Projecting…');
+
+        const resp = await postJsonSafe(API_RUN, {
+          action: 'project_external_simulation',
+          mode: 'project_external_simulation',
+          external_simulation: parsed,
+          spec: parsed,
+        }, 25000);
+
+        let trace;
+        if (resp.ok && resp.data && resp.data.ticks) {
+          trace = normalizeTrace(resp.data);
+          V17.mw.apiMode = 'live';
+        } else {
+          trace = projectExternalSimulationClient(parsed);
+          V17.mw.apiMode = 'local';
+        }
+        V17.mw.pluginBusy = false;
+        V17.mw.pluginOpen = false;
+        V17.mw.trace = trace;
+        V17.mw.baselineTrace = clone(trace);
+        V17.mw.branchLabel = null;
+        V17.mw.isCustomRun = true;
+        V17.mw.scenarioId = 'custom';
+        V17.mw.tick = 0;
+        V17.mw.observableCap = trace.observable_cap_default || 18;
+        V17.mw.pinnedIds = new Set();
+        V17.mw.inspTab = 'events';
+        V17.mw.selectedAgentId = (trace.spotlight_ids && trace.spotlight_ids[0]) || (trace.agents[0] && trace.agents[0].id);
+        V17.mw.agentRenderPos = {};
+        renderMicroWorld();
+        showToast(bi(`✨ 已将「${trace.title_zh}」投射为小世界与小事件！`, `✨ Projected "${trace.title_en}" into pixel town!`));
+      });
+    }
   }
 
   async function injectPolicyShock(shockType) {
@@ -1608,8 +2214,13 @@
       const pbtn = document.querySelector('[data-v17-act="toggle-play"]');
       if (pbtn) pbtn.innerHTML = V17.mw.playing ? '⏸ ' + bi('暂停', 'Pause') : '▶ ' + bi('播放', 'Play');
     }
-    // Update target positions & build stone-road walking waypoints across zone transitions
-    tk.agent_states.forEach((st) => {
+    // Update target positions & build stone-road walking waypoints across zone transitions for visible humans
+    const visInfo = getVisibleStageInfo(tr, tk);
+    const pill = document.getElementById('v18StageCountPill');
+    if (pill) {
+      pill.textContent = bi(`画布观测 ${visInfo.onStageCount} / ${visInfo.totalHumans} 位人类市民`, `On Stage ${visInfo.onStageCount} / ${visInfo.totalHumans} Humans`);
+    }
+    visInfo.visibleStates.forEach((st) => {
       const prev = V17.mw.agentRenderPos[st.id];
       const nextZone = tr.zones.find((z) => z.id === st.zone);
       if (!prev) {
@@ -1633,6 +2244,7 @@
     V17.mw.lastHoverKey = '';
     renderMwInspector();
     renderMwSparklines();
+    renderOverflowDrawer();
   }
 
   function renderMwInspector() {
@@ -1643,20 +2255,66 @@
     const { agent, state } = getSelectedAgentPair();
     if (!tr || !tk || !agent || !state) return;
 
-    const p = agent.persona || {};
+    const p = getPersonaForAgent(agent);
     const agil = AGIL_META[agent.agil] || AGIL_META.A;
     const takeover = V17.mw.takeovers[getTakeoverKey(agent.id)];
-    const dispCash = state.cash + (takeover ? takeover.deltaCash : 0);
+    const dispCash = Number(state.cash || 0) + (takeover ? takeover.deltaCash : 0);
+    const zoneById = new Map((tr.zones || []).map((z) => [z.id, z]));
+    const visInfo = getVisibleStageInfo(tr, tk);
+    const isOnStage = visInfo.visibleIdSet.has(agent.id);
 
     const tabs = [
-      { id: 'mind', zh: '思考决策', en: 'Mind' },
-      { id: 'persona', zh: '多维画像', en: 'Persona' },
-      { id: 'interview', zh: '访谈接管', en: 'Interview' },
-      { id: 'process', zh: '过程事件', en: 'Process' },
+      { id: 'events', zh: '📰 本期小事件', en: 'Micro-Events' },
+      { id: 'mind', zh: '💭 思考决策', en: 'Mind' },
+      { id: 'persona', zh: '🪪 8维档案', en: '8-Facet' },
+      { id: 'interview', zh: '🎙 访谈接管', en: 'Interview' },
     ];
 
     let bodyHtml = '';
-    if (V17.mw.inspTab === 'mind') {
+    if (V17.mw.inspTab === 'events') {
+      const mEvents = Array.isArray(tk.micro_events) && tk.micro_events.length
+        ? tk.micro_events
+        : [];
+      const kindMeta = {
+        policy: { cls: 'blue', ico: '🏛' },
+        trade: { cls: 'emerald', ico: '🪙' },
+        shock: { cls: 'rose', ico: '⚡' },
+        social: { cls: 'violet', ico: '💬' },
+      };
+      bodyHtml = `
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+          <span style="font-size:11.5px;font-weight:700;color:var(--v17-ink-2);">${bi(`Tick ${V17.mw.tick} 小世界纪事`, `Tick ${V17.mw.tick} Storyboard`)} (${mEvents.length})</span>
+          <span class="v17-pill slate" style="height:20px;font-size:10px;">${bi('点击人物自动上台', 'Click actor to pin')}</span>
+        </div>
+        ${mEvents.map((me) => {
+          const z = zoneById.get(me.place_id);
+          const km = kindMeta[me.kind] || { cls: 'blue', ico: '📌' };
+          return `
+            <div class="v18-me-card">
+              <div class="v18-me-head">
+                <span class="v17-pill mono ${km.cls}" style="height:20px;font-size:10px;">${km.ico} ${esc(me.time_str || `T${V17.mw.tick}`)}</span>
+                ${z ? `<span class="v17-pill slate" style="height:20px;font-size:10px;">${esc(bi(z.label_zh, z.label_en))}</span>` : ''}
+                ${(me.impact_tag_zh || me.impact_tag_en) ? `<span class="v17-pill amber" style="height:20px;font-size:10px;margin-left:auto;">${esc(bi(me.impact_tag_zh, me.impact_tag_en))}</span>` : ''}
+              </div>
+              <div class="v18-me-title">${esc(bi(me.title_zh, me.title_en))}</div>
+              <div class="v18-me-story">${esc(bi(me.story_zh, me.story_en))}</div>
+              ${(me.actors && me.actors.length) ? `
+                <div class="v17-ev-actors">
+                  ${me.actors.map((aid) => {
+                    const aObj = getAgentById(tr, aid);
+                    const lbl = aObj ? bi(aObj.name_zh, aObj.name_en) : aid;
+                    const offStage = aObj && !visInfo.visibleIdSet.has(aid);
+                    return `<button type="button" class="v17-actor-jump ${offStage ? 'is-offstage' : ''}" data-v18-pin-focus="${esc(aid)}" title="${offStage ? bi('在名册中：点击置顶上台并查看', 'In overflow roster: click to pin on stage') : bi('点击聚焦此市民', 'Focus this citizen')}">
+                      ${offStage ? '📍 ' : '⌖ '}${esc(lbl)}${offStage ? ` <small>${bi('上台', 'pin')}</small>` : ''}
+                    </button>`;
+                  }).join('')}
+                </div>
+              ` : ''}
+            </div>
+          `;
+        }).join('') || `<div style="font-size:12px;color:var(--v17-ink-3);padding:12px;">${bi('本步暂无小事件摘要', 'No micro-events recorded for this tick.')}</div>`}
+      `;
+    } else if (V17.mw.inspTab === 'mind') {
       const isS2 = state.cog === 'S2';
       const probs = takeover ? takeover.probs : (state.probs || []);
       const mems = isZh() ? (state.memory_zh || []) : (state.memory_en || []);
@@ -1707,14 +2365,17 @@
         { k: bi('神经质 N', 'Neuroticism N'), v: p.neuroticism, c: '#e11d48' },
       ];
       bodyHtml = `
-        <div class="v17-kv-grid">
-          <div class="v17-kv-tile"><div class="v17-kv-k">${p.is_institution ? bi('主体类型', 'Entity Type') : bi('年龄 / 性别', 'Age / Gender')}</div><div class="v17-kv-v">${p.is_institution ? bi('机构主体', 'Institution') : (esc(p.age || '—') + ' · ' + esc(p.gender || '—'))}</div></div>
-          <div class="v17-kv-tile"><div class="v17-kv-k">${bi('城市层级 / 学历', 'City / Edu')}</div><div class="v17-kv-v">${p.is_institution ? esc(p.city_tier || 'Tier1') : (esc(p.city_tier || '—') + ' · ' + esc(p.education || '—'))}</div></div>
-          <div class="v17-kv-tile"><div class="v17-kv-k">${bi('月收入', 'Monthly Income')}</div><div class="v17-kv-v">¥${Number(p.monthly_income_cny || 0).toLocaleString()}</div></div>
-          <div class="v17-kv-tile"><div class="v17-kv-k">${bi('负债 / 价值观', 'Debt / Value')}</div><div class="v17-kv-v">¥${Math.round(Number(p.debt_cny || 0) / 1000)}k · ${esc(p.schwartz_value || '—')}</div></div>
+        <div class="v18-facet-mini-list">
+          <div class="v18-facet-row"><span>🏠 ${bi('家庭', 'Family')}</span><strong>${esc(p.household_id || '—')} · ${esc(bi(p.family_role_zh || p.household_type || '—', p.family_role_en || p.household_type || '—'))}</strong></div>
+          <div class="v18-facet-row"><span>🎓 ${bi('学业', 'School')}</span><strong>${esc(bi(p.education_zh || p.education || '—', p.education || '—'))} · ${esc(bi(p.major_background_zh || p.school_status_zh || '—', p.major_background_en || p.school_status_en || '—'))}</strong></div>
+          <div class="v18-facet-row"><span>💼 ${bi('职场', 'Work')}</span><strong>${esc(bi(p.occupation_zh || agent.role_zh || '—', p.occupation_en || agent.role_en || '—'))}${p.work_schedule_zh ? ` · ${esc(bi(p.work_schedule_zh, p.work_schedule_en))}` : ''}</strong></div>
+          ${(p.work_pressure_zh || p.work_pressure_en) ? `<div class="v18-facet-row"><span>⚡ ${bi('压力源', 'Pressure')}</span><span>${esc(bi(p.work_pressure_zh, p.work_pressure_en))}</span></div>` : ''}
+          <div class="v18-facet-row"><span>💰 ${bi('财务', 'Finance')}</span><strong>${bi('月薪', 'Inc')} ¥${Number(p.monthly_income_cny || 0).toLocaleString()} · ${bi('存款', 'Sav')} ¥${Math.round(Number(p.liquid_savings_cny || 0) / 1000)}k · ${bi('负债', 'Debt')} ¥${Math.round(Number(p.debt_cny || 0) / 1000)}k</strong></div>
+          <div class="v18-facet-row"><span>💬 ${bi('社交媒介', 'Social')}</span><span>${esc(bi(p.online_platforms_zh || p.media_channel || '—', p.online_platforms_en || p.media_channel || '—'))}</span></div>
+          <div class="v18-facet-row"><span>🩺 ${bi('健康作息', 'Routine')}</span><span>${esc(bi(p.health_status_zh || '—', p.health_status_en || '—'))}${p.daily_routine_zh ? ` · ${esc(bi(p.daily_routine_zh, p.daily_routine_en))}` : ''}</span></div>
         </div>
         <div class="v17-subcard">
-          <div class="v17-subcard-title"><span>${bi('大五人格 (Big Five OCEAN)', 'Big Five OCEAN')}</span></div>
+          <div class="v17-subcard-title"><span>${bi('大五人格 (Big Five OCEAN)', 'Big Five OCEAN')}</span><span class="v17-mono" style="font-size:10px;color:var(--v17-ink-3);">λ=${Number(p.loss_aversion_lambda || 2.0).toFixed(2)} · RA=${Number(p.risk_aversion || 0.5).toFixed(2)}</span></div>
           <div class="v17-bar-list">
             ${ocean.map((o) => `
               <div class="v17-bar-row">
@@ -1724,19 +2385,10 @@
             `).join('')}
           </div>
         </div>
-        <div class="v17-subcard">
-          <div class="v17-subcard-title"><span>${bi('行为经济学偏好', 'Behavioral Econ Traits')}</span></div>
-          <div class="v17-kv-grid">
-            <div class="v17-kv-tile"><div class="v17-kv-k">${bi('损失厌恶 λ', 'Loss Aversion λ')}</div><div class="v17-kv-v">${Number(p.loss_aversion_lambda || 2.0).toFixed(2)}</div></div>
-            <div class="v17-kv-tile"><div class="v17-kv-k">${bi('风险厌恶', 'Risk Aversion')}</div><div class="v17-kv-v">${Number(p.risk_aversion || 0.5).toFixed(2)}</div></div>
-            <div class="v17-kv-tile"><div class="v17-kv-k">${bi('价格敏感度', 'Price Sens.')}</div><div class="v17-kv-v">${Number(p.price_sensitivity || 0.5).toFixed(2)}</div></div>
-            <div class="v17-kv-tile"><div class="v17-kv-k">${bi('制度信任度', 'Inst. Trust')}</div><div class="v17-kv-v">${Number(p.institutional_trust || 0.6).toFixed(2)}</div></div>
-          </div>
-        </div>
         <div class="v17-motto-card">“${esc(bi(p.decision_motto_zh || '', p.decision_motto_en || ''))}”</div>
         <div style="font-size:11.5px;color:var(--v17-ink-2);line-height:1.5;">${esc(bi(p.bio_zh || '', p.bio_en || ''))}</div>
       `;
-    } else if (V17.mw.inspTab === 'interview') {
+    } else {
       const chatKey = `${tr.trace_id}|${agent.id}`;
       const history = V17.mw.chatHistory[chatKey] || [
         { role: 'agent', text: bi(`你好，我是${agent.name_zh}（${agent.role_zh}）。第 ${V17.mw.tick} 期我正在考虑「${state.speech_zh}」——你想了解什么？`, `Hi, I'm ${agent.name_en} (${agent.role_en}). At Tick ${V17.mw.tick}, my stance is "${state.speech_en}". What would you like to ask?`) },
@@ -1770,7 +2422,7 @@
         </div>
 
         <div class="v17-subcard" style="display:flex;flex-direction:column;gap:8px;flex:1 1 auto;">
-          <div class="v17-subcard-title"><span>${bi('🎙️ 一对一角色深度访谈', '🎙️ 1-on-1 In-Character Interview')}</span></div>
+          <div class="v17-subcard-title"><span>${bi('🎙 一对一角色深度访谈', '🎙 1-on-1 In-Character Interview')}</span>${!isOnStage ? `<span class="v17-pill amber" style="height:19px;font-size:9.5px;">${bi('名册居民 · 可直连访谈', 'Off-stage · Live')}</span>` : ''}</div>
           <div class="v17-chat-log" id="v17ChatLog">
             ${history.map((m) => `<div class="v17-chat-msg ${m.role}">${esc(m.text)}</div>`).join('')}
           </div>
@@ -1783,36 +2435,6 @@
           </form>
         </div>
       `;
-    } else {
-      const evList = V17.mw.processScope === 'all'
-        ? tr.ticks.flatMap((tObj) => (tObj.events || []).map((e) => Object.assign({ _tick: tObj.tick }, e)))
-        : (tk.events || []).map((e) => Object.assign({ _tick: tk.tick }, e));
-      bodyHtml = `
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-          <span style="font-size:11.5px;font-weight:650;color:var(--v17-ink-2);">${bi('内核执行日志', 'Kernel Execution Log')} (${evList.length})</span>
-          <div class="v17-seg">
-            <button class="v17-seg-btn ${V17.mw.processScope === 'tick' ? 'active' : ''}" data-v17-pscope="tick">${bi('当前步', 'This Tick')}</button>
-            <button class="v17-seg-btn ${V17.mw.processScope === 'all' ? 'active' : ''}" data-v17-pscope="all">${bi('全部', 'All')}</button>
-          </div>
-        </div>
-        ${evList.map((e) => `
-          <div class="v17-ev-item">
-            <div class="v17-ev-head">
-              <span class="v17-pill mono blue">T${e._tick}</span>
-              <span class="v17-pill mono slate">${esc(e.stage || 'P4')}</span>
-              <span class="v17-pill mono violet">${esc(e.kernel || 'K12')}</span>
-            </div>
-            <div class="v17-ev-text">${esc(bi(e.text_zh, e.text_en))}</div>
-            <div class="v17-ev-actors">
-              ${(e.actors || []).map((aid) => {
-                const aObj = tr.agents.find((x) => x.id === aid);
-                const lbl = aObj ? bi(aObj.name_zh, aObj.name_en) : aid;
-                return `<button class="v17-actor-jump" data-v17-jump="${esc(aid)}" data-v17-jumptick="${e._tick}">⌖ ${esc(lbl)}</button>`;
-              }).join('')}
-            </div>
-          </div>
-        `).join('')}
-      `;
     }
 
     box.innerHTML = `
@@ -1822,12 +2444,13 @@
           <div class="v17-insp-name">
             <span>${esc(bi(agent.name_zh, agent.name_en))}</span>
             <span class="v17-pill ${agil.pill}" style="height:19px;padding:0 7px;font-size:10px;">AGIL-${esc(agent.agil)}</span>
+            ${V17.mw.pinnedIds.has(agent.id) ? `<button type="button" class="v17-pill amber" style="height:19px;font-size:9.5px;cursor:pointer;" data-v18-unpin="${esc(agent.id)}" title="${bi('移出画布', 'Unpin')}">📍 ×</button>` : ''}
           </div>
           <div class="v17-insp-role">${esc((() => { const r = bi(agent.role_zh, agent.role_en); const occ = bi(p.occupation_zh || '', p.occupation_en || ''); return occ && occ !== r ? (r + ' · ' + occ) : r; })())}</div>
           <div class="v17-insp-stats">
             <span class="v17-pill mono" style="height:20px;font-size:10.5px;">¥${dispCash.toLocaleString()}</span>
             <span class="v17-pill ${state.employed !== false ? 'emerald' : 'rose'}" style="height:20px;font-size:10px;">${state.employed !== false ? bi('在岗', 'Employed') : bi('待业', 'Unemp.')}</span>
-            <span class="v17-pill mono" style="height:20px;font-size:10px;">#${state.wealth_rank || '—'}</span>
+            ${!isOnStage ? `<button type="button" class="v17-pill blue" style="height:20px;font-size:9.5px;cursor:pointer;" data-v18-pin-focus="${esc(agent.id)}">📍 ${bi('上台', 'Pin')}</button>` : `<span class="v17-pill mono" style="height:20px;font-size:10px;">#${state.wealth_rank || '—'}</span>`}
           </div>
         </div>
         <div class="v17-insp-stepper">
@@ -1846,23 +2469,18 @@
     box.querySelectorAll('[data-v17-itab]').forEach((b) => {
       b.addEventListener('click', () => { V17.mw.inspTab = b.dataset.v17Itab; renderMwInspector(); });
     });
+    box.querySelectorAll('[data-v18-pin-focus]').forEach((b) => {
+      b.addEventListener('click', () => pinAndFocusAgent(b.dataset.v18PinFocus));
+    });
+    box.querySelectorAll('[data-v18-unpin]').forEach((b) => {
+      b.addEventListener('click', () => unpinAgent(b.dataset.v18Unpin));
+    });
     box.querySelectorAll('[data-v17-step-ag]').forEach((b) => {
       b.addEventListener('click', () => {
         const list = tr.agents;
         const cur = list.findIndex((a) => a.id === agent.id);
         const nxt = (cur + Number(b.dataset.v17StepAg) + list.length) % list.length;
         selectAgent(list[nxt].id);
-      });
-    });
-    box.querySelectorAll('[data-v17-pscope]').forEach((b) => {
-      b.addEventListener('click', () => { V17.mw.processScope = b.dataset.v17Pscope; renderMwInspector(); });
-    });
-    box.querySelectorAll('[data-v17-jump]').forEach((b) => {
-      b.addEventListener('click', () => {
-        const jt = Number(b.dataset.v17Jumptick);
-        if (!Number.isNaN(jt) && jt !== V17.mw.tick) V17.mw.tick = jt;
-        selectAgent(b.dataset.v17Jump, true);
-        syncTickUI();
       });
     });
     box.querySelectorAll('[data-v17-to]').forEach((b) => {
@@ -1953,6 +2571,188 @@
       V17.mw.flashTimer = 1.6;
     }
     renderMwInspector();
+  }
+
+  /* ==================== COLLAPSIBLE OVERFLOW ROSTER DRAWER ==================== */
+  function renderOverflowDrawer() {
+    const box = document.getElementById('v18OverflowDrawer');
+    const tr = V17.mw.trace;
+    const tk = getCurrentTickObj();
+    if (!box || !tr || !tk) return;
+
+    const allOverflow = getOverflowRows(tr, tk);
+    const zoneById = new Map((tr.zones || []).map((z) => [z.id, z]));
+    const pinnedArr = Array.from(V17.mw.pinnedIds).map((id) => getAgentById(tr, id)).filter(Boolean);
+
+    // Role count chips
+    const roleCounts = {};
+    allOverflow.forEach((r) => {
+      const k = r.agent.agil || 'A';
+      roleCounts[k] = (roleCounts[k] || 0) + 1;
+    });
+
+    const q = (V17.mw.overflowSearch || '').trim().toLowerCase();
+    const filtered = allOverflow.filter(({ agent, state }) => {
+      if (V17.mw.overflowZone !== 'ALL' && state.zone !== V17.mw.overflowZone) return false;
+      if (V17.mw.overflowCog !== 'ALL' && state.cog !== V17.mw.overflowCog) return false;
+      if (!q) return true;
+      const p = getPersonaForAgent(agent);
+      return [agent.name_zh, agent.name_en, agent.id, agent.role_zh, agent.role_en, p.occupation_zh, p.family_role_zh, state.thought_zh, state.thought_en, state.speech_zh, state.speech_en, state.action]
+        .some((s) => String(s || '').toLowerCase().includes(q));
+    });
+    const pgSize = V17.mw.overflowPageSize || 20;
+    const totalPages = Math.max(1, Math.ceil(filtered.length / pgSize));
+    V17.mw.overflowPage = clamp(V17.mw.overflowPage || 1, 1, totalPages);
+    const pageRows = filtered.slice((V17.mw.overflowPage - 1) * pgSize, V17.mw.overflowPage * pgSize);
+
+    const headerTitle = allOverflow.length > 0
+      ? bi(`👥 其余 ${allOverflow.length} 位居民（画布上限外 · 已同步推演）`, `👥 Remaining ${allOverflow.length} Citizens (Off-Stage · Synchronized)`)
+      : bi('👥 全部人类居民均已在画布上观测', '👥 All human citizens are currently on stage');
+
+    box.innerHTML = `
+      <button type="button" class="v18-ovf-head" id="v18OvfToggleBtn">
+        <div class="v18-ovf-head-left">
+          <span class="v18-ovf-title">${esc(headerTitle)}</span>
+          <div class="v18-ovf-badges">
+            ${['A', 'G', 'I', 'L'].filter((d) => roleCounts[d]).map((d) => `<span class="v17-pill ${AGIL_META[d].pill}" style="height:20px;font-size:10px;">${d}:${roleCounts[d]}</span>`).join('')}
+            ${pinnedArr.length ? `<span class="v17-pill amber" style="height:20px;font-size:10px;">📍 ${bi(`已置顶 ${pinnedArr.length} 人`, `${pinnedArr.length} pinned`)}</span>` : ''}
+          </div>
+        </div>
+        <span class="v18-ovf-cta">${V17.mw.overflowOpen ? bi('收起观测表 ▴', 'Collapse ▴') : bi('展开全部居民观测表 ▾', 'Expand Full Roster ▾')}</span>
+      </button>
+      ${V17.mw.overflowOpen ? `
+        <div class="v18-ovf-body">
+          ${pinnedArr.length ? `
+            <div class="v18-ovf-pinned-row">
+              <span style="font-size:11px;font-weight:650;color:var(--v17-ink-2);">${bi('已置顶上台：', 'Pinned on stage:')}</span>
+              ${pinnedArr.map((ag) => `
+                <button type="button" class="v17-pill amber" style="height:22px;font-size:10.5px;cursor:pointer;" data-v18-unpin="${esc(ag.id)}">
+                  📍 ${esc(bi(ag.name_zh, ag.name_en))} ×
+                </button>
+              `).join('')}
+            </div>
+          ` : ''}
+          <div class="v18-ovf-filters">
+            <input class="v17-input" id="v18OvfSearch" value="${esc(V17.mw.overflowSearch || '')}" placeholder="${bi('搜索姓名 / 职业 / 想法 / 动作…', 'Search name / role / thought / action…')}" style="width:230px;"/>
+            <select class="v17-select" id="v18OvfZone">
+              <option value="ALL">${bi('全部场所', 'All Places')}</option>
+              ${(tr.zones || []).map((z) => `<option value="${esc(z.id)}" ${V17.mw.overflowZone === z.id ? 'selected' : ''}>${esc(bi(z.label_zh, z.label_en))}</option>`).join('')}
+            </select>
+            <div class="v17-seg">
+              <button type="button" class="v17-seg-btn ${V17.mw.overflowCog === 'ALL' ? 'active' : ''}" data-v18-ocog="ALL">${bi('全部', 'All')}</button>
+              <button type="button" class="v17-seg-btn ${V17.mw.overflowCog === 'S1' ? 'active' : ''}" data-v18-ocog="S1">S1</button>
+              <button type="button" class="v17-seg-btn ${V17.mw.overflowCog === 'S2' ? 'active' : ''}" data-v18-ocog="S2">S2</button>
+            </div>
+            <span style="margin-left:auto;font-size:11.5px;color:var(--v17-ink-3);">${bi(`匹配 ${filtered.length} 人`, `${filtered.length} matched`)}</span>
+          </div>
+          <div class="v17-table-scroll" style="max-height:420px;">
+            <table class="v17-table v18-ovf-table">
+              <thead>
+                <tr>
+                  <th>${bi('居民', 'Citizen')}</th>
+                  <th>${bi('家庭 / 职业切面', 'Family / Occupation')}</th>
+                  <th>${bi('当前场所', 'Place')}</th>
+                  <th>${bi('思考模式', 'Cog')}</th>
+                  <th>${bi('此刻想法', 'Thought')}</th>
+                  <th>${bi('动作输出', 'Output')}</th>
+                  <th style="text-align:right;">${bi('现金', 'Cash')}</th>
+                  <th style="text-align:right;">${bi('操作', 'Actions')}</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${pageRows.map(({ agent, state }) => {
+                  const p = getPersonaForAgent(agent);
+                  const z = zoneById.get(state.zone);
+                  const isS2 = state.cog === 'S2';
+                  const isPinned = V17.mw.pinnedIds.has(agent.id);
+                  return `
+                    <tr>
+                      <td>
+                        <div class="v18-ovf-name">
+                          <canvas class="v18-mini-sprite" width="20" height="26" data-v18-spr="${esc(agent.id)}" data-v18-arch="${esc(agent.archetype)}" data-v18-col="${esc(agent.color)}"></canvas>
+                          <div>
+                            <div style="font-weight:650;color:var(--v17-ink);">${esc(bi(agent.name_zh, agent.name_en))}</div>
+                            <div class="v17-mono" style="font-size:10px;color:var(--v17-ink-3);">${esc(agent.id)}</div>
+                          </div>
+                        </div>
+                      </td>
+                      <td>
+                        <div style="font-size:11.5px;color:var(--v17-ink);">${esc(bi(p.occupation_zh || agent.role_zh, p.occupation_en || agent.role_en))}</div>
+                        ${(p.family_role_zh || p.household_id) ? `<div style="font-size:10.5px;color:var(--v17-ink-3);">${esc(p.household_id || '')} ${esc(bi(p.family_role_zh || '', p.family_role_en || ''))}</div>` : ''}
+                      </td>
+                      <td><span class="v17-pill slate" style="height:20px;font-size:10px;">${esc(z ? bi(z.label_zh, z.label_en) : state.zone)}</span></td>
+                      <td><span class="v17-pill ${isS2 ? 'violet' : 'cyan'} mono" style="height:20px;font-size:10px;">${esc(state.cog || 'S1')}</span></td>
+                      <td style="max-width:170px;color:var(--v17-ink-2);">${esc(bi(state.thought_zh, state.thought_en))}</td>
+                      <td style="max-width:150px;"><span class="v17-mono" style="font-size:10.5px;color:var(--v17-accent-dark);">${esc(bi(state.speech_zh, state.speech_en))}</span></td>
+                      <td class="v17-mono" style="text-align:right;">¥${Number(state.cash || 0).toLocaleString()}</td>
+                      <td style="text-align:right;white-space:nowrap;">
+                        <button type="button" class="v17-btn sm ${isPinned ? 'active' : ''}" style="height:24px;padding:0 8px;font-size:10.5px;" data-v18-pin-btn="${esc(agent.id)}">
+                          ${isPinned ? bi('移出画布', 'Unpin') : bi('📍 上台观察', '📍 Pin')}
+                        </button>
+                        <button type="button" class="v17-btn sm" style="height:24px;padding:0 8px;font-size:10.5px;margin-left:4px;" data-v18-iv-btn="${esc(agent.id)}">
+                          ${bi('💬 访谈', 'Chat')}
+                        </button>
+                      </td>
+                    </tr>
+                  `;
+                }).join('') || `<tr><td colspan="8" style="text-align:center;padding:18px;color:var(--v17-ink-3);">${bi('当前筛选无匹配居民', 'No residents match active filter')}</td></tr>`}
+              </tbody>
+            </table>
+          </div>
+          <div class="v17-table-foot">
+            <span>${bi(`第 ${V17.mw.overflowPage} / ${totalPages} 页 · 每页 ${pgSize} 人`, `Page ${V17.mw.overflowPage} / ${totalPages} · ${pgSize}/page`)}</span>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="v17-btn sm" id="v18OvfPrev" ${V17.mw.overflowPage <= 1 ? 'disabled' : ''}>‹ ${bi('上一页', 'Prev')}</button>
+              <button type="button" class="v17-btn sm" id="v18OvfNext" ${V17.mw.overflowPage >= totalPages ? 'disabled' : ''}>${bi('下一页', 'Next')} ›</button>
+            </div>
+          </div>
+        </div>
+      ` : ''}
+    `;
+
+    // Paint mini pixel avatars inside expanded roster
+    box.querySelectorAll('[data-v18-spr]').forEach((cv) => {
+      paintAvatarCanvas(cv, cv.dataset.v18Arch, cv.dataset.v18Col, 0, cv.dataset.v18Spr);
+    });
+
+    const tBtn = box.querySelector('#v18OvfToggleBtn');
+    if (tBtn) tBtn.addEventListener('click', () => { V17.mw.overflowOpen = !V17.mw.overflowOpen; renderOverflowDrawer(); });
+    const sr = box.querySelector('#v18OvfSearch');
+    if (sr) sr.addEventListener('input', () => {
+      V17.mw.overflowSearch = sr.value;
+      V17.mw.overflowPage = 1;
+      renderOverflowDrawer();
+      const re = document.getElementById('v18OvfSearch');
+      if (re) { re.focus(); re.setSelectionRange(re.value.length, re.value.length); }
+    });
+    const zs = box.querySelector('#v18OvfZone');
+    if (zs) zs.addEventListener('change', () => { V17.mw.overflowZone = zs.value; V17.mw.overflowPage = 1; renderOverflowDrawer(); });
+    box.querySelectorAll('[data-v18-ocog]').forEach((b) => {
+      b.addEventListener('click', () => { V17.mw.overflowCog = b.dataset.v18Ocog; V17.mw.overflowPage = 1; renderOverflowDrawer(); });
+    });
+    box.querySelectorAll('[data-v18-unpin]').forEach((b) => {
+      b.addEventListener('click', () => unpinAgent(b.dataset.v18Unpin));
+    });
+    box.querySelectorAll('[data-v18-pin-btn]').forEach((b) => {
+      b.addEventListener('click', () => {
+        const id = b.dataset.v18PinBtn;
+        if (V17.mw.pinnedIds.has(id)) unpinAgent(id);
+        else pinAndFocusAgent(id, 'mind');
+      });
+    });
+    box.querySelectorAll('[data-v18-iv-btn]').forEach((b) => {
+      b.addEventListener('click', () => {
+        V17.mw.selectedAgentId = b.dataset.v18IvBtn;
+        V17.mw.inspTab = 'interview';
+        renderMwInspector();
+        const insp = document.getElementById('v17MwInspector');
+        if (insp) insp.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      });
+    });
+    const prev = box.querySelector('#v18OvfPrev');
+    const next = box.querySelector('#v18OvfNext');
+    if (prev) prev.addEventListener('click', () => { V17.mw.overflowPage = Math.max(1, V17.mw.overflowPage - 1); renderOverflowDrawer(); });
+    if (next) next.addEventListener('click', () => { V17.mw.overflowPage = Math.min(totalPages, V17.mw.overflowPage + 1); renderOverflowDrawer(); });
   }
 
   function renderMwSparklines() {
@@ -2212,9 +3012,10 @@
     const tk = getCurrentTickObj();
     if (!tr || !tk) return;
     const pt = clientToLogic(ev);
+    const { visibleStates } = getVisibleStageInfo(tr, tk);
     let hitAg = null;
     let bestD = 25;
-    tk.agent_states.forEach((st) => {
+    visibleStates.forEach((st) => {
       const rp = V17.mw.agentRenderPos[st.id] || st;
       // Generous hit circle around the chibi body & head
       const d = Math.hypot(pt.x - rp.x, pt.y - (rp.y - 17));
@@ -2222,7 +3023,6 @@
     });
     V17.mw.hoveredAgentId = hitAg;
     let hitZ = null;
-    // Allow building cutaway hover when hovering roof/house OR lot (even while hovering a citizen in its yard!)
     for (const z of tr.zones || []) {
       if (pt.x >= z.x && pt.x <= z.x + z.w && pt.y >= z.y - 12 && pt.y <= z.y + z.h + 18) {
         hitZ = z.id;
@@ -2241,17 +3041,22 @@
   }
 
   function onCanvasClick(ev) {
+    const tr = V17.mw.trace;
     const tk = getCurrentTickObj();
-    if (!tk) return;
+    if (!tr || !tk) return;
     const pt = clientToLogic(ev);
+    const { visibleStates } = getVisibleStageInfo(tr, tk);
     let hitAg = null;
     let bestD = 26;
-    tk.agent_states.forEach((st) => {
+    visibleStates.forEach((st) => {
       const rp = V17.mw.agentRenderPos[st.id] || st;
       const d = Math.hypot(pt.x - rp.x, pt.y - (rp.y - 17));
       if (d < bestD) { bestD = d; hitAg = st.id; }
     });
-    if (hitAg) selectAgent(hitAg, true);
+    if (hitAg) {
+      V17.mw.inspTab = 'mind';
+      selectAgent(hitAg, true);
+    }
   }
 
   /* ==================== FLOATING GAME HOVER MIND & OUTPUT CARD ==================== */
@@ -2271,8 +3076,9 @@
       hideAgentHoverCard();
       return;
     }
-    const ag = tr.agents.find((x) => x.id === aid);
-    const st = tk.agent_states.find((x) => x.id === aid);
+    const ag = getAgentById(tr, aid);
+    const { visibleStates } = getVisibleStageInfo(tr, tk);
+    const st = visibleStates.find((x) => x.id === aid) || getStateMapForTick(tk).get(aid);
     if (!ag || !st) {
       hideAgentHoverCard();
       return;
@@ -3353,46 +4159,88 @@
     ctx.restore();
   }
 
-  function drawBuildingSignplate(ctx, z, occ, hovered) {
+  function drawBuildingLandmarkBadge(ctx, z, zStat, hovered) {
+    if (!zStat) return;
+    const txt = bi(zStat.landmark_badge_zh || '', zStat.landmark_badge_en || '');
+    if (!txt) return;
+    ctx.save();
+    let fontSize = 10;
+    ctx.font = `700 ${fontSize}px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif`;
+    let tw = ctx.measureText(txt).width;
+    const maxW = z.w - 6;
+    if (tw + 16 > maxW) {
+      fontSize = 9;
+      ctx.font = `700 ${fontSize}px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif`;
+      tw = ctx.measureText(txt).width;
+    }
+    const pw = Math.min(maxW, Math.max(96, tw + 16));
+    const ph = 18;
+    const px = z.x + z.w / 2 - pw / 2;
+    const py = z.y - 3;
+
+    ctx.fillStyle = hovered ? 'rgba(255, 251, 235, 0.96)' : 'rgba(255, 255, 255, 0.92)';
+    drawRoundedRect(ctx, px, py, pw, ph, 9); ctx.fill();
+    ctx.strokeStyle = hovered ? '#d97706' : 'rgba(15, 23, 42, 0.16)';
+    ctx.lineWidth = hovered ? 1.6 : 1.1;
+    ctx.stroke();
+
+    ctx.fillStyle = hovered ? '#92400e' : '#0f172a';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(txt, z.x + z.w / 2, py + ph / 2 + 0.5, pw - 10);
+    ctx.restore();
+  }
+
+  function drawBuildingSignplate(ctx, z, totalOcc, hovered) {
     const label = bi(z.label_zh, z.label_en);
-    const shortLbl = label.length > 10 ? label.slice(0, 9) + '…' : label;
+    const countStr = bi(`共 ${totalOcc} 人`, `${totalOcc}`);
     const cx = z.x + z.w / 2;
-    const sy = z.y + z.h + 3; // sits cleanly on grass margin beneath patio, clear of shoes & roof!
-    ctx.font = '700 11.5px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
-    const textW = ctx.measureText(shortLbl).width;
-    const badgeW = 34;
-    const pw = Math.min(z.w - 16, Math.max(120, textW + badgeW + 24));
+    const sy = z.y + z.h + 2;
+
+    let fSize = 11;
+    ctx.font = `700 ${fSize}px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif`;
+    let textW = ctx.measureText(label).width;
+    ctx.font = '700 9.5px "JetBrains Mono", monospace';
+    const badgeW = Math.max(32, ctx.measureText(countStr).width + 12);
+    const maxPlaqueW = z.w + 8;
+
+    while (fSize > 8.5 && textW + badgeW + 24 > maxPlaqueW) {
+      fSize -= 0.5;
+      ctx.font = `700 ${fSize}px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif`;
+      textW = ctx.measureText(label).width;
+    }
+
+    const pw = Math.min(maxPlaqueW, Math.max(132, textW + badgeW + 24));
     const ph = 21;
     const px = cx - pw / 2;
 
-    // Tiny shadow + RPG wooden/parchment plaque
-    ctx.fillStyle = 'rgba(30,20,10,0.24)';
+    ctx.fillStyle = 'rgba(30,20,10,0.22)';
     drawRoundedRect(ctx, px + 1, sy + 2, pw, ph, 7); ctx.fill();
     ctx.fillStyle = hovered ? '#fffbeb' : '#fef9eb';
     drawRoundedRect(ctx, px, sy, pw, ph, 7); ctx.fill();
     ctx.strokeStyle = hovered ? '#d97706' : '#7c5832';
-    ctx.lineWidth = hovered ? 2.2 : 1.6;
+    ctx.lineWidth = hovered ? 2.1 : 1.5;
     ctx.stroke();
-    // Brass corner rivets
+
     ctx.fillStyle = '#c28d42';
     ctx.fillRect(px + 3, sy + 3, 2, 2);
     ctx.fillRect(px + pw - 5, sy + 3, 2, 2);
     ctx.fillRect(px + 3, sy + ph - 5, 2, 2);
     ctx.fillRect(px + pw - 5, sy + ph - 5, 2, 2);
 
+    ctx.font = `700 ${fSize}px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif`;
     ctx.fillStyle = '#2c1e0f';
     ctx.textBaseline = 'middle';
     ctx.textAlign = 'left';
-    ctx.fillText(shortLbl, px + 10, sy + ph / 2 + 0.5);
+    ctx.fillText(label, px + 9, sy + ph / 2 + 0.5, pw - badgeW - 20);
 
-    // Live headcount pill inside signplate
     const bx = px + pw - badgeW - 6;
     ctx.fillStyle = hovered ? '#fef3c7' : 'rgba(124,88,50,0.14)';
-    drawRoundedRect(ctx, bx, sy + 4, badgeW, 14, 7); ctx.fill();
+    drawRoundedRect(ctx, bx, sy + 3.5, badgeW, 14, 7); ctx.fill();
     ctx.font = '700 9.5px "JetBrains Mono", monospace';
     ctx.fillStyle = hovered ? '#b45309' : '#4a351d';
     ctx.textAlign = 'center';
-    ctx.fillText(`●${occ}`, bx + badgeW / 2, sy + ph / 2 + 0.5);
+    ctx.fillText(countStr, bx + badgeW / 2, sy + ph / 2 + 0.5);
     ctx.textAlign = 'left';
   }
 
@@ -3462,8 +4310,10 @@
 
     // 4. Spawn & update gentle factory steam + cottage chimney smoke puffs!
     const zones = tr.zones || [];
+    const visInfo = getVisibleStageInfo(tr, tk);
+    const visStates = visInfo.visibleStates;
     const zoneOcc = {};
-    tk.agent_states.forEach((st) => { zoneOcc[st.zone] = (zoneOcc[st.zone] || 0) + 1; });
+    visStates.forEach((st) => { zoneOcc[st.zone] = (zoneOcc[st.zone] || 0) + 1; });
 
     if (!REDUCED && Math.random() < dt * 7.5) {
       zones.forEach((z) => {
@@ -3570,10 +4420,10 @@
       drawLamppost(ctx, lx, ly, T);
     });
 
-    // 7. Living Town AI Movement: Road Waypointing + Gentle Courtyard Strolling + Neighbor Chats!
+    // 7. Living Town AI Movement: Road Waypointing + Gentle Courtyard Strolling (Human-only visible cap!)
     const zoneById = new Map(zones.map((z) => [z.id, z]));
     const posMap = {};
-    tk.agent_states.forEach((st) => {
+    visStates.forEach((st) => {
       if (!V17.mw.agentRenderPos[st.id]) {
         V17.mw.agentRenderPos[st.id] = createAgentWalkState(st, zones);
       }
@@ -3633,13 +4483,12 @@
 
     // Spawn occasional tiny floating neighbor chat / coin popups when two paused citizens stand nearby!
     if (!REDUCED && V17.mw.chatPopups.length < 4 && Math.random() < dt * 1.4) {
-      const list = tk.agent_states;
-      if (list.length >= 2) {
-        const i = Math.floor(Math.random() * list.length);
-        const s1 = list[i];
+      if (visStates.length >= 2) {
+        const i = Math.floor(Math.random() * visStates.length);
+        const s1 = visStates[i];
         const r1 = posMap[s1.id];
         if (r1 && !r1.moving && r1.chatCooldown <= 0) {
-          const mate = list.find((s2) => s2.id !== s1.id && posMap[s2.id] && !posMap[s2.id].moving && Math.hypot(posMap[s2.id].x - r1.x, posMap[s2.id].y - r1.y) < 48);
+          const mate = visStates.find((s2) => s2.id !== s1.id && posMap[s2.id] && !posMap[s2.id].moving && Math.hypot(posMap[s2.id].x - r1.x, posMap[s2.id].y - r1.y) < 48);
           if (mate) {
             r1.chatCooldown = 5.5 + Math.random() * 4;
             const iconPool = ['💬', '🪙', '✨', '💡'];
@@ -3655,47 +4504,53 @@
       return cp.life < cp.max;
     });
 
-    // 8. Animated Ledger & Policy Arcs (dotted curved paths + glowing traveling beads!)
-    (tk.arcs || []).forEach((arc, idx) => {
+    // 8. Clean Focus Arcs ONLY (NO spaghetti arrows! Max 2 crisp arcs for hovered/selected citizen, or 1 featured arc)
+    const focusAid = V17.mw.hoveredAgentId || V17.mw.selectedAgentId;
+    const allArcs = (tk.arcs || []).filter((arc) => posMap[arc.from] && posMap[arc.to] && arc.from !== arc.to);
+    let shownArcs = focusAid
+      ? allArcs.filter((arc) => arc.from === focusAid || arc.to === focusAid).slice(0, 2)
+      : [];
+    if (!shownArcs.length && allArcs.length) {
+      shownArcs = allArcs.slice(0, 1);
+    }
+    shownArcs.forEach((arc, idx) => {
       const a = posMap[arc.from];
       const b = posMap[arc.to];
       if (!a || !b) return;
       const mx = (a.x + b.x) / 2;
-      const my = (a.y + b.y) / 2 - 44 - (idx % 2) * 16;
+      const my = (a.y + b.y) / 2 - 48 - (idx % 2) * 14;
       ctx.save();
       ctx.strokeStyle = arc.color || '#2563eb';
-      ctx.globalAlpha = 0.44;
-      ctx.lineWidth = 2;
-      ctx.setLineDash([5, 5]);
+      ctx.globalAlpha = 0.62;
+      ctx.lineWidth = 2.2;
+      ctx.setLineDash([6, 5]);
       ctx.beginPath();
       ctx.moveTo(a.x, a.y - 16);
       ctx.quadraticCurveTo(mx, my, b.x, b.y - 16);
       ctx.stroke();
       ctx.setLineDash([]);
 
-      // Traveling glowing orb bead
-      const prog = ((T * 0.52 + idx * 0.27) % 1);
+      const prog = ((T * 0.56 + idx * 0.27) % 1);
       const inv = 1 - prog;
       const bx = inv * inv * a.x + 2 * inv * prog * mx + prog * prog * b.x;
       const by = inv * inv * (a.y - 16) + 2 * inv * prog * my + prog * prog * (b.y - 16);
-      ctx.globalAlpha = 0.96;
+      ctx.globalAlpha = 0.98;
       ctx.fillStyle = arc.color || '#2563eb';
       ctx.beginPath(); ctx.arc(bx, by, 5, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = '#ffffff';
       ctx.beginPath(); ctx.arc(bx, by, 2.2, 0, Math.PI * 2); ctx.fill();
 
-      // Compact pill tag near arc apex (first 3 arcs only to keep town airy)
-      if (idx < 3 && arc.label) {
+      if (arc.label) {
         const lx = 0.25 * a.x + 0.5 * mx + 0.25 * b.x;
         const ly = 0.25 * (a.y - 16) + 0.5 * my + 0.25 * (b.y - 16);
         const iconPfx = arc.kind === 'money' ? '🪙 ' : arc.kind === 'policy' ? '📢 ' : arc.kind === 'equity' ? '⚡ ' : '💬 ';
         const lbl = `${iconPfx}${arc.label}`;
         ctx.font = '700 9.5px "PingFang SC", -apple-system, sans-serif';
         const tw = ctx.measureText(lbl).width + 12;
-        ctx.fillStyle = 'rgba(255,252,245,0.94)';
+        ctx.fillStyle = 'rgba(255,252,245,0.96)';
         drawRoundedRect(ctx, lx - tw / 2, ly - 8.5, tw, 17, 8); ctx.fill();
         ctx.strokeStyle = arc.color || '#2563eb';
-        ctx.globalAlpha = 0.78;
+        ctx.globalAlpha = 0.85;
         ctx.lineWidth = 1.2;
         ctx.stroke();
         ctx.globalAlpha = 1;
@@ -3708,13 +4563,16 @@
       ctx.restore();
     });
 
-    // 9. Draw Building RPG Wooden Signplates cleanly below courtyards (under citizen feet layer!)
+    // 9. Draw Institutional Landmark Status Pills on top of buildings + Auto-Sized Wooden Signplates below courtyards!
     zones.forEach((z) => {
-      drawBuildingSignplate(ctx, z, zoneOcc[z.id] || 0, V17.mw.hoveredZoneId === z.id);
+      const zStat = tk.zone_stats && tk.zone_stats[z.id];
+      const totalOcc = zStat && zStat.count_total != null ? zStat.count_total : (zoneOcc[z.id] || 0);
+      drawBuildingLandmarkBadge(ctx, z, zStat, V17.mw.hoveredZoneId === z.id);
+      drawBuildingSignplate(ctx, z, totalOcc, V17.mw.hoveredZoneId === z.id);
     });
 
-    // 10. Draw Oversized Crisp Chibi Pixel Citizens (Y-sorted for natural RPG overlap!)
-    const sortedStates = tk.agent_states.slice().sort((u, v) => (posMap[u.id]?.y || 0) - (posMap[v.id]?.y || 0));
+    // 10. Draw Crisp Chibi Pixel Humans ONLY (Y-sorted for natural RPG overlap!)
+    const sortedStates = visStates.slice().sort((u, v) => (posMap[u.id]?.y || 0) - (posMap[v.id]?.y || 0));
     sortedStates.forEach((st) => {
       const ag = tr.agents.find((x) => x.id === st.id);
       if (!ag) return;
@@ -3835,7 +4693,7 @@
       if (selId && selId !== hovId) chosenIds.add(selId);
       const safeTime = Number.isFinite(T) && T >= 0 ? T : 0;
       const cycleShift = Math.floor(safeTime / 4.5);
-      const candidates = (tk.agent_states || []).filter((st) => st && st.id && st.id !== selId && st.id !== hovId);
+      const candidates = visStates.filter((st) => st && st.id && st.id !== selId && st.id !== hovId);
       candidates.sort((a, b) => (b.cog === 'S2' ? 1 : 0) - (a.cog === 'S2' ? 1 : 0));
       if (candidates.length > 0) {
         for (let i = 0; i < candidates.length && chosenIds.size < 3; i++) {
@@ -3848,7 +4706,7 @@
       const placedBoxes = [];
       ctx.font = '600 10px "PingFang SC", -apple-system, sans-serif';
       [...chosenIds].forEach((aid) => {
-        const st = tk.agent_states.find((x) => x.id === aid);
+        const st = visStates.find((x) => x.id === aid);
         const rp = posMap[aid];
         if (!st || !rp) return;
         const raw = bi(st.speech_zh, st.speech_en) || '';
@@ -3999,6 +4857,29 @@
     return missing;
   }
 
+  const LAYER_PLAIN_TITLES = {
+    layer_1_identity:     { zh: 'L1 世界基础设定', en: 'L1 World Basics' },
+    layer_2_clock:        { zh: 'L2 时间步与阶段节奏', en: 'L2 Clock & Tick Rhythm' },
+    layer_3_population:   { zh: 'L3 人口规模、角色与画像库', en: 'L3 Population & Personas' },
+    layer_4_resources:    { zh: 'L4 守恒资源与公共账本', en: 'L4 Resources & Ledger' },
+    layer_5_networks:     { zh: 'L5 社交网络与信息曝光', en: 'L5 Networks & Exposure' },
+    layer_6_institutions: { zh: 'L6 制度规则与市场清算', en: 'L6 Institutions & Rules' },
+    layer_7_cognition_eval: { zh: 'L7 决策思考、政策冲击与评估', en: 'L7 Decisions & Shocks' },
+  };
+
+  function getSchemaHost() {
+    if (V17.sc.hostEl && document.body.contains(V17.sc.hostEl)) return V17.sc.hostEl;
+    const embedded = document.getElementById('v18StudioSchemaHost');
+    if (embedded) return embedded;
+    return document.getElementById('v17SchemaRoot');
+  }
+
+  function mountSchemaStudio(hostEl) {
+    if (hostEl) V17.sc.hostEl = hostEl;
+    if (!V17.dataLoaded && !V17.dataLoading) loadAllData();
+    renderSchemaStudio();
+  }
+
   function fieldMatchesFilter(f) {
     if (V17.sc.onlyRequired && !f.required) return false;
     if (V17.sc.onlyV12 && f.introduced_in !== '1.2') return false;
@@ -4006,7 +4887,8 @@
     if (V17.sc.tier === 'standard' && f.ui_tier === 'expert') return false;
     const q = V17.sc.search.trim().toLowerCase();
     if (!q) return true;
-    return [f.path, f.label_zh, f.label_en, f.help_zh, f.help_en].some((s) => String(s || '').toLowerCase().includes(q));
+    return [f.path, f.plain_name_zh, f.plain_name_en, f.fill_guide_zh, f.fill_guide_en, f.label_zh, f.label_en, f.help_zh, f.help_en]
+      .some((s) => String(s || '').toLowerCase().includes(q));
   }
 
   function hasMatchingDescendant(f) {
@@ -4042,33 +4924,40 @@
     if (!hasMatchingDescendant(f)) return '';
     const isWild = f.path.includes('*') || f.path.includes('[]');
     const hasKids = Array.isArray(f.children) && f.children.length > 0;
-    const isGroup = hasKids || (f.type === 'object' && !isWild);
     const val = isWild ? f.default : getFieldValue(f);
     const isMissing = f.required && !isWild && (val === undefined || val === null || val === '');
     const isMod = V17.sc.modifiedPaths.has(f.path);
-    const expanded = V17.sc.search.trim().length > 0 || V17.sc.expandedGroups.has(f.path) || depth === 0;
+    const isQuickView = V17.sc.tier === 'quick';
+    const expanded = isQuickView || V17.sc.search.trim().length > 0 || V17.sc.onlyRequired || V17.sc.onlyV12 || V17.sc.expandedGroups.has(f.path) || depth === 0;
+    const selfMatch = fieldMatchesFilter(f);
+
+    const plainTitle = bi(f.plain_name_zh || f.label_zh, f.plain_name_en || f.label_en);
+    const fillGuide = bi(f.fill_guide_zh || f.help_zh || '', f.fill_guide_en || f.help_en || '');
+    const exampleStr = f.example_val !== undefined && f.example_val !== null && f.example_val !== ''
+      ? (typeof f.example_val === 'object' ? JSON.stringify(f.example_val).slice(0, 42) : String(f.example_val))
+      : '';
 
     const badges = `
-      ${f.required ? `<span class="v17-pill rose" style="height:19px;font-size:10px;">${bi('必填', 'Required')}</span>` : `<span class="v17-pill slate" style="height:19px;font-size:10px;">${bi('选填', 'Optional')}</span>`}
-      ${f.has_default ? `<span class="v17-pill cyan mono" style="height:19px;font-size:10px;" title="${esc(JSON.stringify(f.default))}">${bi('缺省', 'Def')}: ${esc(fmtDefault(f.default))}</span>` : ''}
-      ${f.introduced_in === '1.2' ? `<span class="v17-pill violet mono" style="height:19px;font-size:10px;">v1.2</span>` : ''}
-      ${isMod ? `<button class="v17-btn sm" style="height:19px;padding:0 6px;font-size:10px;" data-v17-reset="${esc(f.path)}">${bi('重置', 'Reset')}</button>` : ''}
+      ${f.required ? `<span class="v18-tag req">${bi('必填', 'Req')}</span>` : `<span class="v18-tag opt">${bi('选填', 'Opt')}</span>`}
+      ${f.has_default ? `<span class="v18-tag def" title="${esc(JSON.stringify(f.default))}">${bi('默认', 'Def')}: ${esc(fmtDefault(f.default))}</span>` : ''}
+      ${f.introduced_in === '1.2' ? `<span class="v18-tag v12">v1.2</span>` : ''}
+      ${isMod ? `<button type="button" class="v18-reset-link" data-v17-reset="${esc(f.path)}">${bi('重置', 'Reset')}</button>` : ''}
     `;
 
     let ctrlHtml = '';
     if (isWild) {
-      ctrlHtml = `<span class="v17-pill slate mono" style="height:22px;font-size:10.5px;">${bi('嵌套集合模板 · 请在父级 JSON 中编辑具体条目', 'Template schema field · edit concrete entries in parent JSON')}</span>`;
+      ctrlHtml = `<span class="v18-template-hint">${bi('集合模板项 · 在父级 JSON 中填写', 'Collection template · edit in parent JSON')}</span>`;
     } else if (f.type === 'boolean') {
       ctrlHtml = `
         <label class="v17-switch">
           <input type="checkbox" data-v17-path="${esc(f.path)}" data-v17-type="boolean" ${val ? 'checked' : ''}/>
           <span class="v17-switch-track"></span>
-          <span>${val ? 'true' : 'false'}</span>
+          <span class="v17-mono" style="font-size:11px;">${val ? 'true' : 'false'}</span>
         </label>
       `;
     } else if (f.enum && f.enum.length) {
       ctrlHtml = `
-        <select class="v17-select" data-v17-path="${esc(f.path)}" data-v17-type="enum">
+        <select class="v17-select v18-tree-ctrl" data-v17-path="${esc(f.path)}" data-v17-type="enum">
           ${f.enum.map((opt) => `<option value="${esc(opt)}" ${String(val) === String(opt) ? 'selected' : ''}>${esc(opt)}</option>`).join('')}
         </select>
       `;
@@ -4076,67 +4965,81 @@
       const step = f.type === 'integer' ? 1 : 0.01;
       const showSlider = typeof f.min === 'number' && typeof f.max === 'number' && (f.max - f.min) <= 5000 && (f.max - f.min) > 0;
       ctrlHtml = `
-        ${showSlider ? `<input type="range" class="v17-range" min="${f.min}" max="${f.max}" step="${step}" value="${val ?? f.min}" data-v17-range="${esc(f.path)}"/>` : ''}
-        <input type="number" class="v17-input v17-mono" style="max-width:150px;" ${f.min != null ? `min="${f.min}"` : ''} ${f.max != null ? `max="${f.max}"` : ''} step="${step}" value="${val ?? ''}" data-v17-path="${esc(f.path)}" data-v17-type="${f.type}"/>
+        <div class="v18-num-inline">
+          ${showSlider ? `<input type="range" class="v17-range" style="width:92px;" min="${f.min}" max="${f.max}" step="${step}" value="${val ?? f.min}" data-v17-range="${esc(f.path)}"/>` : ''}
+          <input type="number" class="v17-input v17-mono" style="width:116px;" ${f.min != null ? `min="${f.min}"` : ''} ${f.max != null ? `max="${f.max}"` : ''} step="${step}" value="${val ?? ''}" data-v17-path="${esc(f.path)}" data-v17-type="${f.type}"/>
+        </div>
       `;
     } else if (f.type === 'safe_expr') {
       ctrlHtml = `
-        <div class="v17-expr-wrap">
+        <div class="v17-expr-wrap" style="min-width:210px;">
           <span class="v17-expr-prefix">fx</span>
           <input type="text" value="${esc(val ?? '')}" data-v17-path="${esc(f.path)}" data-v17-type="string" placeholder="SafeExpr..."/>
         </div>
       `;
     } else if (f.type === 'array' || (f.type === 'object' && !hasKids)) {
       const rawJson = val !== undefined ? JSON.stringify(val, null, 2) : (f.type === 'array' ? '[]' : '{}');
-      ctrlHtml = `<textarea class="v17-textarea v17-mono" rows="${rawJson.split('\n').length > 6 ? 5 : 2}" data-v17-path="${esc(f.path)}" data-v17-type="json">${esc(rawJson)}</textarea>`;
+      const countLbl = Array.isArray(val) ? `${val.length} ${bi('项', 'items')}` : (val && typeof val === 'object' ? `${Object.keys(val).length} ${bi('键', 'keys')}` : '');
+      ctrlHtml = `
+        <details class="v18-json-inline">
+          <summary>${bi('编辑内容', 'Edit JSON')}${countLbl ? ` · ${countLbl}` : ''}</summary>
+          <textarea class="v17-textarea v17-mono" rows="${rawJson.split('\n').length > 6 ? 5 : 3}" data-v17-path="${esc(f.path)}" data-v17-type="json">${esc(rawJson)}</textarea>
+        </details>
+      `;
     } else if (hasKids) {
       const concrete = getByPath(V17.sc.formValues, f.path);
       const countLabel = Array.isArray(concrete)
-        ? `${concrete.length} ${bi('条记录', 'items')}`
-        : (concrete && typeof concrete === 'object' ? `${Object.keys(concrete).length} ${bi('个键', 'keys')}` : '');
+        ? `${concrete.length} ${bi('条', 'items')}`
+        : (concrete && typeof concrete === 'object' ? `${Object.keys(concrete).length} ${bi('项', 'keys')}` : '');
       ctrlHtml = `
-        <button type="button" class="v17-btn sm" data-v17-toggle-group="${esc(f.path)}">
-          ${expanded ? '▾ ' + bi('收起子字段', 'Collapse') : '▸ ' + bi('展开子字段', 'Expand')} (${f.children.length})
+        <button type="button" class="v18-group-btn" data-v17-toggle-group="${esc(f.path)}">
+          ${expanded ? '▾' : '▸'} ${expanded ? bi('收起', 'Hide') : bi('展开', 'Show')} (${f.children.length})${countLabel ? ` · ${countLabel}` : ''}
         </button>
-        ${countLabel ? `<span class="v17-pill mono blue">${esc(countLabel)}</span>` : ''}
       `;
     } else {
-      ctrlHtml = `<input type="text" class="v17-input" value="${esc(val ?? '')}" data-v17-path="${esc(f.path)}" data-v17-type="string"/>`;
+      ctrlHtml = `<input type="text" class="v17-input v18-tree-ctrl" value="${esc(val ?? '')}" data-v17-path="${esc(f.path)}" data-v17-type="string"/>`;
     }
 
     const kidsHtml = hasKids && expanded
-      ? `<div class="v17-field-children">
+      ? `<div class="v18-tree-children">
           ${f.children.map((ch) => renderFieldNode(ch, depth + 1)).join('')}
           ${(f.type === 'array' || (f.type === 'object' && f.children.some((x) => x.path.includes('*') || x.path.includes('[]')))) && !isWild ? `
-            <details style="margin-top:4px;">
-              <summary style="font-size:11px;font-weight:620;color:var(--v17-accent);cursor:pointer;">${bi('✎ 直接编辑当前预设 JSON 内容', '✎ Edit Concrete JSON Content')}</summary>
+            <details class="v18-json-inline v18-parent-json">
+              <summary>✎ ${bi('查看/编辑该组完整 JSON 条目', 'Edit Concrete JSON Entries')}</summary>
               <textarea class="v17-textarea v17-mono" style="width:100%;margin-top:6px;font-size:11px;" rows="5" data-v17-path="${esc(f.path)}" data-v17-type="json">${esc(JSON.stringify(getByPath(V17.sc.formValues, f.path) ?? f.default ?? {}, null, 2))}</textarea>
             </details>
           ` : ''}
         </div>`
       : '';
 
+    // In quick/filtered views, skip rendering non-matching structural wrapper metadata clutter while keeping indentation crisp
+    if (!selfMatch && hasKids && (V17.sc.tier === 'quick' || V17.sc.onlyRequired || V17.sc.onlyV12)) {
+      return `<div class="v18-tree-passthrough">${kidsHtml}</div>`;
+    }
+
     return `
-      <div class="v17-field-node ${isMissing ? 'is-missing' : ''} ${isGroup ? 'is-group' : ''}" id="v17-f-${esc(f.path.replace(/[^a-z0-9]/gi, '_'))}">
-        <div class="v17-field-top">
-          <div class="v17-field-label-wrap">
-            <span class="v17-field-label">${esc(bi(f.label_zh, f.label_en))}</span>
-            <code class="v17-field-path">${esc(f.path)}</code>
+      <div class="v18-tree-row ${isMissing ? 'is-missing' : ''} ${hasKids ? 'is-parent' : ''}" id="v17-f-${esc(f.path.replace(/[^a-z0-9]/gi, '_'))}">
+        <div class="v18-tree-main">
+          <div class="v18-tree-info">
+            <div class="v18-tree-title-line">
+              <span class="v18-tree-title">${esc(plainTitle)}</span>
+              ${badges}
+              <code class="v18-tree-key">${esc(f.path)}</code>
+            </div>
+            ${fillGuide ? `<div class="v18-tree-guide">${esc(fillGuide)}${exampleStr && !isWild ? ` <span class="v18-tree-example">${bi('例:', 'Ex:')} ${esc(exampleStr)}</span>` : ''}</div>` : ''}
           </div>
-          <div class="v17-field-badges">${badges}</div>
+          <div class="v18-tree-action">${ctrlHtml}</div>
         </div>
-        ${(f.help_zh || f.help_en) ? `<div class="v17-field-help">${esc(bi(f.help_zh, f.help_en))}</div>` : ''}
-        <div class="v17-field-ctrl">${ctrlHtml}</div>
         ${kidsHtml}
       </div>
     `;
   }
 
   function renderSchemaStudio() {
-    const root = document.getElementById('v17SchemaRoot');
+    const root = getSchemaHost();
     if (!root) return;
     if (!V17.schemaCatalog) {
-      root.innerHTML = `<div class="v17-glass" style="padding:28px;text-align:center;color:var(--v17-ink-2);">${bi('正在加载 SocietyIR 完整原语规范（196 字段）…', 'Loading SocietyIR Schema Catalog (196 fields)…')}</div>`;
+      root.innerHTML = `<div class="v18-schema-loading">${bi('正在加载 SocietyIR v1.2 原语树（7 层 / 196 项大白话字段）…', 'Loading SocietyIR v1.2 Primitive Tree (7 Layers / 196 fields)…')}</div>`;
       return;
     }
 
@@ -4146,144 +5049,114 @@
     const curPreset = (cat.presets || []).find((p) => p.preset_id === V17.sc.presetId);
     const activeKernels = (curPreset && curPreset.highlight_kernels) || [];
 
+    const SHORT_PRESET = {
+      wonderecon_macro: { zh: 'WonderEcon 宏观', en: 'WonderEcon Macro' },
+      medical_insurance: { zh: '医保改革', en: 'Medical Reform' },
+      xiaohongshu_feed: { zh: '小红书', en: 'Xiaohongshu' },
+      bank_run_panic: { zh: '银行挤兑', en: 'Bank Run' },
+      workplace_involution: { zh: '职场内卷', en: 'Workplace' },
+      concert_scalpers: { zh: '演唱会', en: 'Concert' },
+    };
+
     root.innerHTML = `
-      <div class="v17-hero-head">
-        <div>
-          <span class="v17-eyebrow violet">🧩 SocietyIR v${esc(cat.version || '1.2')} · ${sum.total_fields || 196} ${bi('层级原语字段', 'Hierarchical Fields')}</span>
-          <h2 class="v17-h1">${bi('原语配置器与一键运行台', 'Hierarchical Schema Configurator')}</h2>
-          <p class="v17-sub">${bi(
-            '清晰标示每一层的必填、选填与缺省值。任选 6 大模板一键填充，或从人口画像库导入个体后直接启动微世界推演。',
-            'Every layer clearly tags Required, Optional & Default values. Load any of 6 templates, bind Personas, and launch straight into the Micro-World.'
-          )}</p>
-        </div>
-        <div class="v17-head-meta">
-          <span class="v17-pill rose">${bi('必填', 'Required')} ${sum.required_fields || 31}</span>
-          <span class="v17-pill slate">${bi('选填', 'Optional')} ${sum.optional_fields || 165}</span>
-          <span class="v17-pill cyan">${bi('含缺省', 'Defaulted')} ${sum.defaulted_fields || 194}</span>
-          <span class="v17-pill violet">v1.2 +${sum.v1_2_new_fields || 21}</span>
-        </div>
-      </div>
-
-      <!-- Top Preset & Progressive Disclosure Ribbon -->
-      <div class="v17-glass v17-sc-topbar">
-        <div class="v17-preset-strip">
-          ${(cat.presets || []).map((p) => `
-            <button class="v17-preset-card ${V17.sc.presetId === p.preset_id ? 'active' : ''}" data-v17-preset="${esc(p.preset_id)}">
-              <div class="v17-preset-title">${esc(bi(p.title_zh, p.title_en))}</div>
-              <div class="v17-preset-meta">
-                <span class="v17-pill mono blue" style="height:18px;font-size:9.5px;padding:0 6px;">${esc(p.agil_domain || 'A')}</span>
-                <span class="v17-pill slate" style="height:18px;font-size:9.5px;padding:0 6px;">${esc(p.difficulty || 'std')}</span>
-              </div>
-            </button>
-          `).join('')}
-        </div>
-
-        <div class="v17-sc-controls">
-          <div class="v17-sc-left-ctrl">
-            <div class="v17-seg">
-              <button class="v17-seg-btn ${V17.sc.tier === 'quick' ? 'active' : ''}" data-v17-tier="quick">⚡ ${bi('极简必填 (12)', 'Quick (12)')}</button>
-              <button class="v17-seg-btn ${V17.sc.tier === 'standard' ? 'active' : ''}" data-v17-tier="standard">📋 ${bi('标准配置', 'Standard')}</button>
-              <button class="v17-seg-btn ${V17.sc.tier === 'expert' ? 'active' : ''}" data-v17-tier="expert">🔬 ${bi('完整层级树 (196)', 'All 196')}</button>
+      <div class="v18-schema-shell">
+        <!-- Slim Calm Toolbar (Notion / Linear inspired, NO box soup!) -->
+        <div class="v18-sc-toolbar">
+          <div class="v18-sc-row">
+            <div class="v18-sc-presets">
+              <span class="v18-sc-lbl">${bi('场景模板', 'Presets')}</span>
+              ${(cat.presets || []).map((p) => {
+                const sp = SHORT_PRESET[p.preset_id] || { zh: p.title_zh.slice(0, 8), en: p.title_en.slice(0, 12) };
+                return `<button type="button" class="v18-preset-pill ${V17.sc.presetId === p.preset_id ? 'active' : ''}" data-v17-preset="${esc(p.preset_id)}" title="${esc(bi(p.title_zh, p.title_en))}">${esc(bi(sp.zh, sp.en))}</button>`;
+              }).join('')}
             </div>
-            <button class="v17-btn sm ${V17.sc.onlyRequired ? 'active' : ''}" data-v17-sc-act="only-req">${bi('仅看必填 (31)', 'Required Only')}</button>
-            <button class="v17-btn sm ${V17.sc.onlyV12 ? 'active' : ''}" data-v17-sc-act="only-v12">v1.2 ${bi('新增', 'New')}</button>
-          </div>
-          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-            <input class="v17-input" id="v17SchemaSearch" value="${esc(V17.sc.search)}" placeholder="${bi('搜索字段路径 / 说明…', 'Search path / help…')}" style="width:190px;"/>
-            <button class="v17-btn sm" data-v17-sc-act="expand-all">${bi('全部展开', 'Expand')}</button>
-            <button class="v17-btn sm" data-v17-sc-act="collapse-all">${bi('折叠', 'Collapse')}</button>
-          </div>
-        </div>
-
-        ${V17.sc.importedPersonas.length > 0 ? `
-          <div class="v17-cohort-banner">
-            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-              <div class="v17-mini-stack">
-                ${V17.sc.importedPersonas.slice(0, 6).map((p) => {
-                  const am = AGIL_META[p.agil_domain] || AGIL_META.A;
-                  return `<span class="v17-mini-dot" style="background:${am.color}" title="${esc(bi(p.name_zh, p.name_en))}">${esc(p.name_zh.slice(0, 1))}</span>`;
-                }).join('')}
-              </div>
-              <strong>${bi(`已导入 ${V17.sc.importedPersonas.length} 位画像个体`, `${V17.sc.importedPersonas.length} Personas Bound`)}</strong>
-              <span style="color:var(--v17-ink-2);font-size:11.5px;">→ ${bi('已自动写入 population.persona_pool_binding', 'Bound to population.persona_pool_binding')}</span>
-            </div>
-            <button class="v17-btn sm" data-v17-sc-act="clear-cohort">${bi('移除队列', 'Clear')}</button>
-          </div>
-        ` : ''}
-      </div>
-
-      <!-- Two-Column Schema Tree + Live Launch Panel -->
-      <div class="v17-sc-grid">
-        <div class="v17-layer-stack">
-          ${(cat.layers || []).map((layer) => {
-            const per = (sum.per_layer || []).find((x) => x.layer_id === layer.layer_id) || {};
-            const isOpen = V17.sc.search.trim().length > 0 || V17.sc.expandedLayers.has(layer.layer_id);
-            const inner = (layer.fields || []).map((f) => renderFieldNode(f, 0)).join('');
-            if (!inner && (V17.sc.search.trim() || V17.sc.onlyRequired || V17.sc.onlyV12 || V17.sc.tier === 'quick')) return '';
-            return `
-              <div class="v17-glass v17-layer-card">
-                <button type="button" class="v17-layer-head" data-v17-layer="${esc(layer.layer_id)}">
-                  <div class="v17-layer-head-left">
-                    <span class="v17-layer-num">L${layer.order || ''}</span>
-                    <div>
-                      <div class="v17-layer-title">${esc(bi(layer.title_zh, layer.title_en))}</div>
-                      <div class="v17-layer-desc">${esc(bi(layer.summary_zh, layer.summary_en))}</div>
-                    </div>
-                  </div>
-                  <div style="display:flex;align-items:center;gap:5px;flex-shrink:0;">
-                    <span class="v17-pill rose" style="height:20px;font-size:10px;">${bi('必', 'R')} ${per.required ?? 0}</span>
-                    <span class="v17-pill slate" style="height:20px;font-size:10px;">${bi('选', 'O')} ${per.optional ?? 0}</span>
-                    <span style="color:var(--v17-ink-3);font-size:12px;">${isOpen ? '▾' : '▸'}</span>
-                  </div>
-                </button>
-                ${isOpen ? `<div class="v17-layer-body">${inner || `<div style="font-size:12px;color:var(--v17-ink-3);">${bi('当前筛选条件下无匹配字段', 'No fields match active filter')}</div>`}</div>` : ''}
-              </div>
-            `;
-          }).join('')}
-        </div>
-
-        <!-- Sticky Right Spec & Launch Panel -->
-        <div class="v17-glass v17-sc-side">
-          <div class="v17-val-box ${missing.length ? 'invalid' : ''}">
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-              <strong style="font-size:12.5px;color:${missing.length ? 'var(--v17-rose)' : 'var(--v17-emerald)'};">
-                ${missing.length ? `⚠ ${bi(`缺失 ${missing.length} 个必填项`, `${missing.length} Missing Required`)}` : `✓ Schema Valid · ${bi('0 缺失必填项', '0 Missing Required')}`}
-              </strong>
-              <span class="v17-pill mono blue">v${esc(V17.sc.formValues.ir_version || '1.2')}</span>
-            </div>
-            ${missing.length ? `<div style="font-size:11px;color:var(--v17-rose);font-family:var(--v17-mono);">${missing.slice(0, 5).map(esc).join(', ')}</div>` : ''}
-            <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:2px;">
-              <span class="v17-pill mono">Ticks: ${esc(getByPath(V17.sc.formValues, 'clock.total_ticks') ?? 12)}</span>
-              <span class="v17-pill mono">Agents: ${esc(getByPath(V17.sc.formValues, 'population.total_agents') ?? 120)}</span>
-              ${V17.sc.importedPersonas.length ? `<span class="v17-pill violet">${V17.sc.importedPersonas.length} ${bi('画像', 'Personas')}</span>` : ''}
+            <div class="v18-sc-cta-group">
+              <span class="v17-pill ${missing.length ? 'rose' : 'emerald'}" style="height:26px;">
+                ${missing.length ? `⚠ ${bi(`缺 ${missing.length} 项必填`, `${missing.length} missing`)}` : `✓ ${bi('配置就绪', 'Valid')}`}
+              </span>
+              <button type="button" class="v17-btn sm ${V17.sc.jsonExpanded ? 'active' : ''}" data-v17-sc-act="toggle-json">{ } ${bi('查看/导出 JSON', 'JSON Drawer')}</button>
+              <button type="button" class="v17-btn v17-btn-primary" data-v17-sc-act="run-sim" ${V17.sc.running ? 'disabled' : ''}>
+                ${V17.sc.running ? `⏳ ${bi('正在启动…', 'Launching…')}` : `🚀 ${bi('按原语运行并进入小世界', 'Run & Open Micro-World')}`}
+              </button>
             </div>
           </div>
 
-          ${activeKernels.length ? `
-            <div>
-              <div style="font-size:11px;font-weight:700;color:var(--v17-ink-3);margin-bottom:5px;">${bi('启用制度内核', 'Active Institutional Kernels')}</div>
-              <div style="display:flex;gap:5px;flex-wrap:wrap;">
-                ${activeKernels.map((k) => `<span class="v17-pill violet mono">${esc(k.replace('std.', '').replace('@1', ''))}</span>`).join('')}
+          <div class="v18-sc-row v18-sc-subrow">
+            <div class="v18-sc-view-tabs">
+              <button type="button" class="v18-tab-btn ${V17.sc.tier === 'quick' && !V17.sc.onlyRequired ? 'active' : ''}" data-v17-tier="quick">⚡ ${bi('极简常用 12 项', 'Quick 12')}</button>
+              <button type="button" class="v18-tab-btn ${V17.sc.tier === 'standard' && !V17.sc.onlyRequired ? 'active' : ''}" data-v17-tier="standard">📋 ${bi('标准配置', 'Standard')}</button>
+              <button type="button" class="v18-tab-btn ${V17.sc.tier === 'expert' && !V17.sc.onlyRequired ? 'active' : ''}" data-v17-tier="expert">🌳 ${bi('全部 7 层原语 196 项', 'All 7 Layers (196)')}</button>
+              <button type="button" class="v18-tab-btn ${V17.sc.onlyRequired ? 'active' : ''}" data-v17-sc-act="only-req">${bi(`仅看必填 ${sum.required_fields || 31}`, `Required ${sum.required_fields || 31}`)}</button>
+              <button type="button" class="v18-tab-btn ${V17.sc.onlyV12 ? 'active' : ''}" data-v17-sc-act="only-v12">v1.2 +${sum.v1_2_new_fields || 21}</button>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              <input class="v17-input" id="v17SchemaSearch" value="${esc(V17.sc.search)}" placeholder="${bi('搜索大白话名 / 填写说明 / 键名…', 'Search plain name / guide / key…')}" style="width:225px;height:30px;"/>
+              <button type="button" class="v18-link-btn" data-v17-sc-act="expand-all">${bi('展开', 'Expand')}</button>
+              <span style="color:rgba(15,23,42,0.18);">·</span>
+              <button type="button" class="v18-link-btn" data-v17-sc-act="collapse-all">${bi('折叠', 'Collapse')}</button>
+            </div>
+          </div>
+
+          ${V17.sc.importedPersonas.length > 0 ? `
+            <div class="v17-cohort-banner" style="margin-top:4px;">
+              <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                <div class="v17-mini-stack">
+                  ${V17.sc.importedPersonas.slice(0, 6).map((p) => {
+                    const am = AGIL_META[p.agil_domain] || AGIL_META.A;
+                    return `<span class="v17-mini-dot" style="background:${am.color}" title="${esc(bi(p.name_zh, p.name_en))}">${esc(p.name_zh.slice(0, 1))}</span>`;
+                  }).join('')}
+                </div>
+                <strong>${bi(`已绑定 ${V17.sc.importedPersonas.length} 位模拟市民`, `${V17.sc.importedPersonas.length} Personas Imported`)}</strong>
+                <span style="color:var(--v17-ink-2);font-size:11.5px;">→ ${bi('已同步至人口库字段 population.persona_pool_binding', 'Bound to population.persona_pool_binding')}</span>
               </div>
+              <button type="button" class="v17-btn sm" data-v17-sc-act="clear-cohort">${bi('移除队列', 'Clear')}</button>
             </div>
           ` : ''}
+        </div>
 
-          <button type="button" class="v17-btn v17-btn-primary v17-launch-btn" data-v17-sc-act="run-sim" ${V17.sc.running ? 'disabled' : ''}>
-            ${V17.sc.running ? `⏳ ${bi('正在编译并推演微世界…', 'Compiling & Running…')}` : `🚀 ${bi('一键填表运行并进入小世界', 'Run & Visualize in Micro-World')}`}
-          </button>
-
-          <div style="display:flex;gap:7px;">
-            <button type="button" class="v17-btn sm" style="flex:1;" data-v17-sc-act="copy-json">📋 ${bi('复制 JSON', 'Copy JSON')}</button>
-            <button type="button" class="v17-btn sm" style="flex:1;" data-v17-sc-act="dl-json">⬇ .societyir.json</button>
+        <!-- Slide-Down JSON Drawer (Default Collapsed!) -->
+        ${V17.sc.jsonExpanded ? `
+          <div class="v18-json-drawer">
+            <div class="v18-json-drawer-head">
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <strong style="font-size:12.5px;color:#e2e8f0;">SocietyIR v${esc(V17.sc.formValues.ir_version || '1.2')} · ${esc(getByPath(V17.sc.formValues, 'metadata.world_id') || 'custom_world')}.societyir.json</strong>
+                ${activeKernels.slice(0, 6).map((k) => `<span class="v18-json-ktag">${esc(k.replace('std.', '').replace('@1', ''))}</span>`).join('')}
+              </div>
+              <div style="display:flex;gap:6px;">
+                <button type="button" class="v17-btn sm" data-v17-sc-act="copy-json">📋 ${bi('复制 JSON', 'Copy')}</button>
+                <button type="button" class="v17-btn sm" data-v17-sc-act="dl-json">⬇ ${bi('导出 .societyir.json', 'Export')}</button>
+                <button type="button" class="v17-btn sm icon" data-v17-sc-act="toggle-json">×</button>
+              </div>
+            </div>
+            <pre class="v17-json-pre" style="border-radius:0 0 12px 12px;max-height:300px;">${highlightJson(V17.sc.formValues)}</pre>
           </div>
+        ` : ''}
 
-          <div>
-            <button type="button" class="v17-btn sm" style="width:100%;justify-content:space-between;" data-v17-sc-act="toggle-json">
-              <span>${bi('实时生成的 SocietyIR JSON 预览', 'Generated SocietyIR JSON Preview')}</span>
-              <span>${V17.sc.jsonExpanded ? '▾' : '▸'}</span>
-            </button>
-            ${V17.sc.jsonExpanded ? `<pre class="v17-json-pre" style="margin-top:8px;">${highlightJson(V17.sc.formValues)}</pre>` : ''}
-          </div>
+        <!-- Calm Borderless-Feel 7-Layer Collapsible Tree -->
+        <div class="v18-tree-list">
+          ${(cat.layers || []).map((layer) => {
+            const per = (sum.per_layer || []).find((x) => x.layer_id === layer.layer_id) || {};
+            const isOpen = V17.sc.search.trim().length > 0 || V17.sc.tier === 'quick' || V17.sc.expandedLayers.has(layer.layer_id);
+            const inner = (layer.fields || []).map((f) => renderFieldNode(f, 0)).join('');
+            if (!inner && (V17.sc.search.trim() || V17.sc.onlyRequired || V17.sc.onlyV12 || V17.sc.tier === 'quick')) return '';
+            const plainL = LAYER_PLAIN_TITLES[layer.layer_id] || { zh: layer.title_zh, en: layer.title_en };
+            return `
+              <section class="v18-layer-section">
+                <button type="button" class="v18-layer-row" data-v17-layer="${esc(layer.layer_id)}">
+                  <div class="v18-layer-left">
+                    <span class="v18-layer-caret">${isOpen ? '▾' : '▸'}</span>
+                    <span class="v18-layer-title">${esc(bi(plainL.zh, plainL.en))}</span>
+                    <span class="v18-layer-sub">${esc(bi(layer.subtitle_zh || layer.summary_zh || '', layer.subtitle_en || layer.summary_en || ''))}</span>
+                  </div>
+                  <div class="v18-layer-right">
+                    <span class="v18-tag req">${bi('必填', 'Req')} ${per.required ?? 0}</span>
+                    <span class="v18-tag opt">${bi('选填', 'Opt')} ${per.optional ?? 0}</span>
+                  </div>
+                </button>
+                ${isOpen ? `<div class="v18-layer-content">${inner || `<div class="v18-empty-row">${bi('当前筛选条件下无匹配字段', 'No fields match active filter')}</div>`}</div>` : ''}
+              </section>
+            `;
+          }).join('')}
         </div>
       </div>
     `;
@@ -4299,7 +5172,11 @@
       });
     });
     root.querySelectorAll('[data-v17-tier]').forEach((b) => {
-      b.addEventListener('click', () => { V17.sc.tier = b.dataset.v17Tier; renderSchemaStudio(); });
+      b.addEventListener('click', () => {
+        V17.sc.tier = b.dataset.v17Tier;
+        V17.sc.onlyRequired = false;
+        renderSchemaStudio();
+      });
     });
     root.querySelectorAll('[data-v17-layer]').forEach((b) => {
       b.addEventListener('click', () => {
@@ -4453,7 +5330,18 @@
     showToast(bi(`🚀 自定义世界「${trace.title_zh}」已启动！`, `🚀 Custom world "${trace.title_en}" launched!`));
   }
 
-  /* ==================== STUDIO 3: MULTI-FACETED PERSONA POOL ==================== */
+  /* ==================== STUDIO 3: 8-FACET RELATIONAL PERSON TABLE (v2.0.0) ==================== */
+  const PP_FACET_TABS = [
+    { id: 'overview', gid: 'identity', zh: '📋 综合总览', en: '📋 Overview' },
+    { id: 'family',   gid: 'family',   zh: '🏠 家庭生活', en: '🏠 Family' },
+    { id: 'school',   gid: 'school',   zh: '🎓 学校与学习', en: '🎓 School' },
+    { id: 'work',     gid: 'work',     zh: '💼 职场与工作', en: '💼 Work' },
+    { id: 'finance',  gid: 'finance',  zh: '💰 财务与消费', en: '💰 Finance' },
+    { id: 'social',   gid: 'social',   zh: '💬 社交与媒介', en: '💬 Social' },
+    { id: 'health',   gid: 'health_routine', zh: '🩺 健康与作息', en: '🩺 Health' },
+    { id: 'psych',    gid: 'psych',    zh: '🧠 心理校准参数', en: '🧠 Psych' },
+  ];
+
   function getFilteredPersonas() {
     const all = (V17.personaPool && V17.personaPool.personas) || [];
     const q = V17.pp.search.trim().toLowerCase();
@@ -4462,8 +5350,13 @@
       if (V17.pp.cityTier !== 'ALL' && p.city_tier !== V17.pp.cityTier) return false;
       if (V17.pp.networkTier !== 'ALL' && p.network_tier !== V17.pp.networkTier) return false;
       if (!q) return true;
-      return [p.persona_id, p.name_zh, p.name_en, p.occupation_zh, p.occupation_en, p.bio_zh, p.bio_en, p.role_archetype, p.primary_circle]
-        .some((s) => String(s || '').toLowerCase().includes(q));
+      return [
+        p.persona_id, p.household_id, p.name_zh, p.name_en, p.city_zh, p.city_en,
+        p.occupation_zh, p.occupation_en, p.family_role_zh, p.family_role_en,
+        p.school_status_zh, p.major_background_zh, p.work_pressure_zh, p.work_pressure_en,
+        p.daily_routine_zh, p.daily_routine_en, p.online_platforms_zh, p.bio_zh, p.bio_en,
+        p.role_archetype, p.primary_circle, p.personality_summary_zh,
+      ].some((s) => String(s || '').toLowerCase().includes(q));
     });
     const k = V17.pp.sortKey;
     const dir = V17.pp.sortDir === 'desc' ? -1 : 1;
@@ -4482,7 +5375,6 @@
     V17.pp.selectedIds.clear();
     ['A', 'G', 'I', 'L'].forEach((dom) => {
       const bucket = all.filter((p) => p.agil_domain === dom);
-      // Mix across city tiers and network tiers deterministically with slight variety
       const step = Math.max(1, Math.floor(bucket.length / 6));
       const offset = Math.floor(Math.random() * step);
       for (let i = 0; i < 6 && i * step + offset < bucket.length; i++) {
@@ -4512,28 +5404,104 @@
       : getFilteredPersonas();
     if (!list.length) return;
     if (fmt === 'json') {
-      downloadFile(`ssinfra_personas_${list.length}.json`, JSON.stringify({ count: list.length, personas: list }, null, 2), 'application/json');
+      downloadFile(`ssinfra_personas_${list.length}.json`, JSON.stringify({ version: '2.0.0', count: list.length, personas: list }, null, 2), 'application/json');
     } else {
-      const cols = Object.keys(list[0]);
+      const cols = (V17.personaPool && Array.isArray(V17.personaPool.schema_columns) && V17.personaPool.schema_columns.length)
+        ? V17.personaPool.schema_columns
+        : Object.keys(list[0]);
       const lines = [cols.join(',')].concat(list.map((row) => cols.map((c) => {
         const v = Array.isArray(row[c]) ? row[c].join('|') : String(row[c] ?? '');
         return `"${v.replace(/"/g, '""')}"`;
       }).join(',')));
-      downloadFile(`ssinfra_personas_${list.length}.csv`, lines.join('\n'), 'text/csv;charset=utf-8');
+      // UTF-8 BOM so Microsoft Excel opens Chinese characters cleanly!
+      downloadFile(`ssinfra_personas_${list.length}_90cols.csv`, '\uFEFF' + lines.join('\n'), 'text/csv;charset=utf-8');
     }
-    showToast(bi(`已导出 ${list.length} 位画像 (${fmt.toUpperCase()})`, `Exported ${list.length} personas (${fmt.toUpperCase()})`));
+    showToast(bi(`已导出 ${list.length} 位市民全部 90 个切面字段 (${fmt.toUpperCase()})`, `Exported ${list.length} persons across 90 fields (${fmt.toUpperCase()})`));
+  }
+
+  function renderPersonaTableHeader(sortArrow) {
+    const tab = V17.pp.facetTab || 'overview';
+    const chkTh = `<th style="width:34px;"><input type="checkbox" id="v17PpSelectPage"/></th>`;
+    const idTh = `<th class="sortable" data-v17-sort="persona_id">${bi('ID / 户号 · 姓名', 'ID / HH · Name')}${sortArrow('persona_id')}</th>`;
+    if (tab === 'family') {
+      return `<tr>${chkTh}${idTh}<th class="sortable" data-v17-sort="household_id">${bi('户号', 'HH ID')}${sortArrow('household_id')}</th><th>${bi('婚姻', 'Marital')}</th><th>${bi('家庭角色', 'Family Role')}</th><th class="sortable" data-v17-sort="household_size">${bi('户人数', 'Size')}${sortArrow('household_size')}</th><th>${bi('抚养赡养负担', 'Dependents')}</th><th>${bi('住房按揭', 'Housing')}</th><th>${bi('家庭决策权', 'Decision Role')}</th></tr>`;
+    }
+    if (tab === 'school') {
+      return `<tr>${chkTh}${idTh}<th class="sortable" data-v17-sort="education">${bi('最高学历', 'Education')}${sortArrow('education')}</th><th>${bi('在校/进修状态', 'Status')}</th><th>${bi('专业背景', 'Major')}</th><th>${bi('信息获取与学习习惯', 'Info & Learning Habit')}</th></tr>`;
+    }
+    if (tab === 'work') {
+      return `<tr>${chkTh}${idTh}<th>${bi('就业状态', 'Status')}</th><th>${bi('单位性质', 'Sector')}</th><th>${bi('职业', 'Occupation')}</th><th>${bi('ISCO 编码', 'ISCO Group')}</th><th>${bi('工时制度', 'Schedule')}</th><th>${bi('现实职场压力源', 'Work Pressure')}</th></tr>`;
+    }
+    if (tab === 'finance') {
+      return `<tr>${chkTh}${idTh}<th class="sortable" data-v17-sort="monthly_income_cny">${bi('月收入', 'Income')}${sortArrow('monthly_income_cny')}</th><th class="sortable" data-v17-sort="liquid_savings_cny">${bi('流动储蓄', 'Savings')}${sortArrow('liquid_savings_cny')}</th><th class="sortable" data-v17-sort="debt_cny">${bi('负债/房贷', 'Debt')}${sortArrow('debt_cny')}</th><th class="sortable" data-v17-sort="monthly_fixed_cost_cny">${bi('月固定支出', 'Fixed Cost')}${sortArrow('monthly_fixed_cost_cny')}</th><th>${bi('消费风格', 'Consumption')}</th><th>${bi('理财习惯', 'Investment')}</th></tr>`;
+    }
+    if (tab === 'social') {
+      return `<tr>${chkTh}${idTh}<th>${bi('线下核心圈层', 'Offline Circles')}</th><th>${bi('线上常驻平台', 'Online Platforms')}</th><th>${bi('社区角色', 'Community Role')}</th><th>${bi('网络层级', 'Network Tier')}</th></tr>`;
+    }
+    if (tab === 'health') {
+      return `<tr>${chkTh}${idTh}<th>${bi('健康与就医状态', 'Health & Care Status')}</th><th>${bi('四段式一日作息轨迹 (ATUS)', 'Daily Routine (ATUS)')}</th></tr>`;
+    }
+    if (tab === 'psych') {
+      return `<tr>${chkTh}${idTh}<th>${bi('性格标签', 'Personality')}</th><th>${bi('大五 OCEAN', 'Big Five')}</th><th class="sortable" data-v17-sort="risk_aversion">${bi('风险厌恶', 'Risk Av.')}${sortArrow('risk_aversion')}</th><th class="sortable" data-v17-sort="loss_aversion_lambda">${bi('损失厌恶 λ', 'Loss λ')}${sortArrow('loss_aversion_lambda')}</th><th class="sortable" data-v17-sort="institutional_trust">${bi('信任度', 'Trust')}${sortArrow('institutional_trust')}</th><th class="sortable" data-v17-sort="s2_deliberation_rate">${bi('慢思考 S2', 'S2 Rate')}${sortArrow('s2_deliberation_rate')}</th></tr>`;
+    }
+    return `<tr>${chkTh}${idTh}<th class="sortable" data-v17-sort="age">${bi('城市 / 学历', 'City / Edu')}${sortArrow('age')}</th><th>${bi('家庭角色', 'Family')}</th><th>${bi('职场岗位', 'Occupation')}</th><th class="sortable" data-v17-sort="monthly_income_cny">${bi('月薪 / 住房', 'Pay / Housing')}${sortArrow('monthly_income_cny')}</th><th>${bi('一日作息', 'Routine')}</th><th>${bi('性格画像', 'Trait')}</th></tr>`;
+  }
+
+  function renderPersonaRowCells(p) {
+    const am = AGIL_META[p.agil_domain] || AGIL_META.A;
+    const checked = V17.pp.selectedIds.has(p.persona_id);
+    const chkTd = `<td><input type="checkbox" data-v17-pchk="${esc(p.persona_id)}" ${checked ? 'checked' : ''}/></td>`;
+    const idTd = `
+      <td>
+        <div class="v17-pp-name-cell">
+          <span class="v17-pp-dot-avatar" style="background:${am.color};">${esc(p.name_zh.slice(0, 1))}</span>
+          <div style="min-width:0;">
+            <div style="font-weight:680;white-space:nowrap;">${esc(bi(p.name_zh, p.name_en))} <span class="v17-pill ${am.pill}" style="height:16px;padding:0 5px;font-size:9px;">${esc(p.agil_domain)}</span></div>
+            <div class="v17-mono" style="font-size:10px;color:var(--v17-ink-3);">${esc(p.persona_id)} · ${esc(p.household_id || '—')} · ${p.age}${p.gender === 'Female' ? bi('女', 'F') : bi('男', 'M')}</div>
+          </div>
+        </div>
+      </td>
+    `;
+    const tab = V17.pp.facetTab || 'overview';
+    if (tab === 'family') {
+      return `${chkTd}${idTd}<td><span class="v17-pill mono blue" style="height:20px;font-size:10px;">${esc(p.household_id || '—')}</span></td><td>${esc(bi(p.marital_status_zh, p.marital_status_en))}</td><td><strong>${esc(bi(p.family_role_zh, p.family_role_en))}</strong></td><td class="v17-mono">${p.household_size || '—'}${bi('人', '')}</td><td class="v18-cell-wrap">${esc(bi(p.dependents_zh, p.dependents_en))}</td><td>${esc(bi(p.housing_status_zh, p.housing_status_en))}</td><td class="v18-cell-wrap">${esc(bi(p.family_decision_role_zh, p.family_decision_role_en))}</td>`;
+    }
+    if (tab === 'school') {
+      return `${chkTd}${idTd}<td><strong>${esc(bi(p.education_zh || p.education, p.education))}</strong></td><td>${esc(bi(p.school_status_zh, p.school_status_en))}</td><td>${esc(bi(p.major_background_zh, p.major_background_en))}</td><td class="v18-cell-wrap" style="max-width:300px;">${esc(bi(p.info_learning_habit_zh, p.info_learning_habit_en))}</td>`;
+    }
+    if (tab === 'work') {
+      return `${chkTd}${idTd}<td><span class="v17-pill emerald" style="height:20px;font-size:10px;">${esc(bi(p.employment_status_zh, p.employment_status_en))}</span></td><td>${esc(bi(p.work_sector_zh, p.work_sector_en))}</td><td><strong>${esc(bi(p.occupation_zh, p.occupation_en))}</strong></td><td style="font-size:11px;color:var(--v17-ink-2);">${esc(bi(p.isco_group_zh, p.isco_group_en))}</td><td>${esc(bi(p.work_schedule_zh, p.work_schedule_en))}</td><td class="v18-cell-wrap" style="max-width:240px;">${esc(bi(p.work_pressure_zh, p.work_pressure_en))}</td>`;
+    }
+    if (tab === 'finance') {
+      return `${chkTd}${idTd}<td class="v17-mono"><strong>¥${Number(p.monthly_income_cny || 0).toLocaleString()}</strong></td><td class="v17-mono">¥${Number(p.liquid_savings_cny || 0).toLocaleString()}</td><td class="v17-mono" style="color:${p.debt_cny > 0 ? 'var(--v17-rose)' : 'var(--v17-ink-3)'};">¥${Number(p.debt_cny || 0).toLocaleString()}</td><td class="v17-mono">¥${Number(p.monthly_fixed_cost_cny || 0).toLocaleString()}</td><td class="v18-cell-wrap">${esc(bi(p.consumption_style_zh, p.consumption_style_en))}</td><td class="v18-cell-wrap">${esc(bi(p.investment_habit_zh, p.investment_habit_en))}</td>`;
+    }
+    if (tab === 'social') {
+      return `${chkTd}${idTd}<td class="v18-cell-wrap">${esc(bi(p.offline_circles_zh || p.primary_circle, p.offline_circles_en || p.primary_circle))}</td><td class="v18-cell-wrap">${esc(bi(p.online_platforms_zh || p.media_channel, p.online_platforms_en || p.media_channel))}</td><td>${esc(bi(p.community_role_zh, p.community_role_en))}</td><td><span class="v17-pill ${p.network_tier === 'hub' ? 'amber' : p.network_tier === 'bridge' ? 'blue' : 'slate'}" style="height:20px;font-size:10px;">${esc(p.network_tier)}</span></td>`;
+    }
+    if (tab === 'health') {
+      return `${chkTd}${idTd}<td style="min-width:190px;"><strong>${esc(bi(p.health_status_zh, p.health_status_en))}</strong></td><td class="v18-cell-wrap" style="max-width:460px;line-height:1.45;">${esc(bi(p.daily_routine_zh, p.daily_routine_en))}</td>`;
+    }
+    if (tab === 'psych') {
+      const oceanBars = [
+        ['O', p.openness, '#7c3aed'], ['C', p.conscientiousness, '#2563eb'],
+        ['E', p.extraversion, '#d97706'], ['A', p.agreeableness, '#059669'], ['N', p.neuroticism, '#e11d48'],
+      ];
+      return `${chkTd}${idTd}<td class="v18-cell-wrap" style="max-width:190px;">${esc(bi(p.personality_summary_zh || p.schwartz_value, p.personality_summary_en || p.schwartz_value))}</td><td><div class="v17-ocean-mini" title="${oceanBars.map((b) => `${b[0]}:${Number(b[1]).toFixed(2)}`).join(' ')}">${oceanBars.map((b) => `<span style="height:${Math.round(Math.max(0.12, b[1]) * 18)}px;background:${b[2]};"></span>`).join('')}</div></td><td class="v17-mono">${Number(p.risk_aversion || 0).toFixed(2)}</td><td class="v17-mono">λ ${Number(p.loss_aversion_lambda || 0).toFixed(2)}</td><td class="v17-mono">${Math.round(Number(p.institutional_trust || 0) * 100)}%</td><td class="v17-mono"><span class="v17-pill violet" style="height:20px;font-size:10px;">${Math.round(Number(p.s2_deliberation_rate || 0) * 100)}%</span></td>`;
+    }
+    return `${chkTd}${idTd}<td><div>${esc(bi(p.city_zh || p.city_tier, p.city_en || p.city_tier))} · ${esc(bi(p.education_zh || p.education, p.education))}</div><div style="font-size:10.5px;color:var(--v17-ink-3);">${esc(bi(p.city_tier_zh || p.city_tier, p.city_tier))}</div></td><td class="v18-cell-wrap" style="max-width:130px;">${esc(bi(p.family_role_zh, p.family_role_en))}</td><td class="v18-cell-wrap" style="max-width:160px;"><strong>${esc(bi(p.occupation_zh, p.occupation_en))}</strong></td><td class="v17-mono" style="white-space:nowrap;">¥${Number(p.monthly_income_cny || 0).toLocaleString()}<div style="font-size:10px;color:var(--v17-ink-3);">${esc(bi(p.housing_status_zh, p.housing_status_en))}</div></td><td class="v18-cell-wrap" style="max-width:200px;font-size:11px;color:var(--v17-ink-2);">${esc(bi(p.daily_routine_zh, p.daily_routine_en))}</td><td class="v18-cell-wrap" style="max-width:150px;font-size:11px;">${esc(bi(p.personality_summary_zh || p.schwartz_value, p.personality_summary_en || p.schwartz_value))}</td>`;
   }
 
   function renderPersonaPool() {
     const root = document.getElementById('v17PersonasRoot');
     if (!root) return;
     if (!V17.personaPool) {
-      root.innerHTML = `<div class="v17-glass" style="padding:28px;text-align:center;color:var(--v17-ink-2);">${bi('正在加载人口画像库（240 个体 × 41 切面）…', 'Loading Persona Pool (240 × 41 facets)…')}</div>`;
+      root.innerHTML = `<div class="v17-glass" style="padding:28px;text-align:center;color:var(--v17-ink-2);">${bi('正在加载关系型人口画像库（240 市民 × 165 家庭户 × 90 字段）…', 'Loading Relational Person Database (240 × 165 HH × 90 fields)…')}</div>`;
       return;
     }
 
     const all = V17.personaPool.personas || [];
     const stats = V17.personaPool.summary_stats || {};
+    const fGroups = V17.personaPool.facet_groups || [];
     const filtered = getFilteredPersonas();
     const totalPages = Math.max(1, V17.pp.pageSize === 0 ? 1 : Math.ceil(filtered.length / V17.pp.pageSize));
     V17.pp.page = clamp(V17.pp.page, 1, totalPages);
@@ -4548,42 +5516,42 @@
     const selAgil = { A: 0, G: 0, I: 0, L: 0 };
     selectedList.forEach((p) => { selAgil[p.agil_domain] = (selAgil[p.agil_domain] || 0) + 1; });
 
+    const curTabMeta = PP_FACET_TABS.find((t) => t.id === V17.pp.facetTab) || PP_FACET_TABS[0];
+    const curGroup = fGroups.find((g) => g.id === curTabMeta.gid);
+
     root.innerHTML = `
       <div class="v17-hero-head">
         <div>
-          <span class="v17-eyebrow emerald">👥 PersonaHub · CFPS · Big Five · Prospect Theory</span>
-          <h2 class="v17-h1">${bi('多切面人口画像库', 'Multi-Faceted Persona Pool')}</h2>
+          <span class="v17-eyebrow emerald">CFPS 家庭追踪 · CGSS 职业调查 · CHFS 家庭金融 · ATUS 作息 · AgentSociety</span>
+          <h2 class="v17-h1">${bi('八维生活切面关系型人口画像库', 'Multi-Life-Domain Relational Person Database')}</h2>
           <p class="v17-sub">${bi(
-            '每一位数字公民包含人口统计、布迪厄三维资本、大五人格 OCEAN、行为经济学偏好与社交圈层共 41 项切面，可一键抽样并导入原语模拟器。',
-            'Each persona carries 41 facets across demographics, Bourdieu capitals, Big Five OCEAN, behavioral econ, and social circle — ready to sample & import.'
+            '覆盖家庭生活、学校学习、职场工作、财务消费、社交媒介、健康作息与心理参数 8 大生活切面，同户号成员点击可互跳；点击任意行滑出完整档案抽屉。',
+            'Authentic 240-citizen database across 165 linked households and 8 life-domain facets. Click any row to open the full 8-facet dossier drawer with linked household members!'
           )}</p>
         </div>
         <div class="v17-head-meta">
-          <span class="v17-pill blue">${all.length} ${bi('独立个体', 'Personas')}</span>
-          <span class="v17-pill violet">41 ${bi('社会心理切面', 'Facets')}</span>
-          <span class="v17-pill emerald">AGIL 4×60 ${bi('均衡', 'Balanced')}</span>
+          <span class="v17-pill blue">${stats.total_personas || all.length} ${bi('真实市民', 'Citizens')}</span>
+          <span class="v17-pill violet">${stats.unique_households || 165} ${bi('关联家庭户', 'Households')}</span>
+          <span class="v17-pill emerald">${stats.facet_group_count || 8} ${bi('大生活切面', 'Life Facets')}</span>
+          <span class="v17-pill slate">${stats.field_count || 90} ${bi('标准字段', 'Fields')}</span>
         </div>
       </div>
 
-      <!-- Filter & Sampling Bar -->
+      <!-- Search & Filter Bar -->
       <div class="v17-glass v17-pp-toolbar">
         <div class="v17-pp-filters">
           <div class="v17-pp-filter-group">
-            <input class="v17-input" id="v17PpSearch" value="${esc(V17.pp.search)}" placeholder="${bi('搜索姓名 / 职业 / 简介…', 'Search name / occupation / bio…')}" style="width:210px;"/>
+            <input class="v17-input" id="v17PpSearch" value="${esc(V17.pp.search)}" placeholder="${bi('搜索姓名 / 城市 / 职业 / 户号 / 压力 / 作息…', 'Search name / city / job / family / routine…')}" style="width:270px;"/>
             <div class="v17-seg">
               <button class="v17-seg-btn ${V17.pp.agil === 'ALL' ? 'active' : ''}" data-v17-agil="ALL">${bi('全部', 'All')} ${all.length}</button>
-              <button class="v17-seg-btn ${V17.pp.agil === 'A' ? 'active' : ''}" data-v17-agil="A">A ${agilCounts.A || 60}</button>
-              <button class="v17-seg-btn ${V17.pp.agil === 'G' ? 'active' : ''}" data-v17-agil="G">G ${agilCounts.G || 60}</button>
-              <button class="v17-seg-btn ${V17.pp.agil === 'I' ? 'active' : ''}" data-v17-agil="I">I ${agilCounts.I || 60}</button>
-              <button class="v17-seg-btn ${V17.pp.agil === 'L' ? 'active' : ''}" data-v17-agil="L">L ${agilCounts.L || 60}</button>
+              <button class="v17-seg-btn ${V17.pp.agil === 'A' ? 'active' : ''}" data-v17-agil="A">A ${bi('经济', '')} ${agilCounts.A || 60}</button>
+              <button class="v17-seg-btn ${V17.pp.agil === 'G' ? 'active' : ''}" data-v17-agil="G">G ${bi('治理', '')} ${agilCounts.G || 60}</button>
+              <button class="v17-seg-btn ${V17.pp.agil === 'I' ? 'active' : ''}" data-v17-agil="I">I ${bi('社群', '')} ${agilCounts.I || 60}</button>
+              <button class="v17-seg-btn ${V17.pp.agil === 'L' ? 'active' : ''}" data-v17-agil="L">L ${bi('文化', '')} ${agilCounts.L || 60}</button>
             </div>
             <select class="v17-select" id="v17PpCity">
-              <option value="ALL">${bi('全部城市层级', 'All Cities')}</option>
+              <option value="ALL">${bi('全部城市层级', 'All City Tiers')}</option>
               ${['Tier1', 'Tier2', 'Tier3', 'TownRural'].map((c) => `<option value="${c}" ${V17.pp.cityTier === c ? 'selected' : ''}>${c}</option>`).join('')}
-            </select>
-            <select class="v17-select" id="v17PpNet">
-              <option value="ALL">${bi('全部网络层级', 'All Networks')}</option>
-              ${['hub', 'bridge', 'regular', 'peripheral'].map((n) => `<option value="${n}" ${V17.pp.networkTier === n ? 'selected' : ''}>${n}</option>`).join('')}
             </select>
           </div>
           <div class="v17-pp-filter-group">
@@ -4593,85 +5561,44 @@
         </div>
       </div>
 
-      <!-- Table + Multi-Faceted Inspector -->
-      <div class="v17-pp-workspace ${focused ? '' : 'no-insp'}">
-        <div class="v17-glass v17-table-card">
-          <div class="v17-table-scroll">
-            <table class="v17-table">
-              <thead>
-                <tr>
-                  <th style="width:36px;"><input type="checkbox" id="v17PpSelectPage" ${pageRows.length && pageRows.every((p) => V17.pp.selectedIds.has(p.persona_id)) ? 'checked' : ''}/></th>
-                  <th class="sortable" data-v17-sort="persona_id">${bi('ID & 姓名', 'ID & Name')}${sortArrow('persona_id')}</th>
-                  <th>${bi('AGIL / 角色', 'AGIL / Role')}</th>
-                  <th class="sortable" data-v17-sort="age">${bi('年龄 · 城市 · 学历', 'Age · City · Edu')}${sortArrow('age')}</th>
-                  <th class="sortable" data-v17-sort="monthly_income_cny">${bi('月收入 / 存款', 'Income / Savings')}${sortArrow('monthly_income_cny')}</th>
-                  <th>${bi('大五 OCEAN', 'Big Five')}</th>
-                  <th class="sortable" data-v17-sort="loss_aversion_lambda">${bi('λ / 风险厌恶', 'λ / Risk')}${sortArrow('loss_aversion_lambda')}</th>
-                  <th class="sortable" data-v17-sort="s2_deliberation_rate">${bi('慢思考 S2', 'S2 Rate')}${sortArrow('s2_deliberation_rate')}</th>
-                  <th>${bi('网络', 'Net')}</th>
-                  <th></th>
-                </tr>
-              </thead>
-              <tbody>
-                ${pageRows.map((p) => {
-                  const am = AGIL_META[p.agil_domain] || AGIL_META.A;
-                  const checked = V17.pp.selectedIds.has(p.persona_id);
-                  const isFoc = V17.pp.focusedId === p.persona_id;
-                  const oceanBars = [
-                    ['O', p.openness, '#7c3aed'],
-                    ['C', p.conscientiousness, '#2563eb'],
-                    ['E', p.extraversion, '#d97706'],
-                    ['A', p.agreeableness, '#059669'],
-                    ['N', p.neuroticism, '#e11d48'],
-                  ];
-                  return `
-                    <tr class="${checked ? 'is-selected' : ''} ${isFoc ? 'is-focused' : ''}" data-v17-prow="${esc(p.persona_id)}">
-                      <td><input type="checkbox" data-v17-pchk="${esc(p.persona_id)}" ${checked ? 'checked' : ''}/></td>
-                      <td>
-                        <div class="v17-pp-name-cell">
-                          <span class="v17-pp-dot-avatar" style="background:${am.color};">${esc(p.name_zh.slice(0, 1))}</span>
-                          <div style="min-width:0;">
-                            <div style="font-weight:680;">${esc(bi(p.name_zh, p.name_en))} <span class="v17-mono" style="font-size:10.5px;color:var(--v17-ink-3);">${esc(p.persona_id)}</span></div>
-                            <div style="font-size:11px;color:var(--v17-ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:165px;">${esc(bi(p.occupation_zh, p.occupation_en))}</div>
-                          </div>
-                        </div>
-                      </td>
-                      <td>
-                        <span class="v17-pill ${am.pill}" style="height:20px;font-size:10px;">${esc(p.agil_domain)}</span>
-                        <div style="font-size:10.5px;color:var(--v17-ink-3);margin-top:2px;">${esc(p.role_archetype)}</div>
-                      </td>
-                      <td class="v17-mono" style="font-size:11.5px;">${p.age} · ${esc(p.city_tier)}<div style="font-size:10.5px;color:var(--v17-ink-3);">${esc(p.education)}</div></td>
-                      <td class="v17-mono" style="font-size:11.5px;">¥${Number(p.monthly_income_cny).toLocaleString()}<div style="font-size:10.5px;color:var(--v17-ink-3);">¥${Math.round(p.liquid_savings_cny / 1000)}k</div></td>
-                      <td>
-                        <div class="v17-ocean-mini" title="${oceanBars.map((b) => `${b[0]}:${Number(b[1]).toFixed(2)}`).join(' ')}">
-                          ${oceanBars.map((b) => `<span style="height:${Math.round(Math.max(0.12, b[1]) * 18)}px;background:${b[2]};"></span>`).join('')}
-                        </div>
-                      </td>
-                      <td class="v17-mono" style="font-size:11.5px;">λ ${Number(p.loss_aversion_lambda).toFixed(2)}<div style="font-size:10.5px;color:var(--v17-ink-3);">R ${Number(p.risk_aversion).toFixed(2)}</div></td>
-                      <td class="v17-mono"><span class="v17-pill violet" style="height:20px;font-size:10.5px;">${Math.round(p.s2_deliberation_rate * 100)}%</span></td>
-                      <td><span class="v17-pill ${p.network_tier === 'hub' ? 'amber' : p.network_tier === 'bridge' ? 'blue' : 'slate'}" style="height:20px;font-size:10px;">${esc(p.network_tier)}</span></td>
-                      <td><button class="v17-btn sm" style="height:24px;padding:0 8px;font-size:11px;" data-v17-pinsp="${esc(p.persona_id)}">${bi('详情', 'View')}</button></td>
-                    </tr>
-                  `;
-                }).join('')}
-              </tbody>
-            </table>
-          </div>
-          <div class="v17-table-foot">
-            <span>${bi(`筛选结果 ${filtered.length} / ${all.length} 人 · 第 ${V17.pp.page}/${totalPages} 页`, `Showing ${filtered.length} of ${all.length} · Page ${V17.pp.page}/${totalPages}`)}</span>
-            <div style="display:flex;align-items:center;gap:6px;">
-              <select class="v17-select" id="v17PpSize" style="height:28px;">
-                <option value="24" ${V17.pp.pageSize === 24 ? 'selected' : ''}>24 / ${bi('页', 'pg')}</option>
-                <option value="48" ${V17.pp.pageSize === 48 ? 'selected' : ''}>48 / ${bi('页', 'pg')}</option>
-                <option value="0" ${V17.pp.pageSize === 0 ? 'selected' : ''}>${bi('全部显示', 'Show All')}</option>
-              </select>
-              <button class="v17-btn sm" data-v17-pp-act="prev-pg" ${V17.pp.page <= 1 ? 'disabled' : ''}>‹</button>
-              <button class="v17-btn sm" data-v17-pp-act="next-pg" ${V17.pp.page >= totalPages ? 'disabled' : ''}>›</button>
-            </div>
+      <!-- 8 Life-Domain Facet Column Switcher Tabs directly above full-width Spreadsheet Table -->
+      <div class="v18-facet-bar">
+        <div class="v18-facet-tabs" role="tablist">
+          ${PP_FACET_TABS.map((ft) => `
+            <button type="button" class="v18-facet-tab ${V17.pp.facetTab === ft.id ? 'active' : ''}" data-v18-ftab="${ft.id}">
+              ${esc(bi(ft.zh, ft.en))}
+            </button>
+          `).join('')}
+        </div>
+        ${curGroup ? `<span class="v18-facet-src">${esc(curGroup.source_standard || '')}</span>` : ''}
+      </div>
+
+      <!-- Full-Width Clean Spreadsheet Table (Zero permanent cramped side pane!) -->
+      <div class="v17-glass v17-table-card">
+        <div class="v17-table-scroll">
+          <table class="v17-table v18-pp-table">
+            <thead>${renderPersonaTableHeader(sortArrow)}</thead>
+            <tbody>
+              ${pageRows.map((p) => {
+                const checked = V17.pp.selectedIds.has(p.persona_id);
+                const isFoc = V17.pp.focusedId === p.persona_id;
+                return `<tr class="${checked ? 'is-selected' : ''} ${isFoc ? 'is-focused' : ''}" data-v17-prow="${esc(p.persona_id)}">${renderPersonaRowCells(p)}</tr>`;
+              }).join('') || `<tr><td colspan="10" style="text-align:center;padding:24px;color:var(--v17-ink-3);">${bi('未匹配到符合条件的市民', 'No matching citizens found')}</td></tr>`}
+            </tbody>
+          </table>
+        </div>
+        <div class="v17-table-foot">
+          <span>${bi(`筛选结果 ${filtered.length} / ${all.length} 人 · 第 ${V17.pp.page}/${totalPages} 页 · 点击任意行展开 8 维档案与同户家人`, `Showing ${filtered.length} of ${all.length} · Page ${V17.pp.page}/${totalPages} · Click any row for 8-facet dossier & household`)}</span>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <select class="v17-select" id="v17PpSize" style="height:28px;">
+              <option value="24" ${V17.pp.pageSize === 24 ? 'selected' : ''}>24 / ${bi('页', 'pg')}</option>
+              <option value="48" ${V17.pp.pageSize === 48 ? 'selected' : ''}>48 / ${bi('页', 'pg')}</option>
+              <option value="0" ${V17.pp.pageSize === 0 ? 'selected' : ''}>${bi('全部显示', 'Show All')}</option>
+            </select>
+            <button class="v17-btn sm" data-v17-pp-act="prev-pg" ${V17.pp.page <= 1 ? 'disabled' : ''}>‹</button>
+            <button class="v17-btn sm" data-v17-pp-act="next-pg" ${V17.pp.page >= totalPages ? 'disabled' : ''}>›</button>
           </div>
         </div>
-
-        ${focused ? renderPersonaInspectorHtml(focused) : ''}
       </div>
 
       <!-- Sticky Cohort Dock -->
@@ -4684,19 +5611,26 @@
             }).join('')}
           </div>
           <div>
-            <strong style="font-size:13px;">${bi(`已选 ${selectedList.length} 位个体`, `${selectedList.length} Selected`)}</strong>
+            <strong style="font-size:13px;">${bi(`已选 ${selectedList.length} 位模拟个体`, `${selectedList.length} Selected`)}</strong>
             <span class="v17-mono" style="font-size:11px;color:var(--v17-ink-3);margin-left:8px;">A:${selAgil.A} G:${selAgil.G} I:${selAgil.I} L:${selAgil.L}</span>
           </div>
         </div>
         <div class="v17-cohort-dock-right">
-          <button class="v17-btn sm" data-v17-pp-act="exp-csv">⬇ CSV</button>
-          <button class="v17-btn sm" data-v17-pp-act="exp-json">⬇ JSON</button>
+          <button class="v17-btn sm" data-v17-pp-act="exp-csv">⬇ ${bi('导出标准 CSV (Excel)', 'Export CSV (Excel)')}</button>
+          <button class="v17-btn sm" data-v17-pp-act="exp-json">⬇ ${bi('导出 JSON', 'Export JSON')}</button>
           <button class="v17-btn v17-btn-primary" data-v17-pp-act="load-schema" ${selectedList.length === 0 ? 'disabled' : ''}>
-            ⚡ ${bi('导入到原语模拟器', 'Load into Schema Studio')}
+            ⚡ ${bi('载入社会模拟工坊（原语配置模式）', 'Load into Studio (Primitive Schema)')}
           </button>
         </div>
       </div>
+
+      <!-- Slide-Over 8-Facet Citizen Dossier Drawer -->
+      ${focused ? renderPersonaDossierDrawer(focused, all) : ''}
     `;
+
+    // Sync select-all checkbox state
+    const selPageChk = root.querySelector('#v17PpSelectPage');
+    if (selPageChk) selPageChk.checked = pageRows.length > 0 && pageRows.every((p) => V17.pp.selectedIds.has(p.persona_id));
 
     if (focused) {
       paintAvatarCanvas(root.querySelector('#v17PpInspAvatar'), focused.role_archetype, (AGIL_META[focused.agil_domain] || AGIL_META.A).color, 0, focused.persona_id);
@@ -4704,88 +5638,140 @@
     bindPersonaEvents(root, pageRows, totalPages);
   }
 
-  function renderPersonaInspectorHtml(p) {
+  function renderPersonaDossierDrawer(p, all) {
     const am = AGIL_META[p.agil_domain] || AGIL_META.A;
     const inQueue = V17.pp.selectedIds.has(p.persona_id);
-    const caps = [
-      { k: bi('经济资本 E', 'Economic E'), v: p.economic_capital, c: '#0d9488' },
-      { k: bi('文化资本 C', 'Cultural C'), v: p.cultural_capital, c: '#2563eb' },
-      { k: bi('社会资本 S', 'Social S'), v: p.social_capital, c: '#7c3aed' },
-    ];
+    const householdMembers = p.household_id
+      ? all.filter((x) => x.household_id === p.household_id && x.persona_id !== p.persona_id)
+      : [];
     const ocean = [
-      { k: bi('开放性 O', 'Openness O'), v: p.openness, c: '#7c3aed' },
-      { k: bi('尽责性 C', 'Conscientiousness C'), v: p.conscientiousness, c: '#2563eb' },
-      { k: bi('外向性 E', 'Extraversion E'), v: p.extraversion, c: '#d97706' },
-      { k: bi('宜人性 A', 'Agreeableness A'), v: p.agreeableness, c: '#059669' },
-      { k: bi('神经质 N', 'Neuroticism N'), v: p.neuroticism, c: '#e11d48' },
+      { k: bi('开放性 O', 'O'), v: p.openness, c: '#7c3aed' },
+      { k: bi('尽责性 C', 'C'), v: p.conscientiousness, c: '#2563eb' },
+      { k: bi('外向性 E', 'E'), v: p.extraversion, c: '#d97706' },
+      { k: bi('宜人性 A', 'A'), v: p.agreeableness, c: '#059669' },
+      { k: bi('神经质 N', 'N'), v: p.neuroticism, c: '#e11d48' },
     ];
     return `
-      <div class="v17-glass v17-pp-insp">
-        <div style="display:flex;align-items:center;gap:12px;">
-          <div class="v17-avatar-box lg"><canvas id="v17PpInspAvatar" width="48" height="64"></canvas></div>
-          <div style="flex:1;min-width:0;">
-            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-              <strong style="font-size:15.5px;">${esc(bi(p.name_zh, p.name_en))}</strong>
-              <span class="v17-pill mono slate" style="height:19px;font-size:10px;">${esc(p.persona_id)}</span>
-              <span class="v17-pill ${am.pill}" style="height:19px;font-size:10px;">AGIL-${esc(p.agil_domain)}</span>
+      <div class="v18-drawer-backdrop" id="v18PpDrawerBg">
+        <aside class="v18-dossier-drawer" role="dialog" aria-modal="true" aria-label="${esc(bi(p.name_zh, p.name_en))}">
+          <div class="v18-dossier-head">
+            <div class="v17-avatar-box lg"><canvas id="v17PpInspAvatar" width="48" height="64"></canvas></div>
+            <div style="flex:1;min-width:0;">
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                <strong style="font-size:17px;">${esc(bi(p.name_zh, p.name_en))}</strong>
+                <span class="v17-pill mono slate" style="height:20px;font-size:10px;">${esc(p.persona_id)}</span>
+                <span class="v17-pill mono blue" style="height:20px;font-size:10px;">${esc(p.household_id || '—')}</span>
+                <span class="v17-pill ${am.pill}" style="height:20px;font-size:10px;">AGIL-${esc(p.agil_domain)}</span>
+              </div>
+              <div style="font-size:12.5px;color:var(--v17-ink-2);margin-top:3px;">${esc(bi(p.occupation_zh, p.occupation_en))} · ${esc(bi(p.city_zh || p.city_tier, p.city_en || p.city_tier))}</div>
             </div>
-            <div style="font-size:12px;color:var(--v17-ink-2);margin-top:2px;">${esc(bi(p.occupation_zh, p.occupation_en))}</div>
+            <button type="button" class="v17-btn sm icon" data-v17-pp-act="close-insp" title="Close">×</button>
           </div>
-          <button class="v17-btn sm icon" data-v17-pp-act="close-insp" title="Close">×</button>
-        </div>
 
-        <button class="v17-btn ${inQueue ? 'active' : 'v17-btn-primary'}" data-v17-pp-toggle="${esc(p.persona_id)}">
-          ${inQueue ? `✓ ${bi('已在模拟队列中（点击移出）', 'In Cohort (Click to Remove)')}` : `+ ${bi('加入模拟队列', 'Add to Cohort')}`}
-        </button>
+          <div class="v18-dossier-body">
+            <button type="button" class="v17-btn ${inQueue ? 'active' : 'v17-btn-primary'}" style="width:100%;" data-v17-pp-toggle="${esc(p.persona_id)}">
+              ${inQueue ? `✓ ${bi('已在模拟队列中（点击移出）', 'In Cohort (Click to Remove)')}` : `+ ${bi('加入模拟队列', 'Add to Cohort')}`}
+            </button>
 
-        <div class="v17-motto-card">“${esc(bi(p.decision_motto_zh, p.decision_motto_en))}”</div>
-        <div style="font-size:11.5px;color:var(--v17-ink-2);line-height:1.52;">${esc(bi(p.bio_zh, p.bio_en))}</div>
+            <div class="v17-motto-card">“${esc(bi(p.decision_motto_zh, p.decision_motto_en))}”</div>
+            <div style="font-size:12px;color:var(--v17-ink-2);line-height:1.55;">${esc(bi(p.bio_zh, p.bio_en))}</div>
 
-        <div class="v17-kv-grid">
-          <div class="v17-kv-tile"><div class="v17-kv-k">${bi('人口特征', 'Demographics')}</div><div class="v17-kv-v">${p.age} · ${esc(p.gender)}</div></div>
-          <div class="v17-kv-tile"><div class="v17-kv-k">${bi('城市 / 学历', 'City / Edu')}</div><div class="v17-kv-v">${esc(p.city_tier)} / ${esc(p.education)}</div></div>
-          <div class="v17-kv-tile"><div class="v17-kv-k">${bi('家庭结构', 'Household')}</div><div class="v17-kv-v">${esc(p.household_type)}</div></div>
-          <div class="v17-kv-tile"><div class="v17-kv-k">${bi('月收入 / 储蓄', 'Inc / Savings')}</div><div class="v17-kv-v">¥${Math.round(p.monthly_income_cny / 1000)}k / ¥${Math.round(p.liquid_savings_cny / 1000)}k</div></div>
-        </div>
+            <div class="v18-dossier-grid">
+              <section class="v18-dossier-sec">
+                <h4>1. ${bi('基础人口', 'Identity')}</h4>
+                <dl>
+                  <dt>${bi('年龄/性别/婚姻', 'Age/Sex/Marital')}</dt><dd>${p.age} · ${esc(p.gender)} · ${esc(bi(p.marital_status_zh, p.marital_status_en))}</dd>
+                  <dt>${bi('居住城市', 'City')}</dt><dd>${esc(bi(p.city_zh || p.city_tier, p.city_en || p.city_tier))} (${esc(bi(p.city_tier_zh || p.city_tier, p.city_tier))})</dd>
+                </dl>
+              </section>
 
-        <div class="v17-subcard">
-          <div class="v17-subcard-title"><span>${bi('布迪厄三维资本 (0–100)', 'Bourdieu Capitals (0–100)')}</span></div>
-          <div class="v17-bar-list">
-            ${caps.map((c) => `
-              <div class="v17-bar-row">
-                <div class="v17-bar-meta"><span>${c.k}</span><strong>${c.v}</strong></div>
-                <div class="v17-bar-track"><div class="v17-bar-fill" style="width:${c.v}%;background:${c.c};"></div></div>
-              </div>
-            `).join('')}
+              <section class="v18-dossier-sec">
+                <h4>2. ${bi('家庭生活', 'Family Life')}</h4>
+                <dl>
+                  <dt>${bi('户号 / 角色', 'HH / Role')}</dt><dd>${esc(p.household_id || '—')} · ${esc(bi(p.family_role_zh, p.family_role_en))} (${p.household_size || 1}${bi('人', '')})</dd>
+                  <dt>${bi('抚养赡养', 'Dependents')}</dt><dd>${esc(bi(p.dependents_zh, p.dependents_en))}</dd>
+                  <dt>${bi('住房与决策权', 'Housing / Role')}</dt><dd>${esc(bi(p.housing_status_zh, p.housing_status_en))} · ${esc(bi(p.family_decision_role_zh, p.family_decision_role_en))}</dd>
+                </dl>
+                ${householdMembers.length ? `
+                  <div class="v18-coresidents">
+                    <span class="v18-cr-lbl">${bi('同户家人（点击跳转档案）：', 'Co-Resident Family (Click to inspect):')}</span>
+                    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:5px;">
+                      ${householdMembers.map((m) => `
+                        <button type="button" class="v18-cr-chip" data-v17-pinsp="${esc(m.persona_id)}">
+                          👤 ${esc(bi(m.name_zh, m.name_en))} <small>${esc(bi(m.family_role_zh, m.family_role_en))} · ${m.age}</small>
+                        </button>
+                      `).join('')}
+                    </div>
+                  </div>
+                ` : `<div style="font-size:11px;color:var(--v17-ink-3);margin-top:4px;">${bi('独居户 / 暂无其他录入成员', 'Single-member household in sample')}</div>`}
+              </section>
+
+              <section class="v18-dossier-sec">
+                <h4>3. ${bi('学校与学习', 'School & Learning')}</h4>
+                <dl>
+                  <dt>${bi('最高学历 / 状态', 'Edu / Status')}</dt><dd>${esc(bi(p.education_zh || p.education, p.education))} · ${esc(bi(p.school_status_zh, p.school_status_en))}</dd>
+                  <dt>${bi('专业背景', 'Major')}</dt><dd>${esc(bi(p.major_background_zh, p.major_background_en))}</dd>
+                  <dt>${bi('学习与信息习惯', 'Info Habit')}</dt><dd>${esc(bi(p.info_learning_habit_zh, p.info_learning_habit_en))}</dd>
+                </dl>
+              </section>
+
+              <section class="v18-dossier-sec">
+                <h4>4. ${bi('职场与工作', 'Work & Career')}</h4>
+                <dl>
+                  <dt>${bi('状态 / 单位', 'Status / Sector')}</dt><dd>${esc(bi(p.employment_status_zh, p.employment_status_en))} · ${esc(bi(p.work_sector_zh, p.work_sector_en))}</dd>
+                  <dt>${bi('职业 / ISCO', 'Job / ISCO')}</dt><dd>${esc(bi(p.occupation_zh, p.occupation_en))} (${esc(bi(p.isco_group_zh, p.isco_group_en))})</dd>
+                  <dt>${bi('工时 / 压力源', 'Schedule / Stress')}</dt><dd>${esc(bi(p.work_schedule_zh, p.work_schedule_en))} · ${esc(bi(p.work_pressure_zh, p.work_pressure_en))}</dd>
+                </dl>
+              </section>
+
+              <section class="v18-dossier-sec">
+                <h4>5. ${bi('财务与消费', 'Finance & Consumption')}</h4>
+                <dl>
+                  <dt>${bi('月收入 / 固定支出', 'Income / Fixed')}</dt><dd class="v17-mono">¥${Number(p.monthly_income_cny || 0).toLocaleString()} / ¥${Number(p.monthly_fixed_cost_cny || 0).toLocaleString()}</dd>
+                  <dt>${bi('储蓄 / 负债', 'Savings / Debt')}</dt><dd class="v17-mono">¥${Number(p.liquid_savings_cny || 0).toLocaleString()} / ¥${Number(p.debt_cny || 0).toLocaleString()}</dd>
+                  <dt>${bi('消费 / 理财风格', 'Style')}</dt><dd>${esc(bi(p.consumption_style_zh, p.consumption_style_en))} · ${esc(bi(p.investment_habit_zh, p.investment_habit_en))}</dd>
+                </dl>
+              </section>
+
+              <section class="v18-dossier-sec">
+                <h4>6. ${bi('社交与媒介', 'Social & Media')}</h4>
+                <dl>
+                  <dt>${bi('线下圈层', 'Offline Circles')}</dt><dd>${esc(bi(p.offline_circles_zh || p.primary_circle, p.offline_circles_en || p.primary_circle))}</dd>
+                  <dt>${bi('线上平台', 'Online Platforms')}</dt><dd>${esc(bi(p.online_platforms_zh || p.media_channel, p.online_platforms_en || p.media_channel))}</dd>
+                  <dt>${bi('社区角色 / 层级', 'Role / Tier')}</dt><dd>${esc(bi(p.community_role_zh, p.community_role_en))} · ${esc(p.network_tier)}</dd>
+                </dl>
+              </section>
+
+              <section class="v18-dossier-sec v18-span2">
+                <h4>7. ${bi('健康与四段式一日作息', 'Health & Daily Routine')}</h4>
+                <dl>
+                  <dt>${bi('健康状态', 'Health')}</dt><dd>${esc(bi(p.health_status_zh, p.health_status_en))}</dd>
+                  <dt>${bi('一日作息', 'Routine')}</dt><dd>${esc(bi(p.daily_routine_zh, p.daily_routine_en))}</dd>
+                </dl>
+              </section>
+
+              <section class="v18-dossier-sec v18-span2">
+                <h4>8. ${bi('心理校准参数与座右铭', 'Psychological Parameters')}</h4>
+                <div class="v18-psych-strip">
+                  <span>λ=${Number(p.loss_aversion_lambda || 2).toFixed(2)}</span>
+                  <span>RA=${Number(p.risk_aversion || 0.5).toFixed(2)}</span>
+                  <span>β=${Number(p.discount_factor_beta || 0.9).toFixed(3)}</span>
+                  <span>${bi('信任', 'Trust')} ${Math.round(Number(p.institutional_trust || 0.6) * 100)}%</span>
+                  <span>S2 ${Math.round(Number(p.s2_deliberation_rate || 0.5) * 100)}%</span>
+                  <span>${esc(p.schwartz_value || '—')}</span>
+                </div>
+                <div class="v17-bar-list" style="margin-top:8px;">
+                  ${ocean.map((o) => `
+                    <div class="v17-bar-row">
+                      <div class="v17-bar-meta"><span>${o.k}</span><strong>${Number(o.v || 0).toFixed(2)}</strong></div>
+                      <div class="v17-bar-track"><div class="v17-bar-fill" style="width:${Math.round((o.v || 0) * 100)}%;background:${o.c};"></div></div>
+                    </div>
+                  `).join('')}
+                </div>
+              </section>
+            </div>
           </div>
-        </div>
-
-        <div class="v17-subcard">
-          <div class="v17-subcard-title"><span>${bi('大五人格 (OCEAN)', 'Big Five (OCEAN)')}</span></div>
-          <div class="v17-bar-list">
-            ${ocean.map((o) => `
-              <div class="v17-bar-row">
-                <div class="v17-bar-meta"><span>${o.k}</span><strong>${Number(o.v).toFixed(2)}</strong></div>
-                <div class="v17-bar-track"><div class="v17-bar-fill" style="width:${Math.round(o.v * 100)}%;background:${o.c};"></div></div>
-              </div>
-            `).join('')}
-          </div>
-        </div>
-
-        <div class="v17-subcard">
-          <div class="v17-subcard-title"><span>${bi('行为经济学与社交切面', 'Behavioral Econ & Social')}</span></div>
-          <div class="v17-kv-grid">
-            <div class="v17-kv-tile"><div class="v17-kv-k">λ Loss Aversion</div><div class="v17-kv-v">${Number(p.loss_aversion_lambda).toFixed(2)}</div></div>
-            <div class="v17-kv-tile"><div class="v17-kv-k">Risk Aversion</div><div class="v17-kv-v">${Number(p.risk_aversion).toFixed(2)}</div></div>
-            <div class="v17-kv-tile"><div class="v17-kv-k">β Discount</div><div class="v17-kv-v">${Number(p.discount_factor_beta).toFixed(3)}</div></div>
-            <div class="v17-kv-tile"><div class="v17-kv-k">S2 Rate</div><div class="v17-kv-v">${Math.round(p.s2_deliberation_rate * 100)}%</div></div>
-          </div>
-          <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:8px;">
-            <span class="v17-pill blue">${esc(p.schwartz_value)}</span>
-            <span class="v17-pill slate">${esc(p.network_tier)}</span>
-            <span class="v17-pill cyan">${esc(p.media_channel)}</span>
-          </div>
-        </div>
+        </aside>
       </div>
     `;
   }
@@ -4801,13 +5787,14 @@
         if (re) { re.focus(); re.setSelectionRange(re.value.length, re.value.length); }
       });
     }
+    root.querySelectorAll('[data-v18-ftab]').forEach((b) => {
+      b.addEventListener('click', () => { V17.pp.facetTab = b.dataset.v18Ftab; renderPersonaPool(); });
+    });
     root.querySelectorAll('[data-v17-agil]').forEach((b) => {
       b.addEventListener('click', () => { V17.pp.agil = b.dataset.v17Agil; V17.pp.page = 1; renderPersonaPool(); });
     });
     const city = root.querySelector('#v17PpCity');
     if (city) city.addEventListener('change', () => { V17.pp.cityTier = city.value; V17.pp.page = 1; renderPersonaPool(); });
-    const net = root.querySelector('#v17PpNet');
-    if (net) net.addEventListener('change', () => { V17.pp.networkTier = net.value; V17.pp.page = 1; renderPersonaPool(); });
     const psize = root.querySelector('#v17PpSize');
     if (psize) psize.addEventListener('change', () => { V17.pp.pageSize = Number(psize.value); V17.pp.page = 1; renderPersonaPool(); });
 
@@ -4856,6 +5843,13 @@
       });
     });
 
+    const bg = root.querySelector('#v18PpDrawerBg');
+    if (bg) {
+      bg.addEventListener('click', (ev) => {
+        if (ev.target === bg) { V17.pp.focusedId = null; renderPersonaPool(); }
+      });
+    }
+
     root.querySelectorAll('[data-v17-pp-toggle]').forEach((b) => {
       b.addEventListener('click', () => {
         const id = b.dataset.v17PpToggle;
@@ -4879,7 +5873,7 @@
           const all = (V17.personaPool && V17.personaPool.personas) || [];
           V17.sc.importedPersonas = all.filter((p) => V17.pp.selectedIds.has(p.persona_id));
           bindImportedPersonasIntoForm();
-          showToast(bi(`已将 ${V17.sc.importedPersonas.length} 位个体导入原语配置器！`, `Loaded ${V17.sc.importedPersonas.length} personas into Schema Studio!`));
+          showToast(bi(`已将 ${V17.sc.importedPersonas.length} 位市民载入社会模拟工坊（原语配置模式）！`, `Loaded ${V17.sc.importedPersonas.length} citizens into Studio (Primitive Schema)!`));
           if (typeof window.switchTab === 'function') window.switchTab('schema');
           else renderSchemaStudio();
         }
@@ -4891,6 +5885,7 @@
   function renderCurrentTab() {
     if (V17.activeTab === 'microworld') renderMicroWorld();
     else if (V17.activeTab === 'schema') renderSchemaStudio();
+    else if (V17.activeTab === 'studio' && document.getElementById('v18StudioSchemaHost')?.style.display !== 'none') renderSchemaStudio();
     else if (V17.activeTab === 'personas') renderPersonaPool();
   }
 
@@ -4910,7 +5905,7 @@
   function onTabChange(tab) {
     V17.activeTab = tab;
     syncV16QuickPill(tab);
-    if (['microworld', 'schema', 'personas'].includes(tab)) {
+    if (['microworld', 'schema', 'personas', 'studio'].includes(tab)) {
       loadAllData();
       renderCurrentTab();
       if (tab === 'microworld') {
@@ -4924,7 +5919,7 @@
 
   function onLangChange() {
     V17.mw.lastHoverKey = '';
-    if (['microworld', 'schema', 'personas'].includes(V17.activeTab)) {
+    if (['microworld', 'schema', 'personas', 'studio'].includes(V17.activeTab)) {
       renderCurrentTab();
       if (V17.activeTab === 'microworld') {
         mountTownCanvas();
@@ -4977,6 +5972,18 @@
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden && V17.activeTab === 'microworld') ensureMwLoop();
     });
+    document.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Escape') {
+        if (V17.mw.pluginOpen) {
+          V17.mw.pluginOpen = false;
+          const m = document.getElementById('v18PluginModal');
+          if (m) m.hidden = true;
+        } else if (V17.pp.focusedId) {
+          V17.pp.focusedId = null;
+          renderPersonaPool();
+        }
+      }
+    });
 
     const initTab = detectInitialActiveTab();
     if (initTab) onTabChange(initTab);
@@ -4986,6 +5993,8 @@
       onTabChange,
       onLangChange,
       loadAllData,
+      mountSchemaStudio,
+      pinAndFocusAgent,
       focusMicroWorld: () => { if (window.enterConsole) window.enterConsole('microworld'); },
       focusSchema: () => { if (window.enterConsole) window.enterConsole('schema'); },
       focusPersonas: () => { if (window.enterConsole) window.enterConsole('personas'); },

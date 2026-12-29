@@ -2272,10 +2272,10 @@ pre.code {
   .res-archive-path { max-width: 68vw; }
 }
 </style>
-<link rel="stylesheet" href="/agil_studio_v14.css?v=16.0"/>
+<link rel="stylesheet" href="/agil_studio_v14.css?v=18.0"/>
 <link rel="stylesheet" href="/motion_v15.css?v=16.0"/>
 <link rel="stylesheet" href="/v16_fastslow_lab.css?v=16.0"/>
-<link rel="stylesheet" href="/v17_microworld_studio.css?v=17.0"/>
+<link rel="stylesheet" href="/v17_microworld_studio.css?v=18.0"/>
 </head>
 <body>
 
@@ -2333,7 +2333,7 @@ pre.code {
       <div class="brand" onclick="scrollIntroTo('introHeroSec')">
         <span class="brand-mark">S</span>
         <span>ssinfra</span>
-        <span class="badge b-accent">v17.0</span>
+        <span class="badge b-accent">v18.0</span>
       </div>
       <nav class="intro-nav-links" aria-label="Landing Sections">
         <button class="intro-nav-link" onclick="scrollIntroTo('secHow')" data-i18n="ln_how">如何运转</button>
@@ -2704,7 +2704,7 @@ pre.code {
           <span class="brand-mark">S</span>
           <span class="sb-brand-txt" style="display:inline-flex;align-items:center;gap:7px;">
             <span>ssinfra</span>
-            <span class="badge b-accent">v17.0</span>
+            <span class="badge b-accent">v18.0</span>
           </span>
         </div>
         <button type="button" class="sb-collapse-btn" id="sbCollapseBtn" onclick="toggleSidebarRail()" title="折叠/展开侧边栏">
@@ -2760,11 +2760,7 @@ pre.code {
         <button class="nav-btn" data-tab="microworld" data-roles="user,admin" onclick="switchTab('microworld')" title="小世界过程剧场">
           <svg class="ico"><use href="#i-town"/></svg>
           <span class="sb-label" data-i18n="nav_microworld">小世界剧场</span>
-          <span class="v17-nav-tag">v17</span>
-        </button>
-        <button class="nav-btn" data-tab="schema" data-roles="user,admin" onclick="switchTab('schema')" title="原语配置器">
-          <svg class="ico"><use href="#i-sliders"/></svg>
-          <span class="sb-label" data-i18n="nav_schema">原语配置器</span>
+          <span class="v17-nav-tag">v18</span>
         </button>
         <button class="nav-btn" data-tab="personas" data-roles="user,admin" onclick="switchTab('personas')" title="人口画像库">
           <svg class="ico"><use href="#i-users"/></svg>
@@ -4968,8 +4964,8 @@ function buildCommandItems() {
     { id: 'nav_pool', group: zh ? '页面导航' : 'Navigation', title: isAdmin ? t('nav_pool') : (zh ? '公共算力池' : 'Public Pool'), sub: isAdmin ? 'Compute' : 'Read-Only', aliases: 'pool gpu npu nodes workers 算力 节点 拓扑', run: () => enterConsole('pool') },
     { id: 'nav_st', group: zh ? '页面导航' : 'Navigation', title: t('nav_studio'), sub: 'Studio', aliases: 'studio create model circles 工坊 创建 模型 圈层', run: () => enterConsole('studio') },
     { id: 'nav_exp', group: zh ? '页面导航' : 'Navigation', title: t('nav_experiments'), sub: 'Experiments', aliases: 'experiments fork counterfactual 实验 分叉 反事实', run: () => enterConsole('experiments') },
-    { id: 'nav_mw', group: zh ? '页面导航' : 'Navigation', title: t('nav_microworld'), sub: 'v17.0', aliases: 'microworld town pixel simulation 小世界 像素 剧场 过程', run: () => enterConsole('microworld') },
-    { id: 'nav_sc', group: zh ? '页面导航' : 'Navigation', title: t('nav_schema'), sub: '196 Fields', aliases: 'schema societyir form config 原语 配置 表单', run: () => enterConsole('schema') },
+    { id: 'nav_mw', group: zh ? '页面导航' : 'Navigation', title: t('nav_microworld'), sub: 'v18.0', aliases: 'microworld town pixel simulation 小世界 像素 剧场 过程', run: () => enterConsole('microworld') },
+    { id: 'nav_sc', group: zh ? '页面导航' : 'Navigation', title: zh ? '原语配置模式 · SocietyIR v1.2' : 'Primitive Schema · SocietyIR v1.2', sub: '196 Fields', aliases: 'schema societyir form config 原语 配置 表单', run: () => enterConsole('schema') },
     { id: 'nav_pp', group: zh ? '页面导航' : 'Navigation', title: t('nav_personas'), sub: '240 Personas', aliases: 'persona pool population ocean 人口 画像 抽样', run: () => enterConsole('personas') },
     { id: 'nav_bm', group: zh ? '页面导航' : 'Navigation', title: t('nav_benchmarks'), sub: 'Benchmarks', aliases: 'benchmarks paper figures 基准 论文 图表', run: () => enterConsole('benchmarks') },
     { id: 'nav_home', group: zh ? '页面导航' : 'Navigation', title: zh ? '返回产品首页（传播沙盘）' : 'Back to Public Landing', sub: 'Landing', aliases: 'home intro landing splash 首页 传播 沙盘', run: () => showIntro() },
@@ -6605,6 +6601,26 @@ function syncActiveTab(instantGlide=true) {
 }
 
 function switchTab(tab) {
+  if (tab === 'schema') {
+    tab = 'studio';
+    STATE.activeTab = 'studio';
+    if (STATE.lastTabByRole && STATE.role) STATE.lastTabByRole[STATE.role] = 'studio';
+    syncActiveTab(false);
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    if (typeof window.SSINFRA_V14_SET_MODE === 'function') window.SSINFRA_V14_SET_MODE('expert');
+    else if (window.SSINFRA_V14 && typeof window.SSINFRA_V14.setMode === 'function') window.SSINFRA_V14.setMode('expert');
+    if (window.SSINFRA_V17 && typeof window.SSINFRA_V17.onTabChange === 'function') window.SSINFRA_V17.onTabChange('studio');
+    if (typeof renderStudioSvg === 'function') renderStudioSvg();
+    if (typeof renderStudioInspirations === 'function') renderStudioInspirations();
+    requestAnimationFrame(() => {
+      syncAllGlides(true);
+      const host = document.getElementById('v18StudioSchemaHost');
+      if (host && window.SSINFRA_V17 && typeof window.SSINFRA_V17.mountSchemaStudio === 'function') {
+        window.SSINFRA_V17.mountSchemaStudio(host);
+      }
+    });
+    return;
+  }
   STATE.activeTab = tab;
   if (STATE.lastTabByRole && STATE.role) STATE.lastTabByRole[STATE.role] = tab;
   STATE.brainHoverSimId = null;
@@ -10599,9 +10615,9 @@ window.BRAIN_FX = BRAIN_FX;
 pollStatus();
 setInterval(pollStatus, 2000);
 </script>
-<script src="/agil_studio_v14.js?v=16.0"></script>
+<script src="/agil_studio_v14.js?v=18.0"></script>
 <script src="/motion_v15.js?v=16.0"></script>
 <script src="/v16_fastslow_lab.js?v=16.0"></script>
-<script src="/v17_microworld_studio.js?v=17.0"></script>
+<script src="/v17_microworld_studio.js?v=18.0"></script>
 </body>
 </html>
