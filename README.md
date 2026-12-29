@@ -1,16 +1,16 @@
-# ssinfra-ui — Living Dual-Process Studio & Frontend Console (`v16.0`)
+# ssinfra-ui — Living Pixel Micro-World, Schema Studio & Dual-Process Console (`v17.0`)
 
 <p align="center">
   <a href="https://ssinfra.pages.dev"><img src="https://img.shields.io/badge/Live%20Demo-ssinfra.pages.dev-2563EB" alt="Live Demo"/></a>
-  <a href="#whats-new-in-v160"><img src="https://img.shields.io/badge/UI%20Build-v16.0%20Living%20Dual--Process-7C3AED" alt="UI v16.0"/></a>
+  <a href="#whats-new-in-v170"><img src="https://img.shields.io/badge/UI%20Build-v17.0%20Pixel%20Micro--World-7C3AED" alt="UI v17.0"/></a>
   <a href="#quickstart--backend-linkage"><img src="https://img.shields.io/badge/Dependencies-Zero%20NPM%20%2F%20Zero%20CDN-059669" alt="Zero Dependencies"/></a>
-  <a href="https://github.com/XiaoYuanKLQUEEN/ssinfra"><img src="https://img.shields.io/badge/Telemetry-H100%20%2B%20RTX%205090%20Real%20Data-D97706" alt="Real Hardware Data"/></a>
+  <a href="https://github.com/XiaoYuanKLQUEEN/ssinfra"><img src="https://img.shields.io/badge/WonderEcon-6%2F6%20Macro%20Laws%20PASS-0891B2" alt="WonderEcon Verified"/></a>
   <a href="https://github.com/XiaoYuanKLQUEEN/ssinfra"><img src="https://img.shields.io/badge/Backend%20Repo-ssinfra-0D9488" alt="Backend Repo"/></a>
 </p>
 
 **Live Public Demo (Cloudflare Pages)**: **[https://ssinfra.pages.dev](https://ssinfra.pages.dev)**
-- **Zero-Setup Exploration**: Ships with a serverless client-side scheduling engine (`public/cloud_demo_engine.js`) plus real verified `v9 → v11` H100/RTX 5090 benchmark snapshots (`public/results/benchmarks_bundle.json`). No backend required to explore!
-- **Seamless Live Backend Switching**: Visit `https://ssinfra.pages.dev/?api=https://<YOUR_SSINFRA_COORDINATOR>` to connect straight to a live Python cluster.
+- **Zero-Setup Exploration**: Ships with real pre-computed `SocietyIR v1.2` traces (`public/data/demo_traces.json` — WonderEcon 156-agent macroeconomy + 3 AGIL worlds), the 7-layer 196-field Schema Catalog (`public/data/schema_catalog.json`), the 240-person Multi-Faceted Persona Pool (`public/data/persona_pool.json`), and real H100/RTX 5090 `v9 → v11` benchmarks (`public/results/benchmarks_bundle.json`).
+- **One-Command Local Live Execution**: Run `python serve_ui.py` alongside the sibling `ssinfra` repo to unlock live `POST /api/societyir/run`, `POST /api/societyir/shock`, and `POST /api/societyir/interview` execution on the real `SocietyIR v1.2` engine!
 
 **`ssinfra-ui`** is the standalone, zero-dependency frosted-glass web console for [**`ssinfra`**](https://github.com/XiaoYuanKLQUEEN/ssinfra) — full **中文 / EN** bilingual reactivity, zero build step, zero external CDN/NPM packages.
 
@@ -18,7 +18,26 @@
 
 ---
 
-## What's New in `v16.0`
+## What's New in `v17.0`
+
+Inspired by **YuLan-OneSim**'s living micro-world process disclosure and powered natively by **`SocietyIR v1.2`** & **WonderEcon**, `v17.0` introduces [`public/v17_microworld_studio.css`](public/v17_microworld_studio.css) and [`public/v17_microworld_studio.js`](public/v17_microworld_studio.js) with three integrated studios:
+
+1. **Pixel Micro-World Process Theater (`小世界剧场 / Micro-World`)**
+   - Procedural HiDPI pixel-art 2D town (`<canvas>`, zero external sprite bundles) with 6 semantic zones, **Hover X-Ray Building Cutaways**, animated walking citizens, **readable floating frosted-glass text speech bubbles**, glowing `S1 Fast` cyan vs `S2 Slow` violet cognitive halos, and animated **double-entry ledger & policy transfer arcs**.
+   - **Deterministic Timeline Scrubber (`Tick 0 … T`)** with live Merkle digest & `Conservation Δ=0` badge, **Live Policy Shock Injector**, **4 synchronized SVG Macro Sparklines**, and the **WonderEcon 6 Macroeconomic Stylized Facts Scorecard** (`DDM ✓`, `Okun ✓`, `Credit ✓`, `Euler ✓`, `IS ✓`, `Phillips ✓`).
+   - **Non-Blocking Split Glass Mind Inspector**: Click any pixel citizen (or event-log actor pill) to inspect their Big Five OCEAN + Prospect Theory profile, `S1/S2` decision probability breakdown, rolling memory, **1-on-1 In-Character Interview Chat**, and **Player Mode Take-Over Counterfactuals**.
+
+2. **7-Layer Hierarchical Schema Configurator & Runner (`原语配置器 / Schema Studio`)**
+   - Lists all **196** `SocietyIR v1.2` primitive fields across 7 collapsible hierarchical layers with clear **`必填 Required` / `选填 Optional` / `缺省值 Default` / `v1.2`** badges, **Quick (12) / Standard / Expert (196)** progressive disclosure, and **6 one-click presets** (`WonderEcon`, `医保改革`, `小红书`, `银行挤兑`, `职场内卷`, `演唱会抢票`).
+   - Fill or tweak any fields and click **`一键填表运行并进入小世界`** to execute live via `POST /api/societyir/run` (with seamless client-side fallback on static hosting) and watch the simulation unfold in the Pixel Micro-World.
+
+3. **240-Person Multi-Faceted Persona Pool (`人口画像库 / Persona Pool`)**
+   - Searchable, filterable, sortable spreadsheet table of **240 unique individuals × 41 attributes** (AGIL `4×60`, demographics, Bourdieu capitals, Big Five OCEAN, Prospect Theory $\lambda$/risk/price/trust, S2 deliberation rate, bilingual bios & decision mottos).
+   - One-click stratified cohort sampling (`按社会比例抽样 24 人`), multi-faceted Persona Inspector, **CSV / JSON export**, and direct **`⚡ 导入到原语模拟器`** binding into `population.persona_pool_binding`.
+
+---
+
+## Also Included from `v16.0` & `v13–v15`
 
 Built atop the light-mode frosted-glass **Silk Glacial** aesthetic (`agil_studio_v14.*` & `motion_v15.*`), **`v16.0`** introduces [`public/v16_fastslow_lab.css`](public/v16_fastslow_lab.css) and [`public/v16_fastslow_lab.js`](public/v16_fastslow_lab.js), accessible instantly from the **Benchmarks tab** or the floating **`v11 Fast-Slow Stress Lab →`** quick-jump pill:
 

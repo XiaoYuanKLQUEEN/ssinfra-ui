@@ -1,11 +1,13 @@
-"""Zero-dependency Frontend Server & API Reverse Proxy for ssinfra-ui (v13.1 Silk Glacial).
+"""Zero-dependency Frontend Server, API Reverse Proxy & Local SocietyIR v1.2 Live Runtime for ssinfra-ui (v17.0).
 
 Usage:
     python serve_ui.py --host 0.0.0.0 --port 3000 --backend http://127.0.0.1:18080
 
 Then open http://127.0.0.1:3000 in your browser.
-All /health, /v1/*, /v2/*, /v3/*, and /results/* requests are transparently proxied
-to the ssinfra-infra backend with full header and streaming/export fidelity.
+- All /health, /v1/*, /v2/*, /v3/*, and /results/* requests are transparently proxied
+  to the ssinfra-infra backend with full header and streaming/export fidelity.
+- Local /api/societyir/* and /api/personas endpoints bridge the UI directly to the real
+  SocietyIR v1.2 ReferenceEngine (compile, run, counterfactual shock injection, and agent interview).
 """
 
 from __future__ import annotations
@@ -15,13 +17,36 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import mimetypes
 from pathlib import Path
-from typing import Iterable
+import sys
+import threading
+from typing import Any, Iterable
 import urllib.error
+import urllib.parse
 import urllib.request
 
 ROOT = Path(__file__).resolve().parent
 PUBLIC_DIR = (ROOT / "public").resolve()
+DATA_DIR = (PUBLIC_DIR / "data").resolve()
 INDEX_HTML = PUBLIC_DIR / "index.html"
+
+# Automatically attach sibling ../ssinfra so `societyir` imports cleanly without manual PYTHONPATH
+SIBLING_SSINFRA = (ROOT.parent / "ssinfra").resolve()
+if SIBLING_SSINFRA.is_dir() and str(SIBLING_SSINFRA) not in sys.path:
+    sys.path.insert(0, str(SIBLING_SSINFRA))
+
+try:
+    from societyir.viz_trace import (  # type: ignore[import-not-found]
+        interview_agent,
+        run_schema_form_simulation,
+    )
+
+    SOCIETYIR_AVAILABLE = True
+    SOCIETYIR_IMPORT_ERROR = ""
+except Exception as _exc:  # pragma: no cover - graceful fallback when societyir absent
+    SOCIETYIR_AVAILABLE = False
+    SOCIETYIR_IMPORT_ERROR = str(_exc)
+    interview_agent = None  # type: ignore[assignment]
+    run_schema_form_simulation = None  # type: ignore[assignment]
 
 PROXY_PREFIXES = ("/v1/", "/v2/", "/v3/")
 PROXY_EXACT = ("/health",)
@@ -52,7 +77,49 @@ class UIProxyServer(ThreadingHTTPServer):
     def __init__(self, server_address: tuple[str, int], backend_url: str, ui_file: Path):
         self.backend_url = backend_url.rstrip("/")
         self.ui_file = ui_file
+        self._state_lock = threading.Lock()
+        self.active_form_payload: dict[str, Any] = {"preset_id": "wonderecon_macro"}
+        self.active_traces: dict[str, dict[str, Any]] = {}
+        self._demo_traces_cache: dict[str, Any] | None = None
+        self._persona_bundle_cache: dict[str, Any] | None = None
         super().__init__(server_address, UIProxyHandler)
+
+    def load_demo_traces(self) -> dict[str, Any]:
+        if self._demo_traces_cache is not None:
+            return self._demo_traces_cache
+        p = DATA_DIR / "demo_traces.json"
+        if p.is_file():
+            self._demo_traces_cache = json.loads(p.read_text(encoding="utf-8"))
+            return self._demo_traces_cache
+        return {"bundle_version": "1.0", "traces": {}}
+
+    def load_persona_bundle(self) -> dict[str, Any]:
+        if self._persona_bundle_cache is not None:
+            return self._persona_bundle_cache
+        for cand in (
+            DATA_DIR / "persona_pool.json",
+            SIBLING_SSINFRA / "societyir" / "personas" / "persona_pool.json",
+        ):
+            if cand.is_file():
+                self._persona_bundle_cache = json.loads(cand.read_text(encoding="utf-8"))
+                return self._persona_bundle_cache
+        return {"metadata": {}, "personas": []}
+
+    def resolve_trace_for_interview(self, body: dict[str, Any]) -> dict[str, Any] | None:
+        if isinstance(body.get("trace"), dict):
+            return body["trace"]
+        preset_id = str(body.get("preset_id") or "").strip()
+        with self._state_lock:
+            if preset_id and preset_id in self.active_traces:
+                return self.active_traces[preset_id]
+            if "__active__" in self.active_traces:
+                return self.active_traces["__active__"]
+        demo = self.load_demo_traces().get("traces", {})
+        if preset_id and preset_id in demo:
+            return demo[preset_id]
+        if demo:
+            return demo.get("wonderecon_macro") or next(iter(demo.values()))
+        return None
 
 
 class UIProxyHandler(BaseHTTPRequestHandler):
@@ -70,6 +137,25 @@ class UIProxyHandler(BaseHTTPRequestHandler):
             self.send_header(k, v)
         self.end_headers()
         self.wfile.write(body)
+
+    def _send_json(self, status: int, payload: Any) -> None:
+        body = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+        self._send_bytes(
+            status,
+            body,
+            "application/json; charset=utf-8",
+            (("Cache-Control", "no-store"),),
+        )
+
+    def _read_json_body(self) -> dict[str, Any]:
+        length = int(self.headers.get("Content-Length", "0") or "0")
+        if length <= 0:
+            return {}
+        raw = self.rfile.read(length)
+        if not raw:
+            return {}
+        parsed = json.loads(raw.decode("utf-8"))
+        return parsed if isinstance(parsed, dict) else {}
 
     def _proxy(self, method: str) -> None:
         target = f"{self.server.backend_url}{self.path}"
@@ -110,11 +196,217 @@ class UIProxyHandler(BaseHTTPRequestHandler):
             ).encode("utf-8")
             self._send_bytes(502, err_body, "application/json; charset=utf-8")
 
+    # ------------------------------------------------------------------
+    # Local SocietyIR v1.2 Live API Endpoints
+    # ------------------------------------------------------------------
+
+    def _handle_api_get(self, base: str, query: dict[str, list[str]]) -> bool:
+        if base == "/api/societyir/schema":
+            for cand in (
+                DATA_DIR / "schema_catalog.json",
+                SIBLING_SSINFRA / "societyir" / "schema" / "schema_catalog.json",
+            ):
+                if cand.is_file():
+                    self._send_bytes(200, cand.read_bytes(), "application/json; charset=utf-8")
+                    return True
+            self._send_json(404, {"ok": False, "error": "schema_catalog.json not found"})
+            return True
+
+        if base == "/api/personas":
+            bundle = self.server.load_persona_bundle()
+            agil = (query.get("agil") or query.get("domain") or [""])[0].strip().upper()
+            q = (query.get("q") or [""])[0].strip().lower()
+            role = (query.get("role") or [""])[0].strip().lower()
+            city = (query.get("city_tier") or [""])[0].strip()
+            limit_raw = (query.get("limit") or [""])[0].strip()
+
+            if not (agil or q or role or city or limit_raw):
+                self._send_json(200, bundle)
+                return True
+
+            personas = list(bundle.get("personas", []))
+            filtered = []
+            for p in personas:
+                if agil and str(p.get("agil_domain", "")).upper() != agil:
+                    continue
+                if role and role not in str(p.get("role_archetype", "")).lower():
+                    continue
+                if city and str(p.get("city_tier", "")) != city:
+                    continue
+                if q:
+                    hay = " ".join(
+                        str(p.get(k, ""))
+                        for k in (
+                            "persona_id",
+                            "name_zh",
+                            "name_en",
+                            "occupation_zh",
+                            "occupation_en",
+                            "role_archetype",
+                            "city_tier",
+                            "bio_zh",
+                            "bio_en",
+                            "decision_motto_zh",
+                            "decision_motto_en",
+                        )
+                    ).lower()
+                    if q not in hay:
+                        continue
+                filtered.append(p)
+
+            total_matched = len(filtered)
+            if limit_raw.isdigit() and int(limit_raw) > 0:
+                filtered = filtered[: int(limit_raw)]
+            self._send_json(
+                200,
+                {
+                    "ok": True,
+                    "metadata": bundle.get("metadata", {}),
+                    "total_matched": total_matched,
+                    "returned": len(filtered),
+                    "personas": filtered,
+                },
+            )
+            return True
+
+        if base == "/api/societyir/traces":
+            preset = (query.get("preset") or [""])[0].strip()
+            demo_path = DATA_DIR / "demo_traces.json"
+            if not preset and demo_path.is_file():
+                self._send_bytes(200, demo_path.read_bytes(), "application/json; charset=utf-8")
+                return True
+            bundle = self.server.load_demo_traces()
+            if preset:
+                trace = (bundle.get("traces") or {}).get(preset)
+                if trace is None:
+                    self._send_json(404, {"ok": False, "error": f"Unknown preset trace: {preset}"})
+                    return True
+                self._send_json(200, {"ok": True, "preset_id": preset, "trace": trace})
+                return True
+            self._send_json(200, bundle)
+            return True
+
+        return False
+
+    def _handle_api_post(self, base: str) -> bool:
+        if base not in ("/api/societyir/run", "/api/societyir/shock", "/api/societyir/interview"):
+            return False
+        if not SOCIETYIR_AVAILABLE:
+            self._send_json(
+                503,
+                {
+                    "ok": False,
+                    "error": "SocietyIR runtime not available in local Python environment",
+                    "detail": SOCIETYIR_IMPORT_ERROR,
+                },
+            )
+            return True
+
+        try:
+            body = self._read_json_body()
+        except Exception as exc:
+            self._send_json(400, {"ok": False, "error": f"Invalid JSON payload: {exc}"})
+            return True
+
+        try:
+            if base == "/api/societyir/run":
+                assert run_schema_form_simulation is not None
+                envelope = run_schema_form_simulation(body, return_envelope=True)
+                trace = envelope["trace"]
+                preset_id = str(trace.get("preset_id", body.get("preset_id", "custom")))
+                with self.server._state_lock:
+                    self.server.active_form_payload = dict(body)
+                    self.server.active_traces["__active__"] = trace
+                    self.server.active_traces[preset_id] = trace
+                self._send_json(200, envelope)
+                return True
+
+            if base == "/api/societyir/shock":
+                assert run_schema_form_simulation is not None
+                with self.server._state_lock:
+                    base_form = dict(self.server.active_form_payload)
+                # Allow caller to override preset_id / total_ticks / overrides alongside shock parameters
+                for key in ("preset_id", "total_ticks", "root_seed", "overrides", "custom_personas", "max_visual_agents"):
+                    if key in body and body[key] is not None:
+                        base_form[key] = body[key]
+                shock_spec = body.get("shock_injection") or body.get("shock") or {
+                    "tick": body.get("shock_tick", body.get("tick", 6)),
+                    "kind": body.get("kind", body.get("shock_type", "rate_hike")),
+                    "magnitude": body.get("magnitude", 125),
+                    "label_zh": body.get("label_zh"),
+                    "label_en": body.get("label_en"),
+                }
+                base_form["shock_injection"] = shock_spec
+                envelope = run_schema_form_simulation(base_form, return_envelope=True)
+                trace = envelope["trace"]
+                preset_id = str(trace.get("preset_id", base_form.get("preset_id", "custom")))
+                with self.server._state_lock:
+                    self.server.active_form_payload = base_form
+                    self.server.active_traces["__active__"] = trace
+                    self.server.active_traces[preset_id] = trace
+                envelope["shock_injected"] = shock_spec
+                self._send_json(200, envelope)
+                return True
+
+            if base == "/api/societyir/interview":
+                assert interview_agent is not None
+                question = str(body.get("question", "")).strip() or "请介绍一下你当期的决策思路。"
+                lang = str(body.get("lang", "zh"))
+                agent_id = body.get("agent_id")
+                tick = body.get("tick")
+
+                target: dict[str, Any] | None = None
+                if isinstance(body.get("agent"), dict):
+                    target = body
+                else:
+                    target = self.server.resolve_trace_for_interview(body)
+
+                if target is None:
+                    self._send_json(404, {"ok": False, "error": "No active or demo trace available for interview"})
+                    return True
+
+                reply = interview_agent(
+                    target,
+                    question,
+                    lang=lang,
+                    agent_id=str(agent_id) if agent_id is not None else None,
+                    tick=int(tick) if tick is not None else None,
+                )
+                self._send_json(200, reply)
+                return True
+        except Exception as exc:
+            self._send_json(
+                422,
+                {
+                    "ok": False,
+                    "error": f"{type(exc).__name__}: {exc}",
+                },
+            )
+            return True
+
+        return False
+
+    # ------------------------------------------------------------------
+    # HTTP Method Dispatch
+    # ------------------------------------------------------------------
+
     def do_GET(self) -> None:  # noqa: N802
-        base = self.path.split("?", 1)[0]
+        parsed = urllib.parse.urlsplit(self.path)
+        base = parsed.path
+        query = urllib.parse.parse_qs(parsed.query)
+
         if base == "/healthz":
-            body = json.dumps({"ok": True, "ui_build": "16.0", "backend": self.server.backend_url}).encode("utf-8")
-            self._send_bytes(200, body, "application/json; charset=utf-8")
+            self._send_json(
+                200,
+                {
+                    "ok": True,
+                    "ui_build": "17.0",
+                    "backend": self.server.backend_url,
+                    "societyir_ready": SOCIETYIR_AVAILABLE,
+                },
+            )
+            return
+        if base.startswith("/api/") and self._handle_api_get(base, query):
             return
         if self._is_proxy_path(self.path):
             self._proxy("GET")
@@ -147,6 +439,9 @@ class UIProxyHandler(BaseHTTPRequestHandler):
         self._send_bytes(404, b"Not Found", "text/plain; charset=utf-8")
 
     def do_POST(self) -> None:  # noqa: N802
+        base = urllib.parse.urlsplit(self.path).path
+        if base.startswith("/api/") and self._handle_api_post(base):
+            return
         if self._is_proxy_path(self.path):
             self._proxy("POST")
             return
@@ -157,6 +452,7 @@ class UIProxyHandler(BaseHTTPRequestHandler):
             self._proxy("OPTIONS")
             return
         self.send_response(204)
+        self.send_header("Allow", "GET, POST, OPTIONS")
         self.send_header("Content-Length", "0")
         self.end_headers()
 
@@ -165,15 +461,23 @@ class UIProxyHandler(BaseHTTPRequestHandler):
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description="Serve ssinfra-ui with built-in reverse proxy to ssinfra-infra.")
+    ap = argparse.ArgumentParser(description="Serve ssinfra-ui with built-in reverse proxy and live SocietyIR v1.2 API.")
     ap.add_argument("--host", default="0.0.0.0", help="Bind host (default: 0.0.0.0)")
     ap.add_argument("--port", type=int, default=3000, help="Frontend listen port (default: 3000)")
     ap.add_argument("--backend", default="http://127.0.0.1:18080", help="ssinfra-infra backend URL (default: http://127.0.0.1:18080)")
     args = ap.parse_args()
 
     httpd = UIProxyServer((args.host, args.port), backend_url=args.backend, ui_file=INDEX_HTML)
-    print(f"[ssinfra-ui] Serving v16.0 Living Dual-Process Studio at http://127.0.0.1:{args.port} (bind {args.host}:{args.port})", flush=True)
-    print(f"[ssinfra-ui] Static assets from {PUBLIC_DIR} | Proxying /health, /v1/*, /v2/*, /v3/* -> {httpd.backend_url}", flush=True)
+    print(
+        f"[ssinfra-ui] Serving v17.0 Living Pixel Micro-World Studio at http://127.0.0.1:{args.port} "
+        f"(bind {args.host}:{args.port}, societyir_ready={SOCIETYIR_AVAILABLE})",
+        flush=True,
+    )
+    print(
+        f"[ssinfra-ui] Static assets from {PUBLIC_DIR} | Local API /api/societyir/*, /api/personas | "
+        f"Proxying /health, /v1/*, /v2/*, /v3/* -> {httpd.backend_url}",
+        flush=True,
+    )
     try:
         httpd.serve_forever()
     except KeyboardInterrupt:
