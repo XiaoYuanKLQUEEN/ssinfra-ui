@@ -1,26 +1,45 @@
 /* ============================================================================
- * ssinfra v13.1 — Serverless Interactive Cloud Demo Engine (Cloudflare Pages)
+ * ssinfra v22.0 — Smart Auto-Fallback & Serverless Cluster Demo Engine
  * ----------------------------------------------------------------------------
- * Activates ONLY when no real Python backend (?api= / local server) is bound.
- * Provides a full in-browser heterogeneous coordinator simulation backed by
- * real captured v9/v13.1 snapshots & benchmark data under /results/*.
+ * Routing Guarantee:
+ *   - NEVER intercepts /api/societyir/*, /api/personas, /api/persondb/*,
+ *     /data/*, /healthz, /results/*, /agil_packs/*, or static assets.
+ *     Those ALWAYS pass straight through to the real local Python serve_ui.py.
+ *   - For coordinator endpoints (/health, /v1/*, /v2/*, /v3/*):
+ *     * Static hosts (*.pages.dev, *.workers.dev, *.github.io) or ?demo=cloud
+ *       activate cloud_demo immediately.
+ *     * Localhost / self-hosted tries the REAL upstream coordinator FIRST.
+ *       The instant /v1/status, /health, or any /v1|/v2|/v3 request returns
+ *       HTTP 502/503/504 (or 404/405 when unproxied) or throws a network error,
+ *       this engine seamlessly activates fallback_demo mode with 8 heterogeneous
+ *       GPU/NPU nodes, 3 concurrent social simulations, canary Grade A/B
+ *       telemetry, dispatch pulses, and interactive hot-join/drain/fork.
  * ============================================================================ */
 (function (global) {
   'use strict';
 
-  function hasExplicitApiBase() {
+  const ORIG_FETCH = (typeof global.fetch === 'function')
+    ? global.fetch.bind(global)
+    : null;
+
+  function getExplicitApiBase() {
     try {
       const qs = new URLSearchParams(location.search).get('api');
-      if (qs && qs.trim()) return true;
-      if (typeof global.SSINFRA_API_BASE === 'string' && global.SSINFRA_API_BASE.trim()) return true;
+      if (qs && qs.trim()) return qs.trim().replace(/\/+$/, '');
+      if (typeof global.SSINFRA_API_BASE === 'string' && global.SSINFRA_API_BASE.trim()) {
+        return global.SSINFRA_API_BASE.trim().replace(/\/+$/, '');
+      }
       const saved = localStorage.getItem('ssinfra_api_base');
-      if (saved && saved.trim()) return true;
+      if (saved && saved.trim()) return saved.trim().replace(/\/+$/, '');
     } catch (_) {}
-    return false;
+    return '';
   }
 
-  function shouldAutoActivate() {
-    if (hasExplicitApiBase()) return false;
+  function hasExplicitApiBase() {
+    return !!getExplicitApiBase();
+  }
+
+  function isStaticCloudHost() {
     try {
       const qs = new URLSearchParams(location.search);
       if (qs.get('demo') === 'cloud') return true;
@@ -32,15 +51,53 @@
     return false;
   }
 
+  function shouldAutoActivate() {
+    if (hasExplicitApiBase()) return false;
+    return isStaticCloudHost();
+  }
+
+  function parseRequestUrl(input) {
+    try {
+      const raw = (typeof input === 'string')
+        ? input
+        : (input && typeof input.url === 'string' ? input.url : String(input || ''));
+      return new URL(raw, location.href);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function isNeverInterceptPath(pathname) {
+    if (!pathname) return true;
+    return (
+      pathname === '/healthz' ||
+      pathname === '/favicon.ico' ||
+      pathname.startsWith('/api/') ||
+      pathname.startsWith('/data/') ||
+      pathname.startsWith('/results/') ||
+      pathname.startsWith('/agil_packs/')
+    );
+  }
+
+  function isCoordinatorPath(pathname) {
+    if (!pathname || isNeverInterceptPath(pathname)) return false;
+    return pathname === '/health' || /^\/v[123](?:\/|$)/.test(pathname);
+  }
+
+  function isFallbackHttpStatus(status) {
+    return status === 502 || status === 503 || status === 504 || status === 404 || status === 405;
+  }
+
   function deepClone(obj) {
     return JSON.parse(JSON.stringify(obj));
   }
 
   function hexHash(seed, len) {
-    let h1 = 0xdeadbeef ^ seed.length;
-    let h2 = 0x41c6ce57 ^ seed.length;
-    for (let i = 0; i < seed.length; i++) {
-      const ch = seed.charCodeAt(i);
+    const s = String(seed || '');
+    let h1 = 0xdeadbeef ^ s.length;
+    let h2 = 0x41c6ce57 ^ s.length;
+    for (let i = 0; i < s.length; i++) {
+      const ch = s.charCodeAt(i);
       h1 = Math.imul(h1 ^ ch, 2654435761);
       h2 = Math.imul(h2 ^ ch, 1597334677);
     }
@@ -64,6 +121,21 @@
 
   function randToken() {
     return 'tok_' + hexHash(String(Date.now()) + '_' + Math.random(), 24);
+  }
+
+  function headersToPlainObject(h) {
+    const out = {};
+    if (!h) return out;
+    if (typeof Headers !== 'undefined' && h instanceof Headers) {
+      h.forEach((v, k) => { out[k] = v; });
+      return out;
+    }
+    if (Array.isArray(h)) {
+      h.forEach(([k, v]) => { out[k] = v; });
+      return out;
+    }
+    Object.keys(h).forEach(k => { out[k] = h[k]; });
+    return out;
   }
 
   const DOMAIN_ACTIONS = {
@@ -195,8 +267,155 @@
     return blocks;
   }
 
+  function buildCanaryProbes(grade, jsd) {
+    const isRej = grade === 'C';
+    const isB = grade === 'B';
+    return [
+      { case_id: 'fm_01_central_bank_backstop', jsd: +jsd.toFixed(5), ref_top: 'hold_deposit', got_top: isRej ? 'withdraw_run' : 'hold_deposit', top1_match: !isRej, grade },
+      { case_id: 'fm_02_bank_run_panic', jsd: +(jsd * 0.92).toFixed(5), ref_top: 'hold_deposit', got_top: isRej ? 'withdraw_run' : 'hold_deposit', top1_match: !isRej, grade },
+      { case_id: 'fm_03_retiree_calm_hold', jsd: +(jsd * 1.05).toFixed(5), ref_top: 'withdraw_run', got_top: 'withdraw_run', top1_match: true, grade },
+      { case_id: 'fm_04_inv_probe_a', jsd: +(jsd * 0.88).toFixed(5), ref_top: 'withdraw_run', got_top: (isRej || isB) ? 'partial_withdraw' : 'withdraw_run', top1_match: !(isRej || isB), grade },
+      { case_id: 'fm_05_inv_probe_b', jsd: +(jsd * 1.12).toFixed(5), ref_top: 'withdraw_run', got_top: 'withdraw_run', top1_match: true, grade },
+      { case_id: 'fm_06_sme_liquidity', jsd: +(jsd * 0.97).toFixed(5), ref_top: 'withdraw_run', got_top: isRej ? 'hold_deposit' : 'withdraw_run', top1_match: !isRej, grade },
+    ];
+  }
+
+  // Self-contained fallback snapshot if /results/*.json is ever unavailable.
+  function buildEmbeddedFallbackState() {
+    const defs = [
+      ['wk_h100_01', 'h100-ref-01', 'local_cuda', 'NVIDIA H100 80GB HBM3 (SM90)', 80, 'bf16+fp32head', 's2mas-pytorch-sdpa', 'A', 0.00000, 162.4, 8, true, '10.120.4.11:30091'],
+      ['wk_h100_02', 'h100-02', 'local_cuda', 'NVIDIA H100 80GB HBM3 (SM90)', 80, 'bf16+fp32head', 's2mas-pytorch-sdpa', 'A', 0.00001, 156.8, 8, false, '10.120.4.12:30091'],
+      ['wk_5090_01', 'rtx5090-01', 'local_cuda', 'NVIDIA GeForce RTX 5090 32GB (SM120)', 32, 'bf16', 'vllm-0.8', 'A', 0.00002, 121.6, 6, false, '10.120.4.21:30092'],
+      ['wk_5090_02', 'rtx5090-02', 'local_cuda', 'NVIDIA GeForce RTX 5090 32GB (SM120)', 32, 'bf16', 'vllm-0.8', 'A', 0.00003, 118.2, 6, false, '10.120.4.22:30092'],
+      ['wk_910c_01', 'ascend-01', 'local_npu', 'Huawei Ascend 910C 64GB (CANN)', 64, 'bf16', 'mindie-cann', 'A', 0.00005, 114.2, 6, false, '10.120.5.31:30093'],
+      ['wk_910c_02', 'ascend-02', 'local_npu', 'Huawei Ascend 910C 64GB (CANN)', 64, 'bf16', 'mindie-cann', 'A', 0.00006, 111.8, 6, false, '10.120.5.32:30093'],
+      ['wk_a800_01', 'a800-01', 'local_cuda', 'NVIDIA A800 80GB PCIe (SM80)', 80, 'bf16', 'vllm-0.8', 'A', 0.00002, 134.5, 6, false, '10.120.6.41:30094'],
+      ['wk_a800_02', 'volunteer-01', 'local_cuda', 'NVIDIA A800 80GB / Spot INT8 (Calibrated)', 80, 'int8-awq', 's2mas-quant', 'B', 0.03620, 64.4, 4, false, '10.120.8.88:30095'],
+    ];
+    const workers = {};
+    defs.forEach(([wid, name, prov, dev, vram, prec, eng, grade, jsd, aps, slots, isRef, addr], idx) => {
+      workers[wid] = {
+        node_name: name,
+        provider: prov,
+        device: dev,
+        vram_gb: vram,
+        vram_used_gb: +(vram * (0.34 + (idx % 3) * 0.11)).toFixed(1),
+        precision: prec,
+        engine: eng,
+        model_id: '*',
+        is_reference: isRef,
+        status: 'ACTIVE',
+        trust_grade: grade,
+        mean_jsd: jsd,
+        agents_per_sec: aps,
+        completed_agents: 8200 + idx * 1450,
+        completed_shards: 210 + idx * 38,
+        s1_calls: 8200 + idx * 1450,
+        s2_calls: Math.round((8200 + idx * 1450) * 0.172),
+        reputation_score: grade === 'A' ? 99.1 : 90.4,
+        compute_credits: +(12400 + idx * 2180).toFixed(1),
+        scc_multiplier: grade === 'A' ? 1.5 : 1.0,
+        yield_bonus: 0.0,
+        slashed_credits: 0.0,
+        queue_tier: grade === 'A' ? 'priority' : 'standard',
+        last_seen_sec_ago: +(0.3 + idx * 0.1).toFixed(1),
+        diagnostic: grade === 'A'
+          ? 'Passed 6-probe canary calibration (Grade A · 1.5x SCC).'
+          : 'Quantized spot node admitted to Grade B tier (1.0x SCC · S1 fast lane).',
+        remote_ip: addr.split(':')[0],
+        endpoint_addr: addr,
+        active_leases: 0,
+        max_slots: slots,
+        idle_slots: slots,
+        utilization_pct: 0,
+        running_tasks: [],
+        recent_tasks: [],
+        is_demo_managed: true,
+        probe_details: buildCanaryProbes(grade, jsd),
+      };
+    });
+
+    const simDefs = [
+      ['demo_v22_A', '舆论扩散与辟谣', 'info_cascade', 'A', 420, 12, 50, 18, '谣言经跨圈桥接节点传播后，社区核查与官方辟谣的时机博弈。'],
+      ['demo_v22_B', '金融挤兑与流动性冲击', 'fin_market_run', 'B', 360, 12, 50, 14, '恐慌消息刺激储户提现决策，对比央行流动性兜底前后曲线。'],
+      ['demo_v22_C', '分级诊疗与公共卫生', 'med_jev_care', 'C', 320, 10, 50, 21, '轻症居民在自我护理、社区诊所与三甲门诊之间的动态分流。'],
+    ];
+    const simulations = {};
+    const metricsFull = {};
+    simDefs.forEach(([sid, title, domain, ck, n, shards, totalSteps, startStep, brief]) => {
+      const ts = generateSyntheticTimeseries(domain, totalSteps, n, sid, null);
+      const part = {
+        mode: 'community_hub_mirror', num_shards: shards,
+        min_shard_size: Math.floor(n / shards) - 2, max_shard_size: Math.ceil(n / shards) + 2,
+        avg_shard_size: +(n / shards).toFixed(2), total_edges: n * 6,
+        cross_shard_edges: Math.round(n * 6 * 0.22), cut_ratio: 0.22, random_baseline_cut_ratio: 0.68,
+      };
+      metricsFull[sid] = {
+        sim_id: sid, visibility: 'public', public_alias: sid.slice(-4).toUpperCase(),
+        display_name: title, domain, model_id: 'jeff-7b-v1', status: 'RUNNING',
+        num_agents: n, num_shards: shards, total_steps: totalSteps, staleness_window_s: 2,
+        partition: part, action_space: DOMAIN_ACTIONS[domain], spec_hash: hexHash(sid + '_spec', 16),
+        spec_json: { sim_id: sid, domain, num_agents: n, total_steps: totalSteps, demo: true },
+        step_timeseries: ts,
+      };
+      simulations[sid] = {
+        status: 'RUNNING', control_state: 'RUNNING', domain, model_id: 'jeff-7b-v1',
+        total_steps: totalSteps, staleness_window_s: 2, watermark_min_step: startStep,
+        max_shard_step: startStep + 1, num_shards: shards, num_agents: n,
+        mempool_pending_txs: 0, head_block_height: startStep, head_block_hash: hexHash(sid + '_blk_' + startStep, 16),
+        partition: part, s1_total_calls: startStep * n, s2_total_calls: Math.round(startStep * n * 0.178),
+        latest_macro: { domain, step: startStep, population_size: n, macro_action_ratios: ts[startStep - 1].macro_action_ratios },
+        worker_contributions: {}, spec_hash: metricsFull[sid].spec_hash,
+        model_source: 'builtin:dual-system-base', memory_mode: 'shard_local_3tier',
+        circles_count: 5, layers_count: 3, bridges_count: 4, parent_sim_id: null,
+        fork_from_block_height: null, display_name: title, color_key: ck,
+        demo_group_id: 'demo_v22', scenario_brief: brief, action_space: DOMAIN_ACTIONS[domain],
+        visibility: 'public', public_alias: sid.slice(-4).toUpperCase(), is_owner: true, is_masked: false,
+      };
+    });
+
+    const wEntries = Object.entries(workers);
+    const sEntries = Object.entries(simulations);
+    const recent_dispatches = [];
+    const recent_protocol_events = [];
+    const nowSec = Date.now() / 1000;
+    for (let i = 0; i < 16; i++) {
+      const [wid, w] = wEntries[i % wEntries.length];
+      const [sid, s] = sEntries[i % sEntries.length];
+      const shId = 'shard_' + String((i % s.num_shards) + 1).padStart(4, '0');
+      recent_dispatches.push({
+        ts: +(nowSec - i * 1.4).toFixed(2), sim_id: sid, domain: s.domain, shard_id: shId,
+        step: s.watermark_min_step, worker_id: wid, node_name: w.node_name, device: w.device,
+        provider: w.provider, precision: w.precision, agents: Math.round(s.num_agents / s.num_shards),
+        s1_calls: Math.round(s.num_agents / s.num_shards), s2_calls: Math.round(s.num_agents / s.num_shards * 0.17),
+        elapsed_ms: +(230 + ((i * 53) % 340)).toFixed(1),
+      });
+      recent_protocol_events.push({
+        ts: nowHms(), src_ip: w.endpoint_addr, method: 'POST', path: '/v1/tasks/submit', status_code: 200,
+        summary: `${w.node_name} 提交 ${shId}@step${s.watermark_min_step} (${sid})`,
+      });
+    }
+
+    return {
+      status: {
+        domain: 'multiplex_social_sim',
+        scenarios: simDefs.map(([sid, title, domain]) => ({ id: sid, title, domain })),
+        simulations,
+        workers,
+        active_leases: 0,
+        spot_check_audits: 138,
+        recent_dispatches,
+        recent_protocol_events,
+        recovery_report: { recovered_shards: 0, requeued_leases: 0 },
+        brain_info: {},
+      },
+      metricsFull,
+    };
+  }
+
   const ENGINE = {
     active: shouldAutoActivate(),
+    _mode: shouldAutoActivate() ? 'cloud_demo' : 'live', // 'live' | 'fallback_demo' | 'cloud_demo'
     _initPromise: null,
     _ready: false,
     _state: null,
@@ -204,9 +423,10 @@
     _benchmarks: null,
     _guide: null,
     _metricsFull: {},
-    _ownerTokens: {}, // sim_id -> token
+    _ownerTokens: {},
     _tickCount: 0,
     _lastTickMs: 0,
+    _idleCycleCount: 0,
     _spawnSeq: 1,
     _simSeq: 1,
 
@@ -214,13 +434,54 @@
       return !!this.active;
     },
 
-    activateOnFallback() {
-      if (!hasExplicitApiBase()) {
-        this.active = true;
-        this._patchStaticDownloadLinks();
-        return true;
+    getMode() {
+      return this._mode;
+    },
+
+    isFallback() {
+      return this._mode === 'fallback_demo';
+    },
+
+    isCloudStatic() {
+      return this._mode === 'cloud_demo';
+    },
+
+    isCoordinatorPath,
+    isNeverInterceptPath,
+
+    _emitModeChange() {
+      try {
+        const workers = Object.values((this._state && this._state.workers) || {});
+        const activeNodes = workers.filter(w => w.status === 'ACTIVE').length || 8;
+        global.dispatchEvent(new CustomEvent('ssinfra:mode-change', {
+          detail: { mode: this._mode, activeNodes, totalNodes: workers.length || 8 },
+        }));
+      } catch (_) {}
+    },
+
+    activateOnFallback(reason) {
+      if (hasExplicitApiBase()) return false;
+      const wasActive = this.active;
+      this.active = true;
+      this._mode = isStaticCloudHost() ? 'cloud_demo' : 'fallback_demo';
+      this._patchStaticDownloadLinks();
+      if (!wasActive) {
+        if (reason) {
+          try {
+            console.info(`[ssinfra] Coordinator unavailable (${reason}); activated ${this._mode} with 8 heterogeneous nodes.`);
+          } catch (_) {}
+        }
+        this._emitModeChange();
       }
-      return false;
+      return true;
+    },
+
+    retryLiveCoordinator() {
+      if (isStaticCloudHost()) return false;
+      this.active = false;
+      this._mode = 'live';
+      this._emitModeChange();
+      return true;
     },
 
     _patchStaticDownloadLinks() {
@@ -238,43 +499,57 @@
       if (this._initPromise) return this._initPromise;
       this._initPromise = (async () => {
         this._patchStaticDownloadLinks();
-        const fetchJson = async (url) => {
-          const r = await fetch(url, { cache: 'default' });
-          if (!r.ok) throw new Error(`Failed loading ${url}: HTTP ${r.status}`);
-          return r.json();
+        const rawFetch = ORIG_FETCH || global.fetch;
+        const fetchJsonSafe = async (url) => {
+          try {
+            const r = await rawFetch(url, { cache: 'default' });
+            if (!r.ok) return null;
+            return await r.json();
+          } catch (_) {
+            return null;
+          }
         };
-        const [stSnap, mSnap, presets, benchmarks, guide] = await Promise.all([
-          fetchJson('/results/status_snapshot.json'),
-          fetchJson('/results/metrics_snapshot.json'),
-          fetchJson('/results/presets_bundle.json'),
-          fetchJson('/results/benchmarks_bundle.json'),
-          fetchJson('/results/circle_guide.json'),
-        ]);
-        this._presets = presets;
-        this._benchmarks = benchmarks;
-        this._guide = guide;
-        this._metricsFull = mSnap || {};
 
-        const st = deepClone(stSnap);
+        const [stSnap, mSnap, presets, benchmarks, guide] = await Promise.all([
+          fetchJsonSafe('/results/status_snapshot.json'),
+          fetchJsonSafe('/results/metrics_snapshot.json'),
+          fetchJsonSafe('/results/presets_bundle.json'),
+          fetchJsonSafe('/results/benchmarks_bundle.json'),
+          fetchJsonSafe('/results/circle_guide.json'),
+        ]);
+
+        const fallbackBundle = (!stSnap || !stSnap.workers || !Object.keys(stSnap.workers).length)
+          ? buildEmbeddedFallbackState()
+          : null;
+
+        this._presets = presets || { presets: [] };
+        this._benchmarks = benchmarks || { headline: {}, benchmarks: [] };
+        this._guide = guide || { title: 'Social Circle Guide', markdown: '# Circle Guide\n' };
+        this._metricsFull = fallbackBundle ? fallbackBundle.metricsFull : (mSnap || {});
+
+        const st = deepClone(fallbackBundle ? fallbackBundle.status : stSnap);
+        const isCloud = isStaticCloudHost();
         st.brain_info = {
-          hostname: 'ssinfra-edge',
-          lan_ip: 'cloudflare-edge',
+          hostname: isCloud ? 'ssinfra-edge' : 'ssinfra-local-demo',
+          lan_ip: isCloud ? 'cloudflare-edge' : 'browser-fallback',
+          lan_url: location.origin,
           listen_host: '0.0.0.0',
-          listen_port: 443,
+          listen_port: Number(location.port) || (location.protocol === 'https:' ? 443 : 80),
           protocol_version: '0.2',
           lease_ttl_sec: 6,
-          deployment_mode: 'serverless_demo',
+          deployment_mode: isCloud ? 'serverless_demo' : 'fallback_demo',
+          demo_mode: true,
         };
 
-        // Rewind the 3 initial concurrent demos so visitors immediately see live multi-sim execution!
+        // Rewind the 3 initial concurrent demos so visitors immediately see live multi-sim execution.
         const initSteps = { A: 18, B: 14, C: 21 };
         Object.entries(st.simulations || {}).forEach(([sid, s]) => {
           const ck = s.color_key || 'A';
-          const startStep = Math.min(s.total_steps - 6, initSteps[ck] || 16);
+          const startStep = Math.max(2, Math.min((s.total_steps || 28) - 6, initSteps[ck] || 16));
           s.status = 'RUNNING';
           s.control_state = 'RUNNING';
           s.watermark_min_step = startStep;
-          s.max_shard_step = Math.min(s.total_steps, startStep + 1);
+          s.max_shard_step = Math.min(s.total_steps || 28, startStep + 1);
           s.head_block_height = startStep;
           s.head_block_hash = hexHash(sid + '_blk_' + startStep, 16);
           s.s1_total_calls = startStep * (s.num_agents || 400);
@@ -295,6 +570,7 @@
         this._syncWorkerAllocations();
         this._lastTickMs = Date.now();
         this._ready = true;
+        this._emitModeChange();
       })();
       return this._initPromise;
     },
@@ -317,7 +593,7 @@
           return;
         }
         const tasks = [];
-        const targetLoad = Math.min(maxS, Math.max(2, Math.min(maxS - 1, runningSims.length * 2)));
+        const targetLoad = Math.min(maxS, Math.max(1, Math.min(maxS - 1, runningSims.length * 2 - (w.trust_grade === 'B' ? 1 : 0))));
         for (let slot = 0; slot < targetLoad; slot++) {
           const [sid, sim] = runningSims[(wIdx + slot + this._tickCount) % runningSims.length];
           const shardNum = ((wIdx * 3 + slot + this._tickCount) % (sim.num_shards || 12)) + 1;
@@ -326,8 +602,8 @@
             sim_id: sid,
             color_key: sim.color_key || 'D',
             shard_id: 'shard_' + String(shardNum).padStart(4, '0'),
-            step: Math.min(sim.total_steps, (sim.watermark_min_step || 1) + 1),
-            total_steps: sim.total_steps,
+            step: Math.min(sim.total_steps || 28, (sim.watermark_min_step || 1) + 1),
+            total_steps: sim.total_steps || 28,
             domain: sim.domain,
             display_name: sim.display_name,
             visibility: sim.visibility || 'public',
@@ -338,7 +614,7 @@
         w.active_leases = tasks.length;
         w.idle_slots = Math.max(0, maxS - tasks.length);
         w.utilization_pct = Math.round((tasks.length / maxS) * 100);
-        w.vram_used_gb = +(Math.min(w.vram_gb * 0.86, w.vram_gb * (0.28 + 0.45 * (tasks.length / maxS)))).toFixed(1);
+        w.vram_used_gb = +(Math.min((w.vram_gb || 32) * 0.86, (w.vram_gb || 32) * (0.28 + 0.45 * (tasks.length / maxS)))).toFixed(1);
         totalActiveLeases += tasks.length;
       });
       st.active_leases = totalActiveLeases;
@@ -358,6 +634,28 @@
       }
 
       const runningEntries = Object.entries(st.simulations || {}).filter(([, s]) => s.status === 'RUNNING');
+      if (runningEntries.length === 0) {
+        // Keep flagship demo group cycling smoothly after a short pause so the pool never freezes at 0 sims.
+        this._idleCycleCount++;
+        if (this._idleCycleCount >= 5) {
+          this._idleCycleCount = 0;
+          const restartSteps = { A: 10, B: 7, C: 13 };
+          Object.entries(st.simulations || {}).forEach(([, s]) => {
+            if (s.demo_group_id) {
+              const rs = Math.max(2, Math.min((s.total_steps || 28) - 8, restartSteps[s.color_key] || 9));
+              s.status = 'RUNNING';
+              s.control_state = 'RUNNING';
+              s.watermark_min_step = rs;
+              s.max_shard_step = rs + 1;
+              s.head_block_height = rs;
+            }
+          });
+        }
+        this._syncWorkerAllocations();
+        return;
+      }
+      this._idleCycleCount = 0;
+
       runningEntries.forEach(([sid, sim], idx) => {
         if ((sim.watermark_min_step || 0) >= (sim.total_steps || 20)) {
           sim.status = 'COMPLETED';
@@ -385,7 +683,6 @@
           };
         }
 
-        // Attribute work to one active worker
         const [wid, w] = activeWorkers[(this._tickCount + idx) % activeWorkers.length];
         const shardAgents = Math.max(8, Math.round(addAgents / Math.max(1, sim.num_shards || 12)));
         const shardS2 = Math.max(1, Math.round(shardAgents * 0.17));
@@ -438,7 +735,8 @@
     },
 
     _parseOwnerTokens(headers) {
-      const raw = (headers && (headers['X-Owner-Tokens'] || headers['x-owner-tokens'])) || '';
+      const h = headersToPlainObject(headers);
+      const raw = h['X-Owner-Tokens'] || h['x-owner-tokens'] || '';
       return new Set(String(raw).split(',').map(s => s.trim()).filter(Boolean));
     },
 
@@ -453,6 +751,8 @@
       this._advanceTick();
       const tokenSet = this._parseOwnerTokens(headers);
       const out = deepClone(this._state);
+      out.cluster_mode = this._mode;
+      out.is_demo_fallback = true;
       Object.entries(out.simulations || {}).forEach(([sid, sim]) => {
         const masked = this._isMasked(sid, sim, tokenSet);
         sim.is_masked = masked;
@@ -477,6 +777,37 @@
         });
       });
       return out;
+    },
+
+    _getNodesResponse() {
+      this._advanceTick();
+      const st = deepClone(this._state);
+      const nodes = Object.entries(st.workers || {}).map(([worker_id, w]) => Object.assign({ worker_id }, w));
+      const activeCount = nodes.filter(n => n.status === 'ACTIVE').length;
+      const totalSlots = nodes.filter(n => n.status === 'ACTIVE').reduce((a, n) => a + (n.max_slots || 0), 0);
+      const idleSlots = nodes.filter(n => n.status === 'ACTIVE').reduce((a, n) => a + (n.idle_slots || 0), 0);
+      return {
+        ok: true,
+        cluster_mode: this._mode,
+        active_nodes: activeCount,
+        total_nodes: nodes.length,
+        idle_slots: idleSlots,
+        total_slots: totalSlots,
+        nodes,
+        workers: st.workers || {},
+      };
+    },
+
+    _getSimulationsResponse(headers) {
+      const st = this._getStatusResponse(headers);
+      const list = Object.entries(st.simulations || {}).map(([sim_id, s]) => Object.assign({ sim_id }, s));
+      return {
+        ok: true,
+        cluster_mode: this._mode,
+        count: list.length,
+        simulations: st.simulations || {},
+        items: list,
+      };
     },
 
     _getMetricsResponse(sid, headers) {
@@ -532,7 +863,6 @@
         stepS1S2[String(r.step)] = { s1: r.s1_calls, s2: r.s2_calls, hab_s1: Math.max(0, r.s1_calls - r.s2_calls) };
       });
 
-      // Build worker contributions proportionally across ACTIVE workers
       const wc = {};
       const workers = Object.entries(this._state.workers || {});
       const totalW = Math.max(1, workers.length);
@@ -552,7 +882,7 @@
         };
       });
 
-      const res = {
+      return {
         sim_id: sid,
         visibility: sim.visibility || 'public',
         public_alias: sim.public_alias || 'DEMO',
@@ -620,7 +950,6 @@
         step_timeseries: masked ? [] : slicedTs,
         step_metrics: {},
       };
-      return res;
     },
 
     _previewMultiplex(spec) {
@@ -659,7 +988,7 @@
     _createSim(spec) {
       const pv = this._previewMultiplex(spec);
       const seq = this._simSeq++;
-      const sid = (spec.sim_id && String(spec.sim_id).trim()) || `sim_cloud_${String(seq).padStart(2, '0')}_${hexHash(String(Date.now()), 4)}`;
+      const sid = (spec.sim_id && String(spec.sim_id).trim()) || `sim_demo_${String(seq).padStart(2, '0')}_${hexHash(String(Date.now()), 4)}`;
       if (this._state.simulations[sid]) {
         throw new Error(`Simulation ID ${sid} already exists.`);
       }
@@ -754,7 +1083,7 @@
 
       this._state.recent_protocol_events = [{
         ts: nowHms(),
-        src_ip: 'cloudflare-edge:443',
+        src_ip: `${this._mode}:in-browser`,
         method: 'POST',
         path: '/v1/sims/create',
         status_code: 200,
@@ -790,7 +1119,6 @@
         : generateSyntheticTimeseries(parent.domain, fromH, parent.num_agents, parentId, null);
 
       const suffixGen = generateSyntheticTimeseries(parent.domain, newTotal, parent.num_agents, newId + '_iv', iv);
-      // Smoothly graft post-fork shifted trajectory from fromH+1 onward
       const mergedTs = prefixTs.concat(suffixGen.slice(fromH));
       const vis = parent.visibility || 'public';
       const alias = randAlias();
@@ -842,7 +1170,7 @@
 
       this._state.recent_protocol_events = [{
         ts: nowHms(),
-        src_ip: 'cloudflare-edge:443',
+        src_ip: `${this._mode}:in-browser`,
         method: 'POST',
         path: '/v1/sims/fork',
         status_code: 200,
@@ -884,7 +1212,7 @@
     _controlWorker(wid, action) {
       const w = this._state.workers[wid];
       if (!w) throw new Error(`Worker ${wid} not found`);
-      if (action === 'pause') {
+      if (action === 'pause' || action === 'drain') {
         w.status = 'PAUSED';
         w.yield_bonus = 0.1;
       } else if (action === 'resume' || action === 'rejoin') {
@@ -901,17 +1229,17 @@
         method: 'POST',
         path: `/v1/workers/${wid}/control`,
         status_code: 200,
-        summary: `节点 ${w.node_name} 执行 ${action.toUpperCase()} → ${w.status}`,
+        summary: `节点 ${w.node_name} 执行 ${String(action || '').toUpperCase()} → ${w.status}`,
       }].concat(this._state.recent_protocol_events || []).slice(0, 40);
       this._syncWorkerAllocations();
       return { ok: true, worker_id: wid, status: w.status };
     },
 
     _spawnWorker(payload) {
-      const presetKey = payload.preset || 'rtx5090_spot';
+      const presetKey = (payload && payload.preset) || 'rtx5090_spot';
       const tpl = SPAWN_PRESETS[presetKey] || SPAWN_PRESETS.rtx5090_spot;
       const idx = this._spawnSeq++;
-      const nodeName = (payload.node_name && payload.node_name.trim()) || `${tpl.prefix}-${String(idx).padStart(2, '0')}`;
+      const nodeName = (payload && payload.node_name && payload.node_name.trim()) || `${tpl.prefix}-${String(idx).padStart(2, '0')}`;
       const wid = `wk_${tpl.provider}_${hexHash(nodeName + '_' + Date.now(), 8)}`;
       const isRej = tpl.status === 'REJECTED';
 
@@ -950,14 +1278,7 @@
         running_tasks: [],
         recent_tasks: [],
         is_demo_managed: true,
-        probe_details: [
-          { case_id: 'fm_01_central_bank_backstop', jsd: tpl.mean_jsd, ref_top: 'hold_deposit', got_top: isRej ? 'withdraw_run' : 'hold_deposit', top1_match: !isRej, grade: tpl.trust_grade },
-          { case_id: 'fm_02_bank_run_panic', jsd: +(tpl.mean_jsd * 0.92).toFixed(4), ref_top: 'hold_deposit', got_top: isRej ? 'withdraw_run' : 'hold_deposit', top1_match: !isRej, grade: tpl.trust_grade },
-          { case_id: 'fm_03_retiree_calm_hold', jsd: +(tpl.mean_jsd * 1.05).toFixed(4), ref_top: 'withdraw_run', got_top: 'withdraw_run', top1_match: true, grade: tpl.trust_grade },
-          { case_id: 'fm_04_inv_probe_a', jsd: +(tpl.mean_jsd * 0.88).toFixed(4), ref_top: 'withdraw_run', got_top: isRej ? 'hold_deposit' : 'withdraw_run', top1_match: !isRej, grade: tpl.trust_grade },
-          { case_id: 'fm_05_inv_probe_b', jsd: +(tpl.mean_jsd * 1.12).toFixed(4), ref_top: 'withdraw_run', got_top: 'withdraw_run', top1_match: true, grade: tpl.trust_grade },
-          { case_id: 'fm_06_sme_liquidity', jsd: +(tpl.mean_jsd * 0.97).toFixed(4), ref_top: 'withdraw_run', got_top: isRej ? 'hold_deposit' : 'withdraw_run', top1_match: !isRej, grade: tpl.trust_grade },
-        ],
+        probe_details: buildCanaryProbes(tpl.trust_grade, tpl.mean_jsd),
       };
       this._state.workers[wid] = w;
       this._state.recent_protocol_events = [{
@@ -987,10 +1308,9 @@
       if (runningDemo.length >= 2) {
         return { ok: true, reused: true, demo_group_id: runningDemo[0][1].demo_group_id };
       }
-      // Restart the 3 flagship concurrent demos cleanly
       const steps = Math.max(12, Math.min(50, Number(payload && payload.total_steps) || 28));
       let gid = 'demo_323a9c';
-      Object.entries(this._state.simulations || {}).forEach(([sid, s]) => {
+      Object.entries(this._state.simulations || {}).forEach(([, s]) => {
         if (s.demo_group_id) {
           gid = s.demo_group_id;
           s.status = 'RUNNING';
@@ -1028,32 +1348,49 @@
       if (opts && opts.body) {
         try { body = typeof opts.body === 'string' ? JSON.parse(opts.body) : opts.body; } catch (_) {}
       }
-      const cleanPath = path.split('?')[0];
+      const cleanPath = String(path || '').split('?')[0];
 
-      if (cleanPath === '/health') return { ok: true, mode: 'cloud_demo' };
-      if (cleanPath === '/v1/status') return this._getStatusResponse(headers);
+      if (cleanPath === '/health') {
+        return { ok: true, mode: this._mode, demo: true, nodes: Object.keys((this._state && this._state.workers) || {}).length };
+      }
+      if (cleanPath === '/v1/status' || cleanPath === '/v2/status' || cleanPath === '/v3/status') {
+        return this._getStatusResponse(headers);
+      }
+      if (cleanPath === '/v1/nodes' || cleanPath === '/v1/workers') {
+        return this._getNodesResponse();
+      }
+      if (cleanPath === '/v1/simulations' || cleanPath === '/v1/sims') {
+        return this._getSimulationsResponse(headers);
+      }
       if (cleanPath === '/v3/presets') return deepClone(this._presets);
       if (cleanPath === '/v3/benchmarks') return deepClone(this._benchmarks);
       if (cleanPath === '/v3/docs/circle-guide') return deepClone(this._guide);
       if (cleanPath === '/v3/feedback') return this._feedback(method, body);
       if (cleanPath === '/v3/multiplex/preview' && method === 'POST') return this._previewMultiplex(body);
-      if (cleanPath === '/v1/sims/create' && method === 'POST') return this._createSim(body);
-      if (cleanPath === '/v1/sims/fork' && method === 'POST') return this._forkSim(body);
-      if (cleanPath === '/v1/demo/spawn_worker' && method === 'POST') return this._spawnWorker(body);
+      if ((cleanPath === '/v1/sims/create' || cleanPath === '/v1/simulations/create') && method === 'POST') return this._createSim(body);
+      if ((cleanPath === '/v1/sims/fork' || cleanPath === '/v1/simulations/fork') && method === 'POST') return this._forkSim(body);
+      if ((cleanPath === '/v1/demo/spawn_worker' || cleanPath === '/v1/nodes/spawn') && method === 'POST') return this._spawnWorker(body);
       if (cleanPath === '/v2/demo/launch_concurrent' && method === 'POST') return this._launchConcurrent(body);
 
       let m;
-      if ((m = cleanPath.match(/^\/v1\/sims\/([^/]+)\/metrics$/))) {
+      if ((m = cleanPath.match(/^\/v1\/(?:sims|simulations)\/([^/]+)\/metrics$/))) {
         return this._getMetricsResponse(decodeURIComponent(m[1]), headers);
       }
-      if ((m = cleanPath.match(/^\/v1\/sims\/([^/]+)\/control$/)) && method === 'POST') {
+      if ((m = cleanPath.match(/^\/v1\/(?:sims|simulations)\/([^/]+)\/control$/)) && method === 'POST') {
         return this._controlSim(decodeURIComponent(m[1]), body.command);
       }
-      if ((m = cleanPath.match(/^\/v1\/workers\/([^/]+)\/control$/)) && method === 'POST') {
+      if ((m = cleanPath.match(/^\/v1\/(?:sims|simulations)\/([^/]+)$/))) {
+        return this._getMetricsResponse(decodeURIComponent(m[1]), headers);
+      }
+      if ((m = cleanPath.match(/^\/v1\/(?:workers|nodes)\/([^/]+)\/control$/)) && method === 'POST') {
         return this._controlWorker(decodeURIComponent(m[1]), body.action);
       }
 
-      throw new Error(`Unsupported cloud demo endpoint: ${method} ${cleanPath}`);
+      if (cleanPath.startsWith('/v2/') || cleanPath.startsWith('/v3/')) {
+        return { ok: true, mode: this._mode, endpoint: cleanPath, note: 'Served by local fallback demo engine.' };
+      }
+
+      throw new Error(`Unsupported demo endpoint: ${method} ${cleanPath}`);
     },
 
     async handleExport(sid, fmt, headers) {
@@ -1118,7 +1455,81 @@
         }, extraHeaders),
       });
     },
+
+    async _fulfillAsResponse(urlObj, init) {
+      const pathname = urlObj.pathname;
+      const reqHeaders = headersToPlainObject((init && init.headers) || undefined);
+      const exportMatch = pathname.match(/^\/v1\/(?:sims|simulations)\/([^/]+)\/export$/);
+      if (exportMatch) {
+        const fmt = urlObj.searchParams.get('format') || 'json';
+        return this.handleExport(decodeURIComponent(exportMatch[1]), fmt, reqHeaders);
+      }
+      try {
+        const data = await this.handleApi(pathname + urlObj.search, init || {}, reqHeaders);
+        return new Response(JSON.stringify(data), {
+          status: 200,
+          headers: {
+            'Content-Type': 'application/json; charset=utf-8',
+            'X-SSInfra-Mode': this._mode,
+          },
+        });
+      } catch (err) {
+        return new Response(JSON.stringify({ ok: false, error: String(err && err.message || err) }), {
+          status: 400,
+          headers: {
+            'Content-Type': 'application/json; charset=utf-8',
+            'X-SSInfra-Mode': this._mode,
+          },
+        });
+      }
+    },
   };
+
+  // Smart Auto-Fallback fetch wrapper (strictly scoped to /health and /v[123]/* ONLY!)
+  if (ORIG_FETCH && !global.__SSINFRA_FETCH_WRAPPED__) {
+    global.__SSINFRA_FETCH_WRAPPED__ = true;
+    global.fetch = async function ssinfraSmartFetch(input, init) {
+      const urlObj = parseRequestUrl(input);
+      if (!urlObj) return ORIG_FETCH(input, init);
+
+      // 1. Always pass through real local backend APIs, data files, and static assets untouched.
+      if (isNeverInterceptPath(urlObj.pathname)) {
+        return ORIG_FETCH(input, init);
+      }
+
+      // 2. Non-coordinator URLs pass straight through.
+      if (!isCoordinatorPath(urlObj.pathname)) {
+        return ORIG_FETCH(input, init);
+      }
+
+      // 3. Explicit external ?api= coordinator bypasses demo engine entirely.
+      if (hasExplicitApiBase()) {
+        return ORIG_FETCH(input, init);
+      }
+
+      // 4. Already in static cloud_demo or activated fallback_demo -> fulfill immediately in-browser.
+      if (ENGINE.isActive()) {
+        return ENGINE._fulfillAsResponse(urlObj, init);
+      }
+
+      // 5. Try the real upstream coordinator FIRST on localhost / self-hosted.
+      try {
+        const resp = await ORIG_FETCH(input, init);
+        if (resp.ok) {
+          return resp;
+        }
+        if (isFallbackHttpStatus(resp.status) && ENGINE.activateOnFallback(`HTTP ${resp.status} on ${urlObj.pathname}`)) {
+          return ENGINE._fulfillAsResponse(urlObj, init);
+        }
+        return resp;
+      } catch (netErr) {
+        if (ENGINE.activateOnFallback(`network error on ${urlObj.pathname}`)) {
+          return ENGINE._fulfillAsResponse(urlObj, init);
+        }
+        throw netErr;
+      }
+    };
+  }
 
   global.SSINFRA_CLOUD = ENGINE;
 })(window);

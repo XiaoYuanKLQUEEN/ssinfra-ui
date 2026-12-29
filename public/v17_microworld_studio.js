@@ -27,6 +27,31 @@
   const API_PERSONDB_UPLOAD = '/api/persondb/upload';
   const API_PERSONDB_SAMPLE = '/api/persondb/sample';
   const API_PERSONDB_TEMPLATE = '/api/persondb/template.csv';
+  const API_PERSONAS = '/api/personas';
+  const BUILTIN_DATASET_ID = 'china_census_cfps_10000';
+  const DATASET_ID_ALIASES = { china_census_cfps_1000: BUILTIN_DATASET_ID };
+  const resolveDatasetId = (id) => {
+    const clean = String(id || BUILTIN_DATASET_ID).trim() || BUILTIN_DATASET_ID;
+    return DATASET_ID_ALIASES[clean] || clean;
+  };
+  const isBuiltinDataset = (id) => resolveDatasetId(id) === BUILTIN_DATASET_ID;
+  function decodePersonaRow(cols, row) {
+    if (!Array.isArray(row)) return (row && typeof row === 'object') ? row : {};
+    const obj = {};
+    for (let i = 0; i < cols.length; i++) obj[cols[i]] = row[i];
+    if (!obj.pid && obj.persona_id) obj.pid = obj.persona_id;
+    if (!obj.persona_id && obj.pid) obj.persona_id = obj.pid;
+    return obj;
+  }
+  function decodePersonaBundle(bundle) {
+    if (!bundle || typeof bundle !== 'object') return [];
+    if (bundle.format === 'columnar_v4' && Array.isArray(bundle.columns) && Array.isArray(bundle.rows)) {
+      const cols = bundle.columns.map(String);
+      return bundle.rows.map((row) => decodePersonaRow(cols, row));
+    }
+    if (Array.isArray(bundle.personas)) return bundle.personas;
+    return [];
+  }
   const ic = (name, size = 14, cls = '') =>
     window.V20Motion && typeof window.V20Motion.icon === 'function'
       ? window.V20Motion.icon(name, size, cls)
@@ -1095,31 +1120,49 @@
       enableResources: false,
       resourcesNl: '',
       selectedMechanisms: ['K8'],
+      customMechanisms: [], // [{ mech_id, name, trigger_nl, interaction_logic_nl, effect_nl }]
       customRulesNl: [],
       agentPromptInstruction: '',
-      outputCharts: ['opinion_adoption', 'macro_curves', 'circle_compare'],
+      outputCharts: ['opinion_curve', 'macro_kpi_lines', 'event_timeline'],
+      customChartsNl: [], // ['按学历分组的疫苗接种率对比折线图']
       abParallelEnabled: false,
       abWorldBDesc: '',
-      persondbSource: 'builtin_census_1000',
-      persondbDatasetId: 'china_census_cfps_1000',
+      persondbSource: BUILTIN_DATASET_ID,
+      persondbDatasetId: BUILTIN_DATASET_ID,
     },
 
-    // Studio 3: Persona Pool (v20.0 Decoupled PersonDB N=1,000 + External CSV/JSON)
+    // Studio 3: Persona Pool (v22.0 N=10,000 Paginated Server-Side PersonDB + columnar_v4 Fallback)
     pp: {
       search: '',
-      facetTab: 'overview', // 'overview' | 'family' | 'school' | 'work' | 'finance' | 'social' | 'health' | 'psych'
+      facetTab: 'overview', // 'overview' | 'family' | 'school' | 'work' | 'finance' | 'social' | 'health' | 'civic' | 'psych'
       agil: 'ALL',
       cityTier: 'ALL',
+      region: 'ALL',
+      hukou: 'ALL',
       networkTier: 'ALL',
       sortKey: 'pid',
       sortDir: 'asc',
-      pageSize: 24,
+      pageSize: 25,
       page: 1,
       selectedIds: new Set(),
       focusedId: null,
-      activeDatasetId: 'china_census_cfps_1000',
+      activeDatasetId: BUILTIN_DATASET_ID,
       datasets: [], // from GET /api/persondb/datasets + client uploaded
       externalStores: {}, // dataset_id -> { meta, records }
+      serverMode: false,
+      serverPageRows: [],
+      serverTotalAll: 0,
+      serverTotalFiltered: 0,
+      serverTotalPages: 1,
+      serverLoading: false,
+      serverReqSeq: 0,
+      serverMeta: null,
+      staticColumnar: null, // { columns, rows, colIdx } for lazy static columnar_v4 paging
+      recordByPid: new Map(), // caches loaded records across pages for dossier & cohort binding
+      metaCalibration: [],
+      metaBenchmarks: [],
+      metaProvZh: '',
+      metaProvEn: '',
       calibOpen: false,
       uploadOpen: false,
       uploadBusy: false,
@@ -1193,22 +1236,29 @@
     }
   }
 
+  function cachePersonaRecords(rows) {
+    if (!Array.isArray(rows)) return;
+    rows.forEach((r) => {
+      if (!r || typeof r !== 'object') return;
+      const pid = r.pid || r.persona_id;
+      if (pid) V17.pp.recordByPid.set(String(pid), r);
+    });
+  }
+
   async function loadAllData() {
     if (V17.dataLoaded || V17.dataLoading) return;
     V17.dataLoading = true;
     try {
-      const [scRes, ppRes, trRes, dsRes] = await Promise.allSettled([
+      const page1Url = `${API_PERSONAS}?dataset_id=${encodeURIComponent(BUILTIN_DATASET_ID)}&page=1&page_size=${V17.pp.pageSize || 25}&sort_by=pid&sort_dir=asc`;
+      const [scRes, ppApiRes, trRes, dsRes] = await Promise.allSettled([
         fetch('/data/schema_catalog.json'),
-        fetch('/data/persona_pool.json'),
+        fetch(page1Url),
         fetch('/data/demo_traces.json'),
         fetch(API_PERSONDB_DATASETS),
       ]);
       if (scRes.status === 'fulfilled' && scRes.value.ok) {
         V17.schemaCatalog = await scRes.value.json();
         initSchemaState();
-      }
-      if (ppRes.status === 'fulfilled' && ppRes.value.ok) {
-        V17.personaPool = await ppRes.value.json();
       }
       if (trRes.status === 'fulfilled' && trRes.value.ok) {
         const dt = await trRes.value.json();
@@ -1218,6 +1268,70 @@
         const dsJson = await dsRes.value.json();
         if (dsJson && Array.isArray(dsJson.datasets)) {
           V17.pp.datasets = dsJson.datasets;
+          if (Array.isArray(dsJson.calibration_report)) V17.pp.metaCalibration = dsJson.calibration_report;
+          if (Array.isArray(dsJson.database_benchmarks)) V17.pp.metaBenchmarks = dsJson.database_benchmarks;
+          if (dsJson.provenance_statement_zh) V17.pp.metaProvZh = dsJson.provenance_statement_zh;
+          if (dsJson.provenance_statement_en) V17.pp.metaProvEn = dsJson.provenance_statement_en;
+        }
+      }
+      let apiLoaded = false;
+      if (ppApiRes.status === 'fulfilled' && ppApiRes.value.ok) {
+        const pJson = await ppApiRes.value.json();
+        if (pJson && pJson.ok && Array.isArray(pJson.personas)) {
+          apiLoaded = true;
+          V17.pp.serverMode = true;
+          V17.pp.serverPageRows = pJson.personas;
+          V17.pp.serverTotalAll = Number(pJson.total_all || pJson.personas.length || 0);
+          V17.pp.serverTotalFiltered = Number(pJson.total_filtered ?? pJson.total_all ?? pJson.personas.length ?? 0);
+          V17.pp.serverTotalPages = Math.max(1, Number(pJson.total_pages || 1));
+          V17.pp.page = Number(pJson.page || 1);
+          V17.pp.serverMeta = {
+            metadata: pJson.metadata || {},
+            facet_groups: pJson.facet_groups || [],
+            schema_columns: pJson.schema_columns || [],
+          };
+          cachePersonaRecords(pJson.personas);
+          V17.personaPool = {
+            format: 'paginated_api',
+            metadata: pJson.metadata || {},
+            facet_groups: pJson.facet_groups || [],
+            schema_columns: pJson.schema_columns || [],
+            total_all: V17.pp.serverTotalAll,
+            personas: pJson.personas,
+          };
+        }
+      }
+      if (!apiLoaded) {
+        // Static fallback (e.g., Cloudflare Pages): fetch bundle & decode columnar_v4 lazily per page
+        try {
+          const ppRes = await fetch('/data/persona_pool.json');
+          if (ppRes.ok) {
+            const raw = await ppRes.json();
+            if (raw && raw.format === 'columnar_v4' && Array.isArray(raw.columns) && Array.isArray(raw.rows)) {
+              const cols = raw.columns.map(String);
+              const colIdx = {};
+              cols.forEach((c, i) => { colIdx[c] = i; });
+              V17.pp.staticColumnar = { columns: cols, rows: raw.rows, colIdx };
+              const firstSlice = raw.rows.slice(0, V17.pp.pageSize || 25).map((r) => decodePersonaRow(cols, r));
+              cachePersonaRecords(firstSlice);
+              V17.personaPool = {
+                format: 'columnar_v4',
+                metadata: raw.metadata || {},
+                facet_groups: raw.facet_groups || [],
+                schema_columns: raw.schema_columns || [],
+                summary_stats: raw.summary_stats || {},
+                citations: raw.citations || [],
+                total_all: raw.rows.length,
+                personas: firstSlice,
+              };
+            } else if (raw) {
+              const decoded = decodePersonaBundle(raw);
+              cachePersonaRecords(decoded.slice(0, 60));
+              V17.personaPool = Object.assign({}, raw, { personas: decoded, total_all: decoded.length });
+            }
+          }
+        } catch (_) {
+          // Leave fallback empty cleanly
         }
       }
     } catch (_) {
@@ -6717,9 +6831,11 @@
       current_preset: V17.sc.presetId,
       social_circles: clone(V17.sc.socialCircles),
       cross_circle_density: clone(V17.sc.crossCircleDensity),
+      custom_mechanisms: clone(V17.sc.customMechanisms.filter((m) => m && String(m.name || m.interaction_logic_nl || '').trim())),
       custom_rules_nl: clone(V17.sc.customRulesNl),
       resources_nl: V17.sc.enableResources ? V17.sc.resourcesNl : '',
       output_charts: clone(V17.sc.outputCharts),
+      custom_charts_nl: clone(V17.sc.customChartsNl.filter((c) => String(c || '').trim())),
       ab_parallel_world: { enabled: !!V17.sc.abParallelEnabled, world_b_nl: V17.sc.abWorldBDesc },
       agent_prompt_instruction: V17.sc.agentPromptInstruction || '',
     }, 18000);
@@ -7077,14 +7193,79 @@
     { zh: '家庭存款与 10% 消费税',       en: 'Household savings & 10% sales tax' },
     { zh: '社区声望积分',                en: 'Community reputation credits' },
   ];
-  const V21_OUTPUT_CHARTS = [
-    { id: 'opinion_adoption', zh: '观点/采纳率走势图',       en: 'Opinion & Adoption Curve' },
-    { id: 'macro_curves',     zh: '宏观指标曲线 (GDP/物价/就业)', en: 'Macro Curves (GDP/CPI/Jobs)' },
-    { id: 'circle_compare',   zh: '各圈层对比柱状图',         en: 'Cross-Circle Bar Compare' },
-    { id: 'inequality_index', zh: '资源分布不平等指数',       en: 'Inequality (Gini) Index' },
-    { id: 'diffusion_path',   zh: '传播路径与关键人物',       en: 'Diffusion Path & Hubs' },
-    { id: 'causal_timeline',  zh: '事件因果时间轴',           en: 'Causal Event Timeline' },
+  const V22_RECOMMENDED_CHARTS = ['opinion_curve', 'macro_kpi_lines', 'event_timeline'];
+  const V22_CUSTOM_MECH_EXAMPLE = {
+    name_zh: '邻里互助与声誉借贷',
+    name_en: 'Neighbor Mutual Aid & Reputation Lending',
+    trigger_zh: '遭遇突发困难或资金缺口时',
+    trigger_en: 'When facing a sudden hardship or cash shortfall',
+    logic_zh: '向同社区高信任邻居求助，对方依据自身储蓄与口碑决定是否施援',
+    logic_en: 'Ask high-trust neighbors in the same community; peers decide based on savings and reputation',
+    effect_zh: '更新双边信任度与互助声誉',
+    effect_en: 'Update bilateral trust and mutual-aid reputation',
+  };
+  const V22_CUSTOM_CHART_EXAMPLE = {
+    zh: '按学历分组的疫苗接种率对比折线图',
+    en: 'Line chart of vaccination rate grouped by education level',
+  };
+  const V22_DEFAULT_CHART_CATALOG = [
+    {
+      group_id: 'evolution', label_zh: '群体演化与相变', label_en: 'Collective Evolution & Phase Transitions',
+      charts: [
+        { chart_id: 'opinion_curve', label_zh: '观点/采纳率演化曲线', label_en: 'Opinion & Adoption Rate Curve', description_zh: '追踪各期群体观点均值与行为采纳率的变化轨迹。', description_en: 'Per-tick trajectory of citizen opinions and adoption rates.' },
+        { chart_id: 'tipping_phase_transition', label_zh: '相变临界拐点与滞后曲线', label_en: 'Tipping Point & Hysteresis Curve', description_zh: '识别群体规范或行为突然跃迁的临界阈值与滞后回线。', description_en: 'Detects critical tipping thresholds and hysteresis loops in collective behavior.' },
+        { chart_id: 'emotion_stress_timeline', label_zh: '群体情绪与心理压力时间分布', label_en: 'Collective Emotion & Stress Timeline', description_zh: '展示情绪极性、焦虑与心理压力分布随时间的演化。', description_en: 'Time distribution of collective emotion valence and psychological stress levels.' },
+      ],
+    },
+    {
+      group_id: 'network', label_zh: '网络与圈层结构', label_en: 'Network & Social Circle Structure',
+      charts: [
+        { chart_id: 'circle_comparison_bar', label_zh: '跨圈层/子群体行为对比柱状图', label_en: 'Cross-Circle Behavior Comparison Bar', description_zh: '分组对比不同社会圈层或子群体的行为率与结果差异。', description_en: 'Grouped bar chart comparing outcomes across social circles and subgroups.' },
+        { chart_id: 'network_cascade', label_zh: '信息/行为传播级联路径图', label_en: 'Information & Behavior Cascade Graph', description_zh: '刻画信息或行为沿社交网络层扩散的级联路径与深度。', description_en: 'Tracks diffusion cascade counts and pathways across network layers.' },
+        { chart_id: 'polarization_echo_chamber', label_zh: '观点极化度与回音室模块度曲线', label_en: 'Polarization & Echo-Chamber Modularity', description_zh: '度量双峰观点极化指数与跨圈隔离的回音室模块度变化。', description_en: 'Tracks opinion polarization index and echo-chamber network modularity over time.' },
+      ],
+    },
+    {
+      group_id: 'resources', label_zh: '资源、市场与不平等', label_en: 'Resources, Markets & Inequality',
+      charts: [
+        { chart_id: 'macro_kpi_lines', label_zh: '宏观核心指标走势图（GDP/物价/就业/利率）', label_en: 'Macro KPI Trend Lines (GDP/CPI/Jobs/Rate)', description_zh: '并排展示 GDP、物价通胀、就业率与基准利率等宏观走势。', description_en: 'Time-series lines for headline macro KPIs (GDP, prices, employment, policy rate).' },
+        { chart_id: 'distribution_gini', label_zh: '财富/资源洛伦兹曲线与基尼系数', label_en: 'Lorenz Curve & Gini Inequality Index', description_zh: '绘制财富或资源分配的洛伦兹曲线并计算基尼不平等系数。', description_en: 'Cross-sectional Lorenz curve and Gini coefficient for wealth/resource inequality.' },
+        { chart_id: 'market_clearing_gap', label_zh: '市场出清成交量与供需缺口图', label_en: 'Market Clearing Volume & Supply-Demand Gap', description_zh: '统计各期市场成交规模、未成交缺口与出清效率变化。', description_en: 'Cleared trade volume alongside unmet supply-demand gap per tick.' },
+        { chart_id: 'queue_congestion_heatmap', label_zh: '排队等待时长与拥堵热力图', label_en: 'Queue Wait-Time & Congestion Heatmap', description_zh: '按时段与场所展现排队等待时长和容量拥堵热度分布。', description_en: 'Heatmap of queue wait times and capacity congestion across zones and ticks.' },
+      ],
+    },
+    {
+      group_id: 'micro_causal', label_zh: '微观个体与平行对照', label_en: 'Micro Agents & Counterfactual Causal',
+      charts: [
+        { chart_id: 'ab_ate_did_diff', label_zh: '平行世界 A/B 净效应差异图（ATE / DiD）', label_en: 'Parallel World A/B Net Effect (ATE / DiD)', description_zh: '比较同批次同种子的平行世界 A/B 差异，估计平均处理效应（ATE/DiD）。', description_en: 'Paired same-seed World A vs. World B net causal difference (ATE / DiD).' },
+        { chart_id: 'individual_cot_replay', label_zh: '典型个体轨迹与完整思维链回放', label_en: 'Representative Agent Trajectory & CoT Replay', description_zh: '抽样回放代表性主体的状态轨迹、信念更新与完整思维链。', description_en: 'Step-by-step replay of representative agent trajectories and full CoT reasoning.' },
+        { chart_id: 's1_s2_cognitive_ratio', label_zh: '快慢思考（S1 / S2）认知激活比例图', label_en: 'Fast/Slow Thinking (S1/S2) Activation Ratio', description_zh: '统计每期直觉快思考（System 1）与审慎慢思考（System 2）的调用占比。', description_en: 'Per-tick share of System 1 heuristic vs. System 2 deliberative activations.' },
+        { chart_id: 'event_timeline', label_zh: '关键事件因果时间线', label_en: 'Key Events & Causal Timeline', description_zh: '按时间轴标注外生冲击、政策颁布、广播事件及其后续影响。', description_en: 'Causal timeline of exogenous shocks, policy changes, and broadcast events.' },
+      ],
+    },
   ];
+  function getChartCatalogGroups() {
+    const cat = V17.schemaCatalog;
+    if (cat && Array.isArray(cat.chart_catalog) && cat.chart_catalog.length) return cat.chart_catalog;
+    const step5 = (cat && Array.isArray(cat.standard_steps))
+      ? cat.standard_steps.find((s) => s.step_id === 'step_5_shocks')
+      : null;
+    const mField = step5 && Array.isArray(step5.fields)
+      ? step5.fields.find((f) => f.path === 'evaluation.metrics')
+      : null;
+    if (mField && Array.isArray(mField.groups) && mField.groups.length) return mField.groups;
+    return V22_DEFAULT_CHART_CATALOG;
+  }
+  function getAllChartIds() {
+    const ids = [];
+    getChartCatalogGroups().forEach((g) => {
+      (g.charts || []).forEach((ch) => {
+        const cid = ch.chart_id || ch.value || ch.id;
+        if (cid) ids.push(cid);
+      });
+    });
+    return ids;
+  }
   const V20_RULES_META = {
     exposure:     { zh: '信息曝光漏斗',   en: 'Exposure Funnel',        desc_zh: '有限注意力槽位截断与局部可见隔离', desc_en: 'Bounded attention slots & local observability' },
     deliberation: { zh: '快慢双系统路由', en: 'Dual-System Routing',    desc_zh: '平时 S1 直觉响应，冲击/高风险触发 S2 审慎推理', desc_en: 'Heuristic S1 default; shocks escalate to S2' },
@@ -7103,14 +7284,32 @@
     V17.sc.crossCircleDensity[pairKey(a, b)] = clamp(Math.round(Number(val) || 0), 0, 100);
     syncV21CustomFieldsToSpec();
   }
+  function getCleanCustomMechanisms() {
+    return (V17.sc.customMechanisms || [])
+      .filter((m) => m && String(m.name || m.trigger_nl || m.interaction_logic_nl || m.effect_nl || '').trim())
+      .map((m, i) => ({
+        mech_id: String(m.mech_id || `m_custom_${i + 1}`),
+        name: String(m.name || '').trim(),
+        trigger_nl: String(m.trigger_nl || '').trim(),
+        interaction_logic_nl: String(m.interaction_logic_nl || '').trim(),
+        effect_nl: String(m.effect_nl || '').trim(),
+      }));
+  }
+  function getCleanCustomChartsNl() {
+    return (V17.sc.customChartsNl || []).map((c) => String(c || '').trim()).filter(Boolean);
+  }
   function syncV21CustomFieldsToSpec() {
     const fv = V17.sc.formValues;
     if (!fv || typeof fv !== 'object') return;
+    const cleanMechs = getCleanCustomMechanisms();
+    const cleanChartsNl = getCleanCustomChartsNl();
     fv.social_circles = clone(V17.sc.socialCircles);
     fv.cross_circle_density = clone(V17.sc.crossCircleDensity);
+    fv.custom_mechanisms = clone(cleanMechs);
     fv.custom_rules_nl = clone(V17.sc.customRulesNl.filter((r) => String(r || '').trim()));
     fv.resources_nl = V17.sc.enableResources ? String(V17.sc.resourcesNl || '') : '';
     fv.output_charts = clone(V17.sc.outputCharts);
+    fv.custom_charts_nl = clone(cleanChartsNl);
     fv.ab_parallel_world = {
       enabled: !!V17.sc.abParallelEnabled,
       world_b_nl: String(V17.sc.abWorldBDesc || ''),
@@ -7120,24 +7319,33 @@
     setByPath(fv, 'enable_resources', !!V17.sc.enableResources);
     setByPath(fv, 'communication.layers', V17.sc.socialCircles.map((c) => c.name).join(' + '));
     setByPath(fv, 'institutions.primary_mechanism', V17.sc.selectedMechanisms.length ? V17.sc.selectedMechanisms.join('+') : 'K8');
-    setByPath(fv, 'evaluation.counterfactual_branch', V17.sc.abParallelEnabled ? String(V17.sc.abWorldBDesc || '平行世界 B 对照') : '');
+    setByPath(fv, 'institutions.custom_mechanisms', clone(cleanMechs));
+    setByPath(fv, 'evaluation.metrics', clone(V17.sc.outputCharts));
+    setByPath(fv, 'evaluation.custom_charts_nl', clone(cleanChartsNl));
+    setByPath(fv, 'evaluation.counterfactual_branch', {
+      enabled: !!V17.sc.abParallelEnabled,
+      b_world_change_nl: String(V17.sc.abWorldBDesc || ''),
+    });
   }
 
   function getPulledPopulationPreview() {
-    const curDsId = V17.sc.persondbDatasetId || 'china_census_cfps_1000';
+    const curDsId = resolveDatasetId(V17.sc.persondbDatasetId || BUILTIN_DATASET_ID);
     const recs = V17.sc.importedPersonas.length > 0
       ? V17.sc.importedPersonas
       : getActivePersondbRecords(curDsId);
+    const totalPoolCount = isBuiltinDataset(curDsId)
+      ? (V17.pp.serverTotalAll || (V17.pp.staticColumnar && V17.pp.staticColumnar.rows.length) || recs.length || 10000)
+      : recs.length;
     const desiredN = clamp(
       Number(getByPath(V17.sc.formValues, 'population.persondb_source.sample_size') || getByPath(V17.sc.formValues, 'population.total_agents') || 100),
       1,
-      Math.max(1, recs.length || 100)
+      Math.max(1, totalPoolCount || 100)
     );
-    const rule = String(getByPath(V17.sc.formValues, 'population.persondb_source.filter_rule_nl') || '').trim();
+    const rule = String(getByPath(V17.sc.formValues, 'population.persondb_source.filter_rule_nl') || getByPath(V17.sc.formValues, 'population.persondb_source.filter_rule') || '').trim();
     let pool = recs.slice();
     if (V17.sc.importedPersonas.length === 0 && rule) {
       const f = pool.filter((r) => {
-        const hay = `${r.city_tier || ''} ${r.city_zh || ''} ${r.occupation_zh || ''} ${r.education_zh || ''} ${r.context || ''} ${r.bio_zh || ''} ${r.age || ''}`;
+        const hay = `${r.city_tier || ''} ${r.city_zh || ''} ${r.province_region_zh || ''} ${r.hukou_type_zh || ''} ${r.occupation_zh || ''} ${r.education_zh || ''} ${r.context || ''} ${r.bio_zh || ''} ${r.age || ''}`;
         let ok = false;
         let hasCond = false;
         if (/一线|tier1/i.test(rule)) { hasCond = true; if (/tier1|一线|北京|上海|广州|深圳/i.test(hay)) ok = true; }
@@ -7150,7 +7358,7 @@
       if (f.length >= 6) pool = f;
     }
     const pulled = V17.sc.importedPersonas.length > 0 ? pool : pool.slice(0, desiredN);
-    return { pulled, totalSource: recs.length, desiredN: pulled.length || desiredN, rule };
+    return { pulled, totalSource: totalPoolCount, desiredN: V17.sc.importedPersonas.length > 0 ? pulled.length : desiredN, rule };
   }
 
   function estimateCircleMembers(circle, pulled) {
@@ -7379,23 +7587,27 @@
   }
 
   function getActivePersondbList() {
+    const builtinCount = V17.pp.serverTotalAll
+      || (V17.pp.staticColumnar && V17.pp.staticColumnar.rows.length)
+      || (V17.personaPool && Number(V17.personaPool.total_all))
+      || 10000;
     const builtin = {
-      dataset_id: 'china_census_cfps_1000',
-      name: bi('内置 · 中国七普/CFPS 1,000 人基准库', 'Built-in · China Census 1,000'),
-      row_count: ((V17.personaPool && V17.personaPool.personas) || []).length || 1000,
+      dataset_id: BUILTIN_DATASET_ID,
+      name: bi('内置 · 中国七普/NBS 2024 万人基准库 · 10,000 人', 'Built-in · China 7th Census / NBS 2024 (10,000)'),
+      row_count: builtinCount,
       is_builtin: true,
     };
-    const seen = new Set([builtin.dataset_id]);
+    const seen = new Set([BUILTIN_DATASET_ID, 'china_census_cfps_1000']);
     const out = [builtin];
     (V17.pp.datasets || []).forEach((d) => {
-      const id = d.dataset_id || d.id;
+      const id = resolveDatasetId(d.dataset_id || d.id);
       if (!id || seen.has(id)) return;
       seen.add(id);
       out.push({
         dataset_id: id,
-        name: d.name || d.title || id,
+        name: bi(d.name_zh || d.name || d.title || id, d.name || d.title || id),
         row_count: d.row_count || d.n_rows || d.count || 0,
-        is_builtin: !!d.is_builtin,
+        is_builtin: !!d.builtin || !!d.is_builtin,
       });
     });
     Object.keys(V17.pp.externalStores || {}).forEach((id) => {
@@ -7413,10 +7625,11 @@
   }
 
   function getActivePersondbRecords(datasetId) {
-    const id = datasetId || V17.pp.activeDatasetId || 'china_census_cfps_1000';
-    if (id !== 'china_census_cfps_1000' && V17.pp.externalStores[id]) {
+    const id = resolveDatasetId(datasetId || V17.pp.activeDatasetId || BUILTIN_DATASET_ID);
+    if (!isBuiltinDataset(id) && V17.pp.externalStores[id]) {
       return V17.pp.externalStores[id].records || [];
     }
+    if (V17.pp.serverMode && V17.pp.serverPageRows.length) return V17.pp.serverPageRows;
     return (V17.personaPool && V17.personaPool.personas) || [];
   }
 
@@ -7427,12 +7640,15 @@
       V17.sc.enableResources = false;
       V17.sc.resourcesNl = '';
       V17.sc.selectedMechanisms = ['K8'];
+      V17.sc.customMechanisms = [];
+      V17.sc.customChartsNl = [];
+      V17.sc.outputCharts = V22_RECOMMENDED_CHARTS.slice();
       setByPath(V17.sc.formValues, 'enable_resources', false);
       setByPath(V17.sc.formValues, 'institutions.primary_mechanism', 'K8');
       setByPath(V17.sc.formValues, 'metadata.domain', 'L');
       setByPath(V17.sc.formValues, 'metadata.title', bi('空白零资产社会研究', 'Blank Zero-Asset Social Study'));
       setByPath(V17.sc.formValues, 'metadata.description', '');
-      setByPath(V17.sc.formValues, 'population.persondb_source.source_type', 'builtin_census_1000');
+      setByPath(V17.sc.formValues, 'population.persondb_source.source_type', BUILTIN_DATASET_ID);
       setByPath(V17.sc.formValues, 'population.persondb_source.sample_size', 100);
       setByPath(V17.sc.formValues, 'resources', {});
       setByPath(V17.sc.formValues, 'settlement.tax_subsidy', '');
@@ -7441,9 +7657,10 @@
       V17.sc.enableResources = true;
       V17.sc.resourcesNl = bi('家庭现金存款、工资收入、必需品/耐用品与 10% 消费税', 'Household savings, wages, staple/luxury goods, and 10% sales tax');
       V17.sc.selectedMechanisms = ['K3+K12+K13'];
+      V17.sc.outputCharts = V22_RECOMMENDED_CHARTS.slice();
       setByPath(V17.sc.formValues, 'enable_resources', true);
       setByPath(V17.sc.formValues, 'institutions.primary_mechanism', 'K3+K12+K13');
-      setByPath(V17.sc.formValues, 'population.persondb_source.source_type', 'builtin_census_1000');
+      setByPath(V17.sc.formValues, 'population.persondb_source.source_type', BUILTIN_DATASET_ID);
       setByPath(V17.sc.formValues, 'population.persondb_source.sample_size', 156);
     }
     syncV21CustomFieldsToSpec();
@@ -7461,10 +7678,10 @@
       return `${title} · ${ticks} ${unit}`;
     }
     if (stepId === 'step_2_persondb') {
-      const ds = getActivePersondbList().find((x) => x.dataset_id === (V17.sc.persondbDatasetId || 'china_census_cfps_1000'));
+      const ds = getActivePersondbList().find((x) => x.dataset_id === resolveDatasetId(V17.sc.persondbDatasetId || BUILTIN_DATASET_ID));
       const n = getByPath(fv, 'population.persondb_source.sample_size') || getByPath(fv, 'population.total_agents') || 100;
       const imported = V17.sc.importedPersonas.length;
-      return `${ds ? ds.name : bi('内置七普1000人基准库', 'Built-in Census 1000')} · ${imported ? bi(`已绑定 pid ${imported} 人`, `${imported} pid bound`) : bi(`抽样 ${n} 人`, `Sample ${n}`)}`;
+      return `${ds ? ds.name : bi('内置 · 中国七普/NBS 2024 万人基准库', 'Built-in Census 10,000')} · ${imported ? bi(`已绑定 pid ${imported} 人`, `${imported} pid bound`) : bi(`抽样 ${n} 人`, `Sample ${n}`)}`;
     }
     if (stepId === 'step_3_social') {
       const names = V17.sc.socialCircles.slice(0, 3).map((c) => c.name.slice(0, 6)).join(' · ');
@@ -7472,13 +7689,21 @@
     }
     if (stepId === 'step_4_mechanisms') {
       const mech = V17.sc.selectedMechanisms.length ? V17.sc.selectedMechanisms.join('+') : 'K8';
+      const cmCnt = getCleanCustomMechanisms().length;
       const led = V17.sc.enableResources ? bi('含名额/资源规则', 'Quotas/Funds ON') : bi('零资产模式', 'Zero-Asset');
       const rCnt = V17.sc.customRulesNl.filter((r) => String(r || '').trim()).length;
-      return `${mech} · ${led}${rCnt ? ` · ${rCnt} ${bi('条规则', 'rules')}` : ''}`;
+      const extras = [];
+      if (cmCnt) extras.push(bi(`${cmCnt} 项自定义机制`, `${cmCnt} custom mech`));
+      if (rCnt) extras.push(bi(`${rCnt} 条规则`, `${rCnt} rules`));
+      return `${mech} · ${led}${extras.length ? ` · ${extras.join(' · ')}` : ''}`;
     }
     const ab = V17.sc.abParallelEnabled ? bi('已开 A/B 对照', 'A/B ON') : '';
-    const ch = V17.sc.outputCharts.length ? `${V17.sc.outputCharts.length} ${bi('张图表', 'charts')}` : '';
-    if (ab || ch) return [ch, ab].filter(Boolean).join(' · ');
+    const libTotal = getAllChartIds().length || 14;
+    const chCnt = V17.sc.outputCharts.length;
+    const custChCnt = getCleanCustomChartsNl().length;
+    const ch = chCnt ? `${chCnt}/${libTotal} ${bi('类图表', 'charts')}` : '';
+    const cch = custChCnt ? `+${custChCnt} ${bi('自定义', 'custom')}` : '';
+    if (ab || ch || cch) return [ch, cch, ab].filter(Boolean).join(' · ');
     return bi('选填 · 可直接启动或添加政策冲击', 'Optional · Ready to launch');
   }
 
@@ -7493,6 +7718,10 @@
   }
 
   function renderStdFieldRow(f) {
+    // Guard against custom-rendered structured fields ever leaking raw [object Object]
+    if (['institutions.custom_mechanisms', 'evaluation.custom_charts_nl', 'evaluation.metrics', 'evaluation.counterfactual_branch'].includes(f.path)) {
+      return '';
+    }
     const val = getStdStepFieldVal(f);
     const reqBadge = f.required
       ? `<span class="v20-req-flag">${bi('必填', 'Req')}</span>`
@@ -7502,7 +7731,7 @@
     let ph = bi(f.placeholder_zh || '', f.placeholder_en || '');
 
     // v21.0 plain-language label overrides (NO jargon!)
-    if (f.path === 'population.persondb_source.filter_rule_nl') {
+    if (f.path === 'population.persondb_source.filter_rule_nl' || f.path === 'population.persondb_source.filter_rule') {
       label = bi('筛选并抽取哪些人（人群抽样条件）', 'Who to Include (Sampling Criteria)');
       help = bi('从上面选中的人口数据库里，你想把哪一部分人拉进本次模拟？（如：按七普比例抽 100 人，或只抽一线城市上班族与高校学生）', 'Which part of the selected population database should join this simulation?');
       ph = bi('例：按七普比例抽 100 人，或只抽一线城市上班族与高校学生', 'e.g. 100 stratified by census, or Tier-1 workers and college students');
@@ -7521,13 +7750,13 @@
     if (f.type === 'enum' && Array.isArray(f.enum)) {
       if (f.path === 'population.persondb_source.source_type') {
         const dsList = getActivePersondbList();
-        const curDsId = V17.sc.persondbDatasetId || 'china_census_cfps_1000';
+        const curDsId = resolveDatasetId(V17.sc.persondbDatasetId || BUILTIN_DATASET_ID);
         const recs = getActivePersondbRecords(curDsId);
         const samplePids = recs.slice(0, 5).map((r) => r.pid || r.persona_id).filter(Boolean);
         ctrl = `
           <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
             <select class="v20-select" id="v20Step2DatasetSel" style="flex:1 1 260px;">
-              ${dsList.map((ds) => `<option value="${esc(ds.dataset_id)}" ${curDsId === ds.dataset_id ? 'selected' : ''}>${esc(ds.name)} (${ds.row_count})</option>`).join('')}
+              ${dsList.map((ds) => `<option value="${esc(ds.dataset_id)}" ${curDsId === ds.dataset_id ? 'selected' : ''}>${esc(ds.name)} (${Number(ds.row_count || 0).toLocaleString()})</option>`).join('')}
             </select>
             <button type="button" class="v20-btn sm" data-v20-open-upload="studio">${ic('upload', 13)}<span>${bi('上传 CSV/JSON 人口表', 'Upload CSV/JSON')}</span></button>
           </div>
@@ -7622,6 +7851,30 @@
             return `<button type="button" class="v21-chip ${on ? 'active' : ''}" data-v21-mech="${esc(mf.code)}">${esc(bi(mf.zh, mf.en))} <span style="font-family:var(--mono);font-size:10px;opacity:0.7;">${esc(mf.code)}</span></button>`;
           }).join('');
 
+          const customMechsHtml = (V17.sc.customMechanisms || []).map((cm, mIdx) => `
+            <div class="v22-mech-item" data-v22-mech-row="${mIdx}">
+              <div class="v22-mech-head">
+                <span class="v22-mech-idx">M${mIdx + 1}</span>
+                <input type="text" class="v20-input" style="height:31px;font-size:12.5px;font-weight:580;flex:1 1 auto;" data-v22-mech-idx="${mIdx}" data-v22-mech-field="name" value="${esc(cm.name || '')}" placeholder="${bi('机制名称，例如：邻里互助与声誉借贷', 'Mechanism name, e.g., Neighbor Mutual Aid & Lending')}"/>
+                <button type="button" class="v20-btn sm icon ghost" data-v22-mech-del="${mIdx}" title="${bi('移除自定义机制', 'Remove custom mechanism')}" aria-label="${bi('移除', 'Remove')}">×</button>
+              </div>
+              <div class="v22-mech-fields">
+                <div class="v22-mech-field">
+                  <label>${bi('触发条件', 'Trigger Condition')}</label>
+                  <input type="text" class="v20-input" style="height:30px;font-size:12px;" data-v22-mech-idx="${mIdx}" data-v22-mech-field="trigger_nl" value="${esc(cm.trigger_nl || '')}" placeholder="${bi('遭遇突发困难或资金缺口时', 'When facing a sudden hardship or shortfall')}"/>
+                </div>
+                <div class="v22-mech-field">
+                  <label>${bi('结果影响', 'State Effect')}</label>
+                  <input type="text" class="v20-input" style="height:30px;font-size:12px;" data-v22-mech-idx="${mIdx}" data-v22-mech-field="effect_nl" value="${esc(cm.effect_nl || '')}" placeholder="${bi('更新双边信任度与互助声誉', 'Update bilateral trust and reputation')}"/>
+                </div>
+                <div class="v22-mech-field is-wide">
+                  <label>${bi('交互逻辑', 'Interaction Logic')}</label>
+                  <input type="text" class="v20-input" style="height:30px;font-size:12px;" data-v22-mech-idx="${mIdx}" data-v22-mech-field="interaction_logic_nl" value="${esc(cm.interaction_logic_nl || '')}" placeholder="${bi('向同社区高信任邻居求助，对方依据自身储蓄与口碑决定是否施援', 'Ask high-trust neighbors; peers decide based on savings and reputation')}"/>
+                </div>
+              </div>
+            </div>
+          `).join('');
+
           const customRulesHtml = V17.sc.customRulesNl.map((txt, rIdx) => `
             <div class="v21-rule-item">
               <span class="v21-rule-num">R${rIdx + 1}</span>
@@ -7649,10 +7902,17 @@
             <div class="v20-field-row">
               <div class="v20-field-meta">
                 <div class="v20-field-label"><span>${bi('核心交互机制（可多选组合）', 'Core Mechanisms (Multi-Select)')}</span><span class="v20-req-flag">${bi('必填', 'Req')}</span></div>
-                <div class="v20-field-guide">${bi('选择本实验同时包含的社会互动机制，可叠加组合（如：信息传播 + 投票治理）。', 'Pick one or more complementary mechanisms for this experiment.')}</div>
+                <div class="v20-field-guide">${bi('选择内置 6 类核心机制并可自由叠加；下方可继续自定义任意新的自然语言交互机制。', 'Pick canonical mechanisms and optionally define bespoke custom mechanisms right below.')}</div>
               </div>
               <div class="v20-field-ctrl">
                 <div class="v21-chip-group">${mechChipsHtml}</div>
+                <div class="v22-mech-builder">
+                  ${customMechsHtml ? `<div class="v22-mech-list">${customMechsHtml}</div>` : ''}
+                  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                    <button type="button" class="v20-btn sm" data-v22-act="add-custom-mech">${icPlus(12)}<span>${bi('添加自定义核心机制', 'Add Custom Core Mechanism')}</span></button>
+                    <button type="button" class="v21-chip ghost-ex" data-v22-act="add-custom-mech-ex">${bi('示例：邻里互助与声誉借贷', 'Example: Neighbor Mutual Aid')}</button>
+                  </div>
+                </div>
               </div>
             </div>
             <div class="v20-ledger-fold">
@@ -7706,7 +7966,6 @@
           `;
         } else if (step.step_id === 'step_5_shocks') {
           const shockField = (step.fields || []).find((f) => f.path === 'events.shocks_nl');
-          const metricsField = (step.fields || []).find((f) => f.path === 'evaluation.target_metrics');
           const abSwitchHtml = window.V20Motion
             ? window.V20Motion.createSwitchHtml({
                 id: 'v21AbSwitch',
@@ -7716,23 +7975,71 @@
               })
             : `<label><input type="checkbox" id="v21AbSwitch" ${V17.sc.abParallelEnabled ? 'checked' : ''}/> ${bi('平行世界 A/B 对照实验（如果不干预会怎样？）', 'Parallel World A/B Test')}</label>`;
 
-          const chartChipsHtml = V21_OUTPUT_CHARTS.map((ch) => {
-            const on = V17.sc.outputCharts.includes(ch.id);
-            return `<button type="button" class="v21-chip ${on ? 'active' : ''}" data-v21-chart="${esc(ch.id)}">${esc(bi(ch.zh, ch.en))}</button>`;
+          const chartGroups = getChartCatalogGroups();
+          const allChartIds = getAllChartIds();
+          const selectedLibCount = allChartIds.filter((cid) => V17.sc.outputCharts.includes(cid)).length;
+          const chartGroupsHtml = chartGroups.map((grp) => {
+            const items = Array.isArray(grp.charts) ? grp.charts : [];
+            const pillsHtml = items.map((ch) => {
+              const cid = ch.chart_id || ch.value || ch.id;
+              const on = V17.sc.outputCharts.includes(cid);
+              const tip = bi(ch.description_zh || '', ch.description_en || '');
+              return `<button type="button" class="v21-chip ${on ? 'active' : ''}" data-v21-chart="${esc(cid)}" title="${esc(tip)}">${esc(bi(ch.label_zh, ch.label_en))}</button>`;
+            }).join('');
+            return `
+              <div class="v22-chart-group">
+                <div class="v22-chart-group-head">
+                  <span>${esc(bi(grp.label_zh, grp.label_en))}</span>
+                  <span class="v22-chart-group-cnt">[${items.length}]</span>
+                </div>
+                <div class="v21-chip-group">${pillsHtml}</div>
+              </div>
+            `;
           }).join('');
+
+          const customChartsHtml = (V17.sc.customChartsNl || []).map((txt, cIdx) => `
+            <span class="v22-custom-chart-chip" title="${esc(txt)}">
+              <span>${esc(txt)}</span>
+              <button type="button" class="v22-chip-x" data-v22-chart-del="${cIdx}" aria-label="${bi('移除', 'Remove')}">×</button>
+            </span>
+          `).join('');
 
           innerFields = `
             ${shockField ? renderStdFieldRow(shockField) : ''}
             <div class="v20-field-row">
               <div class="v20-field-meta">
-                <div class="v20-field-label"><span>${bi('模拟结束后，想看哪些结果图表？', 'Which Output Charts After the Run?')}</span><span class="v20-opt-flag">${bi('可多选', 'Multi')}</span></div>
-                <div class="v20-field-guide">${bi('勾选需要在模拟结果中重点生成的科研分析图表。', 'Select the charts you want highlighted when simulation completes.')}</div>
+                <div class="v20-field-label"><span>${bi('社会模拟结果图库（4 大类 · 14 类图表）', 'Result Chart Library (4 Groups · 14 Charts)')}</span><span class="v20-opt-flag">${bi('可多选', 'Multi')}</span></div>
+                <div class="v20-field-guide">${bi('勾选希望自动生成的计算社会科学图表；悬停任意标签可查看指标定义。', 'Select built-in social-simulation charts to generate; hover any pill for details.')}</div>
+                <span class="v20-field-key">evaluation.metrics</span>
               </div>
               <div class="v20-field-ctrl">
-                <div class="v21-chip-group">${chartChipsHtml}</div>
+                <div class="v22-chart-toolbar">
+                  <span class="v22-chart-counter">${bi(`已选 ${selectedLibCount} / ${allChartIds.length} 类图表`, `Selected ${selectedLibCount} / ${allChartIds.length} charts`)}</span>
+                  <div class="v22-chart-links">
+                    <button type="button" class="v22-micro-link" data-v22-act="charts-select-all">${bi('全选', 'Select all')}</button>
+                    <button type="button" class="v22-micro-link" data-v22-act="charts-reset">${bi('重置推荐', 'Reset recommended')}</button>
+                  </div>
+                </div>
+                <div class="v22-chart-lib">${chartGroupsHtml}</div>
               </div>
             </div>
-            ${metricsField ? renderStdFieldRow(metricsField) : ''}
+            <div class="v20-field-row">
+              <div class="v20-field-meta">
+                <div class="v20-field-label"><span>${bi('自定义结果图表', 'Custom Result Charts')}</span><span class="v20-opt-flag">${bi('选填 · 自然语言', 'Opt · NL')}</span></div>
+                <div class="v20-field-guide">${bi('用日常语言补充 14 图库之外想看到的任何分析图表，随配置写入可复现清单。', 'Request any bespoke chart beyond the 14 built-in templates in plain language.')}</div>
+                <span class="v20-field-key">evaluation.custom_charts_nl</span>
+              </div>
+              <div class="v20-field-ctrl">
+                <div class="v22-custom-chart-row">
+                  <input type="text" class="v20-input" id="v22CustomChartInp" style="height:33px;font-size:12.5px;" placeholder="${esc(bi(`例如：${V22_CUSTOM_CHART_EXAMPLE.zh}`, `e.g. ${V22_CUSTOM_CHART_EXAMPLE.en}`))}"/>
+                  <button type="button" class="v20-btn sm" data-v22-act="add-custom-chart">${icPlus(12)}<span>${bi('添加', 'Add')}</span></button>
+                </div>
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <button type="button" class="v21-chip ghost-ex" data-v22-act="add-custom-chart-ex">${esc(bi(`示例：${V22_CUSTOM_CHART_EXAMPLE.zh}`, `Example: ${V22_CUSTOM_CHART_EXAMPLE.en}`))}</button>
+                </div>
+                ${customChartsHtml ? `<div class="v22-custom-chart-list">${customChartsHtml}</div>` : ''}
+              </div>
+            </div>
             <div class="v21-ab-box">
               ${abSwitchHtml}
               ${V17.sc.abParallelEnabled ? `
@@ -7923,10 +8230,11 @@
     const dsSel = root.querySelector('#v20Step2DatasetSel');
     if (dsSel) {
       dsSel.addEventListener('change', () => {
-        V17.sc.persondbDatasetId = dsSel.value;
-        V17.sc.persondbSource = dsSel.value === 'china_census_cfps_1000' ? 'builtin_census_1000' : 'external_file';
+        const nextId = resolveDatasetId(dsSel.value);
+        V17.sc.persondbDatasetId = nextId;
+        V17.sc.persondbSource = isBuiltinDataset(nextId) ? BUILTIN_DATASET_ID : 'external_file';
         setByPath(V17.sc.formValues, 'population.persondb_source.source_type', V17.sc.persondbSource);
-        setByPath(V17.sc.formValues, 'population.persondb_source.dataset_id', dsSel.value);
+        setByPath(V17.sc.formValues, 'population.persondb_source.dataset_id', nextId);
         renderSchemaStudio();
       });
     }
@@ -8086,13 +8394,107 @@
       });
     });
 
-    // Step 4 Multi-select mechanisms, resource NL box, custom NL rules & global agent prompt
+    // Step 4 Multi-select mechanisms, custom mechanisms builder, resource NL box, custom NL rules & global agent prompt
     root.querySelectorAll('[data-v21-mech]').forEach((b) => {
       b.addEventListener('click', () => {
         const code = b.dataset.v21Mech;
         const idx = V17.sc.selectedMechanisms.indexOf(code);
         if (idx >= 0 && V17.sc.selectedMechanisms.length > 1) V17.sc.selectedMechanisms.splice(idx, 1);
         else if (idx < 0) V17.sc.selectedMechanisms.push(code);
+        syncV21CustomFieldsToSpec();
+        renderSchemaStudio();
+      });
+    });
+    root.querySelectorAll('[data-v22-act]').forEach((b) => {
+      b.addEventListener('click', () => {
+        const a = b.dataset.v22Act;
+        if (a === 'add-custom-mech') {
+          const idx = (V17.sc.customMechanisms || []).length + 1;
+          V17.sc.customMechanisms.push({
+            mech_id: `m_custom_${idx}_${Date.now().toString(36).slice(-3)}`,
+            name: '',
+            trigger_nl: '',
+            interaction_logic_nl: '',
+            effect_nl: '',
+          });
+          syncV21CustomFieldsToSpec();
+          renderSchemaStudio();
+          const inp = document.querySelector(`[data-v22-mech-idx="${V17.sc.customMechanisms.length - 1}"][data-v22-mech-field="name"]`);
+          if (inp) inp.focus();
+        } else if (a === 'add-custom-mech-ex') {
+          const idx = (V17.sc.customMechanisms || []).length + 1;
+          V17.sc.customMechanisms.push({
+            mech_id: `m_custom_${idx}`,
+            name: bi(V22_CUSTOM_MECH_EXAMPLE.name_zh, V22_CUSTOM_MECH_EXAMPLE.name_en),
+            trigger_nl: bi(V22_CUSTOM_MECH_EXAMPLE.trigger_zh, V22_CUSTOM_MECH_EXAMPLE.trigger_en),
+            interaction_logic_nl: bi(V22_CUSTOM_MECH_EXAMPLE.logic_zh, V22_CUSTOM_MECH_EXAMPLE.logic_en),
+            effect_nl: bi(V22_CUSTOM_MECH_EXAMPLE.effect_zh, V22_CUSTOM_MECH_EXAMPLE.effect_en),
+          });
+          syncV21CustomFieldsToSpec();
+          renderSchemaStudio();
+        } else if (a === 'charts-select-all') {
+          V17.sc.outputCharts = getAllChartIds();
+          syncV21CustomFieldsToSpec();
+          renderSchemaStudio();
+        } else if (a === 'charts-reset') {
+          V17.sc.outputCharts = V22_RECOMMENDED_CHARTS.slice();
+          syncV21CustomFieldsToSpec();
+          renderSchemaStudio();
+        } else if (a === 'add-custom-chart') {
+          const inp = root.querySelector('#v22CustomChartInp');
+          const txt = inp ? inp.value.trim() : '';
+          if (!txt) {
+            if (inp) inp.focus();
+            return;
+          }
+          if (!V17.sc.customChartsNl.includes(txt)) V17.sc.customChartsNl.push(txt);
+          syncV21CustomFieldsToSpec();
+          renderSchemaStudio();
+          const re = document.querySelector('#v22CustomChartInp');
+          if (re) re.focus();
+        } else if (a === 'add-custom-chart-ex') {
+          const exTxt = bi(V22_CUSTOM_CHART_EXAMPLE.zh, V22_CUSTOM_CHART_EXAMPLE.en);
+          if (!V17.sc.customChartsNl.includes(exTxt)) V17.sc.customChartsNl.push(exTxt);
+          syncV21CustomFieldsToSpec();
+          renderSchemaStudio();
+        }
+      });
+    });
+    root.querySelectorAll('[data-v22-mech-idx]').forEach((inp) => {
+      inp.addEventListener('input', () => {
+        const idx = Number(inp.dataset.v22MechIdx);
+        const field = inp.dataset.v22MechField;
+        const item = V17.sc.customMechanisms[idx];
+        if (!item) return;
+        item[field] = inp.value;
+        syncV21CustomFieldsToSpec();
+      });
+    });
+    root.querySelectorAll('[data-v22-mech-del]').forEach((b) => {
+      b.addEventListener('click', () => {
+        V17.sc.customMechanisms.splice(Number(b.dataset.v22MechDel), 1);
+        syncV21CustomFieldsToSpec();
+        renderSchemaStudio();
+      });
+    });
+    const customChartInp = root.querySelector('#v22CustomChartInp');
+    if (customChartInp) {
+      customChartInp.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Enter') {
+          ev.preventDefault();
+          const txt = customChartInp.value.trim();
+          if (!txt) return;
+          if (!V17.sc.customChartsNl.includes(txt)) V17.sc.customChartsNl.push(txt);
+          syncV21CustomFieldsToSpec();
+          renderSchemaStudio();
+          const re = document.querySelector('#v22CustomChartInp');
+          if (re) re.focus();
+        }
+      });
+    }
+    root.querySelectorAll('[data-v22-chart-del]').forEach((b) => {
+      b.addEventListener('click', () => {
+        V17.sc.customChartsNl.splice(Number(b.dataset.v22ChartDel), 1);
         syncV21CustomFieldsToSpec();
         renderSchemaStudio();
       });
@@ -8177,7 +8579,7 @@
           const sumHost = root.querySelector('#v21Step2SummaryHost');
           if (sumHost) sumHost.innerHTML = renderStep2PopulationSummaryHtml();
         }
-        if (p === 'population.persondb_source.filter_rule_nl') {
+        if (p === 'population.persondb_source.filter_rule_nl' || p === 'population.persondb_source.filter_rule') {
           const sumHost = root.querySelector('#v21Step2SummaryHost');
           if (sumHost) sumHost.innerHTML = renderStep2PopulationSummaryHtml();
         }
@@ -8246,9 +8648,11 @@
         base_spec: spec,
         social_circles: spec.social_circles,
         cross_circle_density: spec.cross_circle_density,
+        custom_mechanisms: spec.custom_mechanisms,
         custom_rules_nl: spec.custom_rules_nl,
         resources_nl: spec.resources_nl,
         output_charts: spec.output_charts,
+        custom_charts_nl: spec.custom_charts_nl,
         ab_parallel_world: spec.ab_parallel_world,
         agent_prompt_instruction: spec.agent_prompt_instruction,
       }, 10000);
@@ -8259,9 +8663,11 @@
       preset_id: V17.sc.presetId,
       social_circles: spec.social_circles,
       cross_circle_density: spec.cross_circle_density,
+      custom_mechanisms: spec.custom_mechanisms,
       custom_rules_nl: spec.custom_rules_nl,
       resources_nl: spec.resources_nl,
       output_charts: spec.output_charts,
+      custom_charts_nl: spec.custom_charts_nl,
       ab_parallel_world: spec.ab_parallel_world,
       agent_prompt_instruction: spec.agent_prompt_instruction,
     }, 35000);
@@ -8303,17 +8709,31 @@
     showToast(bi(`已编译可复现协议包并进入模拟世界「${trace.title_zh}」`, `Compiled .societyir.json & opened "${trace.title_en}" in Simulation World`));
   }
 
-  /* ==================== v20.0 STUDIO 3: DECOUPLED PERSONDB (N=1,000 + CSV/JSON PLUG-IN) ==================== */
+  /* ==================== v22.0 STUDIO 3: N=10,000 PAGINATED PERSONDB & PROVENANCE ==================== */
   const PP_FACET_TABS = [
-    { id: 'overview', gid: 'identity',       zh: '综合总览',       en: 'Overview' },
-    { id: 'family',   gid: 'family',         zh: '家庭',           en: 'Family' },
-    { id: 'school',   gid: 'school',         zh: '学校',           en: 'School' },
-    { id: 'work',     gid: 'work',           zh: '职场',           en: 'Work' },
-    { id: 'finance',  gid: 'finance',        zh: '财务',           en: 'Finance' },
-    { id: 'social',   gid: 'social',         zh: '社交',           en: 'Social' },
-    { id: 'health',   gid: 'health_routine', zh: '作息',           en: 'Routine' },
-    { id: 'psych',    gid: 'psych',          zh: '心理与 Context', en: 'Psych & Context' },
+    { id: 'overview', gid: 'identity',        zh: '综合总览',       en: 'Overview' },
+    { id: 'family',   gid: 'family',          zh: '家庭',           en: 'Family' },
+    { id: 'school',   gid: 'school',          zh: '学校',           en: 'School' },
+    { id: 'work',     gid: 'work',            zh: '职场',           en: 'Work' },
+    { id: 'finance',  gid: 'finance',         zh: '财务',           en: 'Finance' },
+    { id: 'social',   gid: 'social',          zh: '社交',           en: 'Social' },
+    { id: 'health',   gid: 'health_routine',  zh: '作息',           en: 'Routine' },
+    { id: 'civic',    gid: 'civic_wellbeing', zh: '社保与福祉',     en: 'Civic & Wellbeing' },
+    { id: 'psych',    gid: 'psych',           zh: '心理与 Context', en: 'Psych & Context' },
   ];
+  const PP_REGION_OPTIONS = [
+    { val: 'ALL', zh: '全部区域', en: 'All Regions' },
+    { val: '东部', zh: '东部',    en: 'East' },
+    { val: '中部', zh: '中部',    en: 'Central' },
+    { val: '西部', zh: '西部',    en: 'West' },
+    { val: '东北', zh: '东北',    en: 'Northeast' },
+  ];
+  const PP_HUKOU_OPTIONS = [
+    { val: 'ALL',  zh: '全部户籍', en: 'All Hukou' },
+    { val: '非农', zh: '非农城镇', en: 'Urban / Non-Ag' },
+    { val: '农业', zh: '农业户口', en: 'Rural Hukou' },
+  ];
+  let _ppSearchTimer = null;
 
   function parseCsvClientFallback(csvText) {
     const lines = String(csvText || '').replace(/^\uFEFF/, '').split(/\r?\n/).filter((l) => l.trim().length > 0);
@@ -8440,7 +8860,9 @@
         try {
           if (fmt === 'json') {
             const j = JSON.parse(content);
-            const arr = Array.isArray(j) ? j : (Array.isArray(j.personas) ? j.personas : (Array.isArray(j.records) ? j.records : []));
+            const arr = (j && typeof j === 'object' && j.format === 'columnar_v4')
+              ? decodePersonaBundle(j)
+              : (Array.isArray(j) ? j : (Array.isArray(j.personas) ? j.personas : (Array.isArray(j.records) ? j.records : [])));
             if (!arr.length || !arr[0].pid) throw new Error(bi('JSON 记录必须包含 pid 主键字段', 'JSON records must include a "pid" key'));
             parsedRows = arr.map((r) => Object.assign({}, r, { persona_id: r.persona_id || r.pid, name_zh: r.name_zh || r.name || r.pid, name_en: r.name_en || r.name || r.pid }));
           } else {
@@ -8464,6 +8886,7 @@
           meta: { dataset_id: datasetId, name, row_count: parsedRows.length, format: fmt, is_builtin: false },
           records: parsedRows,
         };
+        cachePersonaRecords(parsedRows.slice(0, 200));
         V17.pp.activeDatasetId = datasetId;
         V17.sc.persondbDatasetId = datasetId;
         V17.sc.persondbSource = 'external_file';
@@ -8475,23 +8898,184 @@
         V17.pp.page = 1;
         V17.pp.focusedId = null;
         showToast(bi(`已加载外部人口库「${name}」（${parsedRows.length} 人 · pid 已校验）`, `Loaded external PersonDB "${name}" (${parsedRows.length} rows, pid verified)`));
-        rerender();
+        if (origin === 'studio') renderSchemaStudio();
+        else if (V17.pp.serverMode && apiResp.ok) fetchPersonaPage({ page: 1 });
+        else renderPersonaPool();
       });
     }
   }
 
-  function getFilteredPersonas() {
-    const all = getActivePersondbRecords(V17.pp.activeDatasetId);
+  function getPersonaMetadata() {
+    const serverM = (V17.pp.serverMeta && V17.pp.serverMeta.metadata) || {};
+    const poolM = (V17.personaPool && V17.personaPool.metadata) || {};
+    return Object.assign({}, poolM, serverM);
+  }
+
+  async function fetchPersonaPage(opts = {}) {
+    const dsId = resolveDatasetId(V17.pp.activeDatasetId || BUILTIN_DATASET_ID);
+    const useServer = V17.pp.serverMode && (isBuiltinDataset(dsId) || !V17.pp.externalStores[dsId] || (V17.pp.datasets || []).some((d) => resolveDatasetId(d.dataset_id) === dsId));
+    if (!useServer) {
+      renderPersonaPool();
+      return;
+    }
+    const page = Math.max(1, Number(opts.page ?? V17.pp.page ?? 1));
+    const pageSize = Math.max(1, Number(opts.pageSize ?? V17.pp.pageSize ?? 25));
+    const params = new URLSearchParams();
+    params.set('dataset_id', dsId);
+    params.set('page', String(page));
+    params.set('page_size', String(pageSize));
+    params.set('sort_by', V17.pp.sortKey === 'persona_id' ? 'pid' : (V17.pp.sortKey || 'pid'));
+    params.set('sort_dir', V17.pp.sortDir === 'desc' ? 'desc' : 'asc');
+    if (isBuiltinDataset(dsId)) {
+      if (V17.pp.agil && V17.pp.agil !== 'ALL') params.set('agil', V17.pp.agil);
+      if (V17.pp.cityTier && V17.pp.cityTier !== 'ALL') params.set('city_tier', V17.pp.cityTier);
+      if (V17.pp.region && V17.pp.region !== 'ALL') params.set('region', V17.pp.region);
+      if (V17.pp.hukou && V17.pp.hukou !== 'ALL') params.set('hukou', V17.pp.hukou);
+    }
+    const q = String(V17.pp.search || '').trim();
+    if (q) params.set('q', q);
+
+    const reqSeq = ++V17.pp.serverReqSeq;
+    V17.pp.serverLoading = true;
+    const prevEl = document.activeElement;
+    const restoreSearchFocus = prevEl && prevEl.id === 'v17PpSearch';
+    const caretPos = restoreSearchFocus ? prevEl.selectionStart : null;
+    if (!opts.silent) {
+      const ldEl = document.getElementById('v22PpLoadStatus');
+      if (ldEl) ldEl.innerHTML = `<span class="v22-pp-loading"><span class="v20-spinner"></span><span>${bi('检索中…', 'Loading…')}</span></span>`;
+    }
+
+    try {
+      const res = await fetch(`${API_PERSONAS}?${params.toString()}`);
+      if (reqSeq !== V17.pp.serverReqSeq) return;
+      if (!res.ok) {
+        V17.pp.serverLoading = false;
+        if (V17.pp.externalStores[dsId]) { renderPersonaPool(); return; }
+        showToast(bi(`加载人口分页失败 (${res.status})`, `Failed to load persona page (${res.status})`));
+        renderPersonaPool();
+        return;
+      }
+      const data = await res.json();
+      if (reqSeq !== V17.pp.serverReqSeq) return;
+      V17.pp.serverLoading = false;
+      V17.pp.serverPageRows = Array.isArray(data.personas) ? data.personas : [];
+      if (isBuiltinDataset(dsId)) {
+        V17.pp.serverTotalAll = Number(data.total_all || V17.pp.serverTotalAll || 0);
+        if (data.metadata && Object.keys(data.metadata).length) {
+          V17.pp.serverMeta = {
+            metadata: data.metadata,
+            facet_groups: data.facet_groups || (V17.pp.serverMeta && V17.pp.serverMeta.facet_groups) || [],
+            schema_columns: data.schema_columns || (V17.pp.serverMeta && V17.pp.serverMeta.schema_columns) || [],
+          };
+        }
+      }
+      V17.pp.serverTotalFiltered = Number(data.total_filtered ?? data.total_all ?? V17.pp.serverPageRows.length);
+      V17.pp.serverTotalPages = Math.max(1, Number(data.total_pages || 1));
+      V17.pp.page = Math.max(1, Number(data.page || page));
+      cachePersonaRecords(V17.pp.serverPageRows);
+      renderPersonaPool();
+      if (restoreSearchFocus) {
+        const re = document.getElementById('v17PpSearch');
+        if (re) {
+          re.focus();
+          if (caretPos != null) re.setSelectionRange(caretPos, caretPos);
+        }
+      }
+    } catch (_) {
+      if (reqSeq !== V17.pp.serverReqSeq) return;
+      V17.pp.serverLoading = false;
+      renderPersonaPool();
+    }
+  }
+
+  function getStaticColumnarPage() {
+    const sc = V17.pp.staticColumnar;
+    if (!sc || !Array.isArray(sc.rows)) return null;
+    const { columns, rows, colIdx } = sc;
     const q = V17.pp.search.trim().toLowerCase();
-    const isBuiltin = V17.pp.activeDatasetId === 'china_census_cfps_1000';
+    const agilFilter = V17.pp.agil !== 'ALL' ? V17.pp.agil : '';
+    const cityFilter = V17.pp.cityTier !== 'ALL' ? V17.pp.cityTier : '';
+    const regFilter = V17.pp.region !== 'ALL' ? V17.pp.region.toLowerCase() : '';
+    const hukouFilter = V17.pp.hukou !== 'ALL' ? V17.pp.hukou.toLowerCase() : '';
+    const iAgil = colIdx.agil_domain;
+    const iCity = colIdx.city_tier;
+    const iRegZh = colIdx.province_region_zh;
+    const iRegEn = colIdx.province_region_en;
+    const iHukZh = colIdx.hukou_type_zh;
+    const iHukEn = colIdx.hukou_type_en;
+    const qCols = ['pid', 'context_zh', 'name_zh', 'name_en', 'city_zh', 'province_region_zh', 'hukou_type_zh', 'occupation_zh', 'social_insurance_zh', 'civic_value_stance_zh']
+      .map((k) => colIdx[k]).filter((idx) => idx != null);
+
+    let matched;
+    if (!agilFilter && !cityFilter && !regFilter && !hukouFilter && !q) {
+      matched = rows.slice();
+    } else {
+      matched = [];
+      for (let r = 0; r < rows.length; r++) {
+        const row = rows[r];
+        if (agilFilter && String(row[iAgil] || '') !== agilFilter) continue;
+        if (cityFilter && String(row[iCity] || '') !== cityFilter) continue;
+        if (regFilter) {
+          const regHay = `${row[iRegZh] || ''} ${row[iRegEn] || ''}`.toLowerCase();
+          if (!regHay.includes(regFilter)) continue;
+        }
+        if (hukouFilter) {
+          const hukHay = `${row[iHukZh] || ''} ${row[iHukEn] || ''}`.toLowerCase();
+          if (!hukHay.includes(hukouFilter)) continue;
+        }
+        if (q) {
+          let hit = false;
+          for (let j = 0; j < qCols.length; j++) {
+            if (String(row[qCols[j]] || '').toLowerCase().includes(q)) { hit = true; break; }
+          }
+          if (!hit) continue;
+        }
+        matched.push(row);
+      }
+    }
+
+    const sKey = V17.pp.sortKey === 'persona_id' ? 'pid' : V17.pp.sortKey;
+    const sIdx = colIdx[sKey] != null ? colIdx[sKey] : colIdx.pid;
+    const dir = V17.pp.sortDir === 'desc' ? -1 : 1;
+    if (sIdx === colIdx.pid) {
+      if (dir === -1) matched.reverse();
+    } else if (sIdx != null) {
+      matched.sort((a, b) => {
+        const av = a[sIdx];
+        const bv = b[sIdx];
+        if (typeof av === 'number' && typeof bv === 'number') return (av - bv) * dir;
+        return String(av ?? '').localeCompare(String(bv ?? '')) * dir;
+      });
+    }
+
+    const totalAll = rows.length;
+    const totalFiltered = matched.length;
+    const pageSize = Math.max(1, Number(V17.pp.pageSize || 25));
+    const totalPages = Math.max(1, Math.ceil(totalFiltered / pageSize));
+    V17.pp.page = clamp(V17.pp.page, 1, totalPages);
+    const start = (V17.pp.page - 1) * pageSize;
+    const pageRows = matched.slice(start, start + pageSize).map((row) => decodePersonaRow(columns, row));
+    cachePersonaRecords(pageRows);
+    return { totalAll, totalFiltered, totalPages, pageRows };
+  }
+
+  function getFilteredPersonas() {
+    const dsId = resolveDatasetId(V17.pp.activeDatasetId);
+    const isBuiltin = isBuiltinDataset(dsId);
+    const all = getActivePersondbRecords(dsId);
+    const q = V17.pp.search.trim().toLowerCase();
     const filtered = all.filter((p) => {
       if (isBuiltin && V17.pp.agil !== 'ALL' && p.agil_domain !== V17.pp.agil) return false;
       if (isBuiltin && V17.pp.cityTier !== 'ALL' && p.city_tier !== V17.pp.cityTier) return false;
+      if (isBuiltin && V17.pp.region !== 'ALL' && !`${p.province_region_zh || ''} ${p.province_region_en || ''}`.toLowerCase().includes(V17.pp.region.toLowerCase())) return false;
+      if (isBuiltin && V17.pp.hukou !== 'ALL' && !`${p.hukou_type_zh || ''} ${p.hukou_type_en || ''}`.toLowerCase().includes(V17.pp.hukou.toLowerCase())) return false;
       if (isBuiltin && V17.pp.networkTier !== 'ALL' && p.network_tier !== V17.pp.networkTier) return false;
       if (!q) return true;
       return [
         p.pid, p.context, p.context_zh, p.context_en,
         p.persona_id, p.household_id, p.name_zh, p.name_en, p.city_zh, p.city_en,
+        p.province_region_zh, p.hukou_type_zh, p.social_insurance_zh, p.civic_value_stance_zh,
+        p.digital_literacy_zh, p.mobility_commute_zh,
         p.occupation_zh, p.occupation_en, p.family_role_zh, p.family_role_en,
         p.school_status_zh, p.major_background_zh, p.work_pressure_zh, p.work_pressure_en,
         p.daily_routine_zh, p.daily_routine_en, p.online_platforms_zh, p.bio_zh, p.bio_en,
@@ -8509,28 +9093,60 @@
     return filtered;
   }
 
-  function sampleStratified24() {
-    const all = getActivePersondbRecords(V17.pp.activeDatasetId);
-    if (!all.length) return;
+  async function sampleStratified24() {
+    const dsId = resolveDatasetId(V17.pp.activeDatasetId);
+    if (V17.pp.serverMode) {
+      const filters = {};
+      if (isBuiltinDataset(dsId)) {
+        if (V17.pp.agil !== 'ALL') filters.agil_domain = V17.pp.agil;
+        if (V17.pp.cityTier !== 'ALL') filters.city_tier = V17.pp.cityTier;
+        if (V17.pp.region !== 'ALL') filters.province_region_zh = { contains: V17.pp.region };
+        if (V17.pp.hukou !== 'ALL') filters.hukou_type_zh = { contains: V17.pp.hukou };
+      }
+      const resp = await postJsonSafe(API_PERSONDB_SAMPLE, {
+        dataset_id: dsId,
+        n: 24,
+        stratify_by: isBuiltinDataset(dsId) ? 'agil_domain' : null,
+        filters: Object.keys(filters).length ? filters : null,
+        seed: 2026 + Math.floor(Math.random() * 1000),
+      }, 12000);
+      if (resp.ok && resp.data && Array.isArray(resp.data.records) && resp.data.records.length) {
+        V17.pp.selectedIds.clear();
+        cachePersonaRecords(resp.data.records);
+        resp.data.records.forEach((item) => V17.pp.selectedIds.add(item.pid || item.persona_id));
+        showToast(bi(`已从 ${Number(V17.pp.serverTotalAll || 10000).toLocaleString()} 人中按七普/AGIL 分层抽样 ${V17.pp.selectedIds.size} 人（pid 已就绪）`, `Stratified sample of ${V17.pp.selectedIds.size} pids drawn from ${Number(V17.pp.serverTotalAll || 10000).toLocaleString()}`));
+        renderPersonaPool();
+        return;
+      }
+    }
+    // Client-side stratified fallback (columnar_v4 or external store)
     V17.pp.selectedIds.clear();
-    if (V17.pp.activeDatasetId === 'china_census_cfps_1000') {
-      // Proportional seven-census sample of 24 by AGIL domain & household balance
+    if (isBuiltinDataset(dsId) && V17.pp.staticColumnar) {
+      const { columns, rows, colIdx } = V17.pp.staticColumnar;
+      const iAgil = colIdx.agil_domain;
       const quotas = { A: 11, G: 5, I: 3, L: 5 };
       ['A', 'G', 'I', 'L'].forEach((dom) => {
-        const bucket = all.filter((p) => p.agil_domain === dom);
+        const bucket = rows.filter((r) => r[iAgil] === dom);
         const take = quotas[dom] || 6;
         const step = Math.max(1, Math.floor(bucket.length / take));
         const offset = Math.floor(Math.random() * step);
         for (let i = 0; i < take && i * step + offset < bucket.length; i++) {
-          const item = bucket[(i * step + offset) % bucket.length];
-          V17.pp.selectedIds.add(item.pid || item.persona_id);
+          const obj = decodePersonaRow(columns, bucket[(i * step + offset) % bucket.length]);
+          cachePersonaRecords([obj]);
+          V17.pp.selectedIds.add(obj.pid || obj.persona_id);
         }
       });
-      showToast(bi('已按七普/AGIL 比例抽样 24 人（pid 已就绪）', 'Selected 24 proportional census sample by pid'));
-    } else {
-      all.slice(0, 24).forEach((item) => V17.pp.selectedIds.add(item.pid || item.persona_id));
-      showToast(bi(`已选取前 ${V17.pp.selectedIds.size} 条 pid 记录`, `Selected ${V17.pp.selectedIds.size} pid records`));
+      showToast(bi(`已按七普/AGIL 比例抽样 ${V17.pp.selectedIds.size} 人（pid 已就绪）`, `Selected ${V17.pp.selectedIds.size} proportional census sample by pid`));
+      renderPersonaPool();
+      return;
     }
+    const all = getActivePersondbRecords(dsId);
+    if (!all.length) return;
+    all.slice(0, 24).forEach((item) => {
+      cachePersonaRecords([item]);
+      V17.pp.selectedIds.add(item.pid || item.persona_id);
+    });
+    showToast(bi(`已选取前 ${V17.pp.selectedIds.size} 条 pid 记录`, `Selected ${V17.pp.selectedIds.size} pid records`));
     renderPersonaPool();
   }
 
@@ -8546,18 +9162,41 @@
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
-  function exportSelectedPersonas(fmt) {
-    const all = getActivePersondbRecords(V17.pp.activeDatasetId);
-    const list = V17.pp.selectedIds.size > 0
-      ? all.filter((p) => V17.pp.selectedIds.has(p.pid || p.persona_id))
-      : getFilteredPersonas();
+  async function resolveSelectedPersonaObjects() {
+    const dsId = resolveDatasetId(V17.pp.activeDatasetId);
+    const ids = Array.from(V17.pp.selectedIds);
+    if (!ids.length) return [];
+    const missing = ids.filter((id) => !V17.pp.recordByPid.has(id));
+    if (missing.length && V17.pp.serverMode) {
+      const resp = await postJsonSafe(API_PERSONDB_SAMPLE, { dataset_id: dsId, selected_pids: ids }, 12000);
+      if (resp.ok && resp.data && Array.isArray(resp.data.records)) {
+        cachePersonaRecords(resp.data.records);
+      }
+    }
+    return ids.map((id) => V17.pp.recordByPid.get(id)).filter(Boolean);
+  }
+
+  async function exportSelectedPersonas(fmt) {
+    const dsId = resolveDatasetId(V17.pp.activeDatasetId);
+    let list = [];
+    if (V17.pp.selectedIds.size > 0) {
+      list = await resolveSelectedPersonaObjects();
+    } else if (V17.pp.serverMode) {
+      list = V17.pp.serverPageRows.slice();
+    } else {
+      const scPage = isBuiltinDataset(dsId) ? getStaticColumnarPage() : null;
+      list = scPage ? scPage.pageRows : getFilteredPersonas();
+    }
     if (!list.length) return;
     if (fmt === 'json') {
-      downloadFile(`persondb_${list.length}.json`, JSON.stringify({ version: '3.0.0', count: list.length, personas: list }, null, 2), 'application/json');
+      downloadFile(`persondb_${list.length}.json`, JSON.stringify({ version: '4.0.0', count: list.length, personas: list }, null, 2), 'application/json');
     } else {
-      const baseCols = (V17.pp.activeDatasetId === 'china_census_cfps_1000' && V17.personaPool && Array.isArray(V17.personaPool.schema_columns) && V17.personaPool.schema_columns.length)
-        ? V17.personaPool.schema_columns
-        : Object.keys(list[0]);
+      const scCols = (V17.pp.serverMeta && Array.isArray(V17.pp.serverMeta.schema_columns) && V17.pp.serverMeta.schema_columns.length)
+        ? V17.pp.serverMeta.schema_columns.map((c) => (typeof c === 'string' ? c : c.key)).filter(Boolean)
+        : (V17.personaPool && Array.isArray(V17.personaPool.schema_columns) && V17.personaPool.schema_columns.length)
+          ? V17.personaPool.schema_columns.map((c) => (typeof c === 'string' ? c : c.key)).filter(Boolean)
+          : Object.keys(list[0]);
+      const baseCols = isBuiltinDataset(dsId) ? scCols : Object.keys(list[0]);
       const cols = ['pid'].concat(baseCols.filter((c) => c !== 'pid'));
       const lines = [cols.join(',')].concat(list.map((row) => cols.map((c) => {
         const v = Array.isArray(row[c]) ? row[c].join('|') : String(row[c] ?? '');
@@ -8572,7 +9211,7 @@
     const tab = V17.pp.facetTab || 'overview';
     const chkTh = `<th style="width:34px;"><input type="checkbox" id="v17PpSelectPage"/></th>`;
     const pidTh = `<th class="v20-pid-col sortable" data-v17-sort="pid">pid${sortArrow('pid')}</th>`;
-    if (V17.pp.activeDatasetId !== 'china_census_cfps_1000') {
+    if (!isBuiltinDataset(V17.pp.activeDatasetId)) {
       const sample = getActivePersondbRecords(V17.pp.activeDatasetId)[0] || {};
       const cols = Object.keys(sample).filter((c) => c !== 'pid' && c !== 'persona_id').slice(0, 6);
       return `<tr>${chkTh}${pidTh}${cols.map((c) => `<th>${esc(c)}</th>`).join('')}</tr>`;
@@ -8590,15 +9229,18 @@
       return `<tr>${chkTh}${pidTh}<th>${bi('姓名', 'Name')}</th><th class="sortable" data-v17-sort="monthly_income_cny">${bi('月收入', 'Income')}${sortArrow('monthly_income_cny')}</th><th class="sortable" data-v17-sort="liquid_savings_cny">${bi('流动储蓄', 'Savings')}${sortArrow('liquid_savings_cny')}</th><th class="sortable" data-v17-sort="debt_cny">${bi('负债', 'Debt')}${sortArrow('debt_cny')}</th><th>${bi('消费风格', 'Consumption')}</th><th>${bi('理财习惯', 'Investment')}</th></tr>`;
     }
     if (tab === 'social') {
-      return `<tr>${chkTh}${pidTh}<th>${bi('姓名', 'Name')}</th><th>${bi('线下核心圈层', 'Offline Circles')}</th><th>${bi('线上常驻平台', 'Online Platforms')}</th><th>${bi('社区角色', 'Role')}</th><th>${bi('层级', 'Tier')}</th></tr>`;
+      return `<tr>${chkTh}${pidTh}<th>${bi('姓名', 'Name')}</th><th>${bi('线下核心圈层', 'Offline Circles')}</th><th>${bi('线上常驻平台', 'Online Platforms')}</th><th>${bi('数字素养', 'Digital Literacy')}</th><th>${bi('社区角色', 'Role')}</th><th>${bi('层级', 'Tier')}</th></tr>`;
     }
     if (tab === 'health') {
-      return `<tr>${chkTh}${pidTh}<th>${bi('姓名', 'Name')}</th><th>${bi('健康与就医状态', 'Health')}</th><th>${bi('一日作息轨迹 (ATUS)', 'Daily Routine')}</th></tr>`;
+      return `<tr>${chkTh}${pidTh}<th>${bi('姓名', 'Name')}</th><th>${bi('健康与就医状态', 'Health')}</th><th>${bi('日常通勤出行', 'Commute / Mobility')}</th><th>${bi('一日作息轨迹 (ATUS)', 'Daily Routine')}</th></tr>`;
+    }
+    if (tab === 'civic') {
+      return `<tr>${chkTh}${pidTh}<th>${bi('姓名', 'Name')}</th><th>${bi('社会医保', 'Social Insurance')}</th><th class="sortable" data-v17-sort="subjective_class">${bi('主观阶层', 'Class /10')}${sortArrow('subjective_class')}</th><th>${bi('公共价值取向', 'Civic Stance')}</th><th class="sortable" data-v17-sort="life_satisfaction">${bi('生活满意度', 'Life Sat /10')}${sortArrow('life_satisfaction')}</th><th class="sortable" data-v17-sort="mental_distress_cesd">${bi('心理困扰 CES-D', 'CES-D /24')}${sortArrow('mental_distress_cesd')}</th></tr>`;
     }
     if (tab === 'psych') {
       return `<tr>${chkTh}${pidTh}<th>${bi('姓名', 'Name')}</th><th>${bi('性格标签', 'Trait')}</th><th class="sortable" data-v17-sort="risk_aversion">${bi('风险厌恶', 'RA')}${sortArrow('risk_aversion')}</th><th class="sortable" data-v17-sort="institutional_trust">${bi('信任', 'Trust')}${sortArrow('institutional_trust')}</th><th>${bi('标准 context 画像摘要', 'Context String')}</th></tr>`;
     }
-    return `<tr>${chkTh}${pidTh}<th>${bi('姓名 · 户号', 'Name · HH')}</th><th class="sortable" data-v17-sort="age">${bi('年龄 / 城市 / 学历', 'Age / City / Edu')}${sortArrow('age')}</th><th>${bi('家庭角色', 'Family')}</th><th>${bi('职业', 'Occupation')}</th><th class="sortable" data-v17-sort="monthly_income_cny">${bi('月薪', 'Income')}${sortArrow('monthly_income_cny')}</th><th>${bi('context 摘要', 'Context')}</th></tr>`;
+    return `<tr>${chkTh}${pidTh}<th>${bi('姓名 · 户号', 'Name · HH')}</th><th class="sortable" data-v17-sort="age">${bi('年龄 / 区域 / 户籍', 'Age / Region / Hukou')}${sortArrow('age')}</th><th>${bi('学历 / 城市', 'Edu / City')}</th><th>${bi('职业', 'Occupation')}</th><th class="sortable" data-v17-sort="monthly_income_cny">${bi('月薪', 'Income')}${sortArrow('monthly_income_cny')}</th><th>${bi('context 摘要', 'Context')}</th></tr>`;
   }
 
   function renderPersonaRowCells(p) {
@@ -8606,7 +9248,7 @@
     const checked = V17.pp.selectedIds.has(pid);
     const chkTd = `<td><input type="checkbox" data-v17-pchk="${esc(pid)}" ${checked ? 'checked' : ''}/></td>`;
     const pidTd = `<td class="v20-pid-col">${esc(pid)}</td>`;
-    if (V17.pp.activeDatasetId !== 'china_census_cfps_1000') {
+    if (!isBuiltinDataset(V17.pp.activeDatasetId)) {
       const sample = getActivePersondbRecords(V17.pp.activeDatasetId)[0] || p;
       const cols = Object.keys(sample).filter((c) => c !== 'pid' && c !== 'persona_id').slice(0, 6);
       return `${chkTd}${pidTd}${cols.map((c) => `<td style="max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(p[c] ?? '')}</td>`).join('')}`;
@@ -8614,76 +9256,121 @@
     const nameTd = `<td style="white-space:nowrap;"><strong>${esc(bi(p.name_zh, p.name_en))}</strong> <span style="font-family:var(--mono);font-size:10.5px;color:var(--v20-subtle);">${esc(p.household_id || '')}</span></td>`;
     const tab = V17.pp.facetTab || 'overview';
     if (tab === 'family') {
-      return `${chkTd}${pidTd}<td><strong>${esc(bi(p.name_zh, p.name_en))}</strong></td><td class="v17-mono">${esc(p.household_id || '—')}</td><td>${esc(bi(p.marital_status_zh, p.marital_status_en))}</td><td>${esc(bi(p.family_role_zh, p.family_role_en))}</td><td class="v17-mono">${p.household_size || '—'}</td><td>${esc(bi(p.housing_status_zh, p.housing_status_en))}</td><td>${esc(bi(p.family_decision_role_zh, p.family_decision_role_en))}</td>`;
+      return `${chkTd}${pidTd}<td style="white-space:nowrap;"><strong>${esc(bi(p.name_zh, p.name_en))}</strong></td><td class="v17-mono" style="white-space:nowrap;">${esc(p.household_id || '—')}</td><td style="white-space:nowrap;">${esc(bi(p.marital_status_zh, p.marital_status_en))}</td><td style="min-width:130px;">${esc(bi(p.family_role_zh, p.family_role_en))}</td><td class="v17-mono">${p.household_size || '—'}</td><td style="white-space:nowrap;">${esc(bi(p.housing_status_zh, p.housing_status_en))}</td><td style="min-width:140px;">${esc(bi(p.family_decision_role_zh, p.family_decision_role_en))}</td>`;
     }
     if (tab === 'school') {
-      return `${chkTd}${pidTd}<td><strong>${esc(bi(p.name_zh, p.name_en))}</strong></td><td>${esc(bi(p.education_zh || p.education, p.education))}</td><td>${esc(bi(p.school_status_zh, p.school_status_en))}</td><td>${esc(bi(p.major_background_zh, p.major_background_en))}</td><td style="max-width:300px;">${esc(bi(p.info_learning_habit_zh, p.info_learning_habit_en))}</td>`;
+      return `${chkTd}${pidTd}<td style="white-space:nowrap;"><strong>${esc(bi(p.name_zh, p.name_en))}</strong></td><td style="white-space:nowrap;">${esc(bi(p.education_zh || p.education, p.education))}</td><td style="min-width:140px;">${esc(bi(p.school_status_zh, p.school_status_en))}</td><td style="min-width:140px;">${esc(bi(p.major_background_zh, p.major_background_en))}</td><td style="min-width:200px;max-width:300px;">${esc(bi(p.info_learning_habit_zh, p.info_learning_habit_en))}</td>`;
     }
     if (tab === 'work') {
-      return `${chkTd}${pidTd}<td><strong>${esc(bi(p.name_zh, p.name_en))}</strong></td><td>${esc(bi(p.employment_status_zh, p.employment_status_en))}</td><td>${esc(bi(p.work_sector_zh, p.work_sector_en))}</td><td><strong>${esc(bi(p.occupation_zh, p.occupation_en))}</strong></td><td>${esc(bi(p.work_schedule_zh, p.work_schedule_en))}</td><td style="max-width:240px;color:var(--v20-muted);">${esc(bi(p.work_pressure_zh, p.work_pressure_en))}</td>`;
+      return `${chkTd}${pidTd}<td style="white-space:nowrap;"><strong>${esc(bi(p.name_zh, p.name_en))}</strong></td><td style="white-space:nowrap;">${esc(bi(p.employment_status_zh, p.employment_status_en))}</td><td style="min-width:120px;">${esc(bi(p.work_sector_zh, p.work_sector_en))}</td><td style="min-width:140px;"><strong>${esc(bi(p.occupation_zh, p.occupation_en))}</strong></td><td style="white-space:nowrap;">${esc(bi(p.work_schedule_zh, p.work_schedule_en))}</td><td style="min-width:180px;max-width:260px;color:var(--v20-muted);">${esc(bi(p.work_pressure_zh, p.work_pressure_en))}</td>`;
     }
     if (tab === 'finance') {
-      return `${chkTd}${pidTd}<td><strong>${esc(bi(p.name_zh, p.name_en))}</strong></td><td class="v17-mono">¥${Number(p.monthly_income_cny || 0).toLocaleString()}</td><td class="v17-mono">¥${Number(p.liquid_savings_cny || 0).toLocaleString()}</td><td class="v17-mono" style="color:${p.debt_cny > 0 ? 'var(--v20-red)' : 'var(--v20-muted)'};">¥${Number(p.debt_cny || 0).toLocaleString()}</td><td>${esc(bi(p.consumption_style_zh, p.consumption_style_en))}</td><td>${esc(bi(p.investment_habit_zh, p.investment_habit_en))}</td>`;
+      return `${chkTd}${pidTd}<td style="white-space:nowrap;"><strong>${esc(bi(p.name_zh, p.name_en))}</strong></td><td class="v17-mono" style="white-space:nowrap;">¥${Number(p.monthly_income_cny || 0).toLocaleString()}</td><td class="v17-mono" style="white-space:nowrap;">¥${Number(p.liquid_savings_cny || 0).toLocaleString()}</td><td class="v17-mono" style="white-space:nowrap;color:${p.debt_cny > 0 ? 'var(--v20-red)' : 'var(--v20-muted)'};">¥${Number(p.debt_cny || 0).toLocaleString()}</td><td style="min-width:130px;">${esc(bi(p.consumption_style_zh, p.consumption_style_en))}</td><td style="min-width:130px;">${esc(bi(p.investment_habit_zh, p.investment_habit_en))}</td>`;
     }
     if (tab === 'social') {
-      return `${chkTd}${pidTd}<td><strong>${esc(bi(p.name_zh, p.name_en))}</strong></td><td>${esc(bi(p.offline_circles_zh || p.primary_circle, p.offline_circles_en || p.primary_circle))}</td><td>${esc(bi(p.online_platforms_zh || p.media_channel, p.online_platforms_en || p.media_channel))}</td><td>${esc(bi(p.community_role_zh, p.community_role_en))}</td><td class="v17-mono">${esc(p.network_tier || '—')}</td>`;
+      return `${chkTd}${pidTd}<td style="white-space:nowrap;"><strong>${esc(bi(p.name_zh, p.name_en))}</strong></td><td style="min-width:180px;max-width:240px;">${esc(bi(p.offline_circles_zh || p.primary_circle, p.offline_circles_en || p.primary_circle))}</td><td style="min-width:150px;">${esc(bi(p.online_platforms_zh || p.media_channel, p.online_platforms_en || p.media_channel))}</td><td style="white-space:nowrap;"><span class="v22-civic-pill">${esc(bi(p.digital_literacy_zh || '—', p.digital_literacy_en || '—'))}</span></td><td style="white-space:nowrap;">${esc(bi(p.community_role_zh, p.community_role_en))}</td><td class="v17-mono" style="white-space:nowrap;">${esc(p.network_tier || '—')}</td>`;
     }
     if (tab === 'health') {
-      return `${chkTd}${pidTd}<td><strong>${esc(bi(p.name_zh, p.name_en))}</strong></td><td>${esc(bi(p.health_status_zh, p.health_status_en))}</td><td style="max-width:440px;color:var(--v20-ink-2);line-height:1.45;">${esc(bi(p.daily_routine_zh, p.daily_routine_en))}</td>`;
+      return `${chkTd}${pidTd}<td style="white-space:nowrap;"><strong>${esc(bi(p.name_zh, p.name_en))}</strong></td><td style="min-width:140px;">${esc(bi(p.health_status_zh, p.health_status_en))}</td><td style="white-space:nowrap;"><span class="v22-civic-pill">${esc(bi(p.mobility_commute_zh || '—', p.mobility_commute_en || '—'))}</span></td><td style="min-width:260px;max-width:420px;color:var(--v20-ink-2);line-height:1.45;">${esc(bi(p.daily_routine_zh, p.daily_routine_en))}</td>`;
+    }
+    if (tab === 'civic') {
+      const cesd = Number(p.mental_distress_cesd ?? 0);
+      const cesdCol = cesd >= 10 ? 'var(--v20-red)' : (cesd >= 6 ? 'var(--v20-amber)' : 'var(--v20-forest)');
+      const sat = Number(p.life_satisfaction ?? 0);
+      const subClass = Number(p.subjective_class ?? 0);
+      return `${chkTd}${pidTd}<td style="white-space:nowrap;"><strong>${esc(bi(p.name_zh, p.name_en))}</strong></td><td style="min-width:145px;white-space:nowrap;"><span class="v22-civic-pill">${esc(bi(p.social_insurance_zh || '—', p.social_insurance_en || '—'))}</span></td><td class="v22-civic-score">${subClass} <span style="color:var(--v20-subtle);font-weight:450;">/10</span></td><td style="min-width:120px;white-space:nowrap;">${esc(bi(p.civic_value_stance_zh || '—', p.civic_value_stance_en || '—'))}</td><td class="v22-civic-score" style="color:${sat >= 7 ? 'var(--v20-forest)' : 'var(--v20-ink)'};">${sat} <span style="color:var(--v20-subtle);font-weight:450;">/10</span></td><td class="v22-civic-score" style="color:${cesdCol};">${cesd} <span style="color:var(--v20-subtle);font-weight:450;">/24</span></td>`;
     }
     if (tab === 'psych') {
       const ctxStr = bi(p.context_zh || p.context || '', p.context_en || p.context || '');
-      return `${chkTd}${pidTd}<td><strong>${esc(bi(p.name_zh, p.name_en))}</strong></td><td>${esc(bi(p.personality_summary_zh || p.schwartz_value, p.personality_summary_en || p.schwartz_value))}</td><td class="v17-mono">${Number(p.risk_aversion || 0).toFixed(2)}</td><td class="v17-mono">${Math.round(Number(p.institutional_trust || 0) * 100)}%</td><td class="v17-mono" style="max-width:360px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;color:var(--v20-muted);" title="${esc(ctxStr)}">${esc(ctxStr)}</td>`;
+      return `${chkTd}${pidTd}<td style="white-space:nowrap;"><strong>${esc(bi(p.name_zh, p.name_en))}</strong></td><td style="min-width:140px;">${esc(bi(p.personality_summary_zh || p.schwartz_value, p.personality_summary_en || p.schwartz_value))}</td><td class="v17-mono">${Number(p.risk_aversion || 0).toFixed(2)}</td><td class="v17-mono">${Math.round(Number(p.institutional_trust || 0) * 100)}%</td><td class="v17-mono" style="max-width:340px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;color:var(--v20-muted);" title="${esc(ctxStr)}">${esc(ctxStr)}</td>`;
     }
     const ctxOv = bi(p.context_zh || p.context || '', p.context_en || p.context || '');
-    return `${chkTd}${pidTd}${nameTd}<td>${p.age} · ${esc(bi(p.city_zh || p.city_tier, p.city_en || p.city_tier))} · ${esc(bi(p.education_zh || p.education, p.education))}</td><td>${esc(bi(p.family_role_zh, p.family_role_en))}</td><td>${esc(bi(p.occupation_zh, p.occupation_en))}</td><td class="v17-mono">¥${Number(p.monthly_income_cny || 0).toLocaleString()}</td><td style="max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11.5px;color:var(--v20-muted);" title="${esc(ctxOv)}">${esc(ctxOv)}</td>`;
+    const regTxt = bi(p.province_region_zh || '—', p.province_region_en || '—');
+    const hukTxt = bi(p.hukou_type_zh || '—', p.hukou_type_en || '—');
+    return `${chkTd}${pidTd}${nameTd}<td style="white-space:nowrap;min-width:170px;">${p.age} · ${esc(regTxt)} · <span style="color:var(--v20-muted);">${esc(hukTxt)}</span></td><td style="white-space:nowrap;min-width:130px;">${esc(bi(p.education_zh || p.education, p.education))} · ${esc(bi(p.city_zh || p.city_tier, p.city_en || p.city_tier))}</td><td style="min-width:130px;">${esc(bi(p.occupation_zh, p.occupation_en))}</td><td class="v17-mono" style="white-space:nowrap;">¥${Number(p.monthly_income_cny || 0).toLocaleString()}</td><td style="max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11.5px;color:var(--v20-muted);" title="${esc(ctxOv)}">${esc(ctxOv)}</td>`;
   }
 
   function renderCalibrationDrawerHtml() {
-    const meta = (V17.personaPool && V17.personaPool.metadata) || {};
-    const calib = Array.isArray(meta.calibration_report) ? meta.calibration_report : [];
-    const benches = Array.isArray(meta.database_benchmarks) ? meta.database_benchmarks : [];
+    const meta = getPersonaMetadata();
+    const calib = (Array.isArray(meta.calibration_report) && meta.calibration_report.length)
+      ? meta.calibration_report
+      : (V17.pp.metaCalibration || []);
+    const benches = (Array.isArray(meta.database_benchmarks) && meta.database_benchmarks.length)
+      ? meta.database_benchmarks
+      : (V17.pp.metaBenchmarks || []);
+    const provZh = meta.provenance_statement_zh || V17.pp.metaProvZh || '学术合规与来源声明：CFPS、CGSS、CHFS 等原始受访者微观记录受隐私协议严格保护，本库未爬取、未包含、亦未再分发任何真实个体原始问卷。内置 N=10,000 人口库为基于迭代分层边际校准生成的合成微数据面板，严格对齐《第七次全国人口普查公报（2020）》、《NBS 2024 统计公报》与《NHSA 2024 统计快报》，并可一键上传研究者自有授权 CSV/JSON 样本。';
+    const provEn = meta.provenance_statement_en || V17.pp.metaProvEn || 'Academic Provenance Statement: Raw respondent records from CFPS, CGSS, and CHFS are privacy-protected and neither scraped nor redistributed here. This built-in N=10,000 panel is synthetically generated via iterative stratified marginals calibrated to China 7th Census (2020), NBS 2024, and NHSA 2024 official statistics. Researchers may plug in licensed CSV/JSON microdata at any time.';
+    const totalN = Number(meta.total_personas || V17.pp.serverTotalAll || 10000).toLocaleString();
+
     return `
-      <div class="v20-calib-drawer" id="v20CalibDrawer">
-        <div>
-          <h4 class="v20-calib-title">${bi('官方 NBS / 七普 2020 目标 vs 内置 N=1,000 实测', 'Official Census Targets vs Built-in N=1,000 Actual')}</h4>
-          <table class="v20-calib-table">
-            <thead>
-              <tr>
-                <th>${bi('维度', 'Dimension')}</th>
-                <th>${bi('分组', 'Bucket')}</th>
-                <th>${bi('官方目标', 'Target')}</th>
-                <th>${bi('本库实测', 'Actual')}</th>
-                <th></th>
-              </tr>
-            </thead>
-            <tbody>
-              ${calib.map((r) => `
-                <tr>
-                  <td style="color:var(--v20-muted);white-space:nowrap;">${esc(bi(r.dimension_zh || r.dimension, r.dimension))}</td>
-                  <td style="font-weight:540;">${esc(bi(r.category_zh || r.category, r.category))}</td>
-                  <td class="v17-mono">${esc(r.target)}</td>
-                  <td class="v17-mono" style="color:var(--v20-forest);font-weight:600;">${esc(r.actual)}</td>
-                  <td>${r.actual_pct != null ? `<span class="v20-calib-bar"><i style="width:${Math.min(100, Number(r.actual_pct))}%"></i></span>` : ''}</td>
-                </tr>
-              `).join('')}
-            </tbody>
-          </table>
+      <div class="v22-prov-panel" id="v20CalibDrawer">
+        <div class="v22-prov-banner">
+          <div class="v22-prov-banner-copy">
+            <div class="v22-prov-banner-title">
+              ${ic('shield', 14)}
+              <span>${bi('诚实数据生成与方法论声明 · 合规合成微数据', 'Honest Provenance & Methodology Statement · Synthetic Calibrated Microdata')}</span>
+            </div>
+            <p class="v22-prov-banner-text">${esc(bi(provZh, provEn))}</p>
+          </div>
+          <div class="v22-prov-actions">
+            <button type="button" class="v20-btn v20-btn-ink sm" data-v17-pp-act="open-upload">
+              ${ic('upload', 13)}<span>${bi('上传自有授权 CFPS/CGSS CSV', 'Upload Licensed CSV')}</span>
+            </button>
+          </div>
         </div>
-        <div>
-          <h4 class="v20-calib-title">${bi('国际社会模拟与权威调查库规模对照', 'Field Database Scale Benchmark')}</h4>
-          ${benches.map((b) => {
-            const isOurs = /ssinfra/i.test(String(b.dataset || ''));
-            return `
-              <div class="v20-bench-row ${isOurs ? 'is-ours' : ''}">
-                <div>
-                  <div style="font-size:12.5px;font-weight:${isOurs ? 680 : 560};color:var(--v20-ink);">${esc(b.dataset)}</div>
-                  <div style="font-size:11px;color:var(--v20-muted);margin-top:2px;">${esc(bi(b.notes_zh || b.population_frame, b.notes_en || b.population_frame))}</div>
+
+        <div class="v22-prov-grid">
+          <div>
+            <h4 class="v20-calib-title">${bi(`官方 NBS 2024 / 七普 2020 / NHSA 2024 目标 vs N=${totalN} 实测 (${calib.length} 项)`, `Official Targets vs N=${totalN} Actual (${calib.length} Rows)`)}</h4>
+            <div class="v22-calib-scroll">
+              <table class="v20-calib-table">
+                <thead>
+                  <tr>
+                    <th>${bi('维度', 'Dimension')}</th>
+                    <th>${bi('分组', 'Bucket')}</th>
+                    <th>${bi('官方目标', 'Target')}</th>
+                    <th>${bi('本库实测', 'Actual')}</th>
+                    <th>${bi('偏差', 'Δ')}</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${calib.map((r) => {
+                    const deltaStr = r.delta_pp != null
+                      ? `${Number(r.delta_pp) >= 0 ? '+' : ''}${Number(r.delta_pp).toFixed(2)}pp`
+                      : (r.within_tolerance ? 'OK' : '—');
+                    return `
+                      <tr>
+                        <td style="color:var(--v20-muted);white-space:nowrap;">${esc(bi(r.dimension_zh || r.dimension, r.dimension))}</td>
+                        <td style="font-weight:540;min-width:110px;">${esc(bi(r.category_zh || r.category, r.category))}</td>
+                        <td class="v17-mono" style="white-space:nowrap;">${esc(r.target)}</td>
+                        <td class="v17-mono" style="color:var(--v20-forest);font-weight:600;white-space:nowrap;">${esc(r.actual)}</td>
+                        <td class="v22-calib-delta">${esc(deltaStr)}</td>
+                        <td>${r.actual_pct != null ? `<span class="v20-calib-bar"><i style="width:${Math.min(100, Number(r.actual_pct))}%"></i></span>` : `<span class="v22-calib-src">${esc(r.source ? String(r.source).slice(0, 12) : '')}</span>`}</td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div>
+            <h4 class="v20-calib-title">${bi('国际社会模拟与权威调查库规模对照', 'International Database Scale Benchmark')}</h4>
+            <div class="v22-calib-scroll">
+            ${benches.map((b) => {
+              const isOurs = /ssinfra/i.test(String(b.dataset || ''));
+              return `
+                <div class="v20-bench-row ${isOurs ? 'is-ours' : ''}">
+                  <div>
+                    <div style="font-size:12.5px;font-weight:${isOurs ? 680 : 560};color:var(--v20-ink);">${esc(b.dataset)}</div>
+                    <div style="font-size:11px;color:var(--v20-muted);margin-top:2px;">${esc(bi(b.notes_zh || b.population_frame, b.notes_en || b.population_frame))}</div>
+                  </div>
+                  <div class="v17-mono" style="font-size:12px;font-weight:650;color:${isOurs ? 'var(--v20-forest)' : 'var(--v20-ink)'};white-space:nowrap;">${esc(b.scale)}</div>
                 </div>
-                <div class="v17-mono" style="font-size:12px;font-weight:650;color:${isOurs ? 'var(--v20-forest)' : 'var(--v20-ink)'};white-space:nowrap;">${esc(b.scale)}</div>
-              </div>
-            `;
-          }).join('')}
+              `;
+            }).join('')}
+            </div>
+          </div>
         </div>
       </div>
     `;
@@ -8692,22 +9379,46 @@
   function renderPersonaPool() {
     const root = document.getElementById('v17PersonasRoot');
     if (!root) return;
-    if (!V17.personaPool) {
-      root.innerHTML = `<div style="padding:36px 0;text-align:center;color:var(--v20-muted);">${bi('正在加载七普校准人口数据库 (N=1,000)…', 'Loading Census-Calibrated PersonDB (N=1,000)…')}</div>`;
+    if (!V17.personaPool && !V17.pp.serverMode && !V17.pp.staticColumnar) {
+      root.innerHTML = `<div style="padding:36px 0;text-align:center;color:var(--v20-muted);">${bi('正在加载七普/NBS 2024 万人基准人口库 (N=10,000)…', 'Loading Census-Calibrated PersonDB (N=10,000)…')}</div>`;
       return;
     }
 
+    const dsId = resolveDatasetId(V17.pp.activeDatasetId);
     const dsList = getActivePersondbList();
-    const isBuiltin = V17.pp.activeDatasetId === 'china_census_cfps_1000';
-    const meta = V17.personaPool.metadata || {};
-    const all = getActivePersondbRecords(V17.pp.activeDatasetId);
-    const filtered = getFilteredPersonas();
-    const totalPages = Math.max(1, V17.pp.pageSize === 0 ? 1 : Math.ceil(filtered.length / V17.pp.pageSize));
-    V17.pp.page = clamp(V17.pp.page, 1, totalPages);
-    const pageRows = V17.pp.pageSize === 0
-      ? filtered
-      : filtered.slice((V17.pp.page - 1) * V17.pp.pageSize, V17.pp.page * V17.pp.pageSize);
-    const focused = all.find((p) => (p.pid || p.persona_id) === V17.pp.focusedId) || null;
+    const isBuiltin = isBuiltinDataset(dsId);
+    const meta = getPersonaMetadata();
+    const useServerPage = V17.pp.serverMode && (isBuiltin || !V17.pp.externalStores[dsId] || (V17.pp.datasets || []).some((d) => resolveDatasetId(d.dataset_id) === dsId));
+    const staticPage = (!useServerPage && isBuiltin && V17.pp.staticColumnar) ? getStaticColumnarPage() : null;
+
+    let totalAll = 0;
+    let totalFiltered = 0;
+    let totalPages = 1;
+    let pageRows = [];
+    if (useServerPage) {
+      totalAll = isBuiltin ? (V17.pp.serverTotalAll || Number(meta.total_personas || 10000)) : (dsList.find((d) => d.dataset_id === dsId)?.row_count || V17.pp.serverTotalFiltered || 0);
+      totalFiltered = V17.pp.serverTotalFiltered;
+      totalPages = Math.max(1, V17.pp.serverTotalPages || 1);
+      pageRows = V17.pp.serverPageRows || [];
+    } else if (staticPage) {
+      totalAll = staticPage.totalAll;
+      totalFiltered = staticPage.totalFiltered;
+      totalPages = staticPage.totalPages;
+      pageRows = staticPage.pageRows;
+    } else {
+      const allLocal = getActivePersondbRecords(dsId);
+      const filteredLocal = getFilteredPersonas();
+      totalAll = allLocal.length;
+      totalFiltered = filteredLocal.length;
+      totalPages = Math.max(1, Math.ceil(totalFiltered / Math.max(1, Number(V17.pp.pageSize || 25))));
+      V17.pp.page = clamp(V17.pp.page, 1, totalPages);
+      pageRows = filteredLocal.slice((V17.pp.page - 1) * V17.pp.pageSize, V17.pp.page * V17.pp.pageSize);
+      cachePersonaRecords(pageRows);
+    }
+
+    const focused = V17.pp.focusedId
+      ? (pageRows.find((p) => (p.pid || p.persona_id) === V17.pp.focusedId) || V17.pp.recordByPid.get(V17.pp.focusedId) || null)
+      : null;
     const selCount = V17.pp.selectedIds.size;
     const sortArrow = (key) => (V17.pp.sortKey === key || (key === 'pid' && V17.pp.sortKey === 'persona_id')) ? (V17.pp.sortDir === 'asc' ? ' ↑' : ' ↓') : '';
 
@@ -8715,12 +9426,15 @@
       <div class="v20-pp-wrap">
         <header class="v20-pp-header">
           <div>
-            <h2 class="v20-pp-h1" id="v20PersondbHeading">${bi('人口数据库', 'Person Database')}</h2>
-            <p class="v20-pp-sub">${bi('独立人群文件契约：第 1 列 pid 精确对齐 + 多生活切面 + context，支持内置七普 1,000 人基准库或上传自定义外部数据库。', 'Decoupled interchange contract: Column 1 pid + multi-life-domain facets + context. Use the built-in N=1,000 Census panel or plug in your own CSV/JSON database.')}</p>
+            <div class="v22-heading-row">
+              <h2 class="v20-pp-h1" id="v20PersondbHeading">${bi('人口数据库', 'Person Database')}</h2>
+              <button type="button" class="v22-help-btn ${V17.pp.calibOpen ? 'active' : ''}" data-v17-pp-act="toggle-calib" title="${bi('数据来源与权威背书 · 33 项官方校准报告', 'Data Provenance & Official 33-Row Calibration')}" aria-label="${bi('数据来源与权威背书', 'Provenance & Calibration')}" aria-expanded="${V17.pp.calibOpen ? 'true' : 'false'}">?</button>
+            </div>
+            <p class="v20-pp-sub">${bi('独立人群文件契约：第 1 列 pid 精确对齐 + 9 大生活切面 + context，内置中国七普/NBS 2024/NHSA 2024 万人基准库 (10,000 人)，支持服务端秒级分页与自定义 CSV/JSON 接入。', 'Decoupled interchange contract: Column 1 pid + 9 life-domain facets + context. Built-in N=10,000 Census/NBS 2024/NHSA 2024 panel with instant pagination and external CSV/JSON plug-in.')}</p>
           </div>
           <div class="v20-pp-stats-inline">
-            <span><strong>${all.length.toLocaleString()}</strong>${bi('人', 'rows')}</span>
-            ${isBuiltin ? `<span><strong>${meta.unique_households || 621}</strong>${bi('户', 'HH')}</span><span><strong>${meta.facet_group_count || 8}</strong>${bi('切面', 'facets')}</span><span><strong>${meta.field_count || 94}</strong>${bi('字段', 'cols')}</span>` : ''}
+            <span><strong>${Number(totalAll || 10000).toLocaleString()}</strong>${bi('人', 'rows')}</span>
+            ${isBuiltin ? `<span><strong>${Number(meta.unique_households || 6126).toLocaleString()}</strong>${bi('户', 'HH')}</span><span><strong>${meta.facet_group_count || 9}</strong>${bi('切面', 'facets')}</span><span><strong>${meta.field_count || 109}</strong>${bi('字段', 'cols')}</span>` : ''}
           </div>
         </header>
 
@@ -8728,15 +9442,15 @@
         <div class="v20-ds-bar">
           <div class="v20-ds-tabs" role="tablist">
             ${dsList.map((ds) => `
-              <button type="button" class="v20-ds-tab ${V17.pp.activeDatasetId === ds.dataset_id ? 'active' : ''}" data-v20-ds="${esc(ds.dataset_id)}">
+              <button type="button" class="v20-ds-tab ${resolveDatasetId(V17.pp.activeDatasetId) === ds.dataset_id ? 'active' : ''}" data-v20-ds="${esc(ds.dataset_id)}">
                 ${ic('database', 12)}
                 <span>${esc(ds.name)}</span>
-                <span class="v17-mono" style="opacity:0.7;font-size:10.5px;">${ds.row_count}</span>
+                <span class="v17-mono" style="opacity:0.7;font-size:10.5px;">${Number(ds.row_count || 0).toLocaleString()}</span>
               </button>
             `).join('')}
           </div>
           <div class="v20-ds-actions">
-            <button type="button" class="v20-btn sm" data-v17-pp-act="toggle-calib">
+            <button type="button" class="v20-btn sm ${V17.pp.calibOpen ? 'active' : ''}" data-v17-pp-act="toggle-calib">
               ${ic('shield', 13)}<span>${bi('权威校准与国际库规模对照', 'Calibration & Scale')}</span>
             </button>
             <a class="v20-btn sm" href="${API_PERSONDB_TEMPLATE}" download="persondb_template.csv" style="text-decoration:none;">
@@ -8750,20 +9464,27 @@
 
         ${V17.pp.calibOpen ? renderCalibrationDrawerHtml() : ''}
 
-        <!-- Calm Search & Filter Row -->
+        <!-- Calm Search & Sociological Filter Row -->
         <div class="v20-pp-filters">
-          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-            <input class="v20-input" id="v17PpSearch" value="${esc(V17.pp.search)}" placeholder="${bi('搜索 pid / 姓名 / 城市 / 职业 / context…', 'Search pid / name / city / job / context…')}" style="width:270px;height:32px;"/>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <input class="v20-input" id="v17PpSearch" value="${esc(V17.pp.search)}" placeholder="${bi('搜索 pid / 姓名 / 城市 / 职业 / 户籍 / 医保…', 'Search pid / name / city / job / hukou…')}" style="width:250px;height:32px;"/>
             ${isBuiltin ? `
-              <select class="v20-select" id="v17PpAgilSel" style="width:118px;height:32px;">
+              <select class="v20-select" id="v17PpAgilSel" style="width:108px;height:32px;">
                 <option value="ALL">${bi('全部域', 'All AGIL')}</option>
                 ${['A', 'G', 'I', 'L'].map((d) => `<option value="${d}" ${V17.pp.agil === d ? 'selected' : ''}>AGIL-${d}</option>`).join('')}
               </select>
-              <select class="v20-select" id="v17PpCity" style="width:132px;height:32px;">
+              <select class="v20-select" id="v17PpCity" style="width:124px;height:32px;">
                 <option value="ALL">${bi('全部城市层级', 'All Tiers')}</option>
                 ${['Tier1', 'Tier2', 'Tier3', 'TownRural'].map((c) => `<option value="${c}" ${V17.pp.cityTier === c ? 'selected' : ''}>${c}</option>`).join('')}
               </select>
+              <select class="v20-select" id="v22PpRegion" style="width:108px;height:32px;">
+                ${PP_REGION_OPTIONS.map((o) => `<option value="${esc(o.val)}" ${V17.pp.region === o.val ? 'selected' : ''}>${esc(bi(o.zh, o.en))}</option>`).join('')}
+              </select>
+              <select class="v20-select" id="v22PpHukou" style="width:112px;height:32px;">
+                ${PP_HUKOU_OPTIONS.map((o) => `<option value="${esc(o.val)}" ${V17.pp.hukou === o.val ? 'selected' : ''}>${esc(bi(o.zh, o.en))}</option>`).join('')}
+              </select>
             ` : ''}
+            <span id="v22PpLoadStatus">${V17.pp.serverLoading ? `<span class="v22-pp-loading"><span class="v20-spinner"></span><span>${bi('检索中…', 'Loading…')}</span></span>` : ''}</span>
           </div>
           <div style="display:flex;align-items:center;gap:8px;">
             <button type="button" class="v20-btn sm" data-v17-pp-act="sample24">${bi('按七普比例抽样 24 人', 'Sample 24 Stratified')}</button>
@@ -8771,7 +9492,7 @@
           </div>
         </div>
 
-        <!-- 8 Monochrome Typography Life-Domain Facet Tabs -->
+        <!-- 9 Monochrome Typography Life-Domain Facet Tabs -->
         ${isBuiltin ? `
           <div class="v20-facet-line">
             <div class="v20-facet-tabs" role="tablist">
@@ -8797,12 +9518,12 @@
         </div>
 
         <div class="v20-table-foot">
-          <span>${bi(`匹配 ${filtered.length} / ${all.length} 人 · 第 ${V17.pp.page} / ${totalPages} 页 · 点击任意行滑出完整档案`, `${filtered.length} of ${all.length} rows · Page ${V17.pp.page} / ${totalPages}`)}</span>
+          <span>${bi(`匹配 ${totalFiltered.toLocaleString()} / ${totalAll.toLocaleString()} 人 · 第 ${V17.pp.page} / ${totalPages} 页 · ${useServerPage ? '服务端即时分页 · ' : ''}点击任意行滑出 9 切面档案`, `${totalFiltered.toLocaleString()} of ${totalAll.toLocaleString()} rows · Page ${V17.pp.page} / ${totalPages}`)}</span>
           <div style="display:flex;align-items:center;gap:6px;">
             <select class="v20-select" id="v17PpSize" style="width:94px;height:28px;">
-              <option value="24" ${V17.pp.pageSize === 24 ? 'selected' : ''}>24 / ${bi('页', 'pg')}</option>
-              <option value="48" ${V17.pp.pageSize === 48 ? 'selected' : ''}>48 / ${bi('页', 'pg')}</option>
-              <option value="0" ${V17.pp.pageSize === 0 ? 'selected' : ''}>${bi('全部', 'All')}</option>
+              <option value="25" ${V17.pp.pageSize === 25 ? 'selected' : ''}>25 / ${bi('页', 'pg')}</option>
+              <option value="50" ${V17.pp.pageSize === 50 ? 'selected' : ''}>50 / ${bi('页', 'pg')}</option>
+              <option value="100" ${V17.pp.pageSize === 100 ? 'selected' : ''}>100 / ${bi('页', 'pg')}</option>
             </select>
             <button type="button" class="v20-btn sm icon" data-v17-pp-act="prev-pg" ${V17.pp.page <= 1 ? 'disabled' : ''}>${ic('prev', 13)}</button>
             <button type="button" class="v20-btn sm icon" data-v17-pp-act="next-pg" ${V17.pp.page >= totalPages ? 'disabled' : ''}>${ic('next', 13)}</button>
@@ -8820,7 +9541,7 @@
         </button>
       </div>
 
-      ${focused ? renderPersonaDossierDrawer(focused, all) : ''}
+      ${focused ? renderPersonaDossierDrawer(focused, pageRows) : ''}
       ${V17.pp.uploadOpen ? renderPersondbUploadModalHtml() : ''}
     `;
 
@@ -8829,10 +9550,10 @@
     if (focused && isBuiltin && root.querySelector('#v17PpInspAvatar')) {
       paintAvatarCanvas(root.querySelector('#v17PpInspAvatar'), focused.role_archetype, (AGIL_META[focused.agil_domain] || AGIL_META.A).color, 0, focused.pid || focused.persona_id);
     }
-    bindPersonaEvents(root, pageRows, totalPages);
+    bindPersonaEvents(root, pageRows, totalPages, useServerPage);
     if (window.V20Motion) {
       const hEl = root.querySelector('#v20PersondbHeading');
-      if (hEl) window.V20Motion.splitReveal(hEl);
+      if (hEl && !V17.pp.serverLoading) window.V20Motion.splitReveal(hEl);
       const copyCtxBtn = root.querySelector('#v20CopyContextBtn');
       if (copyCtxBtn && focused) {
         window.V20Motion.bindCopyButton(copyCtxBtn, () => focused.context || focused.context_zh || JSON.stringify(focused, null, 2), { doneLabel: bi('已复制', 'Copied') });
@@ -8840,23 +9561,28 @@
     }
   }
 
-  function renderPersonaDossierDrawer(p, all) {
+  function renderPersonaDossierDrawer(p, pageRows) {
     const pid = p.pid || p.persona_id || '';
     const inQueue = V17.pp.selectedIds.has(pid);
+    const knownPeers = new Map();
+    (pageRows || []).forEach((x) => { const xid = x.pid || x.persona_id; if (xid) knownPeers.set(xid, x); });
+    V17.pp.recordByPid.forEach((x, xid) => { if (!knownPeers.has(xid)) knownPeers.set(xid, x); });
     const householdMembers = p.household_id
-      ? all.filter((x) => x.household_id === p.household_id && (x.pid || x.persona_id) !== pid)
+      ? Array.from(knownPeers.values()).filter((x) => x.household_id === p.household_id && (x.pid || x.persona_id) !== pid)
       : [];
     const ctxText = bi(p.context_zh || p.context || '', p.context_en || p.context || '');
     const ocean = [
-      { k: 'O', v: p.openness, c: '#3D5467' },
-      { k: 'C', v: p.conscientiousness, c: '#1B5E4B' },
+      { k: 'O', v: p.openness, c: '#334155' },
+      { k: 'C', v: p.conscientiousness, c: '#0F766E' },
       { k: 'E', v: p.extraversion, c: '#B45309' },
-      { k: 'A', v: p.agreeableness, c: '#53826B' },
+      { k: 'A', v: p.agreeableness, c: '#1D4ED8' },
       { k: 'N', v: p.neuroticism, c: '#B91C1C' },
     ];
+    const cesd = Number(p.mental_distress_cesd ?? 0);
+    const cesdCol = cesd >= 10 ? 'var(--v20-red)' : (cesd >= 6 ? 'var(--v20-amber)' : 'var(--v20-forest)');
     return `
       <div class="v18-drawer-backdrop" id="v18PpDrawerBg">
-        <aside class="v20-liquid-glass v18-dossier-drawer" role="dialog" aria-modal="true" aria-label="${esc(pid)}" style="background:rgba(255,255,255,0.88);backdrop-filter:blur(24px);">
+        <aside class="v20-liquid-glass v18-dossier-drawer" role="dialog" aria-modal="true" aria-label="${esc(pid)}" style="background:rgba(255,255,255,0.92);backdrop-filter:blur(24px);">
           <div class="v18-dossier-head">
             <div class="v17-avatar-box lg"><canvas id="v17PpInspAvatar" width="48" height="64"></canvas></div>
             <div style="flex:1;min-width:0;">
@@ -8865,7 +9591,7 @@
                 <span class="v17-pill mono slate" style="height:20px;font-size:10px;">${esc(pid)}</span>
                 ${p.household_id ? `<span class="v17-pill mono slate" style="height:20px;font-size:10px;">${esc(p.household_id)}</span>` : ''}
               </div>
-              <div style="font-size:12px;color:var(--v20-muted);margin-top:3px;">${esc(bi(p.occupation_zh || '', p.occupation_en || ''))}${p.city_zh ? ` · ${esc(bi(p.city_zh, p.city_en || p.city_zh))}` : ''}</div>
+              <div style="font-size:12px;color:var(--v20-muted);margin-top:3px;">${esc(bi(p.occupation_zh || '', p.occupation_en || ''))}${p.province_region_zh ? ` · ${esc(bi(p.province_region_zh, p.province_region_en || p.province_region_zh))}` : (p.city_zh ? ` · ${esc(bi(p.city_zh, p.city_en || p.city_zh))}` : '')}</div>
             </div>
             <button type="button" class="v20-btn sm icon ghost" data-v17-pp-act="close-insp" aria-label="Close">${ic('close', 14)}</button>
           </div>
@@ -8878,20 +9604,21 @@
               <button type="button" class="v20-btn sm" id="v20CopyContextBtn">${ic('copy', 12)}<span>${bi('复制 context', 'Copy context')}</span></button>
             </div>
 
-            ${ctxText ? `<div style="padding:10px 12px;border-radius:8px;background:rgba(20,21,23,0.04);border:1px solid var(--v20-line);font-family:var(--mono);font-size:11px;line-height:1.55;color:var(--v20-ink);word-break:break-word;">${esc(ctxText)}</div>` : ''}
+            ${ctxText ? `<div style="padding:10px 12px;border-radius:8px;background:rgba(15,23,42,0.04);border:1px solid var(--v20-line);font-family:var(--mono);font-size:11px;line-height:1.55;color:var(--v20-ink);word-break:break-word;">${esc(ctxText)}</div>` : ''}
 
-            ${V17.pp.activeDatasetId === 'china_census_cfps_1000' ? `
+            ${isBuiltinDataset(V17.pp.activeDatasetId) ? `
               <div class="v18-dossier-grid">
-                <section class="v18-dossier-sec"><h4>1. ${bi('基础人口', 'Identity')}</h4><dl><dt>${bi('年龄/性别/婚姻', 'Age/Sex')}</dt><dd>${p.age} · ${esc(p.gender)} · ${esc(bi(p.marital_status_zh, p.marital_status_en))}</dd><dt>${bi('城市', 'City')}</dt><dd>${esc(bi(p.city_zh, p.city_en))}</dd></dl></section>
+                <section class="v18-dossier-sec"><h4>1. ${bi('基础人口', 'Identity')}</h4><dl><dt>${bi('年龄/性别/婚姻', 'Age/Sex')}</dt><dd>${p.age} · ${esc(p.gender)} · ${esc(bi(p.marital_status_zh, p.marital_status_en))}</dd><dt>${bi('区域/城市', 'Region/City')}</dt><dd>${esc(bi(p.province_region_zh || '—', p.province_region_en || '—'))} · ${esc(bi(p.city_zh, p.city_en))}</dd><dt>${bi('户籍类型', 'Hukou')}</dt><dd>${esc(bi(p.hukou_type_zh || '—', p.hukou_type_en || '—'))}</dd></dl></section>
                 <section class="v18-dossier-sec"><h4>2. ${bi('家庭', 'Family')}</h4><dl><dt>${bi('户号/角色', 'HH/Role')}</dt><dd>${esc(p.household_id || '—')} · ${esc(bi(p.family_role_zh, p.family_role_en))}</dd><dt>${bi('住房', 'Housing')}</dt><dd>${esc(bi(p.housing_status_zh, p.housing_status_en))}</dd></dl>
                   ${householdMembers.length ? `<div class="v18-coresidents"><span class="v18-cr-lbl">${bi('同户成员：', 'Co-residents:')}</span><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:5px;">${householdMembers.map((m) => `<button type="button" class="v20-actor-chip" data-v17-pinsp="${esc(m.pid || m.persona_id)}">${esc(bi(m.name_zh, m.name_en))} · ${esc(m.pid || m.persona_id)}</button>`).join('')}</div></div>` : ''}
                 </section>
                 <section class="v18-dossier-sec"><h4>3. ${bi('学校', 'School')}</h4><dl><dt>${bi('学历', 'Education')}</dt><dd>${esc(bi(p.education_zh || p.education, p.education))}</dd><dt>${bi('专业/习惯', 'Major')}</dt><dd>${esc(bi(p.major_background_zh, p.major_background_en))}</dd></dl></section>
                 <section class="v18-dossier-sec"><h4>4. ${bi('职场', 'Work')}</h4><dl><dt>${bi('单位/职业', 'Job')}</dt><dd>${esc(bi(p.work_sector_zh, p.work_sector_en))} · ${esc(bi(p.occupation_zh, p.occupation_en))}</dd><dt>${bi('压力', 'Pressure')}</dt><dd>${esc(bi(p.work_pressure_zh, p.work_pressure_en))}</dd></dl></section>
                 <section class="v18-dossier-sec"><h4>5. ${bi('财务', 'Finance')}</h4><dl><dt>${bi('月收/支出', 'Inc/Fixed')}</dt><dd class="v17-mono">¥${Number(p.monthly_income_cny || 0).toLocaleString()} / ¥${Number(p.monthly_fixed_cost_cny || 0).toLocaleString()}</dd><dt>${bi('储蓄/负债', 'Sav/Debt')}</dt><dd class="v17-mono">¥${Number(p.liquid_savings_cny || 0).toLocaleString()} / ¥${Number(p.debt_cny || 0).toLocaleString()}</dd></dl></section>
-                <section class="v18-dossier-sec"><h4>6. ${bi('社交', 'Social')}</h4><dl><dt>${bi('圈层', 'Circles')}</dt><dd>${esc(bi(p.offline_circles_zh, p.offline_circles_en))}</dd><dt>${bi('平台', 'Platforms')}</dt><dd>${esc(bi(p.online_platforms_zh, p.online_platforms_en))}</dd></dl></section>
-                <section class="v18-dossier-sec v18-span2"><h4>7. ${bi('健康与作息', 'Routine')}</h4><dl><dt>${bi('健康', 'Health')}</dt><dd>${esc(bi(p.health_status_zh, p.health_status_en))}</dd><dt>${bi('作息', 'Daily')}</dt><dd>${esc(bi(p.daily_routine_zh, p.daily_routine_en))}</dd></dl></section>
-                <section class="v18-dossier-sec v18-span2"><h4>8. ${bi('心理校准参数', 'Psych Calibration')}</h4>
+                <section class="v18-dossier-sec"><h4>6. ${bi('社交与数字素养', 'Social & Digital')}</h4><dl><dt>${bi('圈层', 'Circles')}</dt><dd>${esc(bi(p.offline_circles_zh, p.offline_circles_en))}</dd><dt>${bi('平台', 'Platforms')}</dt><dd>${esc(bi(p.online_platforms_zh, p.online_platforms_en))}</dd><dt>${bi('数字素养', 'Digital Lit.')}</dt><dd>${esc(bi(p.digital_literacy_zh || '—', p.digital_literacy_en || '—'))}</dd></dl></section>
+                <section class="v18-dossier-sec v18-span2"><h4>7. ${bi('健康·通勤与作息', 'Health, Commute & Routine')}</h4><dl><dt>${bi('健康', 'Health')}</dt><dd>${esc(bi(p.health_status_zh, p.health_status_en))}</dd><dt>${bi('通勤出行', 'Commute')}</dt><dd>${esc(bi(p.mobility_commute_zh || '—', p.mobility_commute_en || '—'))}</dd><dt>${bi('作息', 'Daily')}</dt><dd>${esc(bi(p.daily_routine_zh, p.daily_routine_en))}</dd></dl></section>
+                <section class="v18-dossier-sec v18-span2"><h4>8. ${bi('社保与福祉 (Civic & Wellbeing)', 'Civic & Wellbeing')}</h4><dl><dt>${bi('社会医保', 'Social Insurance')}</dt><dd>${esc(bi(p.social_insurance_zh || '—', p.social_insurance_en || '—'))}</dd><dt>${bi('主观阶层', 'Subjective Class')}</dt><dd class="v17-mono">${p.subjective_class ?? '—'} / 10</dd><dt>${bi('公共价值取向', 'Civic Stance')}</dt><dd>${esc(bi(p.civic_value_stance_zh || '—', p.civic_value_stance_en || '—'))}</dd><dt>${bi('生活满意度', 'Life Satisfaction')}</dt><dd class="v17-mono">${p.life_satisfaction ?? '—'} / 10</dd><dt>${bi('心理困扰 CES-D', 'CES-D Distress')}</dt><dd class="v17-mono" style="color:${cesdCol};font-weight:650;">${p.mental_distress_cesd ?? '—'} / 24</dd></dl></section>
+                <section class="v18-dossier-sec v18-span2"><h4>9. ${bi('心理校准参数', 'Psych Calibration')}</h4>
                   <div class="v17-bar-list">${ocean.map((o) => `<div class="v17-bar-row"><div class="v17-bar-meta"><span>${o.k}</span><strong>${Number(o.v || 0).toFixed(2)}</strong></div><div class="v17-bar-track"><div class="v17-bar-fill" style="width:${Math.round((o.v || 0) * 100)}%;background:${o.c};"></div></div></div>`).join('')}</div>
                 </section>
               </div>
@@ -8906,48 +9633,63 @@
     `;
   }
 
-  function bindPersonaEvents(root, pageRows, totalPages) {
+  function bindPersonaEvents(root, pageRows, totalPages, useServerPage) {
+    const refresh = () => {
+      if (useServerPage) fetchPersonaPage();
+      else renderPersonaPool();
+    };
     const search = root.querySelector('#v17PpSearch');
     if (search) {
       search.addEventListener('input', () => {
         V17.pp.search = search.value;
         V17.pp.page = 1;
-        renderPersonaPool();
-        const re = document.getElementById('v17PpSearch');
-        if (re) { re.focus(); re.setSelectionRange(re.value.length, re.value.length); }
+        clearTimeout(_ppSearchTimer);
+        if (useServerPage) {
+          _ppSearchTimer = setTimeout(() => fetchPersonaPage({ page: 1 }), 160);
+        } else {
+          renderPersonaPool();
+          const re = document.getElementById('v17PpSearch');
+          if (re) { re.focus(); re.setSelectionRange(re.value.length, re.value.length); }
+        }
       });
     }
     root.querySelectorAll('[data-v20-ds]').forEach((b) => {
       b.addEventListener('click', () => {
-        V17.pp.activeDatasetId = b.dataset.v20Ds;
+        V17.pp.activeDatasetId = resolveDatasetId(b.dataset.v20Ds);
         V17.pp.page = 1;
         V17.pp.focusedId = null;
         V17.pp.selectedIds.clear();
-        renderPersonaPool();
+        if (V17.pp.serverMode) fetchPersonaPage({ page: 1 });
+        else renderPersonaPool();
       });
     });
     root.querySelectorAll('[data-v18-ftab]').forEach((b) => {
       b.addEventListener('click', () => { V17.pp.facetTab = b.dataset.v18Ftab; renderPersonaPool(); });
     });
     const agilSel = root.querySelector('#v17PpAgilSel');
-    if (agilSel) agilSel.addEventListener('change', () => { V17.pp.agil = agilSel.value; V17.pp.page = 1; renderPersonaPool(); });
+    if (agilSel) agilSel.addEventListener('change', () => { V17.pp.agil = agilSel.value; V17.pp.page = 1; refresh(); });
     const city = root.querySelector('#v17PpCity');
-    if (city) city.addEventListener('change', () => { V17.pp.cityTier = city.value; V17.pp.page = 1; renderPersonaPool(); });
+    if (city) city.addEventListener('change', () => { V17.pp.cityTier = city.value; V17.pp.page = 1; refresh(); });
+    const regionSel = root.querySelector('#v22PpRegion');
+    if (regionSel) regionSel.addEventListener('change', () => { V17.pp.region = regionSel.value; V17.pp.page = 1; refresh(); });
+    const hukouSel = root.querySelector('#v22PpHukou');
+    if (hukouSel) hukouSel.addEventListener('change', () => { V17.pp.hukou = hukouSel.value; V17.pp.page = 1; refresh(); });
     const psize = root.querySelector('#v17PpSize');
-    if (psize) psize.addEventListener('change', () => { V17.pp.pageSize = Number(psize.value); V17.pp.page = 1; renderPersonaPool(); });
+    if (psize) psize.addEventListener('change', () => { V17.pp.pageSize = Number(psize.value); V17.pp.page = 1; refresh(); });
 
     root.querySelectorAll('[data-v17-sort]').forEach((th) => {
       th.addEventListener('click', () => {
         const k = th.dataset.v17Sort;
         if (V17.pp.sortKey === k) V17.pp.sortDir = V17.pp.sortDir === 'asc' ? 'desc' : 'asc';
         else { V17.pp.sortKey = k; V17.pp.sortDir = 'asc'; }
-        renderPersonaPool();
+        refresh();
       });
     });
 
     const selPage = root.querySelector('#v17PpSelectPage');
     if (selPage) {
       selPage.addEventListener('change', () => {
+        cachePersonaRecords(pageRows);
         pageRows.forEach((p) => {
           const id = p.pid || p.persona_id;
           if (selPage.checked) V17.pp.selectedIds.add(id);
@@ -8961,6 +9703,8 @@
       chk.addEventListener('click', (ev) => ev.stopPropagation());
       chk.addEventListener('change', () => {
         const id = chk.dataset.v17Pchk;
+        const row = pageRows.find((p) => (p.pid || p.persona_id) === id);
+        if (row) cachePersonaRecords([row]);
         if (chk.checked) V17.pp.selectedIds.add(id);
         else V17.pp.selectedIds.delete(id);
         renderPersonaPool();
@@ -8983,26 +9727,27 @@
       });
     });
     root.querySelectorAll('[data-v17-pp-act]').forEach((b) => {
-      b.addEventListener('click', () => {
+      b.addEventListener('click', async () => {
         const act = b.dataset.v17PpAct;
         if (act === 'sample24') sampleStratified24();
         else if (act === 'clear-sel') { V17.pp.selectedIds.clear(); renderPersonaPool(); }
         else if (act === 'close-insp') { V17.pp.focusedId = null; renderPersonaPool(); }
         else if (act === 'toggle-calib') { V17.pp.calibOpen = !V17.pp.calibOpen; renderPersonaPool(); }
         else if (act === 'open-upload') { V17.pp.uploadOpen = true; V17.pp.uploadError = ''; renderPersonaPool(); }
-        else if (act === 'prev-pg') { V17.pp.page = Math.max(1, V17.pp.page - 1); renderPersonaPool(); }
-        else if (act === 'next-pg') { V17.pp.page = Math.min(totalPages, V17.pp.page + 1); renderPersonaPool(); }
+        else if (act === 'prev-pg') { V17.pp.page = Math.max(1, V17.pp.page - 1); refresh(); }
+        else if (act === 'next-pg') { V17.pp.page = Math.min(totalPages, V17.pp.page + 1); refresh(); }
         else if (act === 'exp-csv') exportSelectedPersonas('csv');
         else if (act === 'exp-json') exportSelectedPersonas('json');
         else if (act === 'load-schema') {
-          const all = getActivePersondbRecords(V17.pp.activeDatasetId);
-          V17.sc.importedPersonas = all.filter((p) => V17.pp.selectedIds.has(p.pid || p.persona_id));
-          V17.sc.persondbDatasetId = V17.pp.activeDatasetId;
-          V17.sc.persondbSource = V17.pp.activeDatasetId === 'china_census_cfps_1000' ? 'builtin_census_1000' : 'external_file';
+          const bound = await resolveSelectedPersonaObjects();
+          const dsId = resolveDatasetId(V17.pp.activeDatasetId);
+          V17.sc.importedPersonas = bound;
+          V17.sc.persondbDatasetId = dsId;
+          V17.sc.persondbSource = isBuiltinDataset(dsId) ? BUILTIN_DATASET_ID : 'external_file';
           bindImportedPersonasIntoForm();
-          setByPath(V17.sc.formValues, 'population.persondb_source.sample_size', V17.sc.importedPersonas.length);
+          setByPath(V17.sc.formValues, 'population.persondb_source.sample_size', bound.length);
           V17.sc.activeStepId = 'step_2_persondb';
-          showToast(bi(`已按 pid 绑定 ${V17.sc.importedPersonas.length} 人并导入社会模拟工坊`, `Bound ${V17.sc.importedPersonas.length} pid rows into Studio`));
+          showToast(bi(`已按 pid 绑定 ${bound.length} 人并导入社会模拟工坊`, `Bound ${bound.length} pid rows into Studio`));
           if (typeof window.switchTab === 'function') window.switchTab('schema');
           else renderSchemaStudio();
         }

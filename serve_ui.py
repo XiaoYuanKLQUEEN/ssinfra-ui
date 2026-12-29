@@ -1,4 +1,4 @@
-"""Zero-dependency Frontend Server, API Reverse Proxy & Local SocietyIR v1.2 Live Runtime for ssinfra-ui (v20.0).
+"""Zero-dependency Frontend Server, API Reverse Proxy & Local SocietyIR v1.2 Live Runtime for ssinfra-ui (v22.0).
 
 Usage:
     python serve_ui.py --host 0.0.0.0 --port 3000 --backend http://127.0.0.1:18080
@@ -58,8 +58,12 @@ except Exception as _exc:  # pragma: no cover - graceful fallback when societyir
 
 try:
     from societyir.personas.persondb_protocol import (  # type: ignore[import-not-found]
+        BUILTIN_DATASET_ID,
+        DATASET_ID_ALIASES,
         PersonDBRegistry,
+        decode_columnar_bundle,
         generate_template_csv,
+        resolve_dataset_id,
     )
 
     PERSONDB_AVAILABLE = True
@@ -67,8 +71,21 @@ try:
 except Exception as _pd_exc:  # pragma: no cover - graceful fallback when persondb module absent
     PERSONDB_AVAILABLE = False
     PERSONDB_IMPORT_ERROR = str(_pd_exc)
+    BUILTIN_DATASET_ID = "china_census_cfps_10000"
+    DATASET_ID_ALIASES = {"china_census_cfps_1000": "china_census_cfps_10000"}
     PersonDBRegistry = None  # type: ignore[assignment]
     generate_template_csv = None  # type: ignore[assignment]
+
+    def resolve_dataset_id(dataset_id: str | None) -> str:  # type: ignore[misc]
+        ds_id = str(dataset_id or BUILTIN_DATASET_ID).strip() or BUILTIN_DATASET_ID
+        return DATASET_ID_ALIASES.get(ds_id, ds_id)
+
+    def decode_columnar_bundle(bundle: dict[str, Any]) -> list[dict[str, Any]]:  # type: ignore[misc]
+        if bundle.get("format") == "columnar_v4" and isinstance(bundle.get("columns"), list) and isinstance(bundle.get("rows"), list):
+            cols = [str(c) for c in bundle["columns"]]
+            return [dict(zip(cols, row)) for row in bundle["rows"] if isinstance(row, list)]
+        raw_p = bundle.get("personas")
+        return [dict(p) for p in raw_p if isinstance(p, dict)] if isinstance(raw_p, list) else []
 
 PROXY_PREFIXES = ("/v1/", "/v2/", "/v3/")
 PROXY_EXACT = ("/health",)
@@ -104,6 +121,9 @@ class UIProxyServer(ThreadingHTTPServer):
         self.active_traces: dict[str, dict[str, Any]] = {}
         self._demo_traces_cache: dict[str, Any] | None = None
         self._persona_bundle_cache: dict[str, Any] | None = None
+        self._persona_meta_slim_cache: dict[str, Any] | None = None
+        self._persona_records_cache: list[dict[str, Any]] | None = None
+        self._persona_search_hay_cache: list[str] | None = None
         self._persona_by_id_cache: dict[str, dict[str, Any]] | None = None
         self._persona_bundle_bytes_cache: bytes | None = None
         self._persona_bundle_gzip_cache: bytes | None = None
@@ -114,8 +134,8 @@ class UIProxyServer(ThreadingHTTPServer):
         if not PERSONDB_AVAILABLE or PersonDBRegistry is None:
             return None
         for cand in (
-            DATA_DIR / "persona_pool.json",
             SIBLING_SSINFRA / "societyir" / "personas" / "persona_pool.json",
+            DATA_DIR / "persona_pool.json",
         ):
             if cand.is_file():
                 return PersonDBRegistry(builtin_path=cand)
@@ -125,8 +145,8 @@ class UIProxyServer(ThreadingHTTPServer):
         if self._persona_bundle_bytes_cache is not None and self._persona_bundle_gzip_cache is not None:
             return self._persona_bundle_bytes_cache, self._persona_bundle_gzip_cache
         for cand in (
-            DATA_DIR / "persona_pool.json",
             SIBLING_SSINFRA / "societyir" / "personas" / "persona_pool.json",
+            DATA_DIR / "persona_pool.json",
         ):
             if cand.is_file():
                 raw = cand.read_bytes()
@@ -145,32 +165,78 @@ class UIProxyServer(ThreadingHTTPServer):
             return self._demo_traces_cache
         return {"bundle_version": "1.0", "traces": {}}
 
-    def load_persona_bundle(self) -> dict[str, Any]:
-        if self._persona_bundle_cache is not None:
-            return self._persona_bundle_cache
-        for cand in (
-            DATA_DIR / "persona_pool.json",
-            SIBLING_SSINFRA / "societyir" / "personas" / "persona_pool.json",
-        ):
-            if cand.is_file():
-                self._persona_bundle_cache = json.loads(cand.read_text(encoding="utf-8"))
-                return self._persona_bundle_cache
-        return {"metadata": {}, "personas": []}
-
-    def get_persona_by_id(self) -> dict[str, dict[str, Any]]:
-        if self._persona_by_id_cache is not None:
-            return self._persona_by_id_cache
-        bundle = self.load_persona_bundle()
-        mapping: dict[str, dict[str, Any]] = {}
-        for p in bundle.get("personas", []) or []:
-            if not isinstance(p, dict):
-                continue
+    def _build_persona_caches(self, raw_bundle: dict[str, Any]) -> None:
+        records = decode_columnar_bundle(raw_bundle)
+        search_keys = (
+            "pid", "context", "context_zh", "context_en", "persona_id", "household_id",
+            "name_zh", "name_en", "city_zh", "city_en", "city_tier", "city_tier_zh",
+            "province_region_zh", "province_region_en", "hukou_type_zh", "hukou_type_en",
+            "education_zh", "occupation_zh", "occupation_en", "role_archetype",
+            "social_insurance_zh", "civic_value_stance_zh", "digital_literacy_zh",
+            "mobility_commute_zh", "bio_zh", "bio_en", "decision_motto_zh", "decision_motto_en",
+        )
+        hays: list[str] = [
+            " ".join(str(p.get(k, "")) for k in search_keys).lower()
+            for p in records
+        ]
+        by_id: dict[str, dict[str, Any]] = {}
+        for p in records:
             for key in ("persona_id", "pid"):
                 pid = str(p.get(key) or "").strip()
                 if pid:
-                    mapping[pid] = p
-        self._persona_by_id_cache = mapping
-        return mapping
+                    by_id[pid] = p
+        slim = {
+            "format": raw_bundle.get("format", "columnar_v4"),
+            "metadata": raw_bundle.get("metadata", {}),
+            "facet_groups": raw_bundle.get("facet_groups", []),
+            "schema_columns": raw_bundle.get("schema_columns", []),
+            "summary_stats": raw_bundle.get("summary_stats", {}),
+            "citations": raw_bundle.get("citations", []),
+        }
+        decoded_bundle = {**slim, "personas": records}
+        self._persona_bundle_cache = decoded_bundle
+        self._persona_meta_slim_cache = slim
+        self._persona_records_cache = records
+        self._persona_search_hay_cache = hays
+        self._persona_by_id_cache = by_id
+
+    def _ensure_builtin_persona_index(self) -> tuple[dict[str, Any], list[dict[str, Any]], list[str]]:
+        if (
+            self._persona_meta_slim_cache is not None
+            and self._persona_records_cache is not None
+            and self._persona_search_hay_cache is not None
+        ):
+            return self._persona_meta_slim_cache, self._persona_records_cache, self._persona_search_hay_cache
+        with self._state_lock:
+            if (
+                self._persona_meta_slim_cache is not None
+                and self._persona_records_cache is not None
+                and self._persona_search_hay_cache is not None
+            ):
+                return self._persona_meta_slim_cache, self._persona_records_cache, self._persona_search_hay_cache
+            raw_bundle: dict[str, Any] = {"metadata": {}, "personas": []}
+            for cand in (
+                SIBLING_SSINFRA / "societyir" / "personas" / "persona_pool.json",
+                DATA_DIR / "persona_pool.json",
+            ):
+                if cand.is_file():
+                    raw_bundle = json.loads(cand.read_text(encoding="utf-8"))
+                    break
+            self._build_persona_caches(raw_bundle)
+            assert self._persona_meta_slim_cache is not None
+            assert self._persona_records_cache is not None
+            assert self._persona_search_hay_cache is not None
+            return self._persona_meta_slim_cache, self._persona_records_cache, self._persona_search_hay_cache
+
+    def load_persona_bundle(self) -> dict[str, Any]:
+        self._ensure_builtin_persona_index()
+        assert self._persona_bundle_cache is not None
+        return self._persona_bundle_cache
+
+    def get_persona_by_id(self) -> dict[str, dict[str, Any]]:
+        self._ensure_builtin_persona_index()
+        assert self._persona_by_id_cache is not None
+        return self._persona_by_id_cache
 
     def resolve_trace_for_interview(self, body: dict[str, Any]) -> dict[str, Any] | None:
         if isinstance(body.get("trace"), dict):
@@ -668,14 +734,8 @@ class UIProxyHandler(BaseHTTPRequestHandler):
             return True
 
         if base == "/api/personas":
-            bundle = self.server.load_persona_bundle()
-            agil = (query.get("agil") or query.get("domain") or [""])[0].strip().upper()
-            q = (query.get("q") or [""])[0].strip().lower()
-            role = (query.get("role") or [""])[0].strip().lower()
-            city = (query.get("city_tier") or [""])[0].strip()
-            limit_raw = (query.get("limit") or [""])[0].strip()
-
-            if not (agil or q or role or city or limit_raw):
+            raw_flag = (query.get("raw") or query.get("full") or [""])[0].strip().lower()
+            if raw_flag in ("1", "true", "yes"):
                 raw, gz = self.server.load_persona_bundle_bytes()
                 if "gzip" in self.headers.get("Accept-Encoding", "").lower():
                     self._send_bytes(
@@ -688,54 +748,146 @@ class UIProxyHandler(BaseHTTPRequestHandler):
                     self._send_bytes(200, raw, "application/json; charset=utf-8", (("Cache-Control", "no-store"),))
                 return True
 
-            personas = list(bundle.get("personas", []))
-            filtered = []
-            for p in personas:
-                if agil and str(p.get("agil_domain", "")).upper() != agil:
-                    continue
-                if role and role not in str(p.get("role_archetype", "")).lower():
-                    continue
-                if city and str(p.get("city_tier", "")) != city:
-                    continue
-                if q:
-                    hay = " ".join(
-                        str(p.get(k, ""))
-                        for k in (
-                            "pid",
-                            "context",
-                            "context_zh",
-                            "context_en",
-                            "persona_id",
-                            "name_zh",
-                            "name_en",
-                            "city_zh",
-                            "city_en",
-                            "education_zh",
-                            "occupation_zh",
-                            "occupation_en",
-                            "role_archetype",
-                            "city_tier",
-                            "bio_zh",
-                            "bio_en",
-                            "decision_motto_zh",
-                            "decision_motto_en",
-                        )
-                    ).lower()
-                    if q not in hay:
-                        continue
-                filtered.append(p)
+            req_ds_id = (query.get("dataset_id") or [BUILTIN_DATASET_ID])[0].strip()
+            canonical_ds_id = resolve_dataset_id(req_ds_id)
 
-            total_matched = len(filtered)
-            if limit_raw.isdigit() and int(limit_raw) > 0:
-                filtered = filtered[: int(limit_raw)]
+            if canonical_ds_id == BUILTIN_DATASET_ID:
+                slim, records, hays = self.server._ensure_builtin_persona_index()
+                meta = slim.get("metadata", {})
+                facet_groups = slim.get("facet_groups", [])
+                schema_columns = slim.get("schema_columns", [])
+            else:
+                if not PERSONDB_AVAILABLE or self.server.persondb_registry is None:
+                    self._send_json(404, {"ok": False, "error": f"Unknown dataset_id: {req_ds_id}"})
+                    return True
+                try:
+                    ds_entry = self.server.persondb_registry.get_dataset(canonical_ds_id)
+                except KeyError as exc:
+                    self._send_json(404, {"ok": False, "error": str(exc)})
+                    return True
+                records = list(ds_entry.get("records", []))
+                hays = [" ".join(str(v) for v in r.values()).lower() for r in records]
+                meta = {
+                    "pool_id": ds_entry["dataset_id"],
+                    "version": ds_entry.get("version", "external-1.0"),
+                    "title_zh": ds_entry.get("name_zh", ds_entry["name"]),
+                    "title_en": ds_entry["name"],
+                    "total_personas": len(records),
+                }
+                facet_groups = []
+                schema_columns = [
+                    {"key": col, "label_zh": col, "label_en": col, "group": "external", "type": "string"}
+                    for col in ds_entry.get("columns", [])
+                ]
+
+            total_all = len(records)
+            agil = (query.get("agil") or query.get("domain") or [""])[0].strip().upper()
+            q = (query.get("q") or [""])[0].strip().lower()
+            role = (query.get("role") or [""])[0].strip().lower()
+            city = (query.get("city_tier") or [""])[0].strip()
+            region = (query.get("region") or [""])[0].strip().lower()
+            hukou = (query.get("hukou") or [""])[0].strip().lower()
+            insurance = (query.get("insurance") or [""])[0].strip().lower()
+            education = (query.get("education") or [""])[0].strip()
+            gender = (query.get("gender") or [""])[0].strip().lower()
+            sort_by = (query.get("sort_by") or ["pid"])[0].strip() or "pid"
+            sort_dir = (query.get("sort_dir") or ["asc"])[0].strip().lower()
+            if sort_dir not in ("asc", "desc"):
+                sort_dir = "asc"
+
+            limit_raw = (query.get("limit") or [""])[0].strip()
+            page_raw = (query.get("page") or ["1"])[0].strip()
+            page_size_raw = (query.get("page_size") or [""])[0].strip()
+            try:
+                page = max(1, int(page_raw))
+            except ValueError:
+                page = 1
+            if page_size_raw:
+                try:
+                    page_size = max(1, min(500, int(page_size_raw)))
+                except ValueError:
+                    page_size = 25
+            elif limit_raw.isdigit() and int(limit_raw) > 0:
+                page_size = max(1, min(500, int(limit_raw)))
+                page = 1
+            else:
+                page_size = 25
+
+            filtered: list[dict[str, Any]]
+            if not (agil or q or role or city or region or hukou or insurance or education or gender):
+                filtered = records
+            else:
+                filtered = []
+                for idx, p in enumerate(records):
+                    if agil and str(p.get("agil_domain", "")).upper() != agil:
+                        continue
+                    if role and role not in str(p.get("role_archetype", "")).lower():
+                        continue
+                    if city and str(p.get("city_tier", "")) != city:
+                        continue
+                    if region and (
+                        region not in str(p.get("province_region_zh", "")).lower()
+                        and region not in str(p.get("province_region_en", "")).lower()
+                    ):
+                        continue
+                    if hukou and (
+                        hukou not in str(p.get("hukou_type_zh", "")).lower()
+                        and hukou not in str(p.get("hukou_type_en", "")).lower()
+                    ):
+                        continue
+                    if insurance and (
+                        insurance not in str(p.get("social_insurance_zh", "")).lower()
+                        and insurance not in str(p.get("social_insurance_en", "")).lower()
+                    ):
+                        continue
+                    if education and str(p.get("education", "")) != education:
+                        continue
+                    if gender and str(p.get("gender", "")).lower() != gender:
+                        continue
+                    if q and q not in hays[idx]:
+                        continue
+                    filtered.append(p)
+
+            # Fast path: built-in records are already ordered by pid asc
+            reverse = sort_dir == "desc"
+            if not (canonical_ds_id == BUILTIN_DATASET_ID and sort_by in ("pid", "persona_id") and not reverse):
+                if canonical_ds_id == BUILTIN_DATASET_ID and sort_by in ("pid", "persona_id") and reverse:
+                    filtered = list(reversed(filtered))
+                else:
+                    def _sort_key(rec: dict[str, Any]) -> tuple[int, Any]:
+                        v = rec.get(sort_by)
+                        if v is None:
+                            return (2, "")
+                        if isinstance(v, (int, float)) and not isinstance(v, bool):
+                            return (0, float(v))
+                        return (1, str(v).lower())
+                    filtered = sorted(filtered, key=_sort_key, reverse=reverse)
+
+            total_filtered = len(filtered)
+            total_pages = max(1, (total_filtered + page_size - 1) // page_size) if total_filtered else 1
+            if page > total_pages:
+                page = total_pages
+            start_i = (page - 1) * page_size
+            page_rows = filtered[start_i : start_i + page_size]
+
             self._send_json(
                 200,
                 {
                     "ok": True,
-                    "metadata": bundle.get("metadata", {}),
-                    "total_matched": total_matched,
-                    "returned": len(filtered),
-                    "personas": filtered,
+                    "dataset_id": canonical_ds_id,
+                    "total_all": total_all,
+                    "total_filtered": total_filtered,
+                    "total_matched": total_filtered,
+                    "returned": len(page_rows),
+                    "page": page,
+                    "page_size": page_size,
+                    "total_pages": total_pages,
+                    "sort_by": sort_by,
+                    "sort_dir": sort_dir,
+                    "personas": page_rows,
+                    "metadata": meta,
+                    "facet_groups": facet_groups,
+                    "schema_columns": schema_columns,
                 },
             )
             return True
@@ -811,7 +963,7 @@ class UIProxyHandler(BaseHTTPRequestHandler):
 
             # /api/persondb/sample
             try:
-                dataset_id = str(body.get("dataset_id") or "china_census_cfps_1000").strip()
+                dataset_id = resolve_dataset_id(str(body.get("dataset_id") or BUILTIN_DATASET_ID))
                 raw_n = body.get("n", 50)
                 n_val = int(raw_n) if raw_n is not None else 50
                 raw_pids = body.get("selected_pids")
@@ -969,7 +1121,7 @@ class UIProxyHandler(BaseHTTPRequestHandler):
                 200,
                 {
                     "ok": True,
-                    "ui_build": "21.0",
+                    "ui_build": "22.0",
                     "backend": self.server.backend_url,
                     "societyir_ready": SOCIETYIR_AVAILABLE,
                     "persondb_ready": PERSONDB_AVAILABLE,
@@ -1048,7 +1200,7 @@ def main() -> None:
 
     httpd = UIProxyServer((args.host, args.port), backend_url=args.backend, ui_file=INDEX_HTML)
     print(
-        f"[ssinfra-ui] Serving v21.0 Living Pixel Micro-World Studio at http://127.0.0.1:{args.port} "
+        f"[ssinfra-ui] Serving v22.0 Living Pixel Micro-World Studio at http://127.0.0.1:{args.port} "
         f"(bind {args.host}:{args.port}, societyir_ready={SOCIETYIR_AVAILABLE}, persondb_ready={PERSONDB_AVAILABLE})",
         flush=True,
     )

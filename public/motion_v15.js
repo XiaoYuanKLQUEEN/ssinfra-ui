@@ -734,6 +734,7 @@
     }
 
     function init() {
+      if (window.__V22_PIXEL_HERO_ACTIVE__) return;
       const stage = document.getElementById('introHeroSec');
       const canvas = document.getElementById('introCanvas');
       if (!stage || !canvas) return;

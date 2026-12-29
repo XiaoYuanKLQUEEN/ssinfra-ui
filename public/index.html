@@ -3,32 +3,32 @@
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<meta name="ssinfra-ui-build" content="21.0"/>
+<meta name="ssinfra-ui-build" content="22.0"/>
 <title>ssinfra — 众包异构社会模拟基础设施</title>
 <style>
 :root {
-  --bg: #FAFBFD;
+  --bg: #F7F8FA;
   --surface: #FFFFFF;
-  --surface-subtle: #F8FAFC;
+  --surface-subtle: #F7F8FA;
   --surface-hover: #F1F5F9;
-  --sidebar-bg: #F7F9FC;
-  --selected: #EDF4FF;
-  --ink: #101C2C;
+  --sidebar-bg: #F7F8FA;
+  --selected: rgba(29, 78, 216, 0.08);
+  --ink: #0F172A;
   --text-2: #475569;
-  --text-3: #5B6B80;
-  --line: rgba(71,85,105,0.12);
-  --line-strong: #CBD5E1;
-  --accent: #2563EB;
-  --accent-dark: #1D4ED8;
-  --accent-soft: #EFF6FF;
-  --steel: #4A80AD;
-  --steel-dark: #3B6B94;
-  --sky: #91BDE0;
-  --indigo: #4F46E5;
-  --teal: #14B8A6;
-  --teal-ink: #0F766E;
+  --text-3: #64748B;
+  --line: rgba(15, 23, 42, 0.08);
+  --line-strong: rgba(15, 23, 42, 0.16);
+  --accent: #1D4ED8;
+  --accent-dark: #1E40AF;
+  --accent-soft: rgba(29, 78, 216, 0.08);
+  --steel: #334155;
+  --steel-dark: #0F172A;
+  --sky: #60A5FA;
+  --indigo: #1D4ED8;
+  --teal: #0F766E;
+  --teal-ink: #115E59;
   --unreached: #CBD5E1;
-  --success: #10B981;
+  --success: #059669;
   --success-text: #047857;
   --success-bg: #ECFDF5;
   --warning: #D97706;
@@ -36,12 +36,12 @@
   --warning-bg: #FFFBEB;
   --danger: #DC2626;
   --danger-bg: #FEF2F2;
-  --sim-a: #2563EB;
-  --sim-b: #D97706;
-  --sim-c: #10B981;
-  --sim-d: #8B5CF6;
-  --sim-e: #EC4899;
-  --sim-f: #0EA5E9;
+  --sim-a: #1D4ED8;
+  --sim-b: #B45309;
+  --sim-c: #059669;
+  --sim-d: #0F766E;
+  --sim-e: #475569;
+  --sim-f: #0284C7;
   --mono: "JetBrains Mono", "SFMono-Regular", Consolas, Menlo, monospace;
   --sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
   --radius-sm: 6px;
@@ -178,12 +178,12 @@ html:lang(en) .intro-h1 { font-size: clamp(29px, 2.85vw, 41px); line-height: 1.1
   transition: background 160ms ease, border-color 160ms ease, color 160ms ease, box-shadow 180ms ease;
 }
 .mag-btn-primary {
-  background: var(--steel); color: #FFFFFF; border: 1px solid var(--steel);
-  box-shadow: 0 8px 22px -10px rgba(74,128,173,0.55);
+  background: #0F172A; color: #FFFFFF; border: 1px solid #0F172A;
+  box-shadow: 0 8px 20px -10px rgba(15,23,42,0.42);
 }
 .mag-btn-primary:hover {
-  background: var(--steel-dark); border-color: var(--steel-dark);
-  box-shadow: 0 14px 30px -10px rgba(37,99,235,0.42);
+  background: #1E293B; border-color: #1E293B;
+  box-shadow: 0 12px 26px -10px rgba(15,23,42,0.48);
 }
 .mag-btn-sec {
   background: rgba(255,255,255,0.86); color: var(--ink);
@@ -732,24 +732,23 @@ html:lang(en) .intro-h1 { font-size: clamp(29px, 2.85vw, 41px); line-height: 1.1
   .aurora-blob { animation: none !important; }
 }
 
-/* ===================== v13.0 SILK GLACIAL · 4-LAYER ATMOSPHERIC BACKDROP, RBAC & FLUID MOTION ===================== */
+/* ===================== v22.0 EDITORIAL GLACIAL INK · ATMOSPHERIC BACKDROP, RBAC & FLUID MOTION ===================== */
 :root {
-  --ink: #10233F;
-  --text-2: #465B76;
-  --text-3: #586D87;
-  --ice-base: #DFEBFB;
+  --ink: #0F172A;
+  --text-2: #475569;
+  --text-3: #64748B;
+  --ice-base: #F7F8FA;
   --ice-canvas:
-    radial-gradient(ellipse 72% 68% at 8% 6%, #EEF4FC 0%, transparent 76%),
-    radial-gradient(ellipse 68% 72% at 94% 12%, #E8EBF9 0%, transparent 78%),
-    radial-gradient(ellipse 74% 70% at 72% 98%, #E1F3F8 0%, transparent 80%),
-    radial-gradient(ellipse 64% 58% at 32% 62%, #D3E4F8 0%, transparent 82%),
-    #DFEBFB;
-  --ice-well: #E8F0FC;
-  --glass-card: rgba(255, 255, 255, 0.91);
-  --glass-sidebar: rgba(247, 250, 255, 0.82);
-  --glass-rim: inset 0 1px 0 rgba(255, 255, 255, 0.96), 0 0 0 1px rgba(30, 64, 175, 0.085);
-  --glass-shadow: 0 12px 32px -12px rgba(30, 64, 175, 0.14), 0 2px 6px rgba(15, 23, 42, 0.032);
-  --glass-shadow-hover: 0 18px 40px -12px rgba(30, 64, 175, 0.20), 0 4px 12px rgba(15, 23, 42, 0.045);
+    radial-gradient(ellipse 72% 68% at 8% 6%, #FFFFFF 0%, transparent 74%),
+    radial-gradient(ellipse 68% 72% at 94% 12%, rgba(29, 78, 216, 0.035) 0%, transparent 78%),
+    radial-gradient(ellipse 74% 70% at 72% 98%, rgba(15, 118, 110, 0.03) 0%, transparent 80%),
+    #F7F8FA;
+  --ice-well: #F1F5F9;
+  --glass-card: rgba(255, 255, 255, 0.94);
+  --glass-sidebar: rgba(247, 248, 250, 0.92);
+  --glass-rim: inset 0 1px 0 rgba(255, 255, 255, 0.96), 0 0 0 1px rgba(15, 23, 42, 0.08);
+  --glass-shadow: 0 10px 28px -12px rgba(15, 23, 42, 0.10), 0 2px 6px rgba(15, 23, 42, 0.03);
+  --glass-shadow-hover: 0 16px 36px -12px rgba(15, 23, 42, 0.14), 0 4px 12px rgba(15, 23, 42, 0.045);
 }
 
 /* 4-Layer Silk-Glass Atmospheric Backdrop (Mesh + Architectural Lattice + Refraction Ribbons/Grain + Pointer Sheen) */
@@ -875,8 +874,8 @@ html[data-role="admin"] .user-only { display: none !important; }
   border: 1px solid rgba(37, 99, 235, 0.12);
   display: inline-flex; align-items: center; justify-content: center;
 }
-.icon-tile.teal { background: #E6FAF7; color: #0D9488; border-color: rgba(13, 148, 136, 0.14); }
-.icon-tile.indigo { background: #EEF2FF; color: #4F46E5; border-color: rgba(79, 70, 229, 0.14); }
+.icon-tile.teal { background: #E6FAF7; color: #0F766E; border-color: rgba(15, 118, 110, 0.14); }
+.icon-tile.indigo { background: rgba(29, 78, 216, 0.08); color: #1D4ED8; border-color: rgba(29, 78, 216, 0.14); }
 .icon-tile.amber { background: #FEF6E4; color: #D97706; border-color: rgba(217, 119, 6, 0.16); }
 .icon-tile.rose { background: #FEECEC; color: #DC2626; border-color: rgba(220, 38, 38, 0.14); }
 
@@ -905,7 +904,7 @@ html[data-rail="collapsed"] .role-btn span:not(.role-dot) { display: none; }
   background: #EAF2FF; color: var(--accent-dark); border: 1px solid rgba(37, 99, 235, 0.16);
 }
 .role-pill-badge.admin {
-  background: #EEF2FF; color: #3730A3; border-color: rgba(79, 70, 229, 0.18);
+  background: rgba(15, 23, 42, 0.06); color: #0F172A; border-color: rgba(15, 23, 42, 0.14);
 }
 
 /* ===================== USER RESEARCH WORKSPACE HOME (#view-user-home) ===================== */
@@ -1584,8 +1583,8 @@ html[data-rail="collapsed"] .role-btn span:not(.role-dot) { display: none; }
 .btn:disabled { opacity: 0.45; cursor: not-allowed; }
 .btn-primary { background: var(--ink); color: #FFF; border-color: var(--ink); }
 .btn-primary:hover { background: #1E293B; border-color: #1E293B; }
-.btn-accent { background: var(--accent); color: #FFF; border-color: var(--accent); }
-.btn-accent:hover { background: var(--accent-dark); border-color: var(--accent-dark); }
+.btn-accent { background: #0F172A; color: #FFF; border-color: #0F172A; }
+.btn-accent:hover { background: #1E293B; border-color: #1E293B; }
 .btn-danger { color: var(--danger); border-color: #FECACA; background: #FFF; }
 .btn-danger:hover { background: var(--danger-bg); }
 .btn-xs { height: 28px; padding: 0 9px; font-size: 12px; border-radius: 6px; }
@@ -1738,7 +1737,7 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--a
 .export-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
 .privacy-lock-box {
   margin-top: 14px; padding: 18px 20px; border-radius: 12px;
-  background: #F5F3FF; border: 1px solid #DDD6FE; color: #4C1D95;
+  background: rgba(29, 78, 216, 0.06); border: 1px solid rgba(29, 78, 216, 0.18); color: #1E3A8A;
   display: flex; align-items: flex-start; gap: 12px; font-size: 13px; line-height: 1.65;
 }
 @media (max-width: 900px) { .results-kpi-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -2272,11 +2271,207 @@ pre.code {
   .res-archive-path { max-width: 68vw; }
 }
 </style>
-<link rel="stylesheet" href="/agil_studio_v14.css?v=21.0"/>
+<link rel="stylesheet" href="/agil_studio_v14.css?v=22.0"/>
 <link rel="stylesheet" href="/motion_v15.css?v=16.0"/>
 <link rel="stylesheet" href="/v16_fastslow_lab.css?v=16.0"/>
-<link rel="stylesheet" href="/v17_microworld_studio.css?v=21.0"/>
-<link rel="stylesheet" href="/v20_editorial_hud.css?v=21.0"/>
+<link rel="stylesheet" href="/v17_microworld_studio.css?v=22.0"/>
+<link rel="stylesheet" href="/v20_editorial_hud.css?v=22.0"/>
+<style id="v22GlacialInkTheme">
+/* ==================== v22.0 UNIFIED EDITORIAL GLACIAL INK PALETTE ==================== */
+:root {
+  --bg: #F7F8FA;
+  --surface: #FFFFFF;
+  --surface-subtle: #F7F8FA;
+  --surface-hover: #F1F5F9;
+  --sidebar-bg: #F7F8FA;
+  --selected: rgba(29, 78, 216, 0.08);
+  --ink: #0F172A;
+  --text-2: #475569;
+  --text-3: #64748B;
+  --line: rgba(15, 23, 42, 0.08);
+  --line-strong: rgba(15, 23, 42, 0.16);
+  --accent: #1D4ED8;
+  --accent-dark: #1E40AF;
+  --accent-soft: rgba(29, 78, 216, 0.08);
+  --v20-canvas: #F7F8FA;
+  --v20-paper: #FFFFFF;
+  --v20-paper-soft: #F7F8FA;
+  --v20-ink: #0F172A;
+  --v20-ink-2: #475569;
+  --v20-muted: #64748B;
+  --v20-line: rgba(15, 23, 42, 0.08);
+  --v20-line-strong: rgba(15, 23, 42, 0.16);
+  --v14-i: #0F766E;
+}
+
+/* Unified Landing + Sidebar + Console Surface */
+body,
+.intro-shell,
+#consoleShell {
+  background: #F7F8FA !important;
+  color: #0F172A;
+}
+.intro-header {
+  background: rgba(247, 248, 250, 0.88) !important;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.08) !important;
+}
+.console-ambient-bg {
+  background:
+    radial-gradient(circle at 1px 1px, rgba(15, 23, 42, 0.04) 1px, transparent 0) 0 0 / 24px 24px,
+    #F7F8FA !important;
+}
+#consoleShell > .sidebar {
+  background: rgba(247, 248, 250, 0.94) !important;
+  border-right: 1px solid rgba(15, 23, 42, 0.08) !important;
+  box-shadow: none !important;
+}
+.telemetry-bar {
+  background: rgba(247, 248, 250, 0.90) !important;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.08) !important;
+}
+.uh-hero,
+.scc-banner {
+  background: #FFFFFF !important;
+  border: 1px solid rgba(15, 23, 42, 0.08) !important;
+}
+
+/* Crisp Obsidian Ink Primary CTAs — Zero Purple-Blue Gradients Globally */
+.btn-primary,
+.btn-accent,
+.mag-btn-primary,
+.v17-btn-primary,
+.v20-btn-ink,
+.v14-btn-primary,
+.v14-mode-bar .v14-mode-btn.active {
+  background: #0F172A !important;
+  background-image: none !important;
+  border-color: #0F172A !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.14) !important;
+}
+.btn-primary:hover:not(:disabled),
+.btn-accent:hover:not(:disabled),
+.mag-btn-primary:hover:not(:disabled),
+.v17-btn-primary:hover:not(:disabled),
+.v20-btn-ink:hover:not(:disabled),
+.v14-btn-primary:hover:not(:disabled) {
+  background: #1E293B !important;
+  border-color: #1E293B !important;
+  box-shadow: 0 6px 16px -6px rgba(15, 23, 42, 0.28) !important;
+}
+.v14-hero-banner,
+.v14-launch-card,
+.v14-banner-bar {
+  background: #FFFFFF !important;
+  background-image: none !important;
+  border-color: rgba(15, 23, 42, 0.08) !important;
+}
+.badge.b-accent {
+  background: rgba(29, 78, 216, 0.08) !important;
+  color: #1D4ED8 !important;
+}
+.v15-scroll-progress {
+  background: linear-gradient(90deg, #0F172A 0%, #1D4ED8 62%, #0F766E 100%) !important;
+}
+a { color: #1D4ED8; }
+input:focus, select:focus, textarea:focus {
+  border-color: #1D4ED8 !important;
+  box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.08) !important;
+}
+
+/* Honest Cluster Mode Status Pill */
+#tickerLive.demo-mode {
+  background: rgba(29, 78, 216, 0.08);
+  color: #1D4ED8;
+  border: 1px solid rgba(29, 78, 216, 0.16);
+  padding: 2px 9px;
+  border-radius: 999px;
+}
+#tickerLive.demo-mode .status-dot {
+  background: #1D4ED8 !important;
+  box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.16) !important;
+}
+
+/* v22.0 Living Pixel-Society Hero Stage & Frosted Tooltip */
+.hero-stage {
+  min-height: clamp(520px, 66svh, 640px) !important;
+  background:
+    radial-gradient(ellipse 68% 82% at 72% 48%, rgba(255, 255, 255, 0.85) 0%, rgba(247, 248, 250, 0.96) 72%, #F7F8FA 100%) !important;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+}
+#introHeroSec .cluster-legend {
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 11.5px;
+  color: #475569;
+  box-shadow: 0 4px 14px -6px rgba(15, 23, 42, 0.10);
+}
+#v22HeroCitizenTip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 12;
+  width: 228px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  border: 1px solid rgba(15, 23, 42, 0.10);
+  box-shadow: 0 14px 32px -10px rgba(15, 23, 42, 0.18), 0 2px 6px rgba(15, 23, 42, 0.05);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 120ms ease;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #0F172A;
+}
+#v22HeroCitizenTip.is-open { opacity: 1; }
+.v22-tip-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+.v22-tip-top strong {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #0F172A;
+}
+.v22-tip-sp {
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: rgba(29, 78, 216, 0.08);
+  color: #1D4ED8;
+  white-space: nowrap;
+}
+.v22-tip-act {
+  font-size: 12px;
+  color: #475569;
+  margin-bottom: 6px;
+}
+.v22-tip-foot {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: #64748B;
+}
+.v22-tip-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+</style>
 </head>
 <body>
 
@@ -2345,7 +2540,7 @@ pre.code {
       <div class="brand" onclick="scrollIntroTo('introHeroSec')">
         <span class="brand-mark">S</span>
         <span>ssinfra</span>
-        <span class="badge b-accent">v21.0</span>
+        <span class="badge b-accent">v22.0</span>
       </div>
       <nav class="intro-nav-links" aria-label="Landing Sections">
         <button class="intro-nav-link" onclick="scrollIntroTo('secHow')" data-i18n="ln_how">如何运转</button>
@@ -2716,7 +2911,7 @@ pre.code {
           <span class="brand-mark">S</span>
           <span class="sb-brand-txt" style="display:inline-flex;align-items:center;gap:7px;">
             <span>ssinfra</span>
-            <span class="badge b-accent">v21.0</span>
+            <span class="badge b-accent">v22.0</span>
           </span>
         </div>
         <button type="button" class="sb-collapse-btn" id="sbCollapseBtn" onclick="toggleSidebarRail()" title="折叠/展开侧边栏">
@@ -2772,7 +2967,7 @@ pre.code {
         <button class="nav-btn" data-tab="results" data-roles="user,admin" onclick="switchTab('results')" title="实验结果与模拟世界">
           <svg class="ico"><use href="#i-town"/></svg>
           <span class="sb-label" data-i18n="nav_results">实验结果与模拟世界</span>
-          <span class="v17-nav-tag">v21</span>
+          <span class="v17-nav-tag">v22</span>
         </button>
       </nav>
     </div>
@@ -3553,7 +3748,7 @@ pre.code {
       </div>
     </section>
 
-    <!-- ===================== 4. v21.0 UNIFIED RESULTS & SIMULATION WORLD HUB ===================== -->
+    <!-- ===================== 4. v22.0 UNIFIED RESULTS & SIMULATION WORLD HUB ===================== -->
     <section id="view-results" class="view">
       <div class="v19-results-hub-bar" id="resultsHubBar">
         <div class="v19-rh-tabs glide-track" id="resultsSubTabs" role="tablist" aria-label="Results Hub Sub-tabs">
@@ -4057,7 +4252,7 @@ pre.code {
 
 <div class="toast" id="toast"></div>
 
-<script src="/cloud_demo_engine.js"></script>
+<script src="/cloud_demo_engine.js?v=22.0"></script>
 <script>
 /* ==================== DECOUPLED BACKEND API BASE (?api=http://host:18080 or Proxy Mode) ==================== */
 const API_BASE = (() => {
@@ -4094,8 +4289,8 @@ const SIM_COLORS = {
   A: { hex: '#2563EB', ink: '#1D4ED8', glow: '#60A5FA', soft: '#EFF6FF', label: 'A' },
   B: { hex: '#C56808', ink: '#B45309', glow: '#FBBF24', soft: '#FFFBEB', label: 'B' },
   C: { hex: '#059669', ink: '#047857', glow: '#34D399', soft: '#ECFDF5', label: 'C' },
-  D: { hex: '#7C3AED', ink: '#6D28D9', glow: '#A78BFA', soft: '#F5F3FF', label: 'D' },
-  E: { hex: '#DB2777', ink: '#BE185D', glow: '#F472B6', soft: '#FDF2F8', label: 'E' },
+  D: { hex: '#0F766E', ink: '#115E59', glow: '#2DD4BF', soft: '#F0FDFA', label: 'D' },
+  E: { hex: '#475569', ink: '#334155', glow: '#94A3B8', soft: '#F1F5F9', label: 'E' },
   F: { hex: '#0284C7', ink: '#0369A1', glow: '#38BDF8', soft: '#F0F9FF', label: 'F' },
 };
 function simColor(key) { return (SIM_COLORS[key] || SIM_COLORS.D).hex; }
@@ -4993,9 +5188,9 @@ function buildCommandItems() {
     { id: 'nav_ov', group: zh ? '页面导航' : 'Navigation', title: isAdmin ? t('nav_overview') : (zh ? '算力调度实况' : 'Live Dispatch'), sub: isAdmin ? 'Admin' : 'Read-Only', aliases: 'overview brain constellation 星图 总览 大脑 神经 调度', run: () => enterConsole('overview') },
     { id: 'nav_pool', group: zh ? '页面导航' : 'Navigation', title: isAdmin ? t('nav_pool') : (zh ? '公共算力池' : 'Public Pool'), sub: isAdmin ? 'Compute' : 'Read-Only', aliases: 'pool gpu npu nodes workers 算力 节点 拓扑', run: () => enterConsole('pool') },
     { id: 'nav_st', group: zh ? '页面导航' : 'Navigation', title: t('nav_studio'), sub: 'Studio', aliases: 'studio create model circles 工坊 创建 模型 圈层', run: () => enterConsole('studio') },
-    { id: 'nav_res', group: zh ? '页面导航' : 'Navigation', title: t('nav_results'), sub: 'v21.0', aliases: 'results hub simulation world microworld experiments benchmarks 结果 模拟世界 实验 基准', run: () => enterConsole('results') },
+    { id: 'nav_res', group: zh ? '页面导航' : 'Navigation', title: t('nav_results'), sub: 'v22.0', aliases: 'results hub simulation world microworld experiments benchmarks 结果 模拟世界 实验 基准', run: () => enterConsole('results') },
     { id: 'nav_exp', group: zh ? '页面导航' : 'Navigation', title: t('nav_experiments'), sub: 'Results Hub', aliases: 'experiments fork parallel ab counterfactual 实验 分叉 平行世界 对照', run: () => enterConsole('experiments') },
-    { id: 'nav_mw', group: zh ? '页面导航' : 'Navigation', title: t('nav_microworld'), sub: 'v21.0', aliases: 'simulation world microworld town pixel 模拟世界 像素 沙盘 互动', run: () => enterConsole('microworld') },
+    { id: 'nav_mw', group: zh ? '页面导航' : 'Navigation', title: t('nav_microworld'), sub: 'v22.0', aliases: 'simulation world microworld town pixel 模拟世界 像素 沙盘 互动', run: () => enterConsole('microworld') },
     { id: 'nav_sc', group: zh ? '页面导航' : 'Navigation', title: zh ? '标准原语配置 · 自然语言转原语' : 'Standard Schema · Natural Language', sub: 'NL → IR', aliases: 'schema societyir form config 原语 配置 表单 自然语言', run: () => enterConsole('schema') },
     { id: 'nav_pp', group: zh ? '页面导航' : 'Navigation', title: t('nav_personas'), sub: 'N=1,000 + CSV', aliases: 'persona pool persondb population ocean 人口 数据库 抽样', run: () => enterConsole('personas') },
     { id: 'nav_bm', group: zh ? '页面导航' : 'Navigation', title: t('nav_benchmarks'), sub: 'Results Hub', aliases: 'benchmarks paper figures 基准 论文 图表', run: () => enterConsole('benchmarks') },
@@ -5456,10 +5651,11 @@ function renderUserHome(st) {
   const totDec = getTotalDecisions(st);
   const totScc = workers.reduce((a, w) => a + Number(w.compute_credits || 0), 0);
 
+  const isDemoMode = !!(st.is_demo_fallback || (window.SSINFRA_CLOUD && window.SSINFRA_CLOUD.isActive()));
   const readyTxt = document.getElementById('uhPoolReadyTxt');
-  if (readyTxt) readyTxt.textContent = zh
-    ? `${actWorkers.length} 个异构算力节点在线就绪`
-    : `${actWorkers.length} heterogeneous nodes ready`;
+  if (readyTxt) readyTxt.textContent = isDemoMode
+    ? (zh ? `示例集群在线 · ${actWorkers.length} 节点` : `Demo cluster online · ${actWorkers.length} nodes`)
+    : (zh ? `实时集群在线 · ${actWorkers.length} 个异构节点就绪` : `Live cluster online · ${actWorkers.length} nodes ready`);
   const kRun = document.getElementById('uhKpiRunning'); if (kRun) kRun.textContent = String(running);
   const kDone = document.getElementById('uhKpiDone'); if (kDone) kDone.textContent = String(done);
   const kDec = document.getElementById('uhKpiDecisions'); if (kDec) kDec.textContent = fmtNum(totDec);
@@ -5496,7 +5692,7 @@ function renderUserHome(st) {
             <div class="uh-run-title">
               <span style="width:8px;height:8px;border-radius:50%;background:${hex};flex-shrink:0;"></span>
               <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(simTitle(s, sid))}</span>
-              ${s.visibility === 'anonymous' ? `<span class="badge" style="background:#F5F3FF;color:#5B21B6;">${zh ? '匿名' : 'Anon'}</span>` : ''}
+              ${s.visibility === 'anonymous' ? `<span class="badge" style="background:rgba(29,78,216,0.08);color:#1E3A8A;">${zh ? '匿名' : 'Anon'}</span>` : ''}
             </div>
             <div class="uh-run-meta">N=${fmtNum(s.num_agents)} · ${s.watermark_min_step}/${s.total_steps} steps · ${s.is_masked ? (zh ? '隐私保护中' : 'Masked') : (s.domain || 'custom')}</div>
           </div>
@@ -5701,18 +5897,18 @@ const STUDIO_INSPIRATIONS = [
     </svg>`,
   },
   {
-    id: 'insp_pol', customSpec: STUDIO_POLARIZATION_SPEC, color: '#7C3AED',
+    id: 'insp_pol', customSpec: STUDIO_POLARIZATION_SPEC, color: '#0F766E',
     zhTag: '社会极化', enTag: 'Polarization',
     zhQ: '增加跨群体交流，反而会强化立场吗？', enQ: 'Does more cross-group exposure cool polarization or trigger backfire?',
     zhCircles: ['观点 A 社群', '观点 B 社群', '跨群调解桥'], enCircles: ['Camp A', 'Camp B', 'Cross Mediators'],
     art: `<svg viewBox="0 0 160 104" width="160" height="104" aria-hidden="true">
-      <circle cx="42" cy="52" r="26" fill="#DBEAFE" fill-opacity="0.55" stroke="#3B82F6" stroke-width="1.2"/>
-      <circle cx="118" cy="52" r="26" fill="#F3E8FF" fill-opacity="0.65" stroke="#8B5CF6" stroke-width="1.2"/>
-      <path d="M66 44 C78 38, 82 38, 94 44" fill="none" stroke="#2563EB" stroke-width="1.6"/>
-      <path d="M94 60 C82 66, 78 66, 66 60" fill="none" stroke="#7C3AED" stroke-width="1.6"/>
-      <circle cx="34" cy="44" r="4" fill="#2563EB"/><circle cx="48" cy="60" r="4" fill="#3B82F6"/><circle cx="46" cy="40" r="3" fill="#60A5FA"/>
-      <circle cx="114" cy="42" r="4" fill="#7C3AED"/><circle cx="124" cy="60" r="4" fill="#8B5CF6"/><circle cx="112" cy="62" r="3" fill="#A78BFA"/>
-      <circle cx="80" cy="52" r="4.5" fill="#FFFFFF" stroke="#0D9488" stroke-width="1.7"/>
+      <circle cx="42" cy="52" r="26" fill="#DBEAFE" fill-opacity="0.55" stroke="#1D4ED8" stroke-width="1.2"/>
+      <circle cx="118" cy="52" r="26" fill="#E2E8F0" fill-opacity="0.65" stroke="#334155" stroke-width="1.2"/>
+      <path d="M66 44 C78 38, 82 38, 94 44" fill="none" stroke="#1D4ED8" stroke-width="1.6"/>
+      <path d="M94 60 C82 66, 78 66, 66 60" fill="none" stroke="#334155" stroke-width="1.6"/>
+      <circle cx="34" cy="44" r="4" fill="#1D4ED8"/><circle cx="48" cy="60" r="4" fill="#3B82F6"/><circle cx="46" cy="40" r="3" fill="#60A5FA"/>
+      <circle cx="114" cy="42" r="4" fill="#0F172A"/><circle cx="124" cy="60" r="4" fill="#475569"/><circle cx="112" cy="62" r="3" fill="#94A3B8"/>
+      <circle cx="80" cy="52" r="4.5" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.7"/>
     </svg>`,
   },
 ];
@@ -6426,6 +6622,16 @@ function updateLandingLivePulse(st) {
   const slEl = document.getElementById('lpSlots'); if (slEl) slEl.textContent = `${idleSlots} / ${totSlots}`;
   tweenLandingNum('lpSims', sims, v => String(Math.round(v)));
   tweenLandingNum('lpDec', dec, v => fmtNum(v));
+  const isDemoMode = !!(st.is_demo_fallback || (window.SSINFRA_CLOUD && window.SSINFRA_CLOUD.isActive()));
+  const lpSub = document.getElementById('lpSub');
+  const lpDot = document.getElementById('lpDot');
+  if (lpDot) lpDot.style.background = isDemoMode ? '#1D4ED8' : '';
+  if (lpSub) {
+    const zh = STATE.lang === 'zh';
+    lpSub.textContent = isDemoMode
+      ? (zh ? `示例集群在线 · ${act.length} 节点（未接入 :18080 协调器，已自动回退演示数据）` : `Demo cluster online · ${act.length} nodes (automatic fallback without :18080 coordinator)`)
+      : (zh ? '实时集群在线 · 同步当前异构众包算力池状态' : 'Live cluster online · synced with heterogeneous compute pool');
+  }
 }
 
 function renderDebunkWidget(hour=8) {
@@ -6597,19 +6803,22 @@ async function apiJson(path, opts={}) {
     const ownerToks = getAllOwnerTokens();
     if (ownerToks.length) headers['X-Owner-Tokens'] = ownerToks.join(',');
   }
-  if (window.SSINFRA_CLOUD && window.SSINFRA_CLOUD.isActive()) {
+  const isCoord = !window.SSINFRA_CLOUD || typeof window.SSINFRA_CLOUD.isCoordinatorPath !== 'function'
+    ? /^\/(?:health$|v[123](?:\/|$))/.test(String(path || '').split('?')[0])
+    : window.SSINFRA_CLOUD.isCoordinatorPath(String(path || '').split('?')[0]);
+  if (isCoord && window.SSINFRA_CLOUD && window.SSINFRA_CLOUD.isActive()) {
     return window.SSINFRA_CLOUD.handleApi(path, opts, headers);
   }
   let r;
   try {
     r = await fetch(apiUrl(path), Object.assign({}, opts, {headers}));
   } catch (netErr) {
-    if (!API_BASE && window.SSINFRA_CLOUD && window.SSINFRA_CLOUD.activateOnFallback()) {
+    if (isCoord && !API_BASE && window.SSINFRA_CLOUD && window.SSINFRA_CLOUD.activateOnFallback('network error')) {
       return window.SSINFRA_CLOUD.handleApi(path, opts, headers);
     }
     throw netErr;
   }
-  if (!r.ok && !API_BASE && (r.status === 404 || r.status === 405) && window.SSINFRA_CLOUD && window.SSINFRA_CLOUD.activateOnFallback()) {
+  if (!r.ok && isCoord && !API_BASE && (r.status === 404 || r.status === 405 || r.status === 502 || r.status === 503 || r.status === 504) && window.SSINFRA_CLOUD && window.SSINFRA_CLOUD.activateOnFallback(`HTTP ${r.status}`)) {
     return window.SSINFRA_CLOUD.handleApi(path, opts, headers);
   }
   const txt = await r.text();
@@ -6754,10 +6963,18 @@ function renderTicker(st, preserveLiveState=false) {
   const leases = countLeases(st);
   const runSims = Object.values(st.simulations || {}).filter(s => s.status === 'RUNNING').length;
 
+  const isDemoMode = !!(st.is_demo_fallback || (window.SSINFRA_CLOUD && window.SSINFRA_CLOUD.isActive()));
   if (!preserveLiveState || !STATE.isStale) {
-    document.getElementById('tickerLive').classList.toggle('stale', STATE.isStale);
+    const tkLiveEl = document.getElementById('tickerLive');
+    tkLiveEl.classList.toggle('stale', STATE.isStale);
+    tkLiveEl.classList.toggle('demo-mode', !STATE.isStale && isDemoMode);
     document.getElementById('tickerDot').className = STATE.isStale ? 'status-dot err' : 'status-dot ok';
-    document.getElementById('tickerStatus').textContent = STATE.isStale ? 'STALE' : 'NETWORK LIVE';
+    const zh = STATE.lang === 'zh';
+    document.getElementById('tickerStatus').textContent = STATE.isStale
+      ? 'STALE'
+      : (isDemoMode
+        ? (zh ? `示例集群在线 · ${active.length} 节点` : `DEMO CLUSTER · ${active.length} NODES`)
+        : (zh ? '实时集群在线' : 'LIVE CLUSTER'));
   }
   setTickerVal('tkNodes', `${active.length}/${workers.length}`);
   setTickerVal('tkIdle', `${idleSlots}/${totSlots}`);
@@ -7009,9 +7226,14 @@ function svgArcPath(cx, cy, r, startDeg, endDeg) {
 function renderOverview(st) {
   const bi = st.brain_info || {};
   const zh = STATE.lang === 'zh';
-  document.getElementById('brainEndpointSub').textContent = zh
-    ? `协调大脑 ${bi.hostname || 'local'} · LAN ${bi.lan_url || location.origin} · 围栏租约 TTL ${bi.lease_ttl_sec || 6}s`
-    : `Coordinator ${bi.hostname || 'local'} · LAN ${bi.lan_url || location.origin} · Fencing TTL ${bi.lease_ttl_sec || 6}s`;
+  const isDemoMode = !!(st.is_demo_fallback || bi.demo_mode || (window.SSINFRA_CLOUD && window.SSINFRA_CLOUD.isActive()));
+  document.getElementById('brainEndpointSub').textContent = isDemoMode
+    ? (zh
+      ? `示例集群在线 · ${Object.keys(st.workers || {}).length} 个异构节点内存模拟（未连接 :18080 协调器） · 围栏租约 TTL ${bi.lease_ttl_sec || 6}s`
+      : `Demo cluster online · ${Object.keys(st.workers || {}).length} heterogeneous nodes simulated in-browser · Fencing TTL ${bi.lease_ttl_sec || 6}s`)
+    : (zh
+      ? `实时集群协调大脑 ${bi.hostname || 'local'} · LAN ${bi.lan_url || location.origin} · 围栏租约 TTL ${bi.lease_ttl_sec || 6}s`
+      : `Live coordinator ${bi.hostname || 'local'} · LAN ${bi.lan_url || location.origin} · Fencing TTL ${bi.lease_ttl_sec || 6}s`);
 
   updateRealCliCmd();
 
@@ -7440,9 +7662,9 @@ function buildPersistentBrainSvg(svg, entries) {
 
   let out = `<defs>
     <radialGradient id="synCoreGrad" cx="35%" cy="30%" r="72%">
-      <stop offset="0%" stop-color="#60A5FA"/>
-      <stop offset="55%" stop-color="#2563EB"/>
-      <stop offset="100%" stop-color="#4338CA"/>
+      <stop offset="0%" stop-color="#3B82F6"/>
+      <stop offset="55%" stop-color="#1D4ED8"/>
+      <stop offset="100%" stop-color="#0F172A"/>
     </radialGradient>
     <linearGradient id="chipGlass" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0%" stop-color="#FFFFFF"/>
@@ -9829,7 +10051,7 @@ function renderExperimentsTable(st) {
     const stText = s.status === 'COMPLETED' ? (zh ? '已完成' : 'Done') : (s.status === 'RUNNING' ? (zh ? '运行中' : 'Running') : (zh ? '已暂停' : 'Paused'));
     const title = simTitle(s, sid);
     const lockTag = isAnon
-      ? `<span class="badge" style="background:#F5F3FF;color:#5B21B6;font-size:10.5px;padding:1px 6px;">${isMasked ? (zh ? '匿名' : 'Anon') : (zh ? '仅自己' : 'Private')}</span>`
+      ? `<span class="badge" style="background:rgba(29,78,216,0.08);color:#1E3A8A;font-size:10.5px;padding:1px 6px;">${isMasked ? (zh ? '匿名' : 'Anon') : (zh ? '仅自己' : 'Private')}</span>`
       : '';
     const forkTag = s.parent_sim_id && !isMasked
       ? `<span class="badge b-accent" style="font-size:10.5px;padding:1px 6px;">${zh ? '分叉' : 'Fork'}</span>`
@@ -10020,8 +10242,8 @@ function renderExpDetail(m, parentM=null) {
   if (vb) {
     if (isAnon) {
       vb.style.display = 'inline-flex';
-      vb.style.background = '#F5F3FF';
-      vb.style.color = '#5B21B6';
+      vb.style.background = 'rgba(29,78,216,0.08)';
+      vb.style.color = '#1E3A8A';
       vb.textContent = isMasked
         ? (zh ? `匿名隐私 #${m.public_alias||''}` : `Anonymous #${m.public_alias||''}`)
         : (zh ? `匿名 #${m.public_alias||''} · 创建者可见` : `Anon #${m.public_alias||''} · Owner`);
@@ -10376,7 +10598,7 @@ function drawLineChart(svgId, pts, color, unit, interventions) {
   plot.innerHTML = out;
   if (STATE.hoverStep !== null) renderSynchronizedCrosshairs(STATE.hoverStep, STATE.hoverClientPos?.x ?? null, STATE.hoverClientPos?.y ?? null);
 }
-const ACTION_PALETTE = ['#2563EB', '#D97706', '#059669', '#DC2626', '#7C3AED', '#0891B2', '#DB2777', '#4F46E5'];
+const ACTION_PALETTE = ['#1D4ED8', '#B45309', '#059669', '#DC2626', '#0F766E', '#0284C7', '#475569', '#0F172A'];
 function hoverCfAction(idx) {
   STATE.cfHoverActIdx = idx;
   document.querySelectorAll('#svgActions .cf-series').forEach(el => {
@@ -10695,10 +10917,12 @@ window.BRAIN_FX = BRAIN_FX;
 pollStatus();
 setInterval(pollStatus, 2000);
 </script>
-<script src="/v20_motion_kit.js?v=21.0"></script>
-<script src="/agil_studio_v14.js?v=21.0"></script>
-<script src="/motion_v15.js?v=16.0"></script>
+<script>window.__V22_PIXEL_HERO_ACTIVE__ = true;</script>
+<script src="/v20_motion_kit.js?v=22.0"></script>
+<script src="/agil_studio_v14.js?v=22.0"></script>
+<script src="/motion_v15.js?v=22.0"></script>
 <script src="/v16_fastslow_lab.js?v=16.0"></script>
-<script src="/v17_microworld_studio.js?v=21.0"></script>
+<script src="/v17_microworld_studio.js?v=22.0"></script>
+<script src="/v22_hero_pixel_society.js?v=22.0"></script>
 </body>
 </html>

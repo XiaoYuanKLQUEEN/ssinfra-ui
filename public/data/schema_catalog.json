@@ -13,12 +13,14 @@
     "v1_2_new_fields": 21,
     "layer_count": 7,
     "standard_step_count": 5,
-    "standard_field_count": 25,
+    "standard_field_count": 27,
     "standard_required_count": 6,
-    "standard_optional_count": 19,
+    "standard_optional_count": 21,
     "kernel_count": 14,
     "behavior_preset_count": 13,
     "preset_count": 6,
+    "chart_group_count": 4,
+    "chart_count": 14,
     "quick_paths": [
       "metadata.world_id",
       "metadata.title",
@@ -257,12 +259,12 @@
           "plain_name_en": "PersonDB Source",
           "required": true,
           "type": "enum",
-          "default": "builtin_census_1000",
+          "default": "china_census_cfps_10000",
           "enum": [
             {
-              "value": "builtin_census_1000",
-              "label_zh": "内置七普1000人基准库",
-              "label_en": "Built-in Census 1000 PersonDB"
+              "value": "china_census_cfps_10000",
+              "label_zh": "内置 · 中国七普/NBS 2024 万人基准库 (10,000 人)",
+              "label_en": "Built-in · China 7th Census / NBS 2024 Benchmark (10,000)"
             },
             {
               "value": "external_file",
@@ -270,10 +272,10 @@
               "label_en": "Upload External CSV/JSON PersonDB"
             }
           ],
-          "help_zh": "必填：选择内置全国七普 1000 人库或上传自有 CSV/JSON 人口文件。",
-          "help_en": "Required: use the built-in 1,000-person Census DB or upload an external CSV/JSON file.",
-          "fill_guide_zh": "选择内置七普 1000 人基准库，或上传自有 CSV/JSON 人口表。",
-          "fill_guide_en": "Use the built-in 1,000-person Census DB or upload your own CSV/JSON file."
+          "help_zh": "必填：选择内置 · 中国七普/NBS 2024 万人基准库 (10,000 人) 或上传自有 CSV/JSON 人口文件。",
+          "help_en": "Required: use the built-in China 7th Census / NBS 2024 10,000-person benchmark DB or upload an external CSV/JSON file.",
+          "fill_guide_zh": "选择内置 · 中国七普/NBS 2024 万人基准库 (10,000 人)，或上传自有 CSV/JSON 人口表。",
+          "fill_guide_en": "Use the built-in China 7th Census / NBS 2024 10,000-person benchmark DB or upload your own CSV/JSON file."
         },
         {
           "path": "population.persondb_source.sample_size",
@@ -286,11 +288,11 @@
           "type": "integer",
           "default": 100,
           "min": 1,
-          "max": 1000,
+          "max": 10000,
           "help_zh": "必填：从人口库中抽取多少名主体参与模拟（默认 100）。",
           "help_en": "Required: number of agents to sample from PersonDB (default 100).",
-          "fill_guide_zh": "填入本次实验要抽取的人数（1–1000，默认 100）。",
-          "fill_guide_en": "Enter how many agents to draw for this run (1–1000, default 100)."
+          "fill_guide_zh": "填入本次实验要抽取的人数（1–10000，默认 100）。",
+          "fill_guide_en": "Enter how many agents to draw for this run (1–10000, default 100)."
         },
         {
           "path": "population.persondb_source.pid_column",
@@ -554,6 +556,69 @@
           "fill_guide_en": "Choose the core interaction kernel matching your study."
         },
         {
+          "path": "institutions.custom_mechanisms",
+          "key": "custom_mechanisms",
+          "label_zh": "自定义核心交互机制（可增删多个）",
+          "label_en": "Custom Core Interaction Mechanisms",
+          "plain_name_zh": "自定义核心交互机制（可增删多个）",
+          "plain_name_en": "Custom Core Interaction Mechanisms",
+          "required": false,
+          "type": "custom_mechanism_list",
+          "add_button_zh": "+ 添加自定义核心机制",
+          "add_button_en": "+ Add Custom Mechanism",
+          "item_fields": [
+            {
+              "key": "mech_id",
+              "label_zh": "机制编号",
+              "label_en": "Mechanism ID",
+              "placeholder_zh": "m_custom_1",
+              "placeholder_en": "m_custom_1"
+            },
+            {
+              "key": "name",
+              "label_zh": "机制名称",
+              "label_en": "Mechanism Name",
+              "placeholder_zh": "邻里互助与声誉借贷",
+              "placeholder_en": "Neighbor Mutual Aid & Reputation Lending"
+            },
+            {
+              "key": "trigger_nl",
+              "label_zh": "触发条件",
+              "label_en": "Trigger Condition (NL)",
+              "placeholder_zh": "遭遇突发困难或资金缺口时",
+              "placeholder_en": "When facing a sudden hardship or shortfall"
+            },
+            {
+              "key": "interaction_logic_nl",
+              "label_zh": "交互逻辑",
+              "label_en": "Interaction Logic (NL)",
+              "placeholder_zh": "向同社区高信任邻居求助，对方依据自身储蓄与历史口碑决定是否施援",
+              "placeholder_en": "Ask high-trust neighbors in the same community; peers decide based on savings and reputation"
+            },
+            {
+              "key": "effect_nl",
+              "label_zh": "状态影响",
+              "label_en": "State Effect (NL)",
+              "placeholder_zh": "更新双边信任度与互助声誉",
+              "placeholder_en": "Update bilateral trust and mutual-aid reputation"
+            }
+          ],
+          "default": [],
+          "example": [
+            {
+              "mech_id": "m_custom_1",
+              "name": "邻里互助与声誉借贷",
+              "trigger_nl": "遭遇突发困难或资金缺口时",
+              "interaction_logic_nl": "向同社区高信任邻居求助，对方依据自身储蓄与历史口碑决定是否施援",
+              "effect_nl": "更新双边信任度与互助声誉"
+            }
+          ],
+          "help_zh": "选填：除 6 类内置核心机制外，用自然语言自由定义任意新的交互机制（含触发条件、交互逻辑与状态影响），将完整编译进 SocietyIR v1.3 决策、元规则与可复现清单。",
+          "help_en": "Optional: define arbitrary custom core interaction mechanisms in natural language beyond the 6 canonical mechanisms (trigger, interaction logic, and effect), compiled into SocietyIR v1.3 decisions, meta-rules, and reproducibility manifest.",
+          "fill_guide_zh": "填写机制名称、触发条件、交互逻辑和状态影响，例如“邻里互助与声誉借贷”。",
+          "fill_guide_en": "Fill in mechanism name, trigger, interaction logic, and state effect."
+        },
+        {
           "path": "decisions.custom_rules_nl",
           "key": "custom_rules_nl",
           "label_zh": "自定义自然语言规则（可增删多条）",
@@ -772,71 +837,511 @@
           "enum": [
             {
               "value": "opinion_curve",
-              "label_zh": "观点与态度演化曲线",
-              "label_en": "Opinion & Attitude Curve"
+              "label_zh": "观点/采纳率演化曲线",
+              "label_en": "Opinion & Adoption Rate Curve",
+              "group_id": "evolution",
+              "group_label_zh": "群体演化与相变",
+              "group_label_en": "Collective Evolution & Phase Transitions",
+              "aggregation": "mean",
+              "description_zh": "追踪各期群体观点均值与行为采纳率的变化轨迹。",
+              "description_en": "Per-tick trajectory of citizen opinions and adoption rates."
             },
             {
-              "value": "macro_kpi_lines",
-              "label_zh": "核心宏观指标折线图",
-              "label_en": "Macro KPI Trend Lines"
+              "value": "tipping_phase_transition",
+              "label_zh": "相变临界拐点与滞后曲线",
+              "label_en": "Tipping Point & Hysteresis Curve",
+              "group_id": "evolution",
+              "group_label_zh": "群体演化与相变",
+              "group_label_en": "Collective Evolution & Phase Transitions",
+              "aggregation": "custom",
+              "description_zh": "识别群体规范或行为突然跃迁的临界阈值与滞后回线。",
+              "description_en": "Detects critical tipping thresholds and hysteresis loops in collective behavior."
+            },
+            {
+              "value": "emotion_stress_timeline",
+              "label_zh": "群体情绪与心理压力时间分布",
+              "label_en": "Collective Emotion & Stress Timeline",
+              "group_id": "evolution",
+              "group_label_zh": "群体演化与相变",
+              "group_label_en": "Collective Evolution & Phase Transitions",
+              "aggregation": "custom",
+              "description_zh": "展示情绪极性、焦虑与心理压力分布随时间的演化。",
+              "description_en": "Time distribution of collective emotion valence and psychological stress levels."
             },
             {
               "value": "circle_comparison_bar",
-              "label_zh": "各圈层群体对比柱状图",
-              "label_en": "Cross-Circle Comparison Bar Chart"
-            },
-            {
-              "value": "distribution_gini",
-              "label_zh": "资源/态度分布与基尼系数",
-              "label_en": "Distribution & Gini Inequality"
+              "label_zh": "跨圈层/子群体行为对比柱状图",
+              "label_en": "Cross-Circle Behavior Comparison Bar",
+              "group_id": "network",
+              "group_label_zh": "网络与圈层结构",
+              "group_label_en": "Network & Social Circle Structure",
+              "aggregation": "mean",
+              "description_zh": "分组对比不同社会圈层或子群体的行为率与结果差异。",
+              "description_en": "Grouped bar chart comparing outcomes across social circles and subgroups."
             },
             {
               "value": "network_cascade",
-              "label_zh": "社交网络传播级联图",
-              "label_en": "Network Diffusion Cascade"
+              "label_zh": "信息/行为传播级联路径图",
+              "label_en": "Information & Behavior Cascade Graph",
+              "group_id": "network",
+              "group_label_zh": "网络与圈层结构",
+              "group_label_en": "Network & Social Circle Structure",
+              "aggregation": "count",
+              "description_zh": "刻画信息或行为沿社交网络层扩散的级联路径与深度。",
+              "description_en": "Tracks diffusion cascade counts and pathways across network layers."
+            },
+            {
+              "value": "polarization_echo_chamber",
+              "label_zh": "观点极化度与回音室模块度曲线",
+              "label_en": "Polarization & Echo-Chamber Modularity",
+              "group_id": "network",
+              "group_label_zh": "网络与圈层结构",
+              "group_label_en": "Network & Social Circle Structure",
+              "aggregation": "custom",
+              "description_zh": "度量双峰观点极化指数与跨圈隔离的回音室模块度变化。",
+              "description_en": "Tracks opinion polarization index and echo-chamber network modularity over time."
+            },
+            {
+              "value": "macro_kpi_lines",
+              "label_zh": "宏观核心指标走势图（GDP/物价/就业/利率）",
+              "label_en": "Macro KPI Trend Lines (GDP/CPI/Jobs/Rate)",
+              "group_id": "resources",
+              "group_label_zh": "资源、市场与不平等",
+              "group_label_en": "Resources, Markets & Inequality",
+              "aggregation": "mean",
+              "description_zh": "并排展示 GDP、物价通胀、就业率与基准利率等宏观走势。",
+              "description_en": "Time-series lines for headline macro KPIs (GDP, prices, employment, policy rate)."
+            },
+            {
+              "value": "distribution_gini",
+              "label_zh": "财富/资源洛伦兹曲线与基尼系数",
+              "label_en": "Lorenz Curve & Gini Inequality Index",
+              "group_id": "resources",
+              "group_label_zh": "资源、市场与不平等",
+              "group_label_en": "Resources, Markets & Inequality",
+              "aggregation": "gini",
+              "description_zh": "绘制财富或资源分配的洛伦兹曲线并计算基尼不平等系数。",
+              "description_en": "Cross-sectional Lorenz curve and Gini coefficient for wealth/resource inequality."
+            },
+            {
+              "value": "market_clearing_gap",
+              "label_zh": "市场出清成交量与供需缺口图",
+              "label_en": "Market Clearing Volume & Supply-Demand Gap",
+              "group_id": "resources",
+              "group_label_zh": "资源、市场与不平等",
+              "group_label_en": "Resources, Markets & Inequality",
+              "aggregation": "sum",
+              "description_zh": "统计各期市场成交规模、未成交缺口与出清效率变化。",
+              "description_en": "Cleared trade volume alongside unmet supply-demand gap per tick."
+            },
+            {
+              "value": "queue_congestion_heatmap",
+              "label_zh": "排队等待时长与拥堵热力图",
+              "label_en": "Queue Wait-Time & Congestion Heatmap",
+              "group_id": "resources",
+              "group_label_zh": "资源、市场与不平等",
+              "group_label_en": "Resources, Markets & Inequality",
+              "aggregation": "custom",
+              "description_zh": "按时段与场所展现排队等待时长和容量拥堵热度分布。",
+              "description_en": "Heatmap of queue wait times and capacity congestion across zones and ticks."
+            },
+            {
+              "value": "ab_ate_did_diff",
+              "label_zh": "平行世界 A/B 净效应差异图（ATE / DiD）",
+              "label_en": "Parallel World A/B Net Effect (ATE / DiD)",
+              "group_id": "micro_causal",
+              "group_label_zh": "微观个体与平行对照",
+              "group_label_en": "Micro Agents & Counterfactual Causal",
+              "aggregation": "custom",
+              "description_zh": "比较同批次同种子的平行世界 A/B 差异，估计平均处理效应（ATE/DiD）。",
+              "description_en": "Paired same-seed World A vs. World B net causal difference (ATE / DiD)."
+            },
+            {
+              "value": "individual_cot_replay",
+              "label_zh": "典型个体轨迹与完整思维链回放",
+              "label_en": "Representative Agent Trajectory & CoT Replay",
+              "group_id": "micro_causal",
+              "group_label_zh": "微观个体与平行对照",
+              "group_label_en": "Micro Agents & Counterfactual Causal",
+              "aggregation": "custom",
+              "description_zh": "抽样回放代表性主体的状态轨迹、信念更新与完整思维链。",
+              "description_en": "Step-by-step replay of representative agent trajectories and full CoT reasoning."
+            },
+            {
+              "value": "s1_s2_cognitive_ratio",
+              "label_zh": "快慢思考（S1 / S2）认知激活比例图",
+              "label_en": "Fast/Slow Thinking (S1/S2) Activation Ratio",
+              "group_id": "micro_causal",
+              "group_label_zh": "微观个体与平行对照",
+              "group_label_en": "Micro Agents & Counterfactual Causal",
+              "aggregation": "mean",
+              "description_zh": "统计每期直觉快思考（System 1）与审慎慢思考（System 2）的调用占比。",
+              "description_en": "Per-tick share of System 1 heuristic vs. System 2 deliberative activations."
             },
             {
               "value": "event_timeline",
-              "label_zh": "关键事件与冲击时间轴",
-              "label_en": "Key Events & Shock Timeline"
+              "label_zh": "关键事件因果时间线",
+              "label_en": "Key Events & Causal Timeline",
+              "group_id": "micro_causal",
+              "group_label_zh": "微观个体与平行对照",
+              "group_label_en": "Micro Agents & Counterfactual Causal",
+              "aggregation": "custom",
+              "description_zh": "按时间轴标注外生冲击、政策颁布、广播事件及其后续影响。",
+              "description_en": "Causal timeline of exogenous shocks, policy changes, and broadcast events."
             }
           ],
           "options": [
             {
               "value": "opinion_curve",
-              "label_zh": "观点与态度演化曲线",
-              "label_en": "Opinion & Attitude Curve"
+              "label_zh": "观点/采纳率演化曲线",
+              "label_en": "Opinion & Adoption Rate Curve",
+              "group_id": "evolution",
+              "group_label_zh": "群体演化与相变",
+              "group_label_en": "Collective Evolution & Phase Transitions",
+              "aggregation": "mean",
+              "description_zh": "追踪各期群体观点均值与行为采纳率的变化轨迹。",
+              "description_en": "Per-tick trajectory of citizen opinions and adoption rates."
             },
             {
-              "value": "macro_kpi_lines",
-              "label_zh": "核心宏观指标折线图",
-              "label_en": "Macro KPI Trend Lines"
+              "value": "tipping_phase_transition",
+              "label_zh": "相变临界拐点与滞后曲线",
+              "label_en": "Tipping Point & Hysteresis Curve",
+              "group_id": "evolution",
+              "group_label_zh": "群体演化与相变",
+              "group_label_en": "Collective Evolution & Phase Transitions",
+              "aggregation": "custom",
+              "description_zh": "识别群体规范或行为突然跃迁的临界阈值与滞后回线。",
+              "description_en": "Detects critical tipping thresholds and hysteresis loops in collective behavior."
+            },
+            {
+              "value": "emotion_stress_timeline",
+              "label_zh": "群体情绪与心理压力时间分布",
+              "label_en": "Collective Emotion & Stress Timeline",
+              "group_id": "evolution",
+              "group_label_zh": "群体演化与相变",
+              "group_label_en": "Collective Evolution & Phase Transitions",
+              "aggregation": "custom",
+              "description_zh": "展示情绪极性、焦虑与心理压力分布随时间的演化。",
+              "description_en": "Time distribution of collective emotion valence and psychological stress levels."
             },
             {
               "value": "circle_comparison_bar",
-              "label_zh": "各圈层群体对比柱状图",
-              "label_en": "Cross-Circle Comparison Bar Chart"
-            },
-            {
-              "value": "distribution_gini",
-              "label_zh": "资源/态度分布与基尼系数",
-              "label_en": "Distribution & Gini Inequality"
+              "label_zh": "跨圈层/子群体行为对比柱状图",
+              "label_en": "Cross-Circle Behavior Comparison Bar",
+              "group_id": "network",
+              "group_label_zh": "网络与圈层结构",
+              "group_label_en": "Network & Social Circle Structure",
+              "aggregation": "mean",
+              "description_zh": "分组对比不同社会圈层或子群体的行为率与结果差异。",
+              "description_en": "Grouped bar chart comparing outcomes across social circles and subgroups."
             },
             {
               "value": "network_cascade",
-              "label_zh": "社交网络传播级联图",
-              "label_en": "Network Diffusion Cascade"
+              "label_zh": "信息/行为传播级联路径图",
+              "label_en": "Information & Behavior Cascade Graph",
+              "group_id": "network",
+              "group_label_zh": "网络与圈层结构",
+              "group_label_en": "Network & Social Circle Structure",
+              "aggregation": "count",
+              "description_zh": "刻画信息或行为沿社交网络层扩散的级联路径与深度。",
+              "description_en": "Tracks diffusion cascade counts and pathways across network layers."
+            },
+            {
+              "value": "polarization_echo_chamber",
+              "label_zh": "观点极化度与回音室模块度曲线",
+              "label_en": "Polarization & Echo-Chamber Modularity",
+              "group_id": "network",
+              "group_label_zh": "网络与圈层结构",
+              "group_label_en": "Network & Social Circle Structure",
+              "aggregation": "custom",
+              "description_zh": "度量双峰观点极化指数与跨圈隔离的回音室模块度变化。",
+              "description_en": "Tracks opinion polarization index and echo-chamber network modularity over time."
+            },
+            {
+              "value": "macro_kpi_lines",
+              "label_zh": "宏观核心指标走势图（GDP/物价/就业/利率）",
+              "label_en": "Macro KPI Trend Lines (GDP/CPI/Jobs/Rate)",
+              "group_id": "resources",
+              "group_label_zh": "资源、市场与不平等",
+              "group_label_en": "Resources, Markets & Inequality",
+              "aggregation": "mean",
+              "description_zh": "并排展示 GDP、物价通胀、就业率与基准利率等宏观走势。",
+              "description_en": "Time-series lines for headline macro KPIs (GDP, prices, employment, policy rate)."
+            },
+            {
+              "value": "distribution_gini",
+              "label_zh": "财富/资源洛伦兹曲线与基尼系数",
+              "label_en": "Lorenz Curve & Gini Inequality Index",
+              "group_id": "resources",
+              "group_label_zh": "资源、市场与不平等",
+              "group_label_en": "Resources, Markets & Inequality",
+              "aggregation": "gini",
+              "description_zh": "绘制财富或资源分配的洛伦兹曲线并计算基尼不平等系数。",
+              "description_en": "Cross-sectional Lorenz curve and Gini coefficient for wealth/resource inequality."
+            },
+            {
+              "value": "market_clearing_gap",
+              "label_zh": "市场出清成交量与供需缺口图",
+              "label_en": "Market Clearing Volume & Supply-Demand Gap",
+              "group_id": "resources",
+              "group_label_zh": "资源、市场与不平等",
+              "group_label_en": "Resources, Markets & Inequality",
+              "aggregation": "sum",
+              "description_zh": "统计各期市场成交规模、未成交缺口与出清效率变化。",
+              "description_en": "Cleared trade volume alongside unmet supply-demand gap per tick."
+            },
+            {
+              "value": "queue_congestion_heatmap",
+              "label_zh": "排队等待时长与拥堵热力图",
+              "label_en": "Queue Wait-Time & Congestion Heatmap",
+              "group_id": "resources",
+              "group_label_zh": "资源、市场与不平等",
+              "group_label_en": "Resources, Markets & Inequality",
+              "aggregation": "custom",
+              "description_zh": "按时段与场所展现排队等待时长和容量拥堵热度分布。",
+              "description_en": "Heatmap of queue wait times and capacity congestion across zones and ticks."
+            },
+            {
+              "value": "ab_ate_did_diff",
+              "label_zh": "平行世界 A/B 净效应差异图（ATE / DiD）",
+              "label_en": "Parallel World A/B Net Effect (ATE / DiD)",
+              "group_id": "micro_causal",
+              "group_label_zh": "微观个体与平行对照",
+              "group_label_en": "Micro Agents & Counterfactual Causal",
+              "aggregation": "custom",
+              "description_zh": "比较同批次同种子的平行世界 A/B 差异，估计平均处理效应（ATE/DiD）。",
+              "description_en": "Paired same-seed World A vs. World B net causal difference (ATE / DiD)."
+            },
+            {
+              "value": "individual_cot_replay",
+              "label_zh": "典型个体轨迹与完整思维链回放",
+              "label_en": "Representative Agent Trajectory & CoT Replay",
+              "group_id": "micro_causal",
+              "group_label_zh": "微观个体与平行对照",
+              "group_label_en": "Micro Agents & Counterfactual Causal",
+              "aggregation": "custom",
+              "description_zh": "抽样回放代表性主体的状态轨迹、信念更新与完整思维链。",
+              "description_en": "Step-by-step replay of representative agent trajectories and full CoT reasoning."
+            },
+            {
+              "value": "s1_s2_cognitive_ratio",
+              "label_zh": "快慢思考（S1 / S2）认知激活比例图",
+              "label_en": "Fast/Slow Thinking (S1/S2) Activation Ratio",
+              "group_id": "micro_causal",
+              "group_label_zh": "微观个体与平行对照",
+              "group_label_en": "Micro Agents & Counterfactual Causal",
+              "aggregation": "mean",
+              "description_zh": "统计每期直觉快思考（System 1）与审慎慢思考（System 2）的调用占比。",
+              "description_en": "Per-tick share of System 1 heuristic vs. System 2 deliberative activations."
             },
             {
               "value": "event_timeline",
-              "label_zh": "关键事件与冲击时间轴",
-              "label_en": "Key Events & Shock Timeline"
+              "label_zh": "关键事件因果时间线",
+              "label_en": "Key Events & Causal Timeline",
+              "group_id": "micro_causal",
+              "group_label_zh": "微观个体与平行对照",
+              "group_label_en": "Micro Agents & Counterfactual Causal",
+              "aggregation": "custom",
+              "description_zh": "按时间轴标注外生冲击、政策颁布、广播事件及其后续影响。",
+              "description_en": "Causal timeline of exogenous shocks, policy changes, and broadcast events."
             }
           ],
-          "help_zh": "选填：勾选你希望在结果报告中自动绘制的图表类型。",
-          "help_en": "Optional: check the charts to generate automatically when the run finishes.",
-          "fill_guide_zh": "可多选；默认会同时生成观点演化曲线、核心指标折线图与事件时间轴。",
+          "groups": [
+            {
+              "group_id": "evolution",
+              "label_zh": "群体演化与相变",
+              "label_en": "Collective Evolution & Phase Transitions",
+              "charts": [
+                {
+                  "value": "opinion_curve",
+                  "chart_id": "opinion_curve",
+                  "group_id": "evolution",
+                  "label_zh": "观点/采纳率演化曲线",
+                  "label_en": "Opinion & Adoption Rate Curve",
+                  "aggregation": "mean",
+                  "description_zh": "追踪各期群体观点均值与行为采纳率的变化轨迹。",
+                  "description_en": "Per-tick trajectory of citizen opinions and adoption rates."
+                },
+                {
+                  "value": "tipping_phase_transition",
+                  "chart_id": "tipping_phase_transition",
+                  "group_id": "evolution",
+                  "label_zh": "相变临界拐点与滞后曲线",
+                  "label_en": "Tipping Point & Hysteresis Curve",
+                  "aggregation": "custom",
+                  "description_zh": "识别群体规范或行为突然跃迁的临界阈值与滞后回线。",
+                  "description_en": "Detects critical tipping thresholds and hysteresis loops in collective behavior."
+                },
+                {
+                  "value": "emotion_stress_timeline",
+                  "chart_id": "emotion_stress_timeline",
+                  "group_id": "evolution",
+                  "label_zh": "群体情绪与心理压力时间分布",
+                  "label_en": "Collective Emotion & Stress Timeline",
+                  "aggregation": "custom",
+                  "description_zh": "展示情绪极性、焦虑与心理压力分布随时间的演化。",
+                  "description_en": "Time distribution of collective emotion valence and psychological stress levels."
+                }
+              ]
+            },
+            {
+              "group_id": "network",
+              "label_zh": "网络与圈层结构",
+              "label_en": "Network & Social Circle Structure",
+              "charts": [
+                {
+                  "value": "circle_comparison_bar",
+                  "chart_id": "circle_comparison_bar",
+                  "group_id": "network",
+                  "label_zh": "跨圈层/子群体行为对比柱状图",
+                  "label_en": "Cross-Circle Behavior Comparison Bar",
+                  "aggregation": "mean",
+                  "description_zh": "分组对比不同社会圈层或子群体的行为率与结果差异。",
+                  "description_en": "Grouped bar chart comparing outcomes across social circles and subgroups."
+                },
+                {
+                  "value": "network_cascade",
+                  "chart_id": "network_cascade",
+                  "group_id": "network",
+                  "label_zh": "信息/行为传播级联路径图",
+                  "label_en": "Information & Behavior Cascade Graph",
+                  "aggregation": "count",
+                  "description_zh": "刻画信息或行为沿社交网络层扩散的级联路径与深度。",
+                  "description_en": "Tracks diffusion cascade counts and pathways across network layers."
+                },
+                {
+                  "value": "polarization_echo_chamber",
+                  "chart_id": "polarization_echo_chamber",
+                  "group_id": "network",
+                  "label_zh": "观点极化度与回音室模块度曲线",
+                  "label_en": "Polarization & Echo-Chamber Modularity",
+                  "aggregation": "custom",
+                  "description_zh": "度量双峰观点极化指数与跨圈隔离的回音室模块度变化。",
+                  "description_en": "Tracks opinion polarization index and echo-chamber network modularity over time."
+                }
+              ]
+            },
+            {
+              "group_id": "resources",
+              "label_zh": "资源、市场与不平等",
+              "label_en": "Resources, Markets & Inequality",
+              "charts": [
+                {
+                  "value": "macro_kpi_lines",
+                  "chart_id": "macro_kpi_lines",
+                  "group_id": "resources",
+                  "label_zh": "宏观核心指标走势图（GDP/物价/就业/利率）",
+                  "label_en": "Macro KPI Trend Lines (GDP/CPI/Jobs/Rate)",
+                  "aggregation": "mean",
+                  "description_zh": "并排展示 GDP、物价通胀、就业率与基准利率等宏观走势。",
+                  "description_en": "Time-series lines for headline macro KPIs (GDP, prices, employment, policy rate)."
+                },
+                {
+                  "value": "distribution_gini",
+                  "chart_id": "distribution_gini",
+                  "group_id": "resources",
+                  "label_zh": "财富/资源洛伦兹曲线与基尼系数",
+                  "label_en": "Lorenz Curve & Gini Inequality Index",
+                  "aggregation": "gini",
+                  "description_zh": "绘制财富或资源分配的洛伦兹曲线并计算基尼不平等系数。",
+                  "description_en": "Cross-sectional Lorenz curve and Gini coefficient for wealth/resource inequality."
+                },
+                {
+                  "value": "market_clearing_gap",
+                  "chart_id": "market_clearing_gap",
+                  "group_id": "resources",
+                  "label_zh": "市场出清成交量与供需缺口图",
+                  "label_en": "Market Clearing Volume & Supply-Demand Gap",
+                  "aggregation": "sum",
+                  "description_zh": "统计各期市场成交规模、未成交缺口与出清效率变化。",
+                  "description_en": "Cleared trade volume alongside unmet supply-demand gap per tick."
+                },
+                {
+                  "value": "queue_congestion_heatmap",
+                  "chart_id": "queue_congestion_heatmap",
+                  "group_id": "resources",
+                  "label_zh": "排队等待时长与拥堵热力图",
+                  "label_en": "Queue Wait-Time & Congestion Heatmap",
+                  "aggregation": "custom",
+                  "description_zh": "按时段与场所展现排队等待时长和容量拥堵热度分布。",
+                  "description_en": "Heatmap of queue wait times and capacity congestion across zones and ticks."
+                }
+              ]
+            },
+            {
+              "group_id": "micro_causal",
+              "label_zh": "微观个体与平行对照",
+              "label_en": "Micro Agents & Counterfactual Causal",
+              "charts": [
+                {
+                  "value": "ab_ate_did_diff",
+                  "chart_id": "ab_ate_did_diff",
+                  "group_id": "micro_causal",
+                  "label_zh": "平行世界 A/B 净效应差异图（ATE / DiD）",
+                  "label_en": "Parallel World A/B Net Effect (ATE / DiD)",
+                  "aggregation": "custom",
+                  "description_zh": "比较同批次同种子的平行世界 A/B 差异，估计平均处理效应（ATE/DiD）。",
+                  "description_en": "Paired same-seed World A vs. World B net causal difference (ATE / DiD)."
+                },
+                {
+                  "value": "individual_cot_replay",
+                  "chart_id": "individual_cot_replay",
+                  "group_id": "micro_causal",
+                  "label_zh": "典型个体轨迹与完整思维链回放",
+                  "label_en": "Representative Agent Trajectory & CoT Replay",
+                  "aggregation": "custom",
+                  "description_zh": "抽样回放代表性主体的状态轨迹、信念更新与完整思维链。",
+                  "description_en": "Step-by-step replay of representative agent trajectories and full CoT reasoning."
+                },
+                {
+                  "value": "s1_s2_cognitive_ratio",
+                  "chart_id": "s1_s2_cognitive_ratio",
+                  "group_id": "micro_causal",
+                  "label_zh": "快慢思考（S1 / S2）认知激活比例图",
+                  "label_en": "Fast/Slow Thinking (S1/S2) Activation Ratio",
+                  "aggregation": "mean",
+                  "description_zh": "统计每期直觉快思考（System 1）与审慎慢思考（System 2）的调用占比。",
+                  "description_en": "Per-tick share of System 1 heuristic vs. System 2 deliberative activations."
+                },
+                {
+                  "value": "event_timeline",
+                  "chart_id": "event_timeline",
+                  "group_id": "micro_causal",
+                  "label_zh": "关键事件因果时间线",
+                  "label_en": "Key Events & Causal Timeline",
+                  "aggregation": "custom",
+                  "description_zh": "按时间轴标注外生冲击、政策颁布、广播事件及其后续影响。",
+                  "description_en": "Causal timeline of exogenous shocks, policy changes, and broadcast events."
+                }
+              ]
+            }
+          ],
+          "help_zh": "选填：从 4 大类共 14 种计算社会科学结果图表中勾选希望自动绘制的图表类型。",
+          "help_en": "Optional: select from all 14 computational social science result charts across 4 categories.",
+          "fill_guide_zh": "可多选；默认会同时生成观点/采纳率演化曲线、宏观核心指标走势图与关键事件因果时间线。",
           "fill_guide_en": "Multi-select; defaults to opinion curve, macro KPI lines, and event timeline."
+        },
+        {
+          "path": "evaluation.custom_charts_nl",
+          "key": "custom_charts_nl",
+          "label_zh": "自定义结果图表需求（自然语言列表）",
+          "label_en": "Custom Result Charts (Natural Language)",
+          "plain_name_zh": "自定义结果图表需求（自然语言列表）",
+          "plain_name_en": "Custom Result Charts (Natural Language)",
+          "required": false,
+          "type": "string_list",
+          "add_button_zh": "+ 添加自定义图表",
+          "add_button_en": "+ Add Custom Chart",
+          "default": [],
+          "example": [
+            "按学历分组的疫苗接种率对比折线图"
+          ],
+          "placeholder_zh": "例如：按学历分组的疫苗接种率对比折线图",
+          "placeholder_en": "e.g., Line chart of vaccination rate grouped by education level",
+          "help_zh": "选填：用日常语言描述任何预设 14 图库之外想看到的结果图表，系统会写入评估规格与可复现清单。",
+          "help_en": "Optional: specify any bespoke chart beyond the 14 built-in templates in plain language.",
+          "fill_guide_zh": "每条填写一个想生成的图表描述，例如“按学历分组的疫苗接种率对比折线图”。",
+          "fill_guide_en": "Add one plain-language chart request per item, e.g. 'Vaccination rate by education level over time'."
         },
         {
           "path": "evaluation.counterfactual_branch",
@@ -857,6 +1362,176 @@
           "help_en": "Automatically runs World A (status quo) and World B (your intervention) with the exact same people and random seed so you can directly compare both charts.",
           "fill_guide_zh": "系统自动用完全相同的一批人和随机种子，同时跑 A 世界（维持现状）与 B 世界（施加你的干预），直接对比两张图表差异。",
           "fill_guide_en": "Automatically runs World A (status quo) and World B (your intervention) with the exact same people and random seed so you can directly compare both charts."
+        }
+      ]
+    }
+  ],
+  "chart_catalog": [
+    {
+      "group_id": "evolution",
+      "label_zh": "群体演化与相变",
+      "label_en": "Collective Evolution & Phase Transitions",
+      "charts": [
+        {
+          "value": "opinion_curve",
+          "chart_id": "opinion_curve",
+          "group_id": "evolution",
+          "label_zh": "观点/采纳率演化曲线",
+          "label_en": "Opinion & Adoption Rate Curve",
+          "aggregation": "mean",
+          "description_zh": "追踪各期群体观点均值与行为采纳率的变化轨迹。",
+          "description_en": "Per-tick trajectory of citizen opinions and adoption rates."
+        },
+        {
+          "value": "tipping_phase_transition",
+          "chart_id": "tipping_phase_transition",
+          "group_id": "evolution",
+          "label_zh": "相变临界拐点与滞后曲线",
+          "label_en": "Tipping Point & Hysteresis Curve",
+          "aggregation": "custom",
+          "description_zh": "识别群体规范或行为突然跃迁的临界阈值与滞后回线。",
+          "description_en": "Detects critical tipping thresholds and hysteresis loops in collective behavior."
+        },
+        {
+          "value": "emotion_stress_timeline",
+          "chart_id": "emotion_stress_timeline",
+          "group_id": "evolution",
+          "label_zh": "群体情绪与心理压力时间分布",
+          "label_en": "Collective Emotion & Stress Timeline",
+          "aggregation": "custom",
+          "description_zh": "展示情绪极性、焦虑与心理压力分布随时间的演化。",
+          "description_en": "Time distribution of collective emotion valence and psychological stress levels."
+        }
+      ]
+    },
+    {
+      "group_id": "network",
+      "label_zh": "网络与圈层结构",
+      "label_en": "Network & Social Circle Structure",
+      "charts": [
+        {
+          "value": "circle_comparison_bar",
+          "chart_id": "circle_comparison_bar",
+          "group_id": "network",
+          "label_zh": "跨圈层/子群体行为对比柱状图",
+          "label_en": "Cross-Circle Behavior Comparison Bar",
+          "aggregation": "mean",
+          "description_zh": "分组对比不同社会圈层或子群体的行为率与结果差异。",
+          "description_en": "Grouped bar chart comparing outcomes across social circles and subgroups."
+        },
+        {
+          "value": "network_cascade",
+          "chart_id": "network_cascade",
+          "group_id": "network",
+          "label_zh": "信息/行为传播级联路径图",
+          "label_en": "Information & Behavior Cascade Graph",
+          "aggregation": "count",
+          "description_zh": "刻画信息或行为沿社交网络层扩散的级联路径与深度。",
+          "description_en": "Tracks diffusion cascade counts and pathways across network layers."
+        },
+        {
+          "value": "polarization_echo_chamber",
+          "chart_id": "polarization_echo_chamber",
+          "group_id": "network",
+          "label_zh": "观点极化度与回音室模块度曲线",
+          "label_en": "Polarization & Echo-Chamber Modularity",
+          "aggregation": "custom",
+          "description_zh": "度量双峰观点极化指数与跨圈隔离的回音室模块度变化。",
+          "description_en": "Tracks opinion polarization index and echo-chamber network modularity over time."
+        }
+      ]
+    },
+    {
+      "group_id": "resources",
+      "label_zh": "资源、市场与不平等",
+      "label_en": "Resources, Markets & Inequality",
+      "charts": [
+        {
+          "value": "macro_kpi_lines",
+          "chart_id": "macro_kpi_lines",
+          "group_id": "resources",
+          "label_zh": "宏观核心指标走势图（GDP/物价/就业/利率）",
+          "label_en": "Macro KPI Trend Lines (GDP/CPI/Jobs/Rate)",
+          "aggregation": "mean",
+          "description_zh": "并排展示 GDP、物价通胀、就业率与基准利率等宏观走势。",
+          "description_en": "Time-series lines for headline macro KPIs (GDP, prices, employment, policy rate)."
+        },
+        {
+          "value": "distribution_gini",
+          "chart_id": "distribution_gini",
+          "group_id": "resources",
+          "label_zh": "财富/资源洛伦兹曲线与基尼系数",
+          "label_en": "Lorenz Curve & Gini Inequality Index",
+          "aggregation": "gini",
+          "description_zh": "绘制财富或资源分配的洛伦兹曲线并计算基尼不平等系数。",
+          "description_en": "Cross-sectional Lorenz curve and Gini coefficient for wealth/resource inequality."
+        },
+        {
+          "value": "market_clearing_gap",
+          "chart_id": "market_clearing_gap",
+          "group_id": "resources",
+          "label_zh": "市场出清成交量与供需缺口图",
+          "label_en": "Market Clearing Volume & Supply-Demand Gap",
+          "aggregation": "sum",
+          "description_zh": "统计各期市场成交规模、未成交缺口与出清效率变化。",
+          "description_en": "Cleared trade volume alongside unmet supply-demand gap per tick."
+        },
+        {
+          "value": "queue_congestion_heatmap",
+          "chart_id": "queue_congestion_heatmap",
+          "group_id": "resources",
+          "label_zh": "排队等待时长与拥堵热力图",
+          "label_en": "Queue Wait-Time & Congestion Heatmap",
+          "aggregation": "custom",
+          "description_zh": "按时段与场所展现排队等待时长和容量拥堵热度分布。",
+          "description_en": "Heatmap of queue wait times and capacity congestion across zones and ticks."
+        }
+      ]
+    },
+    {
+      "group_id": "micro_causal",
+      "label_zh": "微观个体与平行对照",
+      "label_en": "Micro Agents & Counterfactual Causal",
+      "charts": [
+        {
+          "value": "ab_ate_did_diff",
+          "chart_id": "ab_ate_did_diff",
+          "group_id": "micro_causal",
+          "label_zh": "平行世界 A/B 净效应差异图（ATE / DiD）",
+          "label_en": "Parallel World A/B Net Effect (ATE / DiD)",
+          "aggregation": "custom",
+          "description_zh": "比较同批次同种子的平行世界 A/B 差异，估计平均处理效应（ATE/DiD）。",
+          "description_en": "Paired same-seed World A vs. World B net causal difference (ATE / DiD)."
+        },
+        {
+          "value": "individual_cot_replay",
+          "chart_id": "individual_cot_replay",
+          "group_id": "micro_causal",
+          "label_zh": "典型个体轨迹与完整思维链回放",
+          "label_en": "Representative Agent Trajectory & CoT Replay",
+          "aggregation": "custom",
+          "description_zh": "抽样回放代表性主体的状态轨迹、信念更新与完整思维链。",
+          "description_en": "Step-by-step replay of representative agent trajectories and full CoT reasoning."
+        },
+        {
+          "value": "s1_s2_cognitive_ratio",
+          "chart_id": "s1_s2_cognitive_ratio",
+          "group_id": "micro_causal",
+          "label_zh": "快慢思考（S1 / S2）认知激活比例图",
+          "label_en": "Fast/Slow Thinking (S1/S2) Activation Ratio",
+          "aggregation": "mean",
+          "description_zh": "统计每期直觉快思考（System 1）与审慎慢思考（System 2）的调用占比。",
+          "description_en": "Per-tick share of System 1 heuristic vs. System 2 deliberative activations."
+        },
+        {
+          "value": "event_timeline",
+          "chart_id": "event_timeline",
+          "group_id": "micro_causal",
+          "label_zh": "关键事件因果时间线",
+          "label_en": "Key Events & Causal Timeline",
+          "aggregation": "custom",
+          "description_zh": "按时间轴标注外生冲击、政策颁布、广播事件及其后续影响。",
+          "description_en": "Causal timeline of exogenous shocks, policy changes, and broadcast events."
         }
       ]
     }
