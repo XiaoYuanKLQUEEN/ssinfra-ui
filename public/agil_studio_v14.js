@@ -2702,7 +2702,7 @@
           <span class="v14-mode-tag">${escHtml(zh ? '推荐' : 'Default')}</span>
         </button>
         <button type="button" class="v14-mode-btn ${V14.mode === 'expert' ? 'active' : ''}" data-v14-mode="expert">
-          <span>🌳 ${escHtml(zh ? '原语配置模式 · SocietyIR v1.2' : 'Primitive Schema · SocietyIR v1.2')}</span>
+          <span>🌳 ${escHtml(zh ? '原语配置模式 · 自然语言转原语' : 'Primitive Schema · Natural Language')}</span>
         </button>
       </div>
       <div class="v14-mode-actions">

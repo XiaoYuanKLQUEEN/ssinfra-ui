@@ -305,6 +305,7 @@
 html[data-rail="collapsed"] .v17-nav-tag { display: none; }
 
 body:has(#view-microworld.active) .v16-quick-pill,
+body:has(#view-studio.active) .v16-quick-pill,
 body:has(#view-schema.active) .v16-quick-pill,
 body:has(#view-personas.active) .v16-quick-pill {
   display: none !important;
@@ -611,12 +612,12 @@ body:has(#view-personas.active) .v16-quick-pill {
   image-rendering: auto;
 }
 
-/* Cozy RPG Game Hover Mind & Output Card */
+/* Cozy RPG Game Hover Mind & Output Card (v19.0 Upgraded 370px) */
 .v17-hover-card {
   position: absolute;
   top: 0;
   left: 0;
-  width: 318px;
+  width: 370px;
   max-width: calc(100% - 20px);
   padding: 11px 12px 10px;
   border-radius: 14px;
@@ -972,21 +973,21 @@ body:has(#view-personas.active) .v16-quick-pill {
 
 .v17-insp-tabs {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 2px;
-  padding: 5px 8px;
+  padding: 5px 6px;
   background: rgba(241, 245, 249, 0.72);
   border-bottom: 1px solid var(--v17-border);
 }
 
 .v17-insp-tab {
   height: 29px;
-  padding: 0 4px;
+  padding: 0 2px;
   border: none;
   border-radius: 7px;
   background: transparent;
   color: var(--v17-ink-2);
-  font-size: 11.5px;
+  font-size: 10.6px;
   font-weight: 620;
   font-family: inherit;
   cursor: pointer;
@@ -2875,4 +2876,584 @@ body:has(#view-personas.active) .v16-quick-pill {
   .v18-dossier-sec.v18-span2 { grid-column: span 1; }
   .v18-tree-action { width: 100%; justify-content: flex-start; }
   .v18-schema-shell { padding: 14px 12px; }
+}
+
+/* ============================================================================
+ * ssinfra-ui v19.0 — Unified Results Hub, Pure NL Smart Bar & Deep LLM UI
+ * ============================================================================ */
+
+/* ---------- 1. Unified Results Hub Sub-Tab Bar ---------- */
+.v19-results-hub-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.v19-rh-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(18px) saturate(145%);
+  -webkit-backdrop-filter: blur(18px) saturate(145%);
+  border: 1px solid rgba(30, 64, 175, 0.11);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.94), 0 8px 24px -14px rgba(15, 23, 42, 0.14);
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+
+.v19-rh-tabs .glide-pill {
+  border-radius: 10px;
+  background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%);
+  box-shadow: 0 6px 16px -8px rgba(37, 99, 235, 0.55);
+}
+
+.v19-rh-tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 36px;
+  padding: 0 15px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--v17-ink-2);
+  font-size: 13px;
+  font-weight: 640;
+  font-family: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 150ms ease, background 150ms ease, transform 160ms var(--v17-ease);
+}
+
+.v19-rh-tab:hover:not(.active) {
+  color: var(--v17-ink);
+  background: rgba(37, 99, 235, 0.055);
+}
+
+.v19-rh-tab.active {
+  color: #ffffff;
+  background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%);
+  box-shadow: 0 6px 16px -8px rgba(37, 99, 235, 0.5);
+}
+
+.v19-rh-tabs.glide-ready .v19-rh-tab.active {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.v19-rh-ico {
+  font-size: 14px;
+  line-height: 1;
+}
+
+.v19-rh-sub {
+  font-family: var(--v17-mono);
+  font-size: 10px;
+  font-weight: 600;
+  opacity: 0.72;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.06);
+}
+
+.v19-rh-tab.active .v19-rh-sub {
+  opacity: 0.92;
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.v19-rh-panel {
+  min-width: 0;
+}
+
+/* ---------- 2. Pure Natural-Language Primitive Config Bar ---------- */
+.v19-nl-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: 15px;
+  background: linear-gradient(135deg, rgba(239, 246, 255, 0.95) 0%, rgba(245, 243, 255, 0.92) 55%, rgba(236, 253, 245, 0.9) 100%);
+  border: 1px solid rgba(79, 70, 229, 0.19);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 10px 26px -18px rgba(79, 70, 229, 0.28);
+}
+
+.v19-nl-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.v19-nl-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  font-weight: 740;
+  color: var(--v17-ink);
+}
+
+.v19-nl-chips {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.v19-nl-chip {
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(79, 70, 229, 0.22);
+  background: rgba(255, 255, 255, 0.86);
+  color: #4338ca;
+  font-size: 11px;
+  font-weight: 620;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 140ms ease;
+}
+
+.v19-nl-chip:hover {
+  background: #ffffff;
+  border-color: rgba(79, 70, 229, 0.45);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px -6px rgba(79, 70, 229, 0.35);
+}
+
+.v19-nl-input-row {
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.v19-nl-prompt {
+  flex: 1 1 380px;
+  min-height: 58px;
+  font-size: 13px;
+  line-height: 1.5;
+  background: rgba(255, 255, 255, 0.96);
+  border-color: rgba(79, 70, 229, 0.22);
+}
+
+.v19-nl-submit {
+  flex: 0 0 auto;
+  height: auto;
+  min-height: 44px;
+  padding: 0 18px;
+  font-size: 13px;
+  align-self: stretch;
+}
+
+.v19-nl-parsed-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 7px 11px;
+  border-radius: 10px;
+  background: rgba(236, 253, 245, 0.92);
+  border: 1px solid rgba(5, 150, 105, 0.26);
+}
+
+.v19-nl-parsed-lead {
+  font-size: 12px;
+  font-weight: 660;
+  color: #047857;
+}
+
+.v19-nl-parsed-pills {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+/* Per-field Natural-Language Inputs (replacing raw JSON textareas) */
+.v19-nl-field-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: min(380px, 100%);
+  max-width: 520px;
+}
+
+.v19-nl-field-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.v19-nl-field-input {
+  flex: 1 1 240px;
+  min-width: 190px;
+  height: 31px;
+  font-size: 12px;
+  background: rgba(255, 255, 255, 0.96);
+  border-color: rgba(37, 99, 235, 0.22);
+}
+
+.v19-nl-mini-btn {
+  flex: 0 0 auto;
+  height: 30px;
+  padding: 0 10px;
+  font-size: 11px;
+  border-color: rgba(79, 70, 229, 0.25);
+  color: #4338ca;
+  background: rgba(245, 243, 255, 0.9);
+}
+
+.v19-nl-mini-btn:hover:not(:disabled) {
+  background: #ede9fe;
+  border-color: rgba(79, 70, 229, 0.45);
+  color: #3730a3;
+}
+
+.v19-nl-auto-badge {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: #047857;
+  line-height: 1.35;
+}
+
+.v19-nl-parent-box {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin: 6px 0 10px;
+  padding: 9px 11px;
+  border-radius: 10px;
+  background: rgba(239, 246, 255, 0.72);
+  border: 1px dashed rgba(37, 99, 235, 0.26);
+}
+
+.v19-nl-parent-lbl {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--v17-accent-dark);
+  white-space: nowrap;
+}
+
+/* ---------- 3. Real GPU LLM Hardware Provenance Badge ---------- */
+.v19-gpu-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 25px;
+  max-width: 100%;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 680;
+  line-height: 1.35;
+  color: #065f46;
+  background: linear-gradient(135deg, rgba(209, 250, 229, 0.96) 0%, rgba(237, 233, 254, 0.95) 100%);
+  border: 1px solid rgba(16, 185, 129, 0.36);
+  box-shadow: 0 3px 12px -6px rgba(124, 58, 237, 0.35);
+  white-space: normal;
+  word-break: break-word;
+}
+
+.v19-gpu-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #10b981;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22);
+  flex-shrink: 0;
+}
+
+/* ---------- 4. Upgraded Hover Mind Card (370px, Emotion + Obs + CoT + Plan) ---------- */
+.v19-hc-emo-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: 3px;
+  flex-wrap: wrap;
+}
+
+.v19-hc-emotion {
+  height: 19px;
+  padding: 0 7px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.v19-hc-stress-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.v19-hc-stress-lbl {
+  font-family: var(--v17-mono);
+  font-size: 9.8px;
+  font-weight: 680;
+  color: #475569;
+}
+
+.v19-hc-stress-track {
+  width: 48px;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.28);
+  overflow: hidden;
+  display: inline-block;
+}
+
+.v19-hc-stress-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+}
+
+.v19-hc-obs {
+  background: linear-gradient(135deg, rgba(240, 249, 255, 0.96), rgba(224, 242, 254, 0.85));
+  border: 1px solid rgba(14, 165, 233, 0.28);
+}
+
+.v19-hc-obs .v17-hc-sec-title {
+  color: #0369a1;
+}
+
+.v19-hc-obs-line {
+  font-size: 10.8px;
+  line-height: 1.4;
+  color: #1e293b;
+  word-break: break-word;
+}
+
+.v19-hc-cot {
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 11px;
+  line-height: 1.46;
+}
+
+.v19-hc-plan {
+  font-size: 10.9px;
+  font-weight: 600;
+  color: #065f46;
+  line-height: 1.42;
+  margin-bottom: 2px;
+  word-break: break-word;
+}
+
+/* ---------- 5. Inspector Deep Mind Blocks & Multi-Turn Peer Dialogues ---------- */
+.v19-emotion-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 6px 0 8px;
+}
+
+.v19-stress-inline {
+  margin-left: auto;
+  font-family: var(--v17-mono);
+  font-size: 10.8px;
+  color: var(--v17-ink-2);
+}
+
+.v19-meter-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+}
+
+.v19-meter-item {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.v19-meter-lbl {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  font-weight: 650;
+  color: var(--v17-ink-3);
+}
+
+.v19-mind-block {
+  padding: 10px 11px;
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.v19-mind-block.sky {
+  background: rgba(240, 249, 255, 0.9);
+  border: 1px solid rgba(14, 165, 233, 0.24);
+}
+
+.v19-mind-block.indigo {
+  background: linear-gradient(135deg, rgba(238, 242, 255, 0.92), rgba(245, 243, 255, 0.88));
+  border: 1px solid rgba(99, 102, 241, 0.24);
+}
+
+.v19-mind-block.emerald {
+  background: rgba(236, 253, 245, 0.86);
+  border: 1px solid rgba(16, 185, 129, 0.26);
+}
+
+.v19-mind-block.amber {
+  background: rgba(255, 251, 235, 0.92);
+  border: 1px solid rgba(217, 119, 6, 0.24);
+}
+
+.v19-mind-sec {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.v19-mind-lbl {
+  font-size: 10.5px;
+  font-weight: 740;
+  color: var(--v17-ink-2);
+}
+
+.v19-mind-block.sky .v19-mind-lbl { color: #0369a1; }
+.v19-mind-block.indigo .v19-mind-lbl { color: #4338ca; }
+.v19-mind-block.amber .v19-mind-lbl { color: #b45309; }
+
+.v19-mind-txt {
+  font-size: 11.6px;
+  line-height: 1.54;
+  color: var(--v17-ink);
+  word-break: break-word;
+  white-space: pre-wrap;
+}
+
+.v19-mind-note {
+  margin-top: 2px;
+  padding-top: 5px;
+  border-top: 1px dashed rgba(99, 102, 241, 0.22);
+  font-size: 11px;
+  color: var(--v17-ink-2);
+}
+
+/* Multi-Turn Peer Dialogues */
+.v19-dlg-card {
+  padding: 10px 11px;
+  border-radius: 12px;
+  background: rgba(248, 250, 252, 0.94);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.v19-dlg-head {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+  padding-bottom: 6px;
+  border-bottom: 1px dashed rgba(15, 23, 42, 0.10);
+}
+
+.v19-dlg-topic {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--v17-ink);
+  flex: 1 1 100%;
+  margin-top: 2px;
+}
+
+.v19-dlg-turns {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.v19-dlg-turn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+.v19-dlg-turn.is-right {
+  align-items: flex-end;
+}
+
+.v19-dlg-speaker {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: none;
+  background: transparent;
+  padding: 0 2px;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--v17-accent-dark);
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.v19-dlg-speaker:hover:not(:disabled) {
+  text-decoration: underline;
+}
+
+.v19-dlg-speaker:disabled {
+  cursor: default;
+  color: var(--v17-ink-2);
+}
+
+.v19-dlg-bubble {
+  max-width: 92%;
+  padding: 7px 10px;
+  border-radius: 12px 12px 12px 4px;
+  background: #ffffff;
+  border: 1px solid rgba(37, 99, 235, 0.16);
+  box-shadow: 0 2px 6px -4px rgba(15, 23, 42, 0.12);
+  font-size: 11.4px;
+  line-height: 1.48;
+  color: var(--v17-ink);
+  word-break: break-word;
+}
+
+.v19-dlg-turn.is-right .v19-dlg-bubble {
+  border-radius: 12px 12px 4px 12px;
+  background: linear-gradient(135deg, rgba(239, 246, 255, 0.98), rgba(245, 243, 255, 0.96));
+  border-color: rgba(124, 58, 237, 0.22);
+}
+
+.v19-dlg-empty {
+  padding: 24px 14px;
+  text-align: center;
+  border-radius: 12px;
+  border: 1px dashed rgba(15, 23, 42, 0.14);
+  background: rgba(248, 250, 252, 0.65);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--v17-ink-2);
+}
+
+@media (max-width: 780px) {
+  .v19-nl-submit { width: 100%; }
+  .v19-meter-grid { grid-template-columns: 1fr; }
+  .v19-rh-tabs { width: 100%; }
+  .v19-rh-tab { flex: 1 1 auto; justify-content: center; padding: 0 10px; font-size: 12px; }
 }

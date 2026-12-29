@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<meta name="ssinfra-ui-build" content="17.0"/>
+<meta name="ssinfra-ui-build" content="19.0"/>
 <title>ssinfra — 众包异构社会模拟基础设施</title>
 <style>
 :root {
@@ -2272,10 +2272,10 @@ pre.code {
   .res-archive-path { max-width: 68vw; }
 }
 </style>
-<link rel="stylesheet" href="/agil_studio_v14.css?v=18.0"/>
+<link rel="stylesheet" href="/agil_studio_v14.css?v=19.0"/>
 <link rel="stylesheet" href="/motion_v15.css?v=16.0"/>
 <link rel="stylesheet" href="/v16_fastslow_lab.css?v=16.0"/>
-<link rel="stylesheet" href="/v17_microworld_studio.css?v=18.0"/>
+<link rel="stylesheet" href="/v17_microworld_studio.css?v=19.0"/>
 </head>
 <body>
 
@@ -2333,7 +2333,7 @@ pre.code {
       <div class="brand" onclick="scrollIntroTo('introHeroSec')">
         <span class="brand-mark">S</span>
         <span>ssinfra</span>
-        <span class="badge b-accent">v18.0</span>
+        <span class="badge b-accent">v19.0</span>
       </div>
       <nav class="intro-nav-links" aria-label="Landing Sections">
         <button class="intro-nav-link" onclick="scrollIntroTo('secHow')" data-i18n="ln_how">如何运转</button>
@@ -2704,7 +2704,7 @@ pre.code {
           <span class="brand-mark">S</span>
           <span class="sb-brand-txt" style="display:inline-flex;align-items:center;gap:7px;">
             <span>ssinfra</span>
-            <span class="badge b-accent">v18.0</span>
+            <span class="badge b-accent">v19.0</span>
           </span>
         </div>
         <button type="button" class="sb-collapse-btn" id="sbCollapseBtn" onclick="toggleSidebarRail()" title="折叠/展开侧边栏">
@@ -2741,9 +2741,9 @@ pre.code {
           <svg class="ico"><use href="#i-sparkle"/></svg>
           <span class="sb-label" data-i18n="nav_user_home">科研工作台</span>
         </button>
-        <button class="nav-btn" data-tab="overview" data-roles="user,admin" onclick="switchTab('overview')" title="神经调度中枢">
+        <button class="nav-btn" data-tab="overview" data-roles="user,admin" onclick="switchTab('overview')" title="算力调度中枢">
           <svg class="ico"><use href="#i-synapse"/></svg>
-          <span class="sb-label" id="navOverviewLbl" data-i18n="nav_overview">神经调度中枢</span>
+          <span class="sb-label" id="navOverviewLbl" data-i18n="nav_overview">算力调度中枢</span>
         </button>
         <button class="nav-btn" data-tab="pool" data-roles="user,admin" onclick="switchTab('pool')" title="异构算力池">
           <svg class="ico"><use href="#i-cpu"/></svg>
@@ -2753,22 +2753,14 @@ pre.code {
           <svg class="ico"><use href="#i-beaker"/></svg>
           <span class="sb-label" data-i18n="nav_studio">社会模拟工坊</span>
         </button>
-        <button class="nav-btn" data-tab="experiments" data-roles="user,admin" onclick="switchTab('experiments')" title="实验与分叉">
-          <svg class="ico"><use href="#i-fork"/></svg>
-          <span class="sb-label" data-i18n="nav_experiments">实验与分叉</span>
-        </button>
-        <button class="nav-btn" data-tab="microworld" data-roles="user,admin" onclick="switchTab('microworld')" title="小世界过程剧场">
-          <svg class="ico"><use href="#i-town"/></svg>
-          <span class="sb-label" data-i18n="nav_microworld">小世界剧场</span>
-          <span class="v17-nav-tag">v18</span>
-        </button>
         <button class="nav-btn" data-tab="personas" data-roles="user,admin" onclick="switchTab('personas')" title="人口画像库">
           <svg class="ico"><use href="#i-users"/></svg>
           <span class="sb-label" data-i18n="nav_personas">人口画像库</span>
         </button>
-        <button class="nav-btn" data-tab="benchmarks" data-roles="user,admin" onclick="switchTab('benchmarks')" title="实测基准">
-          <svg class="ico"><use href="#i-chart"/></svg>
-          <span class="sb-label" data-i18n="nav_benchmarks">实测基准</span>
+        <button class="nav-btn" data-tab="results" data-roles="user,admin" onclick="switchTab('results')" title="实验结果与小世界">
+          <svg class="ico"><use href="#i-town"/></svg>
+          <span class="sb-label" data-i18n="nav_results">实验结果与小世界</span>
+          <span class="v17-nav-tag">v19</span>
         </button>
       </nav>
     </div>
@@ -3549,8 +3541,36 @@ pre.code {
       </div>
     </section>
 
-    <!-- ===================== 4. CALM EXPERIMENTS & HOVER-REVEAL (v10.0) ===================== -->
-    <section id="view-experiments" class="view">
+    <!-- ===================== 4. v19.0 UNIFIED RESULTS & MICRO-WORLD HUB ===================== -->
+    <section id="view-results" class="view">
+      <div class="v19-results-hub-bar" id="resultsHubBar">
+        <div class="v19-rh-tabs glide-track" id="resultsSubTabs" role="tablist" aria-label="Results Hub Sub-tabs">
+          <span class="glide-pill" aria-hidden="true"></span>
+          <button type="button" class="v19-rh-tab active" role="tab" aria-selected="true" data-rh-tab="microworld" onclick="switchResultsSubTab('microworld')">
+            <span class="v19-rh-ico">🏘</span>
+            <span data-i18n="rh_tab_mw">小世界过程剧场</span>
+            <span class="v19-rh-sub" data-i18n="rh_sub_mw">Process</span>
+          </button>
+          <button type="button" class="v19-rh-tab" role="tab" aria-selected="false" data-rh-tab="experiments" onclick="switchResultsSubTab('experiments')">
+            <span class="v19-rh-ico">🧪</span>
+            <span data-i18n="rh_tab_exp">实验记录与反事实分叉</span>
+            <span class="v19-rh-sub" data-i18n="rh_sub_exp">Runs & Forks</span>
+          </button>
+          <button type="button" class="v19-rh-tab" role="tab" aria-selected="false" data-rh-tab="benchmarks" onclick="switchResultsSubTab('benchmarks')">
+            <span class="v19-rh-ico">📈</span>
+            <span data-i18n="rh_tab_bm">系统硬件实测基准</span>
+            <span class="v19-rh-sub" data-i18n="rh_sub_bm">v11 Stress Lab</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Sub-tab 1 (Default): Pixel Micro-World Process Theater -->
+      <section id="view-microworld" class="view v19-rh-panel active">
+        <div id="v17MicroWorldRoot" class="v17-studio-root"></div>
+      </section>
+
+      <!-- Sub-tab 2: Calm Experiments & Hover-Reveal -->
+      <section id="view-experiments" class="view v19-rh-panel">
       <div class="section-head" style="margin-bottom:18px;">
         <div class="section-title" data-i18n="exp_title">实验与分叉</div>
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
@@ -3635,8 +3655,8 @@ pre.code {
       </div>
     </section>
 
-    <!-- ===================== 5. MINIMALIST VERIFIED BENCHMARKS (v10.0) ===================== -->
-    <section id="view-benchmarks" class="view">
+    <!-- Sub-tab 3: Minimalist Verified Benchmarks & v16 Stress Lab -->
+    <section id="view-benchmarks" class="view v19-rh-panel">
       <div class="section-head" style="margin-bottom:8px;">
         <div class="section-title" data-i18n="bm_title">实测基准</div>
         <button class="btn btn-xs" onclick="loadBenchmarks()"><svg class="ico ico-sm"><use href="#i-refresh"/></svg><span data-i18n="bm_refresh">刷新</span></button>
@@ -3668,10 +3688,7 @@ pre.code {
       </div>
     </section>
 
-    <!-- ===================== 6. v17.0 PIXEL MICRO-WORLD PROCESS THEATER ===================== -->
-    <section id="view-microworld" class="view">
-      <div id="v17MicroWorldRoot" class="v17-studio-root"></div>
-    </section>
+    </section><!-- /#view-results -->
 
     <!-- ===================== 7. v17.0 HIERARCHICAL SCHEMA CONFIGURATOR ===================== -->
     <section id="view-schema" class="view">
@@ -4189,7 +4206,7 @@ const SAMPLE_LLM_JSON = {
 
 const I18N = {
   zh: {
-    nav_contact: '联系我们', nav_overview: '神经调度中枢', nav_pool: '异构算力池', nav_studio: '社会模拟工坊', nav_experiments: '实验与分叉', nav_microworld: '小世界剧场', nav_schema: '原语配置器', nav_personas: '人口画像库', nav_benchmarks: '实测基准',
+    nav_contact: '联系我们', nav_overview: '算力调度中枢', nav_pool: '异构算力池', nav_studio: '社会模拟工坊', nav_results: '实验结果与小世界', nav_experiments: '实验与分叉', nav_microworld: '小世界剧场', nav_schema: '原语配置器', nav_personas: '人口画像库', nav_benchmarks: '实测基准', rh_tab_mw: '小世界过程剧场', rh_sub_mw: 'Process', rh_tab_exp: '实验记录与反事实分叉', rh_sub_exp: 'Runs & Forks', rh_tab_bm: '系统硬件实测基准', rh_sub_bm: 'v11 Stress Lab',
     intro_lead: '汇聚分散的异构算力，构建相互联系的智能体社会。探索一条信息如何扩散、一项政策如何改变选择，以及无数个体决策如何汇成社会变迁。',
     intro_enter_btn: '进入控制台', intro_studio_btn: '创建社会模拟实验',
     intro_user_btn: '进入科研工作台', intro_admin_btn: '管理员控制台',
@@ -4337,7 +4354,7 @@ const I18N = {
     sb_back_home: '返回产品首页', pool_onboard: '接入新算力节点',
   },
   en: {
-    nav_contact: 'Contact', nav_overview: 'Overview', nav_pool: 'Compute', nav_studio: 'Studio', nav_experiments: 'Experiments', nav_microworld: 'Micro-World', nav_schema: 'Schema Studio', nav_personas: 'Persona Pool', nav_benchmarks: 'Benchmarks',
+    nav_contact: 'Contact', nav_overview: 'Overview', nav_pool: 'Compute', nav_studio: 'Studio', nav_results: 'Results & World', nav_experiments: 'Experiments', nav_microworld: 'Micro-World', nav_schema: 'Schema Studio', nav_personas: 'Persona Pool', nav_benchmarks: 'Benchmarks', rh_tab_mw: 'Micro-World Process', rh_sub_mw: 'Interactive', rh_tab_exp: 'Runs & Counterfactuals', rh_sub_exp: 'Replay', rh_tab_bm: 'Hardware Benchmarks', rh_sub_bm: 'v11 Stress Lab',
     intro_lead: 'Bring distributed heterogeneous compute together to build interconnected agent societies. Explore how information spreads, how policies shift choices, and how individual decisions shape collective change.',
     intro_enter_btn: 'Enter Console', intro_studio_btn: 'Create a Simulation',
     intro_user_btn: 'Research Workspace', intro_admin_btn: 'Admin Control Plane',
@@ -4685,6 +4702,7 @@ function syncAllGlides(instant=true) {
     ['modelSourceCards', '.st-seg-btn.active', false],
     ['studioNetSubtabs', '.net-subtab.active', false],
     ['workerFilterPills', '.filter-pill.active', false],
+    ['resultsSubTabs', '.v19-rh-tab.active', false],
   ];
   pairs.forEach(([id, sel, ul]) => {
     const c = document.getElementById(id);
@@ -4963,11 +4981,12 @@ function buildCommandItems() {
     { id: 'nav_ov', group: zh ? '页面导航' : 'Navigation', title: isAdmin ? t('nav_overview') : (zh ? '算力调度实况' : 'Live Dispatch'), sub: isAdmin ? 'Admin' : 'Read-Only', aliases: 'overview brain constellation 星图 总览 大脑 神经 调度', run: () => enterConsole('overview') },
     { id: 'nav_pool', group: zh ? '页面导航' : 'Navigation', title: isAdmin ? t('nav_pool') : (zh ? '公共算力池' : 'Public Pool'), sub: isAdmin ? 'Compute' : 'Read-Only', aliases: 'pool gpu npu nodes workers 算力 节点 拓扑', run: () => enterConsole('pool') },
     { id: 'nav_st', group: zh ? '页面导航' : 'Navigation', title: t('nav_studio'), sub: 'Studio', aliases: 'studio create model circles 工坊 创建 模型 圈层', run: () => enterConsole('studio') },
-    { id: 'nav_exp', group: zh ? '页面导航' : 'Navigation', title: t('nav_experiments'), sub: 'Experiments', aliases: 'experiments fork counterfactual 实验 分叉 反事实', run: () => enterConsole('experiments') },
-    { id: 'nav_mw', group: zh ? '页面导航' : 'Navigation', title: t('nav_microworld'), sub: 'v18.0', aliases: 'microworld town pixel simulation 小世界 像素 剧场 过程', run: () => enterConsole('microworld') },
-    { id: 'nav_sc', group: zh ? '页面导航' : 'Navigation', title: zh ? '原语配置模式 · SocietyIR v1.2' : 'Primitive Schema · SocietyIR v1.2', sub: '196 Fields', aliases: 'schema societyir form config 原语 配置 表单', run: () => enterConsole('schema') },
+    { id: 'nav_res', group: zh ? '页面导航' : 'Navigation', title: t('nav_results'), sub: 'v19.0', aliases: 'results hub microworld experiments benchmarks 结果 小世界 实验 基准', run: () => enterConsole('results') },
+    { id: 'nav_exp', group: zh ? '页面导航' : 'Navigation', title: t('nav_experiments'), sub: 'Results Hub', aliases: 'experiments fork counterfactual 实验 分叉 反事实', run: () => enterConsole('experiments') },
+    { id: 'nav_mw', group: zh ? '页面导航' : 'Navigation', title: t('nav_microworld'), sub: 'v19.0', aliases: 'microworld town pixel simulation 小世界 像素 剧场 过程', run: () => enterConsole('microworld') },
+    { id: 'nav_sc', group: zh ? '页面导航' : 'Navigation', title: zh ? '原语配置模式 · 自然语言转原语' : 'Primitive Schema · Natural Language', sub: 'NL → IR', aliases: 'schema societyir form config 原语 配置 表单 自然语言', run: () => enterConsole('schema') },
     { id: 'nav_pp', group: zh ? '页面导航' : 'Navigation', title: t('nav_personas'), sub: '240 Personas', aliases: 'persona pool population ocean 人口 画像 抽样', run: () => enterConsole('personas') },
-    { id: 'nav_bm', group: zh ? '页面导航' : 'Navigation', title: t('nav_benchmarks'), sub: 'Benchmarks', aliases: 'benchmarks paper figures 基准 论文 图表', run: () => enterConsole('benchmarks') },
+    { id: 'nav_bm', group: zh ? '页面导航' : 'Navigation', title: t('nav_benchmarks'), sub: 'Results Hub', aliases: 'benchmarks paper figures 基准 论文 图表', run: () => enterConsole('benchmarks') },
     { id: 'nav_home', group: zh ? '页面导航' : 'Navigation', title: zh ? '返回产品首页（传播沙盘）' : 'Back to Public Landing', sub: 'Landing', aliases: 'home intro landing splash 首页 传播 沙盘', run: () => showIntro() },
     // Group 2: Layout Adjustments
     { id: 'lay_rail', group: zh ? '面板布局调整' : 'Layout & Density', title: STATE.layout.rail === 'collapsed' ? (zh ? '展开侧边导航栏' : 'Expand Left Sidebar') : (zh ? '折叠为极简图标侧栏' : 'Collapse Sidebar to Icon Rail'), sub: STATE.layout.rail, aliases: 'layout sidebar rail collapse expand 布局 侧边栏 折叠 展开', run: () => toggleSidebarRail() },
@@ -5106,8 +5125,8 @@ function setIntroVisible(visible) {
 function canOperateCluster() { return STATE.role === 'admin'; }
 function canAccessTab(tab, role=STATE.role) {
   const allowed = role === 'admin'
-    ? ['overview', 'pool', 'studio', 'experiments', 'microworld', 'schema', 'personas', 'benchmarks']
-    : ['user-home', 'overview', 'pool', 'studio', 'experiments', 'microworld', 'schema', 'personas', 'benchmarks'];
+    ? ['overview', 'pool', 'studio', 'results', 'experiments', 'microworld', 'schema', 'personas', 'benchmarks']
+    : ['user-home', 'overview', 'pool', 'studio', 'results', 'experiments', 'microworld', 'schema', 'personas', 'benchmarks'];
   return allowed.includes(tab);
 }
 function enterConsole(tab=null, role=null) {
@@ -6588,15 +6607,51 @@ async function apiJson(path, opts={}) {
   return data;
 }
 
+const RESULTS_SUBTABS = ['microworld', 'experiments', 'benchmarks'];
+if (!STATE.activeResultsSubTab) STATE.activeResultsSubTab = 'microworld';
+
+function syncResultsSubTabUI(subTab, instantGlide=true) {
+  const chosen = RESULTS_SUBTABS.includes(subTab) ? subTab : 'microworld';
+  document.querySelectorAll('#resultsSubTabs .v19-rh-tab[data-rh-tab]').forEach(btn => {
+    const isAct = btn.dataset.rhTab === chosen;
+    btn.classList.toggle('active', isAct);
+    btn.setAttribute('aria-selected', isAct ? 'true' : 'false');
+  });
+  const container = document.getElementById('resultsSubTabs');
+  const activeBtn = container?.querySelector('.v19-rh-tab.active');
+  if (container && activeBtn) moveGlideIndicator(container, activeBtn, { instant: instantGlide });
+}
+
+function switchResultsSubTab(subTab) {
+  const chosen = RESULTS_SUBTABS.includes(subTab) ? subTab : 'microworld';
+  STATE.activeResultsSubTab = chosen;
+  switchTab(chosen);
+}
+window.switchResultsSubTab = switchResultsSubTab;
+
 function syncActiveTab(instantGlide=true) {
   const tab = STATE.activeTab || 'overview';
+  const inResultsHub = tab === 'results' || RESULTS_SUBTABS.includes(tab);
+  const navTab = inResultsHub ? 'results' : tab;
+  const subTab = RESULTS_SUBTABS.includes(tab) ? tab : (STATE.activeResultsSubTab || 'microworld');
+  if (inResultsHub) STATE.activeResultsSubTab = subTab;
+
   document.querySelectorAll('.nav-btn[data-tab]').forEach(b => {
-    const isAct = b.dataset.tab === tab;
+    const isAct = b.dataset.tab === navTab;
     b.classList.toggle('active', isAct);
     if (isAct) b.setAttribute('aria-current', 'page');
     else b.removeAttribute('aria-current');
   });
-  document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + tab));
+  document.querySelectorAll('.view').forEach(v => {
+    if (v.classList.contains('v19-rh-panel')) {
+      v.classList.toggle('active', inResultsHub && v.id === 'view-' + subTab);
+    } else if (v.id === 'view-results') {
+      v.classList.toggle('active', inResultsHub);
+    } else {
+      v.classList.toggle('active', !inResultsHub && v.id === 'view-' + tab);
+    }
+  });
+  if (inResultsHub) syncResultsSubTabUI(subTab, instantGlide);
   requestAnimationFrame(() => syncSidebarGlide(instantGlide));
 }
 
@@ -6621,29 +6676,41 @@ function switchTab(tab) {
     });
     return;
   }
-  STATE.activeTab = tab;
-  if (STATE.lastTabByRole && STATE.role) STATE.lastTabByRole[STATE.role] = tab;
+  const resolvedSub = tab === 'results'
+    ? (STATE.activeResultsSubTab || 'microworld')
+    : (RESULTS_SUBTABS.includes(tab) ? tab : null);
+  if (resolvedSub) {
+    STATE.activeResultsSubTab = resolvedSub;
+    STATE.activeTab = resolvedSub;
+  } else {
+    STATE.activeTab = tab;
+  }
+  const effectiveTab = resolvedSub || tab;
+  if (STATE.lastTabByRole && STATE.role) STATE.lastTabByRole[STATE.role] = effectiveTab;
   STATE.brainHoverSimId = null;
   if (typeof closeSharedDropdown === 'function') closeSharedDropdown();
   if (typeof hideExpPopover === 'function') hideExpPopover();
   if (typeof clearChartCrosshair === 'function') clearChartCrosshair();
-  if (tab !== 'studio' && typeof stopStudioPulsePreview === 'function') stopStudioPulsePreview();
+  if (effectiveTab !== 'studio' && typeof stopStudioPulsePreview === 'function') stopStudioPulsePreview();
   const stPop = document.getElementById('stPvPopover');
   if (stPop) stPop.hidden = true;
   syncActiveTab(false);
   window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
-  if (tab === 'user-home' && STATE.status) renderUserHome(STATE.status);
-  if (tab === 'benchmarks') loadBenchmarks();
-  if (window.SSINFRA_V17 && typeof window.SSINFRA_V17.onTabChange === 'function') window.SSINFRA_V17.onTabChange(tab);
-  if (tab === 'studio') {
+  if (effectiveTab === 'user-home' && STATE.status) renderUserHome(STATE.status);
+  if (effectiveTab === 'benchmarks') loadBenchmarks();
+  if (window.SSINFRA_V17 && typeof window.SSINFRA_V17.onTabChange === 'function') window.SSINFRA_V17.onTabChange(effectiveTab);
+  if (resolvedSub) {
+    requestAnimationFrame(() => syncResultsSubTabUI(resolvedSub, false));
+  }
+  if (effectiveTab === 'studio') {
     renderStudioSvg();
     renderStudioInspirations();
     requestAnimationFrame(() => syncAllGlides(true));
   }
-  if (tab === 'pool') {
+  if (effectiveTab === 'pool') {
     requestAnimationFrame(() => syncAllGlides(true));
   }
-  if (tab === 'overview') {
+  if (effectiveTab === 'overview') {
     if (STATE.status && !REPLAY.active) renderBigBrainSvg(STATE.status);
     if (!REPLAY.active) startBrainFxLoop();
     syncReplayUI();
@@ -10615,9 +10682,9 @@ window.BRAIN_FX = BRAIN_FX;
 pollStatus();
 setInterval(pollStatus, 2000);
 </script>
-<script src="/agil_studio_v14.js?v=18.0"></script>
+<script src="/agil_studio_v14.js?v=19.0"></script>
 <script src="/motion_v15.js?v=16.0"></script>
 <script src="/v16_fastslow_lab.js?v=16.0"></script>
-<script src="/v17_microworld_studio.js?v=18.0"></script>
+<script src="/v17_microworld_studio.js?v=19.0"></script>
 </body>
 </html>

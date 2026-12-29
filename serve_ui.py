@@ -1,4 +1,4 @@
-"""Zero-dependency Frontend Server, API Reverse Proxy & Local SocietyIR v1.2 Live Runtime for ssinfra-ui (v17.0).
+"""Zero-dependency Frontend Server, API Reverse Proxy & Local SocietyIR v1.2 Live Runtime for ssinfra-ui (v19.0).
 
 Usage:
     python serve_ui.py --host 0.0.0.0 --port 3000 --backend http://127.0.0.1:18080
@@ -35,6 +35,10 @@ if SIBLING_SSINFRA.is_dir() and str(SIBLING_SSINFRA) not in sys.path:
     sys.path.insert(0, str(SIBLING_SSINFRA))
 
 try:
+    from societyir.schema.nl_form_compiler import (  # type: ignore[import-not-found]
+        compile_nl_to_societyir,
+        translate_nl_field_value,
+    )
     from societyir.viz_trace import (  # type: ignore[import-not-found]
         interview_agent,
         run_schema_form_simulation,
@@ -45,6 +49,8 @@ try:
 except Exception as _exc:  # pragma: no cover - graceful fallback when societyir absent
     SOCIETYIR_AVAILABLE = False
     SOCIETYIR_IMPORT_ERROR = str(_exc)
+    compile_nl_to_societyir = None  # type: ignore[assignment]
+    translate_nl_field_value = None  # type: ignore[assignment]
     interview_agent = None  # type: ignore[assignment]
     run_schema_form_simulation = None  # type: ignore[assignment]
 
@@ -289,7 +295,12 @@ class UIProxyHandler(BaseHTTPRequestHandler):
         return False
 
     def _handle_api_post(self, base: str) -> bool:
-        if base not in ("/api/societyir/run", "/api/societyir/shock", "/api/societyir/interview"):
+        if base not in (
+            "/api/societyir/nl_compile",
+            "/api/societyir/run",
+            "/api/societyir/shock",
+            "/api/societyir/interview",
+        ):
             return False
         if not SOCIETYIR_AVAILABLE:
             self._send_json(
@@ -309,6 +320,22 @@ class UIProxyHandler(BaseHTTPRequestHandler):
             return True
 
         try:
+            if base == "/api/societyir/nl_compile":
+                if (
+                    body.get("field_path")
+                    and "nl_text" in body
+                    and not body.get("nl_prompt")
+                    and not body.get("nl_fields")
+                ):
+                    assert translate_nl_field_value is not None
+                    field_resp = translate_nl_field_value(str(body["field_path"]), str(body["nl_text"]))
+                    self._send_json(200, field_resp)
+                    return True
+                assert compile_nl_to_societyir is not None
+                compiled_resp = compile_nl_to_societyir(body)
+                self._send_json(200, compiled_resp)
+                return True
+
             if base == "/api/societyir/run":
                 assert run_schema_form_simulation is not None
                 envelope = run_schema_form_simulation(body, return_envelope=True)
@@ -400,7 +427,7 @@ class UIProxyHandler(BaseHTTPRequestHandler):
                 200,
                 {
                     "ok": True,
-                    "ui_build": "17.0",
+                    "ui_build": "19.0",
                     "backend": self.server.backend_url,
                     "societyir_ready": SOCIETYIR_AVAILABLE,
                 },
@@ -469,7 +496,7 @@ def main() -> None:
 
     httpd = UIProxyServer((args.host, args.port), backend_url=args.backend, ui_file=INDEX_HTML)
     print(
-        f"[ssinfra-ui] Serving v17.0 Living Pixel Micro-World Studio at http://127.0.0.1:{args.port} "
+        f"[ssinfra-ui] Serving v19.0 Living Pixel Micro-World Studio at http://127.0.0.1:{args.port} "
         f"(bind {args.host}:{args.port}, societyir_ready={SOCIETYIR_AVAILABLE})",
         flush=True,
     )
