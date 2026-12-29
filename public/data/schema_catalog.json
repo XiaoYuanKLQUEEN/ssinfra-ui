@@ -13,9 +13,9 @@
     "v1_2_new_fields": 21,
     "layer_count": 7,
     "standard_step_count": 5,
-    "standard_field_count": 21,
+    "standard_field_count": 25,
     "standard_required_count": 6,
-    "standard_optional_count": 15,
+    "standard_optional_count": 19,
     "kernel_count": 14,
     "behavior_preset_count": 13,
     "preset_count": 6,
@@ -242,10 +242,10 @@
     {
       "step_id": "step_2_persondb",
       "order": 2,
-      "title_zh": "2 · 人口数据源与按 pid 抽样",
-      "title_en": "2 · PersonDB Source & pid Sampling",
-      "subtitle_zh": "直接绑定独立人口库（按 pid 与 context），不再把人物塞进规则文件。",
-      "subtitle_en": "Bind cleanly to a standalone PersonDB table by pid and context.",
+      "title_zh": "2 · 人口数据源与人群筛选",
+      "title_en": "2 · PersonDB Source & Cohort Filtering",
+      "subtitle_zh": "选择人口数据库、抽取人数与自然语言筛选条件，直接给大模型提供真实人设背景。",
+      "subtitle_en": "Bind cleanly to a standalone PersonDB table, choose sample size, and define cohort filters.",
       "unfolds_after": "step_1_world",
       "fields": [
         {
@@ -253,6 +253,8 @@
           "key": "source_type",
           "label_zh": "人口数据源",
           "label_en": "PersonDB Source",
+          "plain_name_zh": "人口数据源",
+          "plain_name_en": "PersonDB Source",
           "required": true,
           "type": "enum",
           "default": "builtin_census_1000",
@@ -269,113 +271,227 @@
             }
           ],
           "help_zh": "必填：选择内置全国七普 1000 人库或上传自有 CSV/JSON 人口文件。",
-          "help_en": "Required: use the built-in 1,000-person Census DB or upload an external CSV/JSON file."
+          "help_en": "Required: use the built-in 1,000-person Census DB or upload an external CSV/JSON file.",
+          "fill_guide_zh": "选择内置七普 1000 人基准库，或上传自有 CSV/JSON 人口表。",
+          "fill_guide_en": "Use the built-in 1,000-person Census DB or upload your own CSV/JSON file."
         },
         {
           "path": "population.persondb_source.sample_size",
           "key": "sample_size",
           "label_zh": "抽样人数 N",
           "label_en": "Sample Size N",
+          "plain_name_zh": "抽样人数 N",
+          "plain_name_en": "Sample Size N",
           "required": true,
           "type": "integer",
           "default": 100,
           "min": 1,
           "max": 1000,
           "help_zh": "必填：从人口库中抽取多少名主体参与模拟（默认 100）。",
-          "help_en": "Required: number of agents to sample from PersonDB (default 100)."
+          "help_en": "Required: number of agents to sample from PersonDB (default 100).",
+          "fill_guide_zh": "填入本次实验要抽取的人数（1–1000，默认 100）。",
+          "fill_guide_en": "Enter how many agents to draw for this run (1–1000, default 100)."
         },
         {
           "path": "population.persondb_source.pid_column",
           "key": "pid_column",
-          "label_zh": "主键列名 (pid)",
-          "label_en": "PID Column",
+          "label_zh": "人员唯一编号列（默认 pid）",
+          "label_en": "Unique Person ID Column (pid)",
+          "plain_name_zh": "人员唯一编号列（默认 pid）",
+          "plain_name_en": "Unique Person ID Column (pid)",
           "required": false,
           "type": "string",
           "default": "pid",
           "help_zh": "选填：人口表中的人物唯一标识列名（默认 pid）。",
-          "help_en": "Optional: unique person ID column name (default pid)."
+          "help_en": "Optional: unique person ID column name (default pid).",
+          "fill_guide_zh": "用于区分每个人的编号列名，默认保持 pid 即可。",
+          "fill_guide_en": "Column identifying each unique person; leave as pid unless your file differs."
         },
         {
           "path": "population.persondb_source.context_column",
           "key": "context_column",
-          "label_zh": "画像文本列名 (context)",
-          "label_en": "Context Column",
+          "label_zh": "人物背景描述列（给大模型读的人设文本）",
+          "label_en": "Person Background Column (LLM Prompt Context)",
+          "plain_name_zh": "人物背景描述列（给大模型读的人设文本）",
+          "plain_name_en": "Person Background Column (LLM Prompt Context)",
           "required": false,
           "type": "string",
           "default": "context",
-          "help_zh": "选填：存放人物背景文本或画像摘要的列名（默认 context）。",
-          "help_en": "Optional: column storing person background/context text (default context)."
+          "help_zh": "指定人群表中哪一列存放每个人的自然语言人设背景（默认 context），大模型做决策时会直接阅读这一列。",
+          "help_en": "Specify which column stores each person's natural-language background (default context); the LLM reads it directly when deciding.",
+          "fill_guide_zh": "指定人群表中哪一列存放每个人的自然语言人设背景（默认 context），大模型做决策时会直接阅读这一列。",
+          "fill_guide_en": "Specify which column stores each person's natural-language background (default context); the LLM reads it directly when deciding."
         },
         {
-          "path": "population.persondb_source.filter_rule_nl",
-          "key": "filter_rule_nl",
-          "label_zh": "自然语言分层/筛选规则",
-          "label_en": "Stratification / Filter Rule (NL)",
+          "path": "population.persondb_source.filter_rule",
+          "key": "filter_rule",
+          "label_zh": "筛选并抽取哪些人（人群抽样条件）",
+          "label_en": "Who to Sample (Cohort Filter Condition)",
+          "plain_name_zh": "筛选并抽取哪些人（人群抽样条件）",
+          "plain_name_en": "Who to Sample (Cohort Filter Condition)",
           "required": false,
           "type": "string",
           "default": "",
-          "placeholder_zh": "例如：按七普全国比例抽样，或仅抽一线城市 25-45 岁",
-          "placeholder_en": "e.g., Stratified by national census ratio, or Tier-1 cities aged 25-45",
-          "help_zh": "选填：用自然语言描述分层比例或筛选条件。",
-          "help_en": "Optional: natural-language stratification or cohort filter rule."
+          "placeholder_zh": "例如：'按七普全国比例抽 100 人'，或 '只抽一线城市 22–40 岁上班族与大学生'",
+          "placeholder_en": "e.g., 'Sample 100 by national census ratio', or 'Tier-1 workers & students aged 22–40'",
+          "help_zh": "说明想从上面选中的人口数据库里抽取哪一部分人（例如：'按七普全国比例抽 100 人'，或 '只抽一线城市 22–40 岁上班族与大学生'）。",
+          "help_en": "Describe which subset to sample from the selected PersonDB (e.g., 'Sample 100 by national census ratio', or 'Tier-1 workers & students aged 22–40').",
+          "fill_guide_zh": "说明想从上面选中的人口数据库里抽取哪一部分人（例如：'按七普全国比例抽 100 人'，或 '只抽一线城市 22–40 岁上班族与大学生'）。",
+          "fill_guide_en": "Describe which subset to sample from the selected PersonDB (e.g., 'Sample 100 by national census ratio', or 'Tier-1 workers & students aged 22–40')."
         }
       ]
     },
     {
       "step_id": "step_3_social",
       "order": 3,
-      "title_zh": "3 · 社会关系圈层与信息传播",
-      "title_en": "3 · Social Layers & Information Flow",
-      "subtitle_zh": "配置多层社交网络、注意力上限与观测延迟。",
-      "subtitle_en": "Configure multiplex relationship layers, attention limits, and observation lag.",
+      "title_zh": "3 · 社会圈层与跨圈交流密度",
+      "title_en": "3 · Social Circles & Cross-Circle Density",
+      "subtitle_zh": "支持一人同时加入多个圈层，配置各圈层拓扑、圈内密度、传播延迟、保真度以及跨圈交流密度矩阵。",
+      "subtitle_en": "Support multi-circle membership with per-circle topology, intra-circle density, delay, fidelity, and an inter-circle exchange density matrix.",
       "unfolds_after": "step_2_persondb",
       "fields": [
         {
-          "path": "communication.layers",
-          "key": "layers",
-          "label_zh": "多层社会关系圈层",
-          "label_en": "Multiplex Social Layers",
+          "path": "communication.social_circles",
+          "key": "social_circles",
+          "label_zh": "社会圈层列表（可增删改，支持一人多圈）",
+          "label_en": "Social Circles (Multi-Circle Membership)",
+          "plain_name_zh": "社会圈层列表（可增删改，支持一人多圈）",
+          "plain_name_en": "Social Circles (Multi-Circle Membership)",
           "required": false,
-          "type": "string",
-          "default": "家庭+职场+线上社区",
-          "help_zh": "选填：信息与影响通过哪些圈层传播（默认 家庭+职场+线上社区）。",
-          "help_en": "Optional: social network layers carrying messages and influence (default family+workplace+online)."
+          "type": "circle_list",
+          "add_button_zh": "+ 添加圈层",
+          "add_button_en": "+ Add Circle",
+          "topology_options": [
+            {
+              "value": "cliques",
+              "label_zh": "熟人小团体 (cliques)",
+              "label_en": "Tight Cliques"
+            },
+            {
+              "value": "watts_strogatz_small_world",
+              "label_zh": "小世界网络 (small world)",
+              "label_en": "Small-World Network"
+            },
+            {
+              "value": "power_law_hub",
+              "label_zh": "KOL 星型枢纽 (power law hub)",
+              "label_en": "Power-Law KOL Hub"
+            },
+            {
+              "value": "sbm_community",
+              "label_zh": "分组社区网 (SBM community)",
+              "label_en": "SBM Community"
+            },
+            {
+              "value": "sparse_erdos_renyi",
+              "label_zh": "稀疏随机接触 (random)",
+              "label_en": "Sparse Random"
+            },
+            {
+              "value": "broadcast",
+              "label_zh": "一对多广播 (broadcast)",
+              "label_en": "Broadcast"
+            }
+          ],
+          "default": [
+            {
+              "circle_id": "family",
+              "name": "核心家庭与亲友圈",
+              "member_rule_nl": "所有抽样市民（按家庭户号自动成团）",
+              "topology": "cliques",
+              "intra_density_pct": 85,
+              "delay_ticks": 0,
+              "fidelity_pct": 95
+            },
+            {
+              "circle_id": "work_school",
+              "name": "职场与校园同行圈",
+              "member_rule_nl": "所有在职员工、企业主与在校学生",
+              "topology": "watts_strogatz_small_world",
+              "intra_density_pct": 52,
+              "delay_ticks": 0,
+              "fidelity_pct": 88
+            },
+            {
+              "circle_id": "online_media",
+              "name": "线上公共平台与意见领袖圈",
+              "member_rule_nl": "活跃网民、年轻群体与高影响 KOL",
+              "topology": "power_law_hub",
+              "intra_density_pct": 22,
+              "delay_ticks": 1,
+              "fidelity_pct": 74
+            }
+          ],
+          "help_zh": "选填：每位市民可同时属于多个圈层；点击「+ 添加圈层」可新增自定义社群并设定圈内连接紧密度、传播延迟与保真度。",
+          "help_en": "Optional: agents can belong to multiple circles simultaneously. Use '+ Add Circle' to configure topology, intra-circle density, delay, and fidelity.",
+          "fill_guide_zh": "编辑圈层名称、成员规则、拓扑结构与圈内紧密度（0%–100%），也可点击「+ 添加圈层」新增。",
+          "fill_guide_en": "Edit each circle's name, membership rule, topology, and intra-density (0%–100%), or add more circles."
+        },
+        {
+          "path": "communication.cross_circle_density",
+          "key": "cross_circle_density",
+          "label_zh": "跨圈交流密度矩阵（0%–100%）",
+          "label_en": "Cross-Circle Exchange Density Matrix (0%–100%)",
+          "plain_name_zh": "跨圈交流密度矩阵（0%–100%）",
+          "plain_name_en": "Cross-Circle Exchange Density Matrix (0%–100%)",
+          "required": false,
+          "type": "density_matrix",
+          "min": 0,
+          "max": 100,
+          "unit": "%",
+          "default": {
+            "family__work_school": 30,
+            "work_school__online_media": 55,
+            "family__online_media": 18
+          },
+          "help_zh": "选填：设定每对圈层之间信息互通与转述的紧密度（0% 表示完全信息茧房，100% 表示高频跨圈传播）。",
+          "help_en": "Optional: set information exchange density between each pair of circles (0% = siloed echo chambers, 100% = full cross-talk).",
+          "fill_guide_zh": "拖动滑块或填写百分比，表示两个圈层之间互相听见和转发信息的强度。",
+          "fill_guide_en": "Adjust percentages controlling how strongly signals bridge each pair of social circles."
         },
         {
           "path": "communication.exposure_funnel.default_attention_slots",
           "key": "default_attention_slots",
-          "label_zh": "每步注意力槽位",
+          "label_zh": "每人每步最多认真看几条消息",
           "label_en": "Attention Slots per Tick",
+          "plain_name_zh": "每人每步最多认真看几条消息",
+          "plain_name_en": "Attention Slots per Tick",
           "required": false,
           "type": "integer",
           "default": 5,
           "min": 1,
           "max": 50,
           "help_zh": "选填：每人每步最多关注几条消息或内容（默认 5）。",
-          "help_en": "Optional: max messages/items an agent attends to per tick (default 5)."
+          "help_en": "Optional: max messages/items an agent attends to per tick (default 5).",
+          "fill_guide_zh": "模拟有限注意力，一般填 5–8 条。",
+          "fill_guide_en": "Models bounded attention; typically 5–8 items."
         },
         {
           "path": "observations.default.snapshot_lag",
           "key": "snapshot_lag",
-          "label_zh": "观测延迟（步）",
+          "label_zh": "信息与统计延迟（步）",
           "label_en": "Observation Lag (ticks)",
+          "plain_name_zh": "信息与统计延迟（步）",
+          "plain_name_en": "Observation Lag (ticks)",
           "required": false,
           "type": "integer",
           "default": 0,
           "min": 0,
           "max": 12,
           "help_zh": "选填：0 表示看实时状态，1+ 表示存在统计或口碑滞后（默认 0）。",
-          "help_en": "Optional: 0 for live state, 1+ for delayed social/statistical visibility (default 0)."
+          "help_en": "Optional: 0 for live state, 1+ for delayed social/statistical visibility (default 0).",
+          "fill_guide_zh": "0 为实时可见，1 表示只能看到上一期的口碑或公告。",
+          "fill_guide_en": "0 for live data, 1+ for lagged public statistics."
         }
       ]
     },
     {
       "step_id": "step_4_mechanisms",
       "order": 4,
-      "title_zh": "4 · 核心行为机制与可选资源账本",
-      "title_en": "4 · Core Mechanisms & Optional Ledger",
-      "subtitle_zh": "先选主导社会机制；仅在涉及货币/预算/物资交易时才按需开启资源账本，绝不强制开局现金。",
-      "subtitle_en": "Pick the primary mechanism first; resource/ledger fields appear ONLY when explicitly enabled.",
+      "title_zh": "4 · 实验规则、自定义机制与可选有限资源",
+      "title_en": "4 · Experiment Rules, Custom Mechanisms & Optional Scarce Resources",
+      "subtitle_zh": "先选主导社会机制并补充自定义自然语言规则；仅在存在有限名额、预算、积分或金钱时才按需开启资源。",
+      "subtitle_en": "Pick the primary mechanism and custom NL rules; enable finite quotas/budgets/points/money only when needed.",
       "unfolds_after": "step_3_social",
       "fields": [
         {
@@ -383,6 +499,8 @@
           "key": "primary_mechanism",
           "label_zh": "核心机制族",
           "label_en": "Primary Mechanism Family",
+          "plain_name_zh": "核心机制族",
+          "plain_name_en": "Primary Mechanism Family",
           "required": true,
           "type": "enum",
           "default": "K8",
@@ -430,14 +548,58 @@
               "default_enable_resources": false
             }
           ],
-          "help_zh": "必填：决定世界的主导交互制度（市场类机制自动开启账本，纯社会类机制默认零资产）。",
-          "help_en": "Required: selects the primary resolution kernel(s). Defaults enable_resources=false for social worlds and true for macro markets."
+          "help_zh": "必填：决定世界的主导交互制度（市场类机制自动开启资源，纯社会类机制默认跳过）。",
+          "help_en": "Required: selects the primary resolution kernel(s). Defaults enable_resources=false for social worlds and true for macro markets.",
+          "fill_guide_zh": "按研究场景选择主导交互方式（如舆论选 K8，投票选 K7，排队限号选 K2，宏观市场选 K3+K12+K13）。",
+          "fill_guide_en": "Choose the core interaction kernel matching your study."
+        },
+        {
+          "path": "decisions.custom_rules_nl",
+          "key": "custom_rules_nl",
+          "label_zh": "自定义自然语言规则（可增删多条）",
+          "label_en": "Custom Natural-Language Rules",
+          "plain_name_zh": "自定义自然语言规则（可增删多条）",
+          "plain_name_en": "Custom Natural-Language Rules",
+          "required": false,
+          "type": "rule_list",
+          "add_button_zh": "+ 添加规则",
+          "add_button_en": "+ Add Rule",
+          "default": [
+            {
+              "rule_id": "r1",
+              "title": "涨价抵制与口碑传播",
+              "rule_nl": "当商品涨价超过15%时，价格敏感市民倾向削减消费并在邻里群吐槽"
+            }
+          ],
+          "help_zh": "选填：用日常语言写出本实验特有的行为法则或社会规范，系统会完整保存进可复现清单并注入模拟规则。",
+          "help_en": "Optional: write domain-specific behavioral rules in plain language; saved verbatim in the reproducibility manifest.",
+          "fill_guide_zh": "每条规则写一个简短标题与触发条件/行为倾向，例如“涨价超过15%时削减消费并在群里提醒亲友”。",
+          "fill_guide_en": "Give each rule a short title and plain-language trigger/response."
+        },
+        {
+          "path": "decisions.agent_prompt_instruction",
+          "key": "agent_prompt_instruction",
+          "label_zh": "给 AI 市民的额外决策提示词",
+          "label_en": "Custom AI Citizen Prompt Addendum",
+          "plain_name_zh": "给 AI 市民的额外决策提示词",
+          "plain_name_en": "Custom AI Citizen Prompt Addendum",
+          "required": false,
+          "type": "textarea",
+          "default": "",
+          "placeholder_zh": "例如：请结合自身家庭负担、房贷压力与所在圈层朋友的口碑做决定，用口语化中文说明理由。",
+          "placeholder_en": "e.g., Weigh family obligations, mortgage pressure, and circle peer feedback before deciding.",
+          "help_zh": "选填：附加在每位 AI 市民系统提示词末尾的统一实验指令。",
+          "help_en": "Optional: shared instruction appended to AI citizen decision prompts.",
+          "fill_guide_zh": "用于强调研究关注的决策角度或口吻，不填则使用系统默认提示词。",
+          "fill_guide_en": "Highlight specific decision factors or tone; leave blank for defaults."
         },
         {
           "path": "enable_resources",
           "key": "enable_resources",
-          "label_zh": "启用资源/货币账本",
-          "label_en": "Enable Resources & Ledger",
+          "label_zh": "实验中是否存在有限的名额、预算、积分或金钱？（没有可跳过）",
+          "label_en": "Are there limited slots, budgets, points, or money in this experiment? (Skip if none)",
+          "plain_name_zh": "实验中是否存在有限的名额、预算、积分或金钱？（没有可跳过）",
+          "plain_name_en": "Are there limited slots, budgets, points, or money in this experiment? (Skip if none)",
           "required": false,
           "type": "boolean",
           "default": false,
@@ -451,17 +613,43 @@
             "K3+K12+K13": true
           },
           "controls_visibility_of": [
+            "resources_nl",
             "resources",
             "settlement.tax_subsidy"
           ],
-          "help_zh": "选填：纯舆论、投票、学术评审、导师双选、疫苗行为等零资产世界请保持关闭（false）；仅经济/预算/收费类模拟打开。",
-          "help_en": "Optional: leave OFF (false) for zero-asset social worlds; enable ONLY when tracking money, budgets, or traded goods."
+          "help_zh": "纯舆论、投票、学术评审、导师双选、态度调查等没有稀缺资源的实验可直接跳过（默认关闭）；涉及限号、预算、积分或金钱交易时再打开。",
+          "help_en": "Skip (leave OFF) for pure opinion, voting, peer-review, or matching studies. Turn ON only when scarce slots, budgets, points, or money exist.",
+          "fill_guide_zh": "没有名额/预算/积分/金钱限制就直接保持关闭。",
+          "fill_guide_en": "Leave OFF when there are no scarce quotas, budgets, points, or money."
+        },
+        {
+          "path": "resources_nl",
+          "key": "resources_nl",
+          "label_zh": "用日常语言描述有限名额、预算、积分或金钱规则",
+          "label_en": "Describe Scarce Quotas, Budgets, Points or Money (NL)",
+          "plain_name_zh": "用日常语言描述有限名额、预算、积分或金钱规则",
+          "plain_name_en": "Describe Scarce Quotas, Budgets, Points or Money (NL)",
+          "required": false,
+          "type": "textarea",
+          "default": "",
+          "visible_when": {
+            "field": "enable_resources",
+            "equals": true
+          },
+          "placeholder_zh": "例如：'每人初始现金5万元，政府征收10%消费税并补贴低收入群体'，或 '三甲医院每日限号30个，无金钱交易'",
+          "placeholder_en": "e.g., 'Each person starts with ¥50k cash, 10% VAT subsidizing low-income households', or '30 daily clinic slots, no money'",
+          "help_zh": "选填（仅打开上方开关时显示）：编译器会自动区分“无限钱纯名额（如每日限号30个）”与“守恒货币（如现金5万元）”。",
+          "help_en": "Optional (shown when enabled): parser distinguishes zero-money quotas (e.g., 30 daily clinic slots) from conserved cash/budgets.",
+          "fill_guide_zh": "直接写明每人初始金额或每日限额数量；如果明确不涉及金钱，写上“无金钱交易”。",
+          "fill_guide_en": "State starting money or daily slot caps; add 'no money' for non-monetary quotas."
         },
         {
           "path": "resources",
           "key": "resources",
-          "label_zh": "资源与资产账本",
-          "label_en": "Resources & Assets",
+          "label_zh": "高级资源与资产账本（自动解析或手填）",
+          "label_en": "Advanced Resources & Assets (Auto-Parsed)",
+          "plain_name_zh": "高级资源与资产账本（自动解析或手填）",
+          "plain_name_en": "Advanced Resources & Assets (Auto-Parsed)",
           "required": false,
           "type": "object",
           "default": {},
@@ -469,16 +657,20 @@
             "field": "enable_resources",
             "equals": true
           },
-          "placeholder_zh": "例如：现金、必需品、股票或避难所床位（可留空）",
-          "placeholder_en": "e.g., cash, goods, equity, or shelter beds",
-          "help_zh": "选填（仅开启资源账本时显示）：按需声明守恒货币或容量池，不强制默认现金。",
-          "help_en": "Optional (shown only when enable_resources=true): declare conserved or capacitated assets."
+          "placeholder_zh": "例如：现金、必需品、股票、门诊号源或避难所床位（可留空）",
+          "placeholder_en": "e.g., cash, goods, equity, clinic slots, or shelter beds",
+          "help_zh": "选填（仅打开上方开关时显示）：由系统根据上方描述自动生成守恒货币或容量池，也可按需微调。",
+          "help_en": "Optional (shown only when enable_resources=true): declare conserved or capacitated assets.",
+          "fill_guide_zh": "一般留空由上方自然语言自动编译即可。",
+          "fill_guide_en": "Usually auto-populated from the plain-language field above."
         },
         {
           "path": "settlement.tax_subsidy",
           "key": "tax_subsidy",
           "label_zh": "税率/补贴/佣金规则",
           "label_en": "Tax / Subsidy / Fee Rule",
+          "plain_name_zh": "税率/补贴/佣金规则",
+          "plain_name_en": "Tax / Subsidy / Fee Rule",
           "required": false,
           "type": "string",
           "default": "",
@@ -486,16 +678,20 @@
             "field": "enable_resources",
             "equals": true
           },
-          "placeholder_zh": "例如：个税 5%，平台抽成 15%",
-          "placeholder_en": "e.g., PIT 5%, platform commission 15%",
-          "help_zh": "选填（仅开启资源账本时显示）：用自然语言填写税费或补贴规则。",
-          "help_en": "Optional (shown only when enable_resources=true): tax, subsidy, or fee policy."
+          "placeholder_zh": "例如：个税 5%，消费税 10%，平台抽成 15%",
+          "placeholder_en": "e.g., PIT 5%, VAT 10%, platform commission 15%",
+          "help_zh": "选填（仅打开上方开关时显示）：用自然语言填写税费或补贴规则。",
+          "help_en": "Optional (shown only when enable_resources=true): tax, subsidy, or fee policy.",
+          "fill_guide_zh": "例如“个税降到5%，消费税10%”。",
+          "fill_guide_en": "e.g., 'PIT 5%, VAT 10%'."
         },
         {
           "path": "decisions.cognitive_mode",
           "key": "cognitive_mode",
           "label_zh": "主体认知模式",
           "label_en": "Cognitive Mode",
+          "plain_name_zh": "主体认知模式",
+          "plain_name_en": "Cognitive Mode",
           "required": false,
           "type": "enum",
           "default": "dual_system",
@@ -527,17 +723,19 @@
             }
           ],
           "help_zh": "选填：默认快慢双系统（dual_system）。",
-          "help_en": "Optional: default dual_system."
+          "help_en": "Optional: default dual_system.",
+          "fill_guide_zh": "推荐保持默认的快慢双系统（dual_system）。",
+          "fill_guide_en": "Recommended default: dual_system."
         }
       ]
     },
     {
       "step_id": "step_5_shocks",
       "order": 5,
-      "title_zh": "5 · 外生事件冲击与结果指标",
-      "title_en": "5 · Exogenous Shocks & Target Metrics",
-      "subtitle_zh": "用自然语言描述中途发生的事件或政策变化，以及希望观察的指标与反事实分支。",
-      "subtitle_en": "Optionally add natural-language shocks, target metrics, and counterfactual branches.",
+      "title_zh": "5 · 外生事件、结果图表与平行 A/B 对照实验",
+      "title_en": "5 · Exogenous Events, Result Charts & Parallel A/B Control World",
+      "subtitle_zh": "设置中途发生的外生冲击、模拟结束后想看的图表，以及可选的平行世界 A/B 对照实验。",
+      "subtitle_en": "Define timed shocks, choose result charts, and optionally enable a paired same-seed A/B control world.",
       "unfolds_after": "step_4_mechanisms",
       "fields": [
         {
@@ -545,39 +743,120 @@
           "key": "shocks_nl",
           "label_zh": "外生事件/政策冲击",
           "label_en": "Policy / Event Shocks (NL)",
+          "plain_name_zh": "外生事件/政策冲击",
+          "plain_name_en": "Policy / Event Shocks (NL)",
           "required": false,
           "type": "textarea",
           "default": "",
-          "placeholder_zh": "例如：第 4 天官方发布辟谣公告，或第 3 期暴雨预警开放应急避难所",
-          "placeholder_en": "e.g., Day 4 official debunk broadcast, or tick 3 flood alert opens emergency shelters",
+          "placeholder_zh": "例如：第 4 天官方发布辟谣公告，或第 5 个月央行加息 75bp",
+          "placeholder_en": "e.g., Day 4 official debunk broadcast, or Month 5 rate hike +75bp",
           "help_zh": "选填：描述在什么时间发生什么外部事件或规则调整。",
-          "help_en": "Optional: describe timed shocks or mid-run rule enactments in plain language."
+          "help_en": "Optional: describe timed shocks or mid-run rule enactments in plain language.",
+          "fill_guide_zh": "写清楚“第几期 + 发生了什么变化”，例如“第4个月加息75bp”。",
+          "fill_guide_en": "State when and what happens, e.g., 'Month 4 +75bp rate hike'."
         },
         {
-          "path": "evaluation.target_metrics",
-          "key": "target_metrics",
-          "label_zh": "关注的结果指标",
-          "label_en": "Target Metrics",
+          "path": "evaluation.metrics",
+          "key": "metrics",
+          "label_zh": "模拟结束后，想看哪些结果图表？",
+          "label_en": "Which Charts Do You Want After the Simulation?",
+          "plain_name_zh": "模拟结束后，想看哪些结果图表？",
+          "plain_name_en": "Which Charts Do You Want After the Simulation?",
           "required": false,
-          "type": "string",
-          "default": "",
-          "placeholder_zh": "例如：谣言感染率、群组信任度、避难所占用率、稳定匹配率",
-          "placeholder_en": "e.g., rumor adoption rate, trust erosion, shelter utilization, match rate",
-          "help_zh": "选填：告诉系统最想重点追踪与对比的宏观结果指标。",
-          "help_en": "Optional: outcome metrics to highlight and compare across ticks."
+          "type": "multi_select",
+          "default": [
+            "opinion_curve",
+            "macro_kpi_lines",
+            "event_timeline"
+          ],
+          "enum": [
+            {
+              "value": "opinion_curve",
+              "label_zh": "观点与态度演化曲线",
+              "label_en": "Opinion & Attitude Curve"
+            },
+            {
+              "value": "macro_kpi_lines",
+              "label_zh": "核心宏观指标折线图",
+              "label_en": "Macro KPI Trend Lines"
+            },
+            {
+              "value": "circle_comparison_bar",
+              "label_zh": "各圈层群体对比柱状图",
+              "label_en": "Cross-Circle Comparison Bar Chart"
+            },
+            {
+              "value": "distribution_gini",
+              "label_zh": "资源/态度分布与基尼系数",
+              "label_en": "Distribution & Gini Inequality"
+            },
+            {
+              "value": "network_cascade",
+              "label_zh": "社交网络传播级联图",
+              "label_en": "Network Diffusion Cascade"
+            },
+            {
+              "value": "event_timeline",
+              "label_zh": "关键事件与冲击时间轴",
+              "label_en": "Key Events & Shock Timeline"
+            }
+          ],
+          "options": [
+            {
+              "value": "opinion_curve",
+              "label_zh": "观点与态度演化曲线",
+              "label_en": "Opinion & Attitude Curve"
+            },
+            {
+              "value": "macro_kpi_lines",
+              "label_zh": "核心宏观指标折线图",
+              "label_en": "Macro KPI Trend Lines"
+            },
+            {
+              "value": "circle_comparison_bar",
+              "label_zh": "各圈层群体对比柱状图",
+              "label_en": "Cross-Circle Comparison Bar Chart"
+            },
+            {
+              "value": "distribution_gini",
+              "label_zh": "资源/态度分布与基尼系数",
+              "label_en": "Distribution & Gini Inequality"
+            },
+            {
+              "value": "network_cascade",
+              "label_zh": "社交网络传播级联图",
+              "label_en": "Network Diffusion Cascade"
+            },
+            {
+              "value": "event_timeline",
+              "label_zh": "关键事件与冲击时间轴",
+              "label_en": "Key Events & Shock Timeline"
+            }
+          ],
+          "help_zh": "选填：勾选你希望在结果报告中自动绘制的图表类型。",
+          "help_en": "Optional: check the charts to generate automatically when the run finishes.",
+          "fill_guide_zh": "可多选；默认会同时生成观点演化曲线、核心指标折线图与事件时间轴。",
+          "fill_guide_en": "Multi-select; defaults to opinion curve, macro KPI lines, and event timeline."
         },
         {
           "path": "evaluation.counterfactual_branch",
           "key": "counterfactual_branch",
-          "label_zh": "反事实对照分支",
-          "label_en": "Counterfactual Branch",
+          "label_zh": "平行世界 A/B 对照实验（如果不干预会怎样？）",
+          "label_en": "Parallel A/B Control World (What If We Don't Intervene?)",
+          "plain_name_zh": "平行世界 A/B 对照实验（如果不干预会怎样？）",
+          "plain_name_en": "Parallel A/B Control World (What If We Don't Intervene?)",
           "required": false,
-          "type": "string",
-          "default": "",
-          "placeholder_zh": "例如：对比无辟谣公告基线分支 / 对比实名抽签机制",
-          "placeholder_en": "e.g., Compare against no-debunk baseline / seeded lottery",
-          "help_zh": "选填：定义与基准运行共享随机种子的 CRN 反事实对照分支。",
-          "help_en": "Optional: describe a paired CRN counterfactual intervention branch."
+          "type": "ab_parallel_world",
+          "default": {
+            "enabled": false,
+            "b_world_change_nl": ""
+          },
+          "placeholder_zh": "例如：B 世界取消第 4 天官方辟谣 / B 世界改成不加息维持 5.10%",
+          "placeholder_en": "e.g., World B removes the Day 4 debunk / holds policy rate at 5.10%",
+          "help_zh": "系统自动用完全相同的一批人和随机种子，同时跑 A 世界（维持现状）与 B 世界（施加你的干预），直接对比两张图表差异。",
+          "help_en": "Automatically runs World A (status quo) and World B (your intervention) with the exact same people and random seed so you can directly compare both charts.",
+          "fill_guide_zh": "系统自动用完全相同的一批人和随机种子，同时跑 A 世界（维持现状）与 B 世界（施加你的干预），直接对比两张图表差异。",
+          "fill_guide_en": "Automatically runs World A (status quo) and World B (your intervention) with the exact same people and random seed so you can directly compare both charts."
         }
       ]
     }
@@ -5381,16 +5660,14 @@
               "key": "metrics",
               "label_zh": "追踪指标列表",
               "label_en": "Tracked Metrics",
-              "plain_name_zh": "重点监测指标列表",
-              "plain_name_en": "Tracked Metrics List",
-              "fill_guide_zh": "列出希望系统每步自动统计并画曲线的指标，比如平均存款、总成交量、基金余额。",
-              "fill_guide_en": "List statistics to track and chart across every step of the simulation.",
+              "plain_name_zh": "模拟结束后，想看哪些结果图表？",
+              "plain_name_en": "Which Charts Do You Want After the Simulation?",
+              "fill_guide_zh": "勾选模拟结束后希望展示的结果图表（如观点演化曲线、宏观指标折线、跨圈层对比柱状图、分布与基尼系数、传播级联图、事件时间轴）。",
+              "fill_guide_en": "Select the result charts to display after the run (opinion curve, macro KPI lines, circle comparison bar, distribution & Gini, network cascade, event timeline).",
               "example_val": [
-                {
-                  "metric_id": "cash_total",
-                  "expr": "balance.cash",
-                  "aggregation": "sum"
-                }
+                "opinion_curve",
+                "macro_kpi_lines",
+                "event_timeline"
               ],
               "type": "array",
               "required": false,

@@ -1960,3 +1960,691 @@ body.v20-sorting-active * {
     transform: none !important;
   }
 }
+
+/* ============================================================================
+ * ssinfra-ui v21.0 — Multiplex Circle Builder, Plain-Language Schema Rules,
+ * Parallel World A/B Controls & Playable Simulation World HUD
+ * Zero purple-blue gradients · Zero card-inside-card soup · Hairline Swiss
+ * ============================================================================ */
+
+/* ---------- Step 2: Live Pulled Population Summary Strip ---------- */
+.v21-pop-summary {
+  margin-top: 14px;
+  padding: 13px 0 4px;
+  border-top: 1px solid var(--v20-line);
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.v21-pop-sum-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--v20-ink);
+}
+.v21-pop-sum-grid {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: var(--v20-ink-2);
+}
+.v21-pop-stat {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+}
+.v21-pop-stat strong {
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--v20-ink);
+}
+.v21-pop-mix-bar {
+  display: flex;
+  width: 100%;
+  height: 5px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: rgba(20, 21, 23, 0.06);
+  gap: 1px;
+}
+.v21-pop-mix-bar > i {
+  display: block;
+  height: 100%;
+}
+.v21-pop-mix-legend {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  font-size: 11px;
+  color: var(--v20-muted);
+}
+.v21-pop-mix-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.v21-pop-mix-legend i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+/* ---------- Step 3: Dynamic Multiplex Social Circle Builder ---------- */
+.v21-circle-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--v20-line-strong);
+}
+.v21-quick-adds {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.v21-circle-list {
+  display: flex;
+  flex-direction: column;
+}
+.v21-circle-item {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 15px 4px;
+  border-bottom: 1px solid var(--v20-line);
+  transition: background-color 140ms ease;
+}
+.v21-circle-item:hover {
+  background: rgba(20, 21, 23, 0.018);
+}
+.v21-circle-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.v21-circle-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.v21-circle-name-inp {
+  flex: 1 1 200px;
+  min-width: 140px;
+  height: 31px;
+  padding: 0 9px;
+  border-radius: 7px;
+  border: 1px solid transparent;
+  background: rgba(20, 21, 23, 0.035);
+  color: var(--v20-ink);
+  font-size: 13.5px;
+  font-weight: 600;
+  font-family: inherit;
+  outline: none;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+.v21-circle-name-inp:hover {
+  background: rgba(20, 21, 23, 0.055);
+}
+.v21-circle-name-inp:focus {
+  background: var(--v20-paper);
+  border-color: var(--v20-ink);
+}
+.v21-est-chip {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--v20-forest);
+  background: var(--v20-forest-soft);
+  padding: 3px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.v21-circle-mid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(180px, 0.75fr);
+  gap: 10px;
+  padding-left: 48px;
+}
+.v21-circle-sliders {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  padding-left: 48px;
+  align-items: center;
+}
+.v21-mini-ctrl {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.v21-mini-lbl {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--v20-muted);
+}
+.v21-mini-lbl strong {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 650;
+  color: var(--v20-ink);
+}
+.v21-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 3.5px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--v20-ink) var(--pct, 50%), rgba(20, 21, 23, 0.14) var(--pct, 50%));
+  outline: none;
+  cursor: pointer;
+}
+.v21-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--v20-paper);
+  border: 2px solid var(--v20-ink);
+  box-shadow: 0 1px 3px rgba(20, 21, 23, 0.22);
+  cursor: pointer;
+  transition: transform 150ms var(--ease-bounce);
+}
+.v21-range::-webkit-slider-thumb:hover {
+  transform: scale(1.2);
+}
+.v21-lag-seg {
+  display: inline-flex;
+  padding: 2px;
+  border-radius: 6px;
+  background: rgba(20, 21, 23, 0.055);
+  gap: 2px;
+  align-self: flex-start;
+}
+.v21-lag-seg button {
+  height: 22px;
+  padding: 0 8px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--v20-muted);
+  cursor: pointer;
+}
+.v21-lag-seg button.active {
+  background: var(--v20-paper);
+  color: var(--v20-ink);
+  box-shadow: 0 1px 2px rgba(20, 21, 23, 0.12);
+}
+
+/* Cross-Circle Matrix + Mini SVG Multiplex Preview */
+.v21-multiplex-panel {
+  margin-top: 18px;
+  padding-top: 18px;
+  border-top: 1px solid var(--v20-line-strong);
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(260px, 0.85fr);
+  gap: 24px;
+  align-items: start;
+}
+.v21-matrix-title {
+  font-size: 13px;
+  font-weight: 620;
+  color: var(--v20-ink);
+  margin-bottom: 4px;
+}
+.v21-matrix-sub {
+  font-size: 11.5px;
+  color: var(--v20-muted);
+  margin-bottom: 12px;
+}
+.v21-matrix-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.v21-matrix-row {
+  display: grid;
+  grid-template-columns: minmax(140px, 1.2fr) minmax(90px, 1fr) 42px;
+  gap: 10px;
+  align-items: center;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--v20-line);
+  font-size: 12px;
+  color: var(--v20-ink);
+}
+.v21-matrix-row:last-child {
+  border-bottom: none;
+}
+.v21-matrix-pair {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.v21-matrix-val {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  font-weight: 650;
+  color: var(--v20-ink);
+  text-align: right;
+}
+.v21-net-preview {
+  background: var(--v20-paper-soft);
+  border: 1px solid var(--v20-line);
+  border-radius: 11px;
+  padding: 10px 10px 8px;
+}
+.v21-net-preview svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.v21-net-cap {
+  margin-top: 4px;
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--v20-subtle);
+  text-align: center;
+}
+
+/* ---------- Step 4 & 5: Chips, Custom Rules, Repro Strip & A/B Parallel World ---------- */
+.v21-chip-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.v21-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 29px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 1px solid var(--v20-line-strong);
+  background: var(--v20-paper);
+  color: var(--v20-ink-2);
+  font-size: 12px;
+  font-weight: 540;
+  font-family: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, transform 150ms var(--ease-spring);
+}
+.v21-chip:hover {
+  border-color: rgba(20, 21, 23, 0.32);
+  color: var(--v20-ink);
+  background: #F2F2ED;
+}
+.v21-chip:active {
+  transform: scale(0.96);
+}
+.v21-chip.active {
+  background: var(--v20-ink);
+  border-color: var(--v20-ink);
+  color: #FFFFFF;
+}
+.v21-chip.ghost-ex {
+  height: 25px;
+  padding: 0 9px;
+  font-size: 11px;
+  border-style: dashed;
+  background: transparent;
+}
+.v21-chip.ghost-ex:hover {
+  border-style: solid;
+  background: rgba(20, 21, 23, 0.045);
+}
+.v21-rule-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.v21-rule-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.v21-rule-num {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--v20-subtle);
+  padding-top: 9px;
+  width: 22px;
+  flex-shrink: 0;
+}
+.v21-repro-strip {
+  margin-top: 16px;
+  padding: 11px 0 2px;
+  border-top: 1px solid var(--v20-line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 11.5px;
+  color: var(--v20-forest);
+  font-weight: 560;
+}
+.v21-repro-strip span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.v21-ab-box {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--v20-line);
+}
+.v21-ab-fields {
+  padding-left: 14px;
+  border-left: 2px solid var(--v20-amber);
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+/* ---------- Step 6: Playable Avatar Creator Popover & Live Chat HUD ---------- */
+.v20-dock-btn.is-player {
+  color: var(--v20-forest);
+}
+.v20-dock-btn.is-player.active {
+  background: var(--v20-forest);
+  color: #FFFFFF;
+}
+.v21-creator-pop {
+  position: absolute;
+  left: 50%;
+  bottom: 62px;
+  transform: translateX(-50%);
+  z-index: 34;
+  width: min(392px, calc(100% - 28px));
+  padding: 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  animation: v20FloatUp 220ms var(--ease-spring);
+}
+.v21-creator-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.v21-creator-stage {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.56);
+  border: 1px solid rgba(20, 21, 23, 0.08);
+}
+.v21-preview-box {
+  width: 66px;
+  height: 76px;
+  border-radius: 9px;
+  background: linear-gradient(180deg, #EBF2E2 0%, #D4E2C4 100%);
+  border: 1px solid rgba(20, 21, 23, 0.10);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.v21-preview-box canvas {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+.v21-swatch-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.v21-swatch {
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  border: 2px solid rgba(255, 255, 255, 0.92);
+  box-shadow: 0 0 0 1px rgba(20, 21, 23, 0.22);
+  cursor: pointer;
+  padding: 0;
+  transition: transform 150ms var(--ease-bounce), box-shadow 150ms ease;
+}
+.v21-swatch:hover {
+  transform: scale(1.12);
+}
+.v21-swatch.active {
+  box-shadow: 0 0 0 2px var(--v20-ink);
+  transform: scale(1.12);
+}
+.v21-style-seg {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+}
+.v21-style-seg button {
+  height: 26px;
+  border-radius: 6px;
+  border: 1px solid rgba(20, 21, 23, 0.12);
+  background: rgba(255, 255, 255, 0.78);
+  color: var(--v20-ink-2);
+  font-size: 11px;
+  font-weight: 560;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 140ms ease;
+}
+.v21-style-seg button.active {
+  background: var(--v20-ink);
+  border-color: var(--v20-ink);
+  color: #FFFFFF;
+}
+
+/* Bottom-Left Live Speech & Megaphone Broadcast Bar */
+.v21-chat-hud {
+  position: absolute;
+  left: 14px;
+  bottom: 72px;
+  z-index: 26;
+  width: min(368px, calc(100% - 28px));
+  padding: 10px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  animation: v20SheetRise 260ms var(--ease-spring);
+}
+.v21-echo-log {
+  max-height: 118px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(20, 21, 23, 0.08);
+  scrollbar-width: thin;
+}
+.v21-echo-line {
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--v20-ink);
+  overflow-wrap: anywhere;
+}
+.v21-echo-line strong {
+  font-weight: 660;
+  margin-right: 4px;
+}
+.v21-echo-line.is-me strong {
+  color: var(--v20-amber);
+}
+.v21-echo-line.is-npc strong {
+  color: var(--v20-forest);
+}
+.v21-echo-scope {
+  display: inline-block;
+  font-family: var(--mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  color: var(--v20-muted);
+  background: rgba(20, 21, 23, 0.06);
+  padding: 0 4px;
+  border-radius: 3px;
+  margin-right: 4px;
+}
+.v21-chat-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.v21-scope-seg {
+  display: inline-flex;
+  padding: 2px;
+  border-radius: 7px;
+  background: rgba(20, 21, 23, 0.06);
+  gap: 2px;
+}
+.v21-scope-seg button {
+  height: 23px;
+  padding: 0 9px;
+  border: none;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--v20-muted);
+  font-size: 11px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.v21-scope-seg button.active {
+  background: var(--v20-ink);
+  color: #FFFFFF;
+}
+.v21-scope-seg button.is-bcast.active {
+  background: var(--v20-amber);
+  color: #FFFFFF;
+}
+.v21-chat-starters {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.v21-chat-starters::-webkit-scrollbar { display: none; }
+.v21-starter-chip {
+  flex: 0 0 auto;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(20, 21, 23, 0.12);
+  background: rgba(255, 255, 255, 0.78);
+  color: var(--v20-ink-2);
+  font-size: 10.5px;
+  font-family: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 130ms ease, color 130ms ease;
+}
+.v21-starter-chip:hover {
+  background: var(--v20-ink);
+  color: #FFFFFF;
+  border-color: var(--v20-ink);
+}
+.v21-chat-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.v21-chat-inp {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 31px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(20, 21, 23, 0.14);
+  background: rgba(255, 255, 255, 0.88);
+  color: var(--v20-ink);
+  font-size: 12px;
+  font-family: inherit;
+  outline: none;
+}
+.v21-chat-inp:focus {
+  border-color: var(--v20-ink);
+  background: #FFFFFF;
+}
+.v21-key-hint {
+  position: absolute;
+  left: 14px;
+  top: 146px;
+  z-index: 19;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: rgba(20, 21, 23, 0.74);
+  color: rgba(255, 255, 255, 0.94);
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 560;
+  letter-spacing: 0.01em;
+  pointer-events: none;
+  backdrop-filter: blur(10px);
+}
+/* Shift bottom-center dock gracefully when player chat HUD sits bottom-left on desktop */
+.v20-god-shell.has-player .v20-hud-dock {
+  left: auto;
+  right: 14px;
+  transform: none;
+}
+@media (max-width: 1180px) {
+  .v20-god-shell.has-player .v20-hud-dock {
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+  }
+  .v21-chat-hud {
+    bottom: 62px;
+  }
+}
+@media (max-width: 860px) {
+  .v21-circle-mid,
+  .v21-circle-sliders,
+  .v21-multiplex-panel {
+    grid-template-columns: 1fr;
+    padding-left: 0;
+  }
+  .v21-key-hint {
+    display: none;
+  }
+}

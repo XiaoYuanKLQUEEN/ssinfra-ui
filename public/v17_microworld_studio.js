@@ -1,6 +1,6 @@
 /* ============================================================================
- * ssinfra-ui v17.0 — Living Micro-World Process Theater, Hierarchical Schema
- * Configurator & Multi-Faceted Persona Pool.
+ * ssinfra-ui v21.0 — Playable Simulation World, Research-Grade Multiplex
+ * Schema Studio & Decoupled PersonDB.
  * Pure-code HiDPI procedural pixel-art town canvas (zero external PNG sprites),
  * live SocietyIR API integration with automatic deterministic client fallback,
  * full中文/EN reactivity, zero external dependencies.
@@ -21,6 +21,7 @@
   const API_RUN = '/api/societyir/run';
   const API_SHOCK = '/api/societyir/shock';
   const API_INTERVIEW = '/api/societyir/interview';
+  const API_BROADCAST = '/api/societyir/broadcast';
   const API_NL_COMPILE = '/api/societyir/nl_compile';
   const API_PERSONDB_DATASETS = '/api/persondb/datasets';
   const API_PERSONDB_UPLOAD = '/api/persondb/upload';
@@ -30,6 +31,12 @@
     window.V20Motion && typeof window.V20Motion.icon === 'function'
       ? window.V20Motion.icon(name, size, cls)
       : '';
+  const icSvg = (paths, size = 14) =>
+    `<svg class="v20-ico" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
+  const icPlus = (s = 13) => icSvg('<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>', s);
+  const icSend = (s = 13) => icSvg('<line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>', s);
+  const icRadio = (s = 13) => icSvg('<circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14"/>', s);
+  const icTrash = (s = 13) => icSvg('<polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/>', s);
 
   /* ==================== v19.0 REAL LLM EMOTION, COT & DIALOGUE HELPERS ==================== */
   const EMOTION_META = {
@@ -445,6 +452,519 @@
     ctx.drawImage(sp, Math.round((canvasEl.width - dw) / 2), Math.round((canvasEl.height - dh) / 2), Math.round(dw), Math.round(dh));
   }
 
+  /* ==================== v21.0 PLAYABLE HUMAN AVATAR PIXEL SPRITE ENGINE ==================== */
+  const PLAYER_COAT_COLORS = [
+    { hex: '#141517', zh: '炭黑', en: 'Charcoal' },
+    { hex: '#1B5E4B', zh: '森绿', en: 'Forest' },
+    { hex: '#C56B4E', zh: '陶红', en: 'Terracotta' },
+    { hex: '#3D5467', zh: '岩蓝', en: 'Slate' },
+  ];
+  const PLAYER_HEADGEARS = [
+    { id: 'explorer_hat',  zh: '探险帽', en: 'Hat' },
+    { id: 'round_glasses', zh: '圆眼镜', en: 'Glasses' },
+    { id: 'beret',         zh: '贝雷帽', en: 'Beret' },
+    { id: 'short_hair',    zh: '短发',   en: 'Short' },
+  ];
+  const PLAYER_ROLE_PRESETS = [
+    { zh: '政策观察员', en: 'Policy Observer' },
+    { zh: '调查记者',   en: 'Journalist' },
+    { zh: '社区居民',   en: 'Resident' },
+    { zh: '创业者',     en: 'Founder' },
+  ];
+  const PLAYER_CHAT_STARTERS = [
+    { zh: '大家觉得最近物价怎么样？',   en: 'How do prices feel lately?' },
+    { zh: '突发消息：下个月可能降息！', en: 'Breaking: rate cut likely next month!' },
+    { zh: '你们社区最近有什么新变化？', en: 'Any recent changes in your neighborhood?' },
+  ];
+
+  function getPlayerPixelSprite(coatColor = '#1B5E4B', headgear = 'explorer_hat', frame = 0, blink = false) {
+    const fIdx = ((Number(frame) || 0) % 4 + 4) % 4;
+    const key = `PLAYER|${coatColor}|${headgear}|${fIdx}|${blink ? 1 : 0}`;
+    if (SPRITE_CACHE.has(key)) return SPRITE_CACHE.get(key);
+
+    const c = document.createElement('canvas');
+    c.width = 14;
+    c.height = 18;
+    const g = c.getContext('2d');
+    const px = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
+    const ol = '#141517';
+    const skin = '#F3CBB0';
+    const hair = '#2D2A26';
+    const pants = '#26292E';
+    const gold = '#D4A15A';
+
+    // Head outline
+    px(3, 1, 8, 1, ol);
+    px(2, 2, 1, 6, ol);
+    px(11, 2, 1, 6, ol);
+    px(3, 8, 8, 1, ol);
+
+    // Hair / headgear
+    if (headgear === 'explorer_hat') {
+      px(3, 0, 8, 1, ol);
+      px(3, 1, 8, 2, '#6E5840');
+      px(4, 1, 6, 1, '#8C7254');
+      px(3, 2, 8, 1, gold);
+      px(1, 3, 12, 1, '#584532');
+      px(1, 3, 1, 1, ol);
+      px(12, 3, 1, 1, ol);
+    } else if (headgear === 'beret') {
+      px(3, 0, 8, 1, ol);
+      px(2, 1, 9, 3, coatColor);
+      px(4, 1, 5, 1, 'rgba(255,255,255,0.28)');
+      px(3, 3, 8, 1, gold);
+    } else {
+      // Short hair base (also used under round glasses)
+      px(3, 1, 8, 3, hair);
+      px(4, 1, 4, 1, 'rgba(255,255,255,0.16)');
+      px(2, 2, 1, 2, hair);
+      px(10, 2, 1, 2, hair);
+    }
+
+    // Face
+    px(3, 4, 8, 4, skin);
+    px(3, 4, 1, 2, hair);
+    px(10, 4, 1, 2, hair);
+    px(3, 6, 1, 1, '#F6A5AE');
+    px(10, 6, 1, 1, '#F6A5AE');
+
+    // Eyes
+    if (blink) {
+      px(4, 6, 2, 1, ol);
+      px(8, 6, 2, 1, ol);
+    } else {
+      px(4, 5, 2, 2, ol);
+      px(8, 5, 2, 2, ol);
+      px(4, 5, 1, 1, '#FFFFFF');
+      px(8, 5, 1, 1, '#FFFFFF');
+    }
+    if (headgear === 'round_glasses') {
+      px(3, 4, 3, 1, '#B45309');
+      px(8, 4, 3, 1, '#B45309');
+      px(3, 5, 1, 2, '#B45309');
+      px(6, 5, 2, 1, '#D4A15A');
+      px(10, 5, 1, 2, '#B45309');
+      px(3, 7, 3, 1, '#B45309');
+      px(8, 7, 3, 1, '#B45309');
+    }
+    px(6, 7, 2, 1, '#A05248');
+
+    // Torso with crisp golden scarf/lapel accent so Player stands out cleanly!
+    px(2, 9, 10, 1, ol);
+    px(1, 10, 1, 4, ol);
+    px(12, 10, 1, 4, ol);
+    px(2, 14, 10, 1, ol);
+    px(2, 10, 10, 4, coatColor);
+    const armShift = fIdx === 1 ? 1 : (fIdx === 3 ? -1 : 0);
+    px(2, 10 + Math.max(0, armShift), 1, 3, coatColor);
+    px(11, 10 + Math.max(0, -armShift), 1, 3, coatColor);
+    px(2, 13, 1, 1, skin);
+    px(11, 13, 1, 1, skin);
+    // Warm cream scarf + golden lapel pin
+    px(4, 9, 6, 1, '#F8F4EC');
+    px(6, 10, 2, 2, gold);
+    px(5, 10, 1, 1, '#F8F4EC');
+    px(8, 10, 1, 1, '#F8F4EC');
+
+    // 4-frame animated boots
+    if (fIdx === 1) {
+      px(3, 14, 3, 3, pants); px(8, 14, 3, 2, pants);
+      px(2, 16, 4, 2, ol);    px(8, 15, 3, 2, ol);
+    } else if (fIdx === 3) {
+      px(3, 14, 3, 2, pants); px(8, 14, 3, 3, pants);
+      px(3, 15, 3, 2, ol);    px(8, 16, 4, 2, ol);
+    } else {
+      px(3, 14, 3, 2, pants); px(8, 14, 3, 2, pants);
+      px(3, 16, 3, 2, ol);    px(8, 16, 3, 2, ol);
+    }
+
+    SPRITE_CACHE.set(key, c);
+    return c;
+  }
+
+  function paintPlayerPreviewCanvas(el, coatColor, headgear) {
+    if (!el) return;
+    const sp = getPlayerPixelSprite(coatColor, headgear, 0, false);
+    const ctx = el.getContext('2d');
+    ctx.imageSmoothingEnabled = false;
+    ctx.clearRect(0, 0, el.width, el.height);
+    const scale = Math.min(el.width / 14, el.height / 18);
+    const dw = Math.round(14 * scale);
+    const dh = Math.round(18 * scale);
+    ctx.drawImage(sp, Math.round((el.width - dw) / 2), Math.round((el.height - dh) / 2), dw, dh);
+  }
+
+  const _playerKeysDown = new Set();
+  let _playerKeysBound = false;
+  function bindPlayerKeyboard() {
+    if (_playerKeysBound) return;
+    _playerKeysBound = true;
+    const mapKey = (k) => {
+      const lo = String(k || '').toLowerCase();
+      if (lo === 'w' || lo === 'arrowup') return 'up';
+      if (lo === 's' || lo === 'arrowdown') return 'down';
+      if (lo === 'a' || lo === 'arrowleft') return 'left';
+      if (lo === 'd' || lo === 'arrowright') return 'right';
+      return null;
+    };
+    window.addEventListener('keydown', (ev) => {
+      const dir = mapKey(ev.key);
+      if (!dir) return;
+      const ae = document.activeElement;
+      const typing = ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.tagName === 'SELECT' || ae.isContentEditable);
+      if (typing || !V17.mw.player.active || !isMwViewVisible()) return;
+      _playerKeysDown.add(dir);
+      V17.mw.player.tx = null;
+      V17.mw.player.ty = null;
+      if (dir && ev.key.startsWith('Arrow')) ev.preventDefault();
+    });
+    window.addEventListener('keyup', (ev) => {
+      const dir = mapKey(ev.key);
+      if (dir) _playerKeysDown.delete(dir);
+    });
+    window.addEventListener('blur', () => _playerKeysDown.clear());
+  }
+
+  function spawnPlayerAvatar() {
+    const tr = V17.mw.trace;
+    const zones = (tr && tr.zones) || [];
+    const pl = V17.mw.player;
+    const z = zones.find((x) => x.id === pl.spawnZoneId) || zones[zones.length - 1] || { id: 'plaza', x: 378, y: 200, w: 264, h: 160 };
+    pl.spawnZoneId = z.id;
+    pl.x = z.x + z.w / 2;
+    pl.y = clamp(z.y + YARD_TOP_OFFSET + 32, 68, LOGIC_H - 28);
+    pl.tx = null;
+    pl.ty = null;
+    pl.active = true;
+    pl.creatorOpen = false;
+    pl.bubbleText = bi(`你好，我是${pl.name}`, `Hi, I'm ${pl.name}`);
+    pl.bubbleScope = 'nearby';
+    pl.bubbleTimer = 3.2;
+    V17.mw.floatPopups.push({
+      x: pl.x, y: pl.y - 44, vy: -24,
+      text: bi('化身已入场', 'Joined World'),
+      color: '#1B5E4B', life: 0, maxLife: 1.9,
+    });
+    V17.mw.ripples.push({ x: pl.x, y: pl.y, r: 10, maxR: 78, life: 0, maxLife: 0.9, color: '#D4A15A' });
+    renderMicroWorld();
+    const chatInp = document.getElementById('v21PlayerChatInp');
+    if (chatInp) setTimeout(() => chatInp.focus(), 60);
+  }
+
+  function generateClientNpcReply(ag, st, text, scope) {
+    const name = bi(ag.name_zh, ag.name_en);
+    const p = ag.persona || {};
+    const occ = bi(p.occupation_zh || ag.archetype || '居民', p.occupation_en || ag.archetype || 'citizen');
+    const txt = String(text || '');
+    const isRate = /降息|加息|利率|央行|贷款|rate|cut|hike|interest/i.test(txt);
+    const isPrice = /物价|涨价|通胀|贵|菜价|消费|price|inflation|cost/i.test(txt);
+    const isComm = /社区|变化|邻里|最近|环境|news|change|community/i.test(txt);
+
+    let replyZh = '';
+    let replyEn = '';
+    let emote = '💬';
+    let popup = null;
+    if (isRate) {
+      if (/central|bank|analyst|firm/i.test(ag.archetype)) {
+        replyZh = `作为${occ}，如果降息落地，我们会先评估资金成本与信贷节奏。`;
+        replyEn = `As a ${occ}, I'd reassess funding costs and credit supply first.`;
+        emote = '🪙';
+        popup = { text: bi('利率 6.00%', 'Rate 6.00%'), color: '#B45309' };
+      } else {
+        replyZh = `真要降息吗？我得盘算下房贷月供和定期存款要不要调整了。`;
+        replyEn = `Really? I need to check my mortgage payments and deposit yield.`;
+        emote = '!';
+        popup = { text: '+¥320', color: '#1B5E4B' };
+      }
+    } else if (isPrice) {
+      const cautious = (p.price_sensitivity ?? 0.5) > 0.5;
+      replyZh = cautious
+        ? `最近日常开支确实紧一点，非必需消费我都在观望。`
+        : `必需品还算稳，但大家聊得多，心里多少会更谨慎些。`;
+      replyEn = cautious
+        ? `Daily expenses feel tighter; I'm holding back discretionary buys.`
+        : `Staples feel okay, though chatter makes everyone more cautious.`;
+      emote = cautious ? '!' : '?';
+    } else if (isComm) {
+      replyZh = scope === 'broadcast'
+        ? `刚听到全城广播！我们${occ}圈子最近都在讨论大家怎么协同。`
+        : `就在附近聊聊：最近大家更常互相确认消息，再决定下一步。`;
+      replyEn = scope === 'broadcast'
+        ? `Just heard the town broadcast! Our ${occ} circle is comparing notes.`
+        : `Nearby, neighbors are verifying news together before acting.`;
+      emote = '💬';
+    } else {
+      const short = txt.length > 14 ? txt.slice(0, 14) + '…' : txt;
+      replyZh = `收到「${short}」。从${occ}角度看，我会结合身边人的反馈再权衡。`;
+      replyEn = `Noted "${short}". From my ${occ} perspective, I'll check peer signals.`;
+      emote = st && st.cog === 'S2' ? '?' : '💬';
+    }
+    return {
+      agent_id: ag.id,
+      name,
+      role: occ,
+      reply: bi(replyZh, replyEn),
+      emote,
+      popup,
+    };
+  }
+
+  async function sendPlayerBroadcast(rawText, scopeOverride) {
+    const pl = V17.mw.player;
+    const tr = V17.mw.trace;
+    const tk = getCurrentTickObj();
+    if (!pl.active || !tr || !tk) return;
+    const text = String(rawText ?? pl.chatInput ?? '').trim();
+    if (!text || pl.chatBusy) return;
+    const scope = scopeOverride || pl.chatScope || 'nearby';
+    pl.chatInput = '';
+    pl.chatBusy = true;
+    pl.bubbleText = text;
+    pl.bubbleScope = scope;
+    pl.bubbleTimer = 5.2;
+
+    const inpEl = document.getElementById('v21PlayerChatInp');
+    if (inpEl) inpEl.value = '';
+
+    // Push player's own message into echoLog right away
+    pl.echoLog.push({
+      sender: pl.name,
+      role: pl.role,
+      text,
+      scope,
+      isMe: true,
+      tick: V17.mw.tick,
+    });
+    if (pl.echoLog.length > 18) pl.echoLog.splice(0, pl.echoLog.length - 18);
+
+    // Visual juice immediately!
+    if (scope === 'broadcast') {
+      V17.mw.ripples.push({ x: pl.x, y: pl.y, r: 12, maxR: 920, life: 0, maxLife: 1.75, color: '#B45309' });
+      V17.mw.ripples.push({ x: pl.x, y: pl.y, r: 6, maxR: 620, life: 0, maxLife: 1.35, color: '#D4A15A' });
+      V17.mw.floatPopups.push({
+        x: pl.x, y: pl.y - 46, vy: -22,
+        text: bi('广播已送达', 'Broadcast Sent'),
+        color: '#B45309', life: 0, maxLife: 2.0,
+      });
+    } else {
+      V17.mw.ripples.push({ x: pl.x, y: pl.y, r: 8, maxR: 155, life: 0, maxLife: 0.9, color: '#1B5E4B' });
+      V17.mw.floatPopups.push({
+        x: pl.x, y: pl.y - 42, vy: -20,
+        text: bi('已向附近喊话', 'Spoke Nearby'),
+        color: '#1B5E4B', life: 0, maxLife: 1.6,
+      });
+    }
+
+    // Pick 2-4 impacted visible citizens
+    const visInfo = getVisibleStageInfo(tr, tk);
+    const ranked = visInfo.visibleStates.map((st) => {
+      const rp = V17.mw.agentRenderPos[st.id] || st;
+      return { st, rp, dist: Math.hypot(rp.x - pl.x, rp.y - pl.y) };
+    }).sort((a, b) => a.dist - b.dist);
+
+    const targets = scope === 'broadcast'
+      ? ranked.filter((_, i) => i % Math.max(1, Math.floor(ranked.length / 4)) === 0).slice(0, 4)
+      : ranked.slice(0, 3);
+    const chosenIds = targets.map((t) => t.st.id);
+
+    // Refresh echo log immediately before awaiting API
+    updatePlayerEchoDom();
+
+    const resp = await postJsonSafe(API_BROADCAST, {
+      trace_id: tr.trace_id,
+      preset_id: V17.mw.scenarioId,
+      tick: V17.mw.tick,
+      scope,
+      message: text,
+      player: { name: pl.name, role: pl.role, x: Math.round(pl.x), y: Math.round(pl.y) },
+      target_agent_ids: chosenIds,
+      lang: isZh() ? 'zh' : 'en',
+      trace: tr,
+    }, 8000);
+
+    let replies = [];
+    if (resp.ok && resp.data && Array.isArray(resp.data.replies) && resp.data.replies.length) {
+      replies = resp.data.replies.map((r) => {
+        const ag = getAgentById(tr, r.agent_id) || targets[0]?.st;
+        return {
+          agent_id: r.agent_id,
+          name: r.name || (ag ? bi(ag.name_zh, ag.name_en) : r.agent_id),
+          role: r.role || '',
+          reply: r.reply || r.text || '',
+          emote: r.emote || '💬',
+          popup: r.popup || null,
+        };
+      });
+    } else {
+      replies = targets.map(({ st }) => {
+        const ag = getAgentById(tr, st.id) || { id: st.id, name_zh: st.id, name_en: st.id, archetype: 'citizen' };
+        return generateClientNpcReply(ag, st, text, scope);
+      });
+    }
+
+    // Apply citizen reactions on canvas + echo log + Top-Right World Event Feed!
+    replies.forEach((r, idx) => {
+      const rp = V17.mw.agentRenderPos[r.agent_id];
+      if (rp) {
+        rp.facing = pl.x < rp.x ? -1 : 1;
+        if (r.popup) {
+          V17.mw.floatPopups.push({
+            x: rp.x, y: rp.y - 46 - idx * 8, vy: -20,
+            text: r.popup.text, color: r.popup.color || '#1B5E4B',
+            life: 0, maxLife: 2.1,
+          });
+        }
+      }
+      V17.mw.npcReplies[r.agent_id] = {
+        text: r.reply,
+        emote: r.emote || '💬',
+        timer: 6.2,
+        hop: 0.45,
+      };
+      pl.echoLog.push({
+        sender: r.name,
+        role: r.role,
+        text: r.reply,
+        scope,
+        isMe: false,
+        tick: V17.mw.tick,
+      });
+    });
+    if (pl.echoLog.length > 20) pl.echoLog.splice(0, pl.echoLog.length - 20);
+
+    // Append breaking event to Top-Right World Event Feed!
+    if (!Array.isArray(tk.micro_events)) tk.micro_events = [];
+    tk.micro_events.unshift({
+      time_str: `T${V17.mw.tick + 1} · ${scope === 'broadcast' ? bi('广播', 'BCAST') : bi('现场', 'LIVE')}`,
+      kind: scope === 'broadcast' ? 'shock' : 'social',
+      title_zh: `${pl.name}（${pl.role}）${scope === 'broadcast' ? '发布全城广播' : '向附近市民喊话'}`,
+      title_en: `${pl.name} (${pl.role}) ${scope === 'broadcast' ? 'broadcast town-wide' : 'spoke nearby'}`,
+      story_zh: `“${text}” → ${replies.length} 位市民即时回应`,
+      story_en: `"${text}" → ${replies.length} citizens responded live`,
+      actors: replies.map((r) => r.agent_id).slice(0, 4),
+    });
+
+    const feedList = document.getElementById('v20FeedList');
+    if (feedList) {
+      feedList.innerHTML = renderGodFeedHtml(tr, tk);
+      feedList.querySelectorAll('[data-v18-pin-focus]').forEach((b) => {
+        b.addEventListener('click', () => pinAndFocusAgent(b.dataset.v18PinFocus));
+      });
+    }
+
+    pl.chatBusy = false;
+    updatePlayerEchoDom();
+  }
+
+  function updatePlayerEchoDom() {
+    const logEl = document.getElementById('v21EchoLog');
+    if (!logEl) return;
+    const recent = V17.mw.player.echoLog.slice(-4);
+    if (!recent.length) {
+      logEl.hidden = true;
+      return;
+    }
+    logEl.hidden = false;
+    logEl.innerHTML = recent.map((m) => `
+      <div class="v21-echo-line ${m.isMe ? 'is-me' : 'is-npc'}">
+        <span class="v21-echo-scope">${m.scope === 'broadcast' ? bi('广播', 'ALL') : bi('附近', 'NEAR')}</span>
+        <strong>${esc(m.sender)}</strong>${esc(m.text)}
+      </div>
+    `).join('');
+    logEl.scrollTop = logEl.scrollHeight;
+  }
+
+  function renderPlayerCreatorPopoverHtml(tr) {
+    const pl = V17.mw.player;
+    if (!pl.creatorOpen) return '';
+    const zones = (tr && tr.zones) || [];
+    const curZ = pl.spawnZoneId || (zones[zones.length - 1] && zones[zones.length - 1].id) || '';
+    return `
+      <div class="v20-liquid-glass v21-creator-pop" id="v21CreatorPop" role="dialog" aria-label="${bi('创建你的模拟化身', 'Create Your Avatar')}">
+        <div class="v21-creator-head">
+          <strong style="font-size:13px;color:var(--v20-ink);">${bi('化身入场 · 自定义角色', 'Join World · Avatar')}</strong>
+          <button type="button" class="v20-btn sm icon ghost" data-v21-pl="close-creator">${ic('close', 13)}</button>
+        </div>
+        <div class="v21-creator-stage">
+          <div class="v21-preview-box">
+            <canvas id="v21PlayerPreview" width="56" height="72"></canvas>
+          </div>
+          <div style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:7px;">
+            <div>
+              <div style="font-size:10.5px;color:var(--v20-muted);margin-bottom:3px;">${bi('你的角色名字', 'Avatar Name')}</div>
+              <input type="text" class="v20-input" style="height:29px;font-size:12px;" id="v21PlName" value="${esc(pl.name)}" maxlength="16"/>
+            </div>
+            <div>
+              <div style="font-size:10.5px;color:var(--v20-muted);margin-bottom:3px;">${bi('出生建筑 / 场所', 'Spawn Location')}</div>
+              <select class="v20-select" style="height:29px;font-size:12px;" id="v21PlSpawn">
+                ${zones.map((z) => `<option value="${esc(z.id)}" ${z.id === curZ ? 'selected' : ''}>${esc(bi(z.label_zh, z.label_en))}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div style="font-size:10.5px;color:var(--v20-muted);margin-bottom:5px;">${bi('身份角色', 'Role')}</div>
+          <div class="v21-chip-group" style="margin-bottom:5px;">
+            ${PLAYER_ROLE_PRESETS.map((r) => {
+              const lbl = bi(r.zh, r.en);
+              return `<button type="button" class="v21-chip ${pl.role === lbl ? 'active' : ''}" style="height:24px;padding:0 8px;font-size:11px;" data-v21-pl-role="${esc(lbl)}">${esc(lbl)}</button>`;
+            }).join('')}
+          </div>
+          <input type="text" class="v20-input" style="height:28px;font-size:11.5px;" id="v21PlRoleInp" value="${esc(pl.role)}" placeholder="${bi('或输入自定义身份…', 'Or type custom role…')}"/>
+        </div>
+        <div>
+          <div style="font-size:10.5px;color:var(--v20-muted);margin-bottom:5px;">${bi('外套色系', 'Coat Color')}</div>
+          <div class="v21-swatch-row">
+            ${PLAYER_COAT_COLORS.map((c) => `<button type="button" class="v21-swatch ${pl.coatColor === c.hex ? 'active' : ''}" style="background:${c.hex};" title="${esc(bi(c.zh, c.en))}" data-v21-pl-coat="${c.hex}"></button>`).join('')}
+          </div>
+        </div>
+        <div>
+          <div style="font-size:10.5px;color:var(--v20-muted);margin-bottom:5px;">${bi('头饰 / 发型', 'Headgear / Hair')}</div>
+          <div class="v21-style-seg">
+            ${PLAYER_HEADGEARS.map((h) => `<button type="button" class="${pl.headgear === h.id ? 'active' : ''}" data-v21-pl-hat="${h.id}">${esc(bi(h.zh, h.en))}</button>`).join('')}
+          </div>
+        </div>
+        <button type="button" class="v20-btn v20-btn-ink" style="width:100%;height:34px;font-size:12.5px;" data-v21-pl="spawn">
+          ${ic('play', 11)}<span>${pl.active ? bi('更新化身并重新入场', 'Update & Respawn') : bi('进入模拟世界', 'Enter Simulation World')}</span>
+        </button>
+      </div>
+    `;
+  }
+
+  function renderPlayerChatHudHtml() {
+    const pl = V17.mw.player;
+    if (!pl.active) return '';
+    const recent = pl.echoLog.slice(-4);
+    return `
+      <div class="v20-liquid-glass v21-chat-hud" id="v21ChatHud">
+        <div class="v21-echo-log" id="v21EchoLog" ${recent.length ? '' : 'hidden'}>
+          ${recent.map((m) => `
+            <div class="v21-echo-line ${m.isMe ? 'is-me' : 'is-npc'}">
+              <span class="v21-echo-scope">${m.scope === 'broadcast' ? bi('广播', 'ALL') : bi('附近', 'NEAR')}</span>
+              <strong>${esc(m.sender)}</strong>${esc(m.text)}
+            </div>
+          `).join('')}
+        </div>
+        <div class="v21-chat-top">
+          <div class="v21-scope-seg" role="tablist">
+            <button type="button" class="${pl.chatScope !== 'broadcast' ? 'active' : ''}" data-v21-pl-scope="nearby">${ic('bubble', 11)}<span>${bi('附近喊话', 'Nearby')}</span></button>
+            <button type="button" class="is-bcast ${pl.chatScope === 'broadcast' ? 'active' : ''}" data-v21-pl-scope="broadcast">${icRadio(11)}<span>${bi('全城广播', 'Broadcast')}</span></button>
+          </div>
+          <span style="font-size:10.5px;color:var(--v20-muted);font-family:var(--mono);white-space:nowrap;">${esc(pl.name)}</span>
+        </div>
+        <div class="v21-chat-starters">
+          ${PLAYER_CHAT_STARTERS.map((s) => `<button type="button" class="v21-starter-chip" data-v21-starter="${esc(bi(s.zh, s.en))}">${esc(bi(s.zh, s.en))}</button>`).join('')}
+        </div>
+        <div class="v21-chat-row">
+          <input type="text" class="v21-chat-inp" id="v21PlayerChatInp" value="${esc(pl.chatInput)}" placeholder="${pl.chatScope === 'broadcast' ? bi('向全城居民广播一句话…', 'Broadcast to the whole town…') : bi('向附近的市民说句话…', 'Speak to nearby citizens…')}"/>
+          <button type="button" class="v20-btn v20-btn-ink sm" style="height:31px;padding:0 11px;" data-v21-pl="send-chat" ${pl.chatBusy ? 'disabled' : ''}>
+            ${icSend(12)}<span>${bi('发送', 'Send')}</span>
+          </button>
+        </div>
+      </div>
+    `;
+  }
+
   /* ==================== GLOBAL STATE ==================== */
   const V17 = {
     booted: false,
@@ -491,6 +1011,33 @@
       agentRenderPos: {}, // agentId -> { x, y, tx, ty, moving, zone, waypoints, facing, walkPhase, strollTimer, strollX, strollY, chatTimer, chatIcon }
       smokePuffs: [],
       chatPopups: [],
+      ripples: [],
+      floatPopups: [],
+      npcReplies: {}, // agentId -> { text, emote, timer, hop }
+      player: {
+        active: false,
+        name: '观察者',
+        role: '政策观察员',
+        coatColor: '#1B5E4B',
+        headgear: 'explorer_hat',
+        spawnZoneId: null,
+        x: 510,
+        y: 318,
+        tx: null,
+        ty: null,
+        facing: 1,
+        moving: false,
+        walkPhase: 0,
+        bubbleText: '',
+        bubbleTimer: 0,
+        bubbleScope: 'nearby',
+        creatorOpen: false,
+        chatScope: 'nearby', // 'nearby' | 'broadcast'
+        chatInput: '',
+        chatBusy: false,
+        echoLog: [],
+        dustPuffs: [],
+      },
       lastHoverKey: '',
       flashAgentId: null,
       flashTimer: 0,
@@ -529,13 +1076,30 @@
       nlStatus: null, // { mode: 'live'|'local', summaryZh, summaryEn, pills: [] }
       nlParsedPills: [],
       nlFieldText: {}, // path -> natural language text entered by researcher
-      // v20.0 Clean 5-Step Progressive Standard Config state
+      // v21.0 Clean 5-Step Progressive Standard Config state (Research-Grade Multiplex!)
       activeStepId: 'step_1_world',
       completedSteps: new Set(),
-      templateMode: 'macro_ref', // 'macro_ref' | 'blank_social'
-      socialLayersOrder: ['family', 'workplace', 'online'],
+      templateMode: 'blank_social', // 'macro_ref' | 'blank_social'
+      socialLayersOrder: ['c_family', 'c_work', 'c_online'],
+      socialCircles: [
+        { id: 'c_family', name: '核心家庭与亲友圈', members_nl: '同住家庭成员、父母亲属与邻里熟人', topology: 'cliques', density: 72, lag: 0, fidelity: 95, color: '#3B6B56' },
+        { id: 'c_work',   name: '职场与校园同行圈', members_nl: '所有 22–55 岁在职员工、企业主与高校学生', topology: 'small_world', density: 48, lag: 1, fidelity: 86, color: '#3D5467' },
+        { id: 'c_online', name: '线上公共平台与意见领袖圈', members_nl: '全员可浏览公开信息，含意见领袖与媒体节点', topology: 'hub', density: 62, lag: 0, fidelity: 74, color: '#B45309' },
+      ],
+      crossCircleDensity: {
+        'c_family__c_work': 30,
+        'c_online__c_work': 55,
+        'c_family__c_online': 18,
+      },
       rulesOrder: ['exposure', 'deliberation', 'settlement'],
-      enableResources: true,
+      enableResources: false,
+      resourcesNl: '',
+      selectedMechanisms: ['K8'],
+      customRulesNl: [],
+      agentPromptInstruction: '',
+      outputCharts: ['opinion_adoption', 'macro_curves', 'circle_compare'],
+      abParallelEnabled: false,
+      abWorldBDesc: '',
       persondbSource: 'builtin_census_1000',
       persondbDatasetId: 'china_census_cfps_1000',
     },
@@ -1898,12 +2462,13 @@
     const ovfCount = getOverflowRows(tr, tk).length;
 
     root.innerHTML = `
-      <div class="v20-god-shell" id="v20GodShell">
+      <div class="v20-god-shell ${V17.mw.player.active ? 'has-player' : ''}" id="v20GodShell">
         <!-- Full-Bleed Miyazaki / Stardew Pixel Town Canvas -->
         <div class="v20-god-stage" id="v17CanvasStage">
           <canvas id="v17TownCanvas"></canvas>
           <div class="v17-hover-card" id="v17AgentHoverCard" hidden></div>
         </div>
+        ${V17.mw.player.active ? `<div class="v21-key-hint" title="${bi('右键或 Alt+点击地面也可以走过去', 'Right-click or Alt+click ground to walk')}">${ic('compass', 11)}<span>${bi('WASD 移动 · 回车发言 · 右键行走', 'WASD Move · Enter Chat · R-Click Walk')}</span></div>` : ''}
 
         <!-- HUD 1: Top-Left Liquid Glass — World Clock & Rolling NumberFlow Vitals -->
         <div class="v20-liquid-glass v20-hud-tl">
@@ -1976,8 +2541,17 @@
           </button>
         </div>
 
+        <!-- Playable Avatar Character Creator Popover (v21.0) -->
+        ${renderPlayerCreatorPopoverHtml(tr)}
+
+        <!-- Bottom-Left Live Speech & Megaphone Broadcast Bar (v21.0) -->
+        ${renderPlayerChatHudHtml()}
+
         <!-- HUD 3: Bottom-Center Liquid Glass God-Mode Dock -->
         <nav class="v20-liquid-glass v20-hud-dock" aria-label="God-Mode Controls">
+          <button type="button" class="v20-dock-btn is-player ${V17.mw.player.active || V17.mw.player.creatorOpen ? 'active' : ''}" data-v21-pl="toggle-creator" title="${bi('创建像素化身进入模拟世界行走与对话', 'Join world as a playable pixel avatar')}">
+            ${ic('user', 13)}<span>${V17.mw.player.active ? bi('化身在场', 'In World') : bi('化身入场', 'Join World')}</span>
+          </button>
           <button type="button" class="v20-dock-btn is-shock ${V17.mw.shockOpen ? 'active' : ''}" data-v17-act="toggle-shock-pop">
             ${ic('bolt', 13)}<span>${bi('投放冲击', 'Shock')}</span>
           </button>
@@ -2183,6 +2757,93 @@
       btn.addEventListener('click', () => injectPolicyShock(btn.dataset.v17Shock));
     });
 
+    // v21.0 Playable Avatar Creator & Live Chat / Broadcast bindings
+    bindPlayerKeyboard();
+    const plPrevCanvas = root.querySelector('#v21PlayerPreview');
+    if (plPrevCanvas) paintPlayerPreviewCanvas(plPrevCanvas, V17.mw.player.coatColor, V17.mw.player.headgear);
+
+    root.querySelectorAll('[data-v21-pl]').forEach((b) => {
+      b.addEventListener('click', () => {
+        const a = b.dataset.v21Pl;
+        const pl = V17.mw.player;
+        if (a === 'toggle-creator') {
+          V17.mw.shockOpen = false;
+          pl.creatorOpen = !pl.creatorOpen;
+          renderMicroWorld();
+        } else if (a === 'close-creator') {
+          pl.creatorOpen = false;
+          renderMicroWorld();
+        } else if (a === 'spawn') {
+          const nmInp = root.querySelector('#v21PlName');
+          const rInp = root.querySelector('#v21PlRoleInp');
+          const spSel = root.querySelector('#v21PlSpawn');
+          if (nmInp && nmInp.value.trim()) pl.name = nmInp.value.trim();
+          if (rInp && rInp.value.trim()) pl.role = rInp.value.trim();
+          if (spSel) pl.spawnZoneId = spSel.value;
+          spawnPlayerAvatar();
+        } else if (a === 'send-chat') {
+          const ci = root.querySelector('#v21PlayerChatInp');
+          sendPlayerBroadcast(ci ? ci.value : pl.chatInput, pl.chatScope);
+        }
+      });
+    });
+
+    const plNameInp = root.querySelector('#v21PlName');
+    if (plNameInp) plNameInp.addEventListener('input', () => { V17.mw.player.name = plNameInp.value; });
+    const plRoleInp = root.querySelector('#v21PlRoleInp');
+    if (plRoleInp) plRoleInp.addEventListener('input', () => { V17.mw.player.role = plRoleInp.value; });
+    const plSpawnSel = root.querySelector('#v21PlSpawn');
+    if (plSpawnSel) plSpawnSel.addEventListener('change', () => { V17.mw.player.spawnZoneId = plSpawnSel.value; });
+
+    root.querySelectorAll('[data-v21-pl-role]').forEach((b) => {
+      b.addEventListener('click', () => {
+        V17.mw.player.role = b.dataset.v21PlRole;
+        const ri = root.querySelector('#v21PlRoleInp');
+        if (ri) ri.value = V17.mw.player.role;
+        root.querySelectorAll('[data-v21-pl-role]').forEach((x) => x.classList.toggle('active', x === b));
+      });
+    });
+    root.querySelectorAll('[data-v21-pl-coat]').forEach((b) => {
+      b.addEventListener('click', () => {
+        V17.mw.player.coatColor = b.dataset.v21PlCoat;
+        root.querySelectorAll('[data-v21-pl-coat]').forEach((x) => x.classList.toggle('active', x === b));
+        paintPlayerPreviewCanvas(root.querySelector('#v21PlayerPreview'), V17.mw.player.coatColor, V17.mw.player.headgear);
+      });
+    });
+    root.querySelectorAll('[data-v21-pl-hat]').forEach((b) => {
+      b.addEventListener('click', () => {
+        V17.mw.player.headgear = b.dataset.v21PlHat;
+        root.querySelectorAll('[data-v21-pl-hat]').forEach((x) => x.classList.toggle('active', x === b));
+        paintPlayerPreviewCanvas(root.querySelector('#v21PlayerPreview'), V17.mw.player.coatColor, V17.mw.player.headgear);
+      });
+    });
+    root.querySelectorAll('[data-v21-pl-scope]').forEach((b) => {
+      b.addEventListener('click', () => {
+        V17.mw.player.chatScope = b.dataset.v21PlScope;
+        root.querySelectorAll('[data-v21-pl-scope]').forEach((x) => x.classList.toggle('active', x === b));
+        const ci = root.querySelector('#v21PlayerChatInp');
+        if (ci) ci.placeholder = V17.mw.player.chatScope === 'broadcast'
+          ? bi('向全城居民广播一句话…', 'Broadcast to the whole town…')
+          : bi('向附近的市民说句话…', 'Speak to nearby citizens…');
+      });
+    });
+    root.querySelectorAll('[data-v21-starter]').forEach((b) => {
+      b.addEventListener('click', () => {
+        const txt = b.dataset.v21Starter;
+        sendPlayerBroadcast(txt, V17.mw.player.chatScope);
+      });
+    });
+    const chatInp = root.querySelector('#v21PlayerChatInp');
+    if (chatInp) {
+      chatInp.addEventListener('input', () => { V17.mw.player.chatInput = chatInp.value; });
+      chatInp.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Enter' && !ev.isComposing) {
+          ev.preventDefault();
+          sendPlayerBroadcast(chatInp.value, V17.mw.player.chatScope);
+        }
+      });
+    }
+
     bindPluginModalEvents(root);
   }
 
@@ -2193,7 +2854,7 @@
           <div class="v18-modal-head">
             <div>
               <strong style="font-size:15.5px;color:var(--v17-ink);">🔌 ${bi('接入任意外部模拟 (Universal Plug-In)', 'Plug In Any External Simulation')}</strong>
-              <div style="font-size:12px;color:var(--v17-ink-2);margin-top:2px;">${bi('粘贴或上传 SocietyIR 世界 JSON，或任意 { title, agents: [...], ticks: [...] } 日志，立即投射成像素小世界与小事件！', 'Paste or upload any SocietyIR spec or { title, agents: [...], ticks: [...] } trace log to project it into our pixel town & micro-events.')}</div>
+              <div style="font-size:12px;color:var(--v17-ink-2);margin-top:2px;">${bi('粘贴或上传 SocietyIR 世界 JSON，或任意 { title, agents: [...], ticks: [...] } 日志，立即投射成模拟世界与事件！', 'Paste or upload any SocietyIR spec or { title, agents: [...], ticks: [...] } trace log to project it into our pixel simulation world & events.')}</div>
             </div>
             <button type="button" class="v17-btn sm icon" data-v17-act="close-plugin">×</button>
           </div>
@@ -2210,7 +2871,7 @@
             <div style="display:flex;gap:8px;">
               <button type="button" class="v17-btn sm" data-v17-act="close-plugin">${bi('取消', 'Cancel')}</button>
               <button type="button" class="v17-btn v17-btn-primary" id="v18RunPluginBtn" ${V17.mw.pluginBusy ? 'disabled' : ''}>
-                ${V17.mw.pluginBusy ? `⏳ ${bi('正在投射…', 'Projecting…')}` : `🚀 ${bi('生成小世界与小事件', 'Project Town & Micro-Events')}`}
+                ${V17.mw.pluginBusy ? bi('正在投射…', 'Projecting…') : bi('生成模拟世界与事件', 'Project Simulation World & Events')}
               </button>
             </div>
           </div>
@@ -2476,7 +3137,7 @@
         V17.mw.selectedAgentId = (trace.spotlight_ids && trace.spotlight_ids[0]) || (trace.agents[0] && trace.agents[0].id);
         V17.mw.agentRenderPos = {};
         renderMicroWorld();
-        showToast(bi(`✨ 已将「${trace.title_zh}」投射为小世界与小事件！`, `✨ Projected "${trace.title_en}" into pixel town!`));
+        showToast(bi(`已将「${trace.title_zh}」投射为模拟世界与事件`, `Projected "${trace.title_en}" into simulation world!`));
       });
     }
   }
@@ -2494,7 +3155,7 @@
       rumor: { zh: '市场突发谣言', en: 'Market Rumor Shock', bps: 100 },
     };
     const meta = labels[shockType] || labels.rate_hike;
-    showToast(bi(`正在注入「${meta.zh}」并求解反事实分支…`, `Injecting "${meta.en}" & solving counterfactual branch…`));
+    showToast(bi(`正在注入「${meta.zh}」并求解平行世界 B 分支…`, `Injecting "${meta.en}" & solving parallel World B…`));
 
     const baseline = clone(tr);
     const resp = await postJsonSafe(API_SHOCK, {
@@ -2526,8 +3187,12 @@
     V17.mw.trace = branched;
     V17.mw.branchLabel = bi(`冲击分支 · ${meta.zh} @T${tick}`, `Shock · ${meta.en} @T${tick}`);
     V17.mw.tick = tick;
+    V17.mw.floatPopups.push({
+      x: 510, y: 268, vy: -22,
+      text: meta.zh, color: '#B45309', life: 0, maxLife: 2.3,
+    });
     renderMicroWorld();
-    showToast(bi(`已生成反事实分支 @Tick ${tick}，可点击橙色标签随时切回基线`, `Counterfactual branch created @T${tick}. Click amber chip to toggle baseline.`));
+    showToast(bi(`已生成平行世界 B 分支 @Tick ${tick}，可点击顶部标签随时切回 A 世界基线`, `Parallel World B created @T${tick}. Click chip to toggle World A.`));
   }
 
   function syncTickUI(updatePlayBtn = false) {
@@ -2590,6 +3255,22 @@
         }
       }
     });
+    // Subtle rising floating feedback popup on tick advance
+    const kpi0 = (tr.kpi_defs || [])[0];
+    if (kpi0 && tk.kpis && tk.kpis[kpi0.key] != null && !REDUCED) {
+      const fTxt = `${bi(kpi0.label_zh, kpi0.label_en)} ${formatKpiVital(kpi0, tk.kpis[kpi0.key])}`;
+      if (V17.mw.floatPopups.length < 6) {
+        V17.mw.floatPopups.push({
+          x: 510 + (Math.random() - 0.5) * 140,
+          y: 256,
+          vy: -18,
+          text: fTxt,
+          color: tk.shock ? '#B91C1C' : '#141517',
+          life: 0,
+          maxLife: 1.8,
+        });
+      }
+    }
     V17.mw.lastHoverKey = '';
     if (V17.mw.dossierOpen) renderMwInspector();
     if (V17.mw.activeSheet === 'analytics') {
@@ -2653,7 +3334,7 @@
       };
       bodyHtml = `
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-          <span style="font-size:11.5px;font-weight:700;color:var(--v17-ink-2);">${bi(`Tick ${V17.mw.tick} 小世界纪事`, `Tick ${V17.mw.tick} Storyboard`)} (${mEvents.length})</span>
+          <span style="font-size:11.5px;font-weight:700;color:var(--v17-ink-2);">${bi(`Tick ${V17.mw.tick} 模拟事件纪事`, `Tick ${V17.mw.tick} Storyboard`)} (${mEvents.length})</span>
           <div style="display:flex;gap:4px;align-items:center;">
             ${tickDlgs.length ? `<button type="button" class="v17-pill violet" style="height:20px;font-size:10px;cursor:pointer;" data-v17-jump-tab="dialogues">💬 ${bi(`${tickDlgs.length} 组对话`, `${tickDlgs.length} chats`)} →</button>` : ''}
             <span class="v17-pill slate" style="height:20px;font-size:10px;">${bi('点击人物上台', 'Click to pin')}</span>
@@ -2895,7 +3576,7 @@
       bodyHtml = `
         <div class="v17-subcard">
           <div class="v17-subcard-title">
-            <span>${bi('🎮 玩家接管 · 反事实干预', '🎮 Take Over · Counterfactual Override')}</span>
+            <span>${bi('角色接管 · 平行世界 A/B 干预', 'Take Over · Parallel World A/B')}</span>
             ${takeover ? `<button class="v17-btn sm" style="height:22px;padding:0 7px;font-size:10.5px;" data-v17-to="clear">${bi('撤销', 'Revert')}</button>` : ''}
           </div>
           <div class="v17-takeover-grid">
@@ -3488,6 +4169,14 @@
         hideAgentHoverCard();
       });
       c.addEventListener('click', onCanvasClick);
+      c.addEventListener('contextmenu', (ev) => {
+        if (!V17.mw.player.active) return;
+        ev.preventDefault();
+        const pt = clientToLogic(ev);
+        V17.mw.player.tx = clamp(pt.x, 34, 956);
+        V17.mw.player.ty = clamp(pt.y, 52, LOGIC_H - 18);
+        V17.mw.ripples.push({ x: V17.mw.player.tx, y: V17.mw.player.ty, r: 4, maxR: 26, life: 0, maxLife: 0.45, color: '#D4A15A' });
+      });
       c._v17Bound = true;
     }
     if (sized) {
@@ -3548,6 +4237,12 @@
     const tk = getCurrentTickObj();
     if (!tr || !tk) return;
     const pt = clientToLogic(ev);
+    if (V17.mw.player.active && (ev.altKey || ev.shiftKey)) {
+      V17.mw.player.tx = clamp(pt.x, 34, 956);
+      V17.mw.player.ty = clamp(pt.y, 52, LOGIC_H - 18);
+      V17.mw.ripples.push({ x: V17.mw.player.tx, y: V17.mw.player.ty, r: 4, maxR: 26, life: 0, maxLife: 0.45, color: '#D4A15A' });
+      return;
+    }
     const { visibleStates } = getVisibleStageInfo(tr, tk);
     let hitAg = null;
     let bestD = 26;
@@ -4871,10 +5566,15 @@
       return pf.life < pf.max;
     });
 
-    // 5. Render 6 Architectural Pixel-Art Buildings (interior ALWAYS beneath, roof fades smoothly on hover!)
+    // 5. Render 6 Architectural Pixel-Art Buildings (interior ALWAYS beneath, roof fades smoothly on hover OR player proximity!)
+    const _pl = V17.mw.player;
+    const _dayPhase = ((V17.mw.tick || 0) % 6) / 6; // 0: morning, 0.33: midday, 0.66: golden hour, 0.83: soft dusk
+    const _duskGlow = _dayPhase >= 0.62 ? clamp((_dayPhase - 0.62) / 0.38, 0, 1) : 0;
+
     zones.forEach((z) => {
       const style = classifyBuildingStyle(z);
-      const targetCut = V17.mw.hoveredZoneId === z.id ? 1 : 0;
+      const plNear = _pl.active && _pl.x >= z.x && _pl.x <= z.x + z.w && _pl.y >= z.y && _pl.y <= z.y + z.h + 4;
+      const targetCut = (V17.mw.hoveredZoneId === z.id || plNear) ? 1 : 0;
       const curCut = V17.mw.zoneCutaway[z.id] ?? 0;
       const nextCut = lerp(curCut, targetCut, Math.min(1, dt * 10));
       V17.mw.zoneCutaway[z.id] = nextCut;
@@ -4895,6 +5595,22 @@
       const roofAlpha = 1 - nextCut * 0.86;
       drawBuildingExterior(ctx, style, bx, by, bw, bh, z, T, roofAlpha, tk.kpis);
 
+      // Soft warm glowing window halos during golden hour / gentle dusk!
+      if (_duskGlow > 0.08 && roofAlpha > 0.4) {
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
+        ctx.globalAlpha = _duskGlow * 0.38 * roofAlpha;
+        const winOffsets = style === 'cottages' ? [[24, 96], [108, 72], [186, 96]] : [[44, 72], [118, 72], [186, 72]];
+        winOffsets.forEach(([ox, oy]) => {
+          const gr = ctx.createRadialGradient(bx + ox, by + oy, 2, bx + ox, by + oy, 28);
+          gr.addColorStop(0, 'rgba(255, 224, 130, 0.92)');
+          gr.addColorStop(1, 'rgba(255, 200, 90, 0)');
+          ctx.fillStyle = gr;
+          ctx.beginPath(); ctx.arc(bx + ox, by + oy, 28, 0, Math.PI * 2); ctx.fill();
+        });
+        ctx.restore();
+      }
+
       // Subtle glowing outline + active kernel tags when cutaway revealed!
       if (nextCut > 0.08) {
         ctx.save();
@@ -4907,11 +5623,11 @@
           const kw = Math.max(38, k.length * 7 + 14);
           ctx.fillStyle = 'rgba(255,255,255,0.92)';
           drawRoundedRect(ctx, kx, by + 23, kw, 16, 6); ctx.fill();
-          ctx.strokeStyle = '#7c3aed';
+          ctx.strokeStyle = '#1B5E4B';
           ctx.lineWidth = 1.2;
           ctx.stroke();
           ctx.font = '700 9.5px "JetBrains Mono", monospace';
-          ctx.fillStyle = '#5b21b6';
+          ctx.fillStyle = '#141517';
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
           ctx.fillText(k, kx + kw / 2, by + 31.5);
@@ -5038,6 +5754,94 @@
       return cp.life < cp.max;
     });
 
+    // 7b. v21.0 Playable Player Avatar Movement (WASD / Arrow keys + Right-click/Alt-click walk!) & Dust Puffs
+    if (_pl.active) {
+      let mx = 0;
+      let my = 0;
+      if (_playerKeysDown.has('left')) mx -= 1;
+      if (_playerKeysDown.has('right')) mx += 1;
+      if (_playerKeysDown.has('up')) my -= 1;
+      if (_playerKeysDown.has('down')) my += 1;
+      const pSpd = 122;
+      if (mx !== 0 || my !== 0) {
+        const len = Math.hypot(mx, my);
+        _pl.x = clamp(_pl.x + (mx / len) * pSpd * dt, 34, 956);
+        _pl.y = clamp(_pl.y + (my / len) * pSpd * dt, 52, LOGIC_H - 18);
+        if (mx !== 0) _pl.facing = mx < 0 ? -1 : 1;
+        _pl.moving = true;
+        _pl.walkPhase += dt * 11;
+      } else if (_pl.tx != null && _pl.ty != null) {
+        const dx = _pl.tx - _pl.x;
+        const dy = _pl.ty - _pl.y;
+        const d = Math.hypot(dx, dy);
+        if (d <= Math.max(3, pSpd * dt)) {
+          _pl.x = _pl.tx;
+          _pl.y = _pl.ty;
+          _pl.tx = null;
+          _pl.ty = null;
+          _pl.moving = false;
+        } else {
+          _pl.x = clamp(_pl.x + (dx / d) * pSpd * dt, 34, 956);
+          _pl.y = clamp(_pl.y + (dy / d) * pSpd * dt, 52, LOGIC_H - 18);
+          if (Math.abs(dx) > 0.5) _pl.facing = dx < 0 ? -1 : 1;
+          _pl.moving = true;
+          _pl.walkPhase += dt * 11;
+        }
+      } else {
+        _pl.moving = false;
+      }
+      if (_pl.moving && !REDUCED && Math.random() < dt * 18) {
+        _pl.dustPuffs.push({ x: _pl.x + (Math.random() - 0.5) * 8, y: _pl.y + 1, r: 2.2 + Math.random() * 1.4, life: 0, max: 0.42 });
+      }
+      if (_pl.bubbleTimer > 0) {
+        _pl.bubbleTimer = Math.max(0, _pl.bubbleTimer - dt);
+        if (_pl.bubbleTimer === 0) _pl.bubbleText = '';
+      }
+    }
+    _pl.dustPuffs = _pl.dustPuffs.filter((dp) => {
+      dp.life += dt;
+      dp.y -= 6 * dt;
+      dp.r += 3.5 * dt;
+      return dp.life < dp.max;
+    });
+
+    // Update NPC temporary broadcast reply timers
+    Object.keys(V17.mw.npcReplies).forEach((aid) => {
+      const nr = V17.mw.npcReplies[aid];
+      nr.timer -= dt;
+      if (nr.hop > 0) nr.hop = Math.max(0, nr.hop - dt);
+      if (nr.timer <= 0) delete V17.mw.npcReplies[aid];
+    });
+
+    // Update expanding acoustic ripple waves
+    V17.mw.ripples = V17.mw.ripples.filter((rp) => {
+      rp.life += dt;
+      const p = clamp(rp.life / rp.maxLife, 0, 1);
+      rp.r = lerp(6, rp.maxR, 1 - Math.pow(1 - p, 2.2));
+      return rp.life < rp.maxLife;
+    });
+    V17.mw.ripples.forEach((rp) => {
+      const a = (1 - rp.life / rp.maxLife) * 0.52;
+      ctx.save();
+      ctx.globalAlpha = a;
+      ctx.strokeStyle = rp.color || '#B45309';
+      ctx.lineWidth = rp.maxR > 300 ? 4.2 : 2.2;
+      ctx.beginPath(); ctx.ellipse(rp.x, rp.y, rp.r, rp.r * 0.62, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = rp.color || '#B45309';
+      ctx.globalAlpha = a * 0.14;
+      ctx.fill();
+      ctx.restore();
+    });
+
+    // Draw player boot dust puffs
+    _pl.dustPuffs.forEach((dp) => {
+      ctx.save();
+      ctx.globalAlpha = (1 - dp.life / dp.max) * 0.55;
+      ctx.fillStyle = '#EFECE4';
+      ctx.beginPath(); ctx.arc(dp.x, dp.y, dp.r, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    });
+
     // 8. Clean Focus Arcs ONLY (NO spaghetti arrows! Max 2 crisp arcs for hovered/selected citizen, or 1 featured arc)
     const focusAid = V17.mw.hoveredAgentId || V17.mw.selectedAgentId;
     const allArcs = (tk.arcs || []).filter((arc) => posMap[arc.from] && posMap[arc.to] && arc.from !== arc.to);
@@ -5106,19 +5910,79 @@
       drawBuildingSignplate(ctx, z, totalOcc, V17.mw.hoveredZoneId === z.id);
     });
 
-    // 10. Draw Crisp Chibi Pixel Humans ONLY (Y-sorted for natural RPG overlap!)
-    const sortedStates = visStates.slice().sort((u, v) => (posMap[u.id]?.y || 0) - (posMap[v.id]?.y || 0));
-    sortedStates.forEach((st) => {
+    // 10. Draw Crisp Chibi Pixel Humans + Playable Avatar (Y-sorted for natural RPG overlap!)
+    const drawEntities = visStates.map((st) => ({ kind: 'npc', y: posMap[st.id]?.y || 0, st }));
+    if (_pl.active) drawEntities.push({ kind: 'player', y: _pl.y });
+    drawEntities.sort((u, v) => u.y - v.y);
+
+    drawEntities.forEach((ent) => {
+      if (ent.kind === 'player') {
+        const pBob = _pl.moving && !REDUCED
+          ? Math.abs(Math.sin(_pl.walkPhase)) * 3.8
+          : Math.sin(T * 2.8) * 0.7;
+        const pFrame = _pl.moving ? (Math.floor(_pl.walkPhase * 0.9) % 4) : 0;
+        const pBlink = !REDUCED && (T % 4.6) > 4.44;
+        const pulse = Math.sin(T * 4.5) * 1.8;
+
+        // Soft shadow + pulsing golden player foot ring
+        ctx.fillStyle = 'rgba(20, 35, 18, 0.30)';
+        ctx.beginPath(); ctx.ellipse(_pl.x, _pl.y + 2, 13, 4.8, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#D4A15A';
+        ctx.lineWidth = 2.6;
+        ctx.beginPath(); ctx.ellipse(_pl.x, _pl.y + 1, 16 + pulse * 0.4, 7.2 + pulse * 0.2, 0, 0, Math.PI * 2); ctx.stroke();
+
+        // Crisp golden YOU chevron indicator above head
+        const chy = _pl.y - 46 - pBob + Math.sin(T * 5) * 1.6;
+        ctx.fillStyle = '#F59E0B';
+        ctx.strokeStyle = '#78350F';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(_pl.x, chy + 6);
+        ctx.lineTo(_pl.x - 5.5, chy);
+        ctx.lineTo(_pl.x + 5.5, chy);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        const pSp = getPlayerPixelSprite(_pl.coatColor, _pl.headgear, pFrame, pBlink);
+        const pdw = Math.round(14 * 2.22);
+        const pdh = Math.round(18 * 2.22);
+        ctx.save();
+        ctx.imageSmoothingEnabled = false;
+        ctx.translate(Math.round(_pl.x), Math.round(_pl.y + 3 - pBob));
+        ctx.scale(_pl.facing || 1, 1);
+        ctx.drawImage(pSp, Math.round(-pdw / 2), Math.round(-pdh), pdw, pdh);
+        ctx.restore();
+
+        // Crisp golden player badge nameplate
+        const pLbl = `${bi('玩家', 'YOU')} · ${_pl.name}`;
+        ctx.font = '700 10px "PingFang SC", -apple-system, sans-serif';
+        const pnw = ctx.measureText(pLbl).width + 12;
+        ctx.fillStyle = 'rgba(20, 21, 23, 0.92)';
+        drawRoundedRect(ctx, _pl.x - pnw / 2, _pl.y + 8, pnw, 16, 8); ctx.fill();
+        ctx.strokeStyle = '#D4A15A';
+        ctx.lineWidth = 1.3;
+        ctx.stroke();
+        ctx.fillStyle = '#FDE68A';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(pLbl, _pl.x, _pl.y + 16);
+        ctx.textAlign = 'left';
+        return;
+      }
+      const st = ent.st;
       const ag = tr.agents.find((x) => x.id === st.id);
       if (!ag) return;
       const rp = posMap[st.id];
+      const npcReply = V17.mw.npcReplies[ag.id];
       const isSel = ag.id === V17.mw.selectedAgentId;
       const isHov = ag.id === V17.mw.hoveredAgentId;
       const isS2 = st.cog === 'S2';
       const idHash = fnv1a(ag.id);
-      const bob = rp.moving && !REDUCED
+      const hopOff = npcReply && npcReply.hop > 0 ? Math.sin((npcReply.hop / 0.45) * Math.PI) * 9 : 0;
+      const bob = (rp.moving && !REDUCED
         ? Math.abs(Math.sin(rp.walkPhase)) * 3.8
-        : Math.sin(T * 2.4 + (idHash % 7)) * 0.7;
+        : Math.sin(T * 2.4 + (idHash % 7)) * 0.7) + hopOff;
       const frame = rp.moving ? (Math.floor(rp.walkPhase * 0.9) % 4) : 0;
       const blink = !REDUCED && ((T + (idHash % 5) * 0.7) % 4.3) > 4.14;
 
@@ -5301,7 +6165,88 @@
       });
     }
 
-    // 13. Gently drifting translucent cloud shadows across the sunlit village (Miyazaki atmosphere!)
+    // 12b. v21.0 Live Broadcast Reply Bubbles, Emote Badges & Golden Player Speech Bubble!
+    Object.entries(V17.mw.npcReplies).forEach(([aid, nr]) => {
+      const rp = posMap[aid];
+      if (!rp) return;
+      const raw = String(nr.text || '');
+      const txt = raw.length > 16 ? raw.slice(0, 15) + '…' : raw;
+      ctx.save();
+      // Emote badge pill beside head
+      ctx.fillStyle = '#FFFFFF';
+      ctx.strokeStyle = '#1B5E4B';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.arc(rp.x + 15, rp.y - 34, 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.font = '700 9.5px "PingFang SC", "Apple Color Emoji", sans-serif';
+      ctx.fillStyle = '#141517';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(nr.emote || '!', rp.x + 15, rp.y - 33.5);
+      // Reply speech bubble
+      ctx.font = '650 10px "PingFang SC", -apple-system, sans-serif';
+      const bw = Math.min(184, Math.max(66, ctx.measureText(txt).width + 14));
+      const bx = clamp(rp.x - bw / 2, 8, LOGIC_W - bw - 8);
+      const by = clamp(rp.y - 66, 10, LOGIC_H - 30);
+      ctx.globalAlpha = clamp(nr.timer / 0.8, 0, 1);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.96)';
+      drawRoundedRect(ctx, bx, by, bw, 20, 8); ctx.fill();
+      ctx.strokeStyle = '#1B5E4B';
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+      ctx.fillStyle = '#141517';
+      ctx.fillText(txt, bx + bw / 2, by + 10.5);
+      ctx.textAlign = 'left';
+      ctx.restore();
+    });
+
+    if (_pl.active && _pl.bubbleText && _pl.bubbleTimer > 0) {
+      ctx.save();
+      const isBcast = _pl.bubbleScope === 'broadcast';
+      const pTxt = _pl.bubbleText.length > 18 ? _pl.bubbleText.slice(0, 17) + '…' : _pl.bubbleText;
+      ctx.font = '700 10.5px "PingFang SC", -apple-system, sans-serif';
+      const bw = Math.min(208, Math.max(76, ctx.measureText(pTxt).width + 18));
+      const bx = clamp(_pl.x - bw / 2, 8, LOGIC_W - bw - 8);
+      const by = clamp(_pl.y - 76, 10, LOGIC_H - 32);
+      ctx.globalAlpha = clamp(_pl.bubbleTimer / 0.7, 0, 1);
+      ctx.fillStyle = isBcast ? 'rgba(254, 243, 199, 0.98)' : 'rgba(255, 253, 244, 0.98)';
+      drawRoundedRect(ctx, bx, by, bw, 23, 9); ctx.fill();
+      ctx.strokeStyle = isBcast ? '#B45309' : '#D4A15A';
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+      ctx.fillStyle = '#141517';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(pTxt, bx + bw / 2, by + 12);
+      ctx.textAlign = 'left';
+      ctx.restore();
+    }
+
+    // 12c. Cute Rising Floating Game Feedback Popups (+¥320, 利率 6.00%, 广播已送达)
+    V17.mw.floatPopups = V17.mw.floatPopups.filter((fp) => {
+      fp.life += dt;
+      fp.y += (fp.vy || -20) * dt;
+      return fp.life < fp.maxLife;
+    });
+    V17.mw.floatPopups.forEach((fp) => {
+      const a = clamp(1 - Math.pow(fp.life / fp.maxLife, 1.8), 0, 1);
+      ctx.save();
+      ctx.globalAlpha = a;
+      ctx.font = '700 11px "JetBrains Mono", "PingFang SC", sans-serif';
+      const fw = ctx.measureText(fp.text).width + 14;
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
+      drawRoundedRect(ctx, fp.x - fw / 2, fp.y - 9, fw, 18, 9); ctx.fill();
+      ctx.strokeStyle = fp.color || '#1B5E4B';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      ctx.fillStyle = fp.color || '#1B5E4B';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(fp.text, fp.x, fp.y + 0.5);
+      ctx.textAlign = 'left';
+      ctx.restore();
+    });
+
+    // 13. Gently drifting translucent cloud shadows + subtle time-of-day light cycle!
     if (!REDUCED) {
       ctx.save();
       ctx.fillStyle = 'rgba(34, 52, 46, 0.055)';
@@ -5320,6 +6265,18 @@
         ctx.fill();
       });
       ctx.restore();
+    }
+
+    // Subtle atmospheric time-of-day wash across ticks (morning fresh -> midday bright -> golden hour -> soft dusk)
+    if (_dayPhase < 0.25) {
+      ctx.fillStyle = 'rgba(224, 242, 254, 0.065)';
+      ctx.fillRect(0, 0, LOGIC_W, LOGIC_H);
+    } else if (_dayPhase >= 0.55 && _dayPhase < 0.80) {
+      ctx.fillStyle = 'rgba(251, 191, 36, 0.075)';
+      ctx.fillRect(0, 0, LOGIC_W, LOGIC_H);
+    } else if (_dayPhase >= 0.80) {
+      ctx.fillStyle = 'rgba(30, 41, 59, 0.085)';
+      ctx.fillRect(0, 0, LOGIC_W, LOGIC_H);
     }
 
     ctx.restore();
@@ -5758,6 +6715,13 @@
       lang: isZh() ? 'zh' : 'en',
       base_spec: clone(V17.sc.formValues),
       current_preset: V17.sc.presetId,
+      social_circles: clone(V17.sc.socialCircles),
+      cross_circle_density: clone(V17.sc.crossCircleDensity),
+      custom_rules_nl: clone(V17.sc.customRulesNl),
+      resources_nl: V17.sc.enableResources ? V17.sc.resourcesNl : '',
+      output_charts: clone(V17.sc.outputCharts),
+      ab_parallel_world: { enabled: !!V17.sc.abParallelEnabled, world_b_nl: V17.sc.abWorldBDesc },
+      agent_prompt_instruction: V17.sc.agentPromptInstruction || '',
     }, 18000);
 
     V17.sc.nlCompiling = false;
@@ -6083,17 +7047,336 @@
     `;
   }
 
-  /* ==================== v20.0 STUDIO 2: CLEAN 5-STEP PROGRESSIVE SCHEMA ==================== */
-  const V20_SOCIAL_LAYERS_META = {
-    family:    { zh: '家庭圈层',       en: 'Family & Household',     desc_zh: '强关系·高信任·户内同住与亲属传播', desc_en: 'Strong ties, high trust, household co-residents' },
-    workplace: { zh: '职场与校园圈层', en: 'Workplace & Campus',     desc_zh: '中度弱关系·日常协作与同行规范压力', desc_en: 'Daily peer ties, workplace norms & reputation' },
-    online:    { zh: '线上社区与媒体', en: 'Online Feeds & Media',   desc_zh: '高入度广播枢纽·推荐流与跨群弱桥接', desc_en: 'Broadcast hubs, feeds & cross-group weak bridges' },
-  };
+  /* ==================== v21.0 STUDIO 2: RESEARCH-GRADE 5-STEP MULTIPLEX SCHEMA ==================== */
+  const V21_TOPOLOGIES = [
+    { value: 'cliques',     zh: '熟人小团体 Cliques',   en: 'Cliques' },
+    { value: 'small_world', zh: '小世界网络',           en: 'Small-World' },
+    { value: 'hub',         zh: '网红中心辐射 Hub',     en: 'Hub & Spoke' },
+    { value: 'sbm',         zh: '社区分块 SBM',         en: 'Block Model (SBM)' },
+    { value: 'broadcast',   zh: '全员广播',             en: 'Broadcast' },
+    { value: 'algo_feed',   zh: '算法推荐流',           en: 'Algo Feed' },
+  ];
+  const V21_CIRCLE_COLORS = ['#3B6B56', '#3D5467', '#B45309', '#8E5B4B', '#5A6D7E', '#7E9162'];
+  const V21_CIRCLE_PRESETS = [
+    { name: '小区业主群',     members_nl: '同社区中青年家庭与退休长辈业主', topology: 'cliques',     density: 68, lag: 0, fidelity: 88 },
+    { name: '三甲医院病友群', members_nl: '慢性病患者、老人家庭照护者与诊所医生', topology: 'small_world', density: 58, lag: 0, fidelity: 82 },
+    { name: '散户投资群',     members_nl: '持有金融资产的在职白领与活跃交易者', topology: 'hub',         density: 74, lag: 0, fidelity: 66 },
+    { name: '高校校友会',     members_nl: '本科及以上学历的在职员工与高校学生', topology: 'sbm',         density: 42, lag: 1, fidelity: 90 },
+  ];
+  const V21_MECH_FAMILIES = [
+    { code: 'K8',         zh: '信息传播', en: 'Diffusion' },
+    { code: 'K7',         zh: '投票治理', en: 'Voting' },
+    { code: 'K2',         zh: '名额分配', en: 'Quota Rationing' },
+    { code: 'K5',         zh: '双向匹配', en: 'Matching' },
+    { code: 'K6',         zh: '推荐排序', en: 'Feed Ranking' },
+    { code: 'K3+K12+K13', zh: '市场出清', en: 'Market Clearing' },
+  ];
+  const V21_RESOURCE_EXAMPLES = [
+    { zh: '医院每日限号 30 个（无金钱）', en: '30 daily hospital slots (no money)' },
+    { zh: '避难所床位 500 张',           en: '500 shelter beds' },
+    { zh: '家庭存款与 10% 消费税',       en: 'Household savings & 10% sales tax' },
+    { zh: '社区声望积分',                en: 'Community reputation credits' },
+  ];
+  const V21_OUTPUT_CHARTS = [
+    { id: 'opinion_adoption', zh: '观点/采纳率走势图',       en: 'Opinion & Adoption Curve' },
+    { id: 'macro_curves',     zh: '宏观指标曲线 (GDP/物价/就业)', en: 'Macro Curves (GDP/CPI/Jobs)' },
+    { id: 'circle_compare',   zh: '各圈层对比柱状图',         en: 'Cross-Circle Bar Compare' },
+    { id: 'inequality_index', zh: '资源分布不平等指数',       en: 'Inequality (Gini) Index' },
+    { id: 'diffusion_path',   zh: '传播路径与关键人物',       en: 'Diffusion Path & Hubs' },
+    { id: 'causal_timeline',  zh: '事件因果时间轴',           en: 'Causal Event Timeline' },
+  ];
   const V20_RULES_META = {
     exposure:     { zh: '信息曝光漏斗',   en: 'Exposure Funnel',        desc_zh: '有限注意力槽位截断与局部可见隔离', desc_en: 'Bounded attention slots & local observability' },
     deliberation: { zh: '快慢双系统路由', en: 'Dual-System Routing',    desc_zh: '平时 S1 直觉响应，冲击/高风险触发 S2 审慎推理', desc_en: 'Heuristic S1 default; shocks escalate to S2' },
-    settlement:   { zh: '确定性规则清算', en: 'Deterministic Settlement', desc_zh: '严格同种子可复现；开启账本后启用守恒清算', desc_en: 'Bit-exact replay; double-entry if ledger ON' },
+    settlement:   { zh: '确定性规则清算', en: 'Deterministic Settlement', desc_zh: '严格同种子可复现；开启资源/名额后启用守恒清算', desc_en: 'Bit-exact replay; conserved quota/ledger if ON' },
   };
+
+  function pairKey(a, b) {
+    return a < b ? `${a}__${b}` : `${b}__${a}`;
+  }
+  function getCrossDensity(a, b) {
+    const k = pairKey(a, b);
+    const v = V17.sc.crossCircleDensity[k];
+    return Number.isFinite(Number(v)) ? clamp(Number(v), 0, 100) : 25;
+  }
+  function setCrossDensity(a, b, val) {
+    V17.sc.crossCircleDensity[pairKey(a, b)] = clamp(Math.round(Number(val) || 0), 0, 100);
+    syncV21CustomFieldsToSpec();
+  }
+  function syncV21CustomFieldsToSpec() {
+    const fv = V17.sc.formValues;
+    if (!fv || typeof fv !== 'object') return;
+    fv.social_circles = clone(V17.sc.socialCircles);
+    fv.cross_circle_density = clone(V17.sc.crossCircleDensity);
+    fv.custom_rules_nl = clone(V17.sc.customRulesNl.filter((r) => String(r || '').trim()));
+    fv.resources_nl = V17.sc.enableResources ? String(V17.sc.resourcesNl || '') : '';
+    fv.output_charts = clone(V17.sc.outputCharts);
+    fv.ab_parallel_world = {
+      enabled: !!V17.sc.abParallelEnabled,
+      world_b_nl: String(V17.sc.abWorldBDesc || ''),
+    };
+    fv.agent_prompt_instruction = String(V17.sc.agentPromptInstruction || '');
+    fv.selected_mechanisms = clone(V17.sc.selectedMechanisms);
+    setByPath(fv, 'enable_resources', !!V17.sc.enableResources);
+    setByPath(fv, 'communication.layers', V17.sc.socialCircles.map((c) => c.name).join(' + '));
+    setByPath(fv, 'institutions.primary_mechanism', V17.sc.selectedMechanisms.length ? V17.sc.selectedMechanisms.join('+') : 'K8');
+    setByPath(fv, 'evaluation.counterfactual_branch', V17.sc.abParallelEnabled ? String(V17.sc.abWorldBDesc || '平行世界 B 对照') : '');
+  }
+
+  function getPulledPopulationPreview() {
+    const curDsId = V17.sc.persondbDatasetId || 'china_census_cfps_1000';
+    const recs = V17.sc.importedPersonas.length > 0
+      ? V17.sc.importedPersonas
+      : getActivePersondbRecords(curDsId);
+    const desiredN = clamp(
+      Number(getByPath(V17.sc.formValues, 'population.persondb_source.sample_size') || getByPath(V17.sc.formValues, 'population.total_agents') || 100),
+      1,
+      Math.max(1, recs.length || 100)
+    );
+    const rule = String(getByPath(V17.sc.formValues, 'population.persondb_source.filter_rule_nl') || '').trim();
+    let pool = recs.slice();
+    if (V17.sc.importedPersonas.length === 0 && rule) {
+      const f = pool.filter((r) => {
+        const hay = `${r.city_tier || ''} ${r.city_zh || ''} ${r.occupation_zh || ''} ${r.education_zh || ''} ${r.context || ''} ${r.bio_zh || ''} ${r.age || ''}`;
+        let ok = false;
+        let hasCond = false;
+        if (/一线|tier1/i.test(rule)) { hasCond = true; if (/tier1|一线|北京|上海|广州|深圳/i.test(hay)) ok = true; }
+        if (/二线|tier2/i.test(rule)) { hasCond = true; if (/tier2|二线|杭州|成都|武汉|南京/i.test(hay)) ok = true; }
+        if (/学生|高校|大学/i.test(rule)) { hasCond = true; if (/学生|高校|大学|student|master|bachelor/i.test(hay) || (Number(r.age) >= 18 && Number(r.age) <= 25)) ok = true; }
+        if (/老人|退休|银发|老年/i.test(rule)) { hasCond = true; if (/退休|老人|retir|senior/i.test(hay) || Number(r.age) >= 58) ok = true; }
+        if (/上班族|在职|员工|白领|青年/i.test(rule)) { hasCond = true; if ((Number(r.age) >= 22 && Number(r.age) <= 55) || /员工|工程师|职|经理|白领|worker|analyst/i.test(hay)) ok = true; }
+        return hasCond ? ok : true;
+      });
+      if (f.length >= 6) pool = f;
+    }
+    const pulled = V17.sc.importedPersonas.length > 0 ? pool : pool.slice(0, desiredN);
+    return { pulled, totalSource: recs.length, desiredN: pulled.length || desiredN, rule };
+  }
+
+  function estimateCircleMembers(circle, pulled) {
+    if (!pulled.length) return 0;
+    const desc = `${circle.name || ''} ${circle.members_nl || ''}`;
+    if (/全员|所有人都|公开|全体/.test(desc)) return pulled.length;
+    let matches = pulled.filter((r) => {
+      const age = Number(r.age) || 35;
+      const hay = `${r.occupation_zh || ''} ${r.occupation_en || ''} ${r.education_zh || ''} ${r.household_type || ''} ${r.role_archetype || ''} ${r.city_tier || ''} ${r.context || ''}`;
+      if (/学生|高校|大学|校友/.test(desc) && (age <= 26 || /学生|高校|大学|master|bachelor/i.test(hay))) return true;
+      if (/22[–-]55|在职|职场|上班|白领|员工|企业/.test(desc) && age >= 22 && age <= 55) return true;
+      if (/老人|退休|病友|患者|慢性/.test(desc) && (age >= 50 || /退休|老人|患者|医/i.test(hay))) return true;
+      if (/投资|散户|金融|交易/.test(desc) && ((Number(r.liquid_savings_cny) || 120000) >= 120000 || /分析|经理|白领|投资/i.test(hay))) return true;
+      if (/家庭|亲友|业主|邻里|同住/.test(desc)) return true;
+      return false;
+    }).length;
+    if (matches === 0) matches = Math.max(4, Math.round(pulled.length * 0.45));
+    return clamp(matches, 1, pulled.length);
+  }
+
+  function renderStep2PopulationSummaryHtml() {
+    const { pulled, desiredN, totalSource } = getPulledPopulationPreview();
+    if (!pulled.length) {
+      return `<div class="v21-pop-summary"><span style="font-size:12px;color:var(--v20-muted);">${bi('暂未加载人口记录，将在运行模拟时自动生成合成人群。', 'No records loaded yet; synthetic cohort will be generated on launch.')}</span></div>`;
+    }
+    const n = pulled.length;
+    const ages = pulled.map((r) => Number(r.age)).filter((x) => Number.isFinite(x) && x > 0);
+    const meanAge = ages.length ? (ages.reduce((a, b) => a + b, 0) / ages.length).toFixed(1) : '—';
+    const minAge = ages.length ? Math.min(...ages) : '—';
+    const maxAge = ages.length ? Math.max(...ages) : '—';
+
+    const t1 = pulled.filter((r) => /tier1|一线/i.test(String(r.city_tier || r.city_zh || ''))).length;
+    const t2 = pulled.filter((r) => /tier2|二线/i.test(String(r.city_tier || r.city_zh || ''))).length;
+    const t3 = Math.max(0, n - t1 - t2);
+    const p1 = Math.round((t1 / n) * 100);
+    const p2 = Math.round((t2 / n) * 100);
+    const p3 = Math.max(0, 100 - p1 - p2);
+
+    const pids = pulled.slice(0, 5).map((r) => r.pid || r.persona_id).filter(Boolean);
+    return `
+      <div class="v21-pop-summary">
+        <div class="v21-pop-sum-head">
+          <span>${bi(`已抽取人群概览 · 共 ${n} 人（按 pid 对齐）`, `Pulled Cohort Overview · ${n} records by pid`)}</span>
+          <span style="font-family:var(--mono);font-size:11px;color:var(--v20-forest);font-weight:600;">${bi(`来源库 ${totalSource} 人 → 可进入第 03 步分配圈层`, `Pool ${totalSource} → ready for Step 03 circles`)}</span>
+        </div>
+        <div class="v21-pop-sum-grid">
+          <span class="v21-pop-stat"><span>${bi('抽样人数', 'Sample')}</span><strong>${desiredN}</strong></span>
+          <span class="v21-pop-stat"><span>${bi('年龄区间', 'Age Range')}</span><strong>${minAge}–${maxAge}</strong></span>
+          <span class="v21-pop-stat"><span>${bi('平均年龄', 'Mean Age')}</span><strong>${meanAge}</strong></span>
+          <span class="v21-pop-stat"><span>${bi('一线/二线/其他', 'City Mix')}</span><strong>${p1}% / ${p2}% / ${p3}%</strong></span>
+        </div>
+        <div class="v21-pop-mix-bar" aria-hidden="true">
+          <i style="width:${p1}%;background:#141517;"></i>
+          <i style="width:${p2}%;background:#3B6B56;"></i>
+          <i style="width:${p3}%;background:#B8C2BA;"></i>
+        </div>
+        <div class="v21-pop-mix-legend">
+          <span><i style="background:#141517;"></i>${bi(`一线城市 ${p1}%`, `Tier 1 ${p1}%`)}</span>
+          <span><i style="background:#3B6B56;"></i>${bi(`二线城市 ${p2}%`, `Tier 2 ${p2}%`)}</span>
+          <span><i style="background:#B8C2BA;"></i>${bi(`三线及其他 ${p3}%`, `Tier 3+ ${p3}%`)}</span>
+          ${pids.length ? `<span style="margin-left:auto;font-family:var(--mono);font-size:10.5px;">pid: ${pids.map((x) => esc(x)).join(', ')}${n > 5 ? '…' : ''}</span>` : ''}
+        </div>
+      </div>
+    `;
+  }
+
+  function renderMultiplexSvgPreviewHtml() {
+    const circles = V17.sc.socialCircles;
+    const n = Math.max(1, circles.length);
+    const W = 380;
+    const H = 214;
+    const cx = W / 2;
+    const cy = H / 2 - 4;
+    const orbit = n === 1 ? 0 : (n === 2 ? 76 : (n === 3 ? 56 : 58));
+
+    const nodes = circles.map((c, idx) => {
+      const ang = n === 1 ? 0 : (-Math.PI / 2 + (idx * Math.PI * 2) / n);
+      return {
+        c,
+        x: Math.round(cx + Math.cos(ang) * (n === 2 ? orbit * 1.15 : orbit)),
+        y: Math.round(cy + Math.sin(ang) * (n === 2 ? 0 : orbit * 0.88)),
+        r: n <= 3 ? 34 : (n <= 5 ? 28 : 23),
+      };
+    });
+
+    // Inter-circle bridges (stroke thickness & opacity scale live with cross-circle density!)
+    let bridges = '';
+    for (let i = 0; i < nodes.length; i++) {
+      for (let j = i + 1; j < nodes.length; j++) {
+        const d = getCrossDensity(nodes[i].c.id, nodes[j].c.id);
+        if (d <= 0) continue;
+        const sw = (0.7 + (d / 100) * 4.2).toFixed(2);
+        const op = (0.16 + (d / 100) * 0.72).toFixed(2);
+        bridges += `<line x1="${nodes[i].x}" y1="${nodes[i].y}" x2="${nodes[j].x}" y2="${nodes[j].y}" stroke="#141517" stroke-opacity="${op}" stroke-width="${sw}" ${d < 25 ? 'stroke-dasharray="3 3"' : ''}/>`;
+      }
+    }
+
+    // Circles as crisp architectural rings with internal dot density scaled by circle.density
+    let rings = '';
+    nodes.forEach((nd, ci) => {
+      const dotCount = Math.max(3, Math.round(3 + (nd.c.density / 100) * 9));
+      let dots = '';
+      for (let k = 0; k < dotCount; k++) {
+        const a = (k * 2.39996) + ci;
+        const rad = (nd.r - 9) * Math.sqrt((k + 0.5) / dotCount);
+        const dx = (nd.x + Math.cos(a) * rad).toFixed(1);
+        const dy = (nd.y + Math.sin(a) * rad).toFixed(1);
+        dots += `<circle cx="${dx}" cy="${dy}" r="2.1" fill="${nd.c.color}" fill-opacity="0.72"/>`;
+        if (k > 0 && nd.c.density > 35) {
+          const prevA = ((k - 1) * 2.39996) + ci;
+          const prevRad = (nd.r - 9) * Math.sqrt((k - 0.5) / dotCount);
+          dots += `<line x1="${dx}" y1="${dy}" x2="${(nd.x + Math.cos(prevA) * prevRad).toFixed(1)}" y2="${(nd.y + Math.sin(prevA) * prevRad).toFixed(1)}" stroke="${nd.c.color}" stroke-opacity="${(0.12 + (nd.c.density / 100) * 0.35).toFixed(2)}" stroke-width="0.9"/>`;
+        }
+      }
+      const shortNm = String(nd.c.name || '').slice(0, 7);
+      rings += `
+        <g>
+          <circle cx="${nd.x}" cy="${nd.y}" r="${nd.r}" fill="rgba(255,255,255,0.92)" stroke="${nd.c.color}" stroke-width="1.6"/>
+          ${dots}
+          <text x="${nd.x}" y="${nd.y + nd.r + 12}" text-anchor="middle" font-size="9.5" font-weight="600" fill="#141517" font-family="PingFang SC, -apple-system, sans-serif">${esc(shortNm)}</text>
+        </g>
+      `;
+    });
+
+    return `
+      <div class="v21-net-preview">
+        <svg viewBox="0 0 ${W} ${H}" aria-label="${bi('多层社会圈层拓扑实时预览', 'Live Multiplex Circle Graph Preview')}">
+          ${bridges}
+          ${rings}
+        </svg>
+        <div class="v21-net-cap">${bi(`${circles.length} 个圈层 · ${Math.round((circles.length * (circles.length - 1)) / 2)} 组跨圈桥接`, `${circles.length} circles · ${Math.round((circles.length * (circles.length - 1)) / 2)} cross-layer bridges`)}</div>
+      </div>
+    `;
+  }
+
+  function renderStep3MultiplexHtml(step) {
+    const { pulled } = getPulledPopulationPreview();
+    const circlesHtml = V17.sc.socialCircles.map((c, idx) => {
+      const est = estimateCircleMembers(c, pulled);
+      return `
+        <div class="v21-circle-item" data-sort-id="${esc(c.id)}">
+          <div class="v21-circle-top">
+            <span class="v20-drag-handle" title="${bi('拖拽调整圈层传播优先级', 'Drag to reorder priority')}">${ic('grip', 14)}</span>
+            <span class="v20-sort-order-num">0${idx + 1}</span>
+            <span class="v21-circle-dot" style="background:${esc(c.color)};"></span>
+            <input type="text" class="v21-circle-name-inp" data-v21-c-idx="${idx}" data-v21-c-field="name" value="${esc(c.name)}" placeholder="${bi('输入圈层名称…', 'Circle name…')}"/>
+            <span class="v21-est-chip" data-v21-c-est="${idx}">${bi(`约 ${est} 人`, `~${est} people`)}</span>
+            ${V17.sc.socialCircles.length > 1 ? `<button type="button" class="v20-btn sm icon ghost" data-v21-c-del="${idx}" title="${bi('移除此圈层', 'Remove circle')}">${ic('close', 13)}</button>` : ''}
+          </div>
+          <div class="v21-circle-mid">
+            <input type="text" class="v20-input" style="height:31px;font-size:12px;" data-v21-c-idx="${idx}" data-v21-c-field="members_nl" value="${esc(c.members_nl)}" placeholder="${bi('哪些人归入这个圈层（自然语言人群归属，如：所有 22–55 岁在职员工）', 'Who belongs to this circle (plain language)…')}"/>
+            <select class="v20-select" style="height:31px;font-size:12px;" data-v21-c-idx="${idx}" data-v21-c-field="topology">
+              ${V21_TOPOLOGIES.map((t) => `<option value="${t.value}" ${c.topology === t.value ? 'selected' : ''}>${esc(bi(t.zh, t.en))}</option>`).join('')}
+            </select>
+          </div>
+          <div class="v21-circle-sliders">
+            <div class="v21-mini-ctrl">
+              <div class="v21-mini-lbl"><span>${bi('圈内交流密度', 'Internal Density')}</span><strong id="v21CDensVal_${idx}">${c.density}%</strong></div>
+              <input type="range" class="v21-range" min="0" max="100" step="1" value="${c.density}" style="--pct:${c.density}%" data-v21-c-idx="${idx}" data-v21-c-field="density"/>
+            </div>
+            <div class="v21-mini-ctrl">
+              <div class="v21-mini-lbl"><span>${bi('传播延迟', 'Propagation Lag')}</span><strong>${c.lag} ${bi('步', 'step')}</strong></div>
+              <div class="v21-lag-seg">
+                ${[0, 1, 2].map((lg) => `<button type="button" class="${Number(c.lag) === lg ? 'active' : ''}" data-v21-c-lag="${idx}:${lg}">${lg}${bi('步', '')}</button>`).join('')}
+              </div>
+            </div>
+            <div class="v21-mini-ctrl">
+              <div class="v21-mini-lbl"><span>${bi('信息保真度', 'Fidelity')}</span><strong id="v21CFidVal_${idx}">${c.fidelity}%</strong></div>
+              <input type="range" class="v21-range" min="50" max="100" step="1" value="${c.fidelity}" style="--pct:${Math.round(((c.fidelity - 50) / 50) * 100)}%" data-v21-c-idx="${idx}" data-v21-c-field="fidelity"/>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    // Build dynamic cross-circle density matrix rows
+    const pairs = [];
+    for (let i = 0; i < V17.sc.socialCircles.length; i++) {
+      for (let j = i + 1; j < V17.sc.socialCircles.length; j++) {
+        pairs.push([V17.sc.socialCircles[i], V17.sc.socialCircles[j]]);
+      }
+    }
+    const matrixHtml = pairs.length
+      ? pairs.map(([a, b], pIdx) => {
+          const val = getCrossDensity(a.id, b.id);
+          const shortA = String(a.name || '').slice(0, 8);
+          const shortB = String(b.name || '').slice(0, 8);
+          return `
+            <div class="v21-matrix-row">
+              <span class="v21-matrix-pair" title="${esc(`${a.name} ↔ ${b.name}`)}">
+                <i class="v21-circle-dot" style="background:${esc(a.color)};width:6px;height:6px;"></i>
+                <span>${esc(shortA)}</span>
+                <span style="color:var(--v20-subtle);">↔</span>
+                <i class="v21-circle-dot" style="background:${esc(b.color)};width:6px;height:6px;"></i>
+                <span>${esc(shortB)}</span>
+              </span>
+              <input type="range" class="v21-range" min="0" max="100" step="1" value="${val}" style="--pct:${val}%" data-v21-pair="${esc(a.id)}||${esc(b.id)}" data-v21-pidx="${pIdx}"/>
+              <span class="v21-matrix-val" id="v21PairVal_${pIdx}">${val}%</span>
+            </div>
+          `;
+        }).join('')
+      : `<div style="font-size:12px;color:var(--v20-muted);">${bi('至少需要 2 个圈层才能配置跨圈交流密度。', 'Add at least 2 circles to configure cross-circle interaction density.')}</div>`;
+
+    const otherFields = (step.fields || []).filter(
+      (f) => !['communication.layers', 'communication.social_circles', 'communication.cross_circle_density'].includes(f.path),
+    );
+    return `
+      <div class="v21-circle-toolbar">
+        <button type="button" class="v20-btn v20-btn-ink sm" data-v21-act="add-circle">${icPlus(13)}<span>${bi('添加圈层', 'Add Circle')}</span></button>
+        <div class="v21-quick-adds">
+          <span style="font-size:11px;color:var(--v20-subtle);">${bi('快速添加：', 'Quick add:')}</span>
+          ${V21_CIRCLE_PRESETS.map((pr, pi) => `<button type="button" class="v21-chip ghost-ex" data-v21-add-preset="${pi}">+ ${esc(pr.name)}</button>`).join('')}
+        </div>
+      </div>
+      <div class="v20-sort-list" id="v20SocialSortable">${circlesHtml}</div>
+      <div class="v21-multiplex-panel">
+        <div>
+          <div class="v21-matrix-title">${bi('圈层间跨圈交流密度', 'Cross-Circle Interaction Density Matrix')}</div>
+          <div class="v21-matrix-sub">${bi('实时调整任意两个社会圈层之间的信息桥接频率；新增/重命名/删除圈层时自动更新。', 'Live pairwise bridge density across all circles; auto-updates as circles change.')}</div>
+          <div class="v21-matrix-list">${matrixHtml}</div>
+        </div>
+        <div id="v21NetPreviewHost">${renderMultiplexSvgPreviewHtml()}</div>
+      </div>
+      <div style="margin-top:16px;">${otherFields.map(renderStdFieldRow).join('')}</div>
+    `;
+  }
 
   function getActivePersondbList() {
     const builtin = {
@@ -6142,6 +7425,8 @@
     if (mode === 'blank_social') {
       applySchemaPreset('custom_nl', false);
       V17.sc.enableResources = false;
+      V17.sc.resourcesNl = '';
+      V17.sc.selectedMechanisms = ['K8'];
       setByPath(V17.sc.formValues, 'enable_resources', false);
       setByPath(V17.sc.formValues, 'institutions.primary_mechanism', 'K8');
       setByPath(V17.sc.formValues, 'metadata.domain', 'L');
@@ -6154,11 +7439,14 @@
     } else {
       applySchemaPreset('wonderecon_macro', false);
       V17.sc.enableResources = true;
+      V17.sc.resourcesNl = bi('家庭现金存款、工资收入、必需品/耐用品与 10% 消费税', 'Household savings, wages, staple/luxury goods, and 10% sales tax');
+      V17.sc.selectedMechanisms = ['K3+K12+K13'];
       setByPath(V17.sc.formValues, 'enable_resources', true);
       setByPath(V17.sc.formValues, 'institutions.primary_mechanism', 'K3+K12+K13');
       setByPath(V17.sc.formValues, 'population.persondb_source.source_type', 'builtin_census_1000');
       setByPath(V17.sc.formValues, 'population.persondb_source.sample_size', 156);
     }
+    syncV21CustomFieldsToSpec();
     V17.sc.activeStepId = 'step_1_world';
     V17.sc.completedSteps = new Set();
     renderSchemaStudio();
@@ -6179,19 +7467,18 @@
       return `${ds ? ds.name : bi('内置七普1000人基准库', 'Built-in Census 1000')} · ${imported ? bi(`已绑定 pid ${imported} 人`, `${imported} pid bound`) : bi(`抽样 ${n} 人`, `Sample ${n}`)}`;
     }
     if (stepId === 'step_3_social') {
-      const orderLbl = V17.sc.socialLayersOrder.map((k) => bi(V20_SOCIAL_LAYERS_META[k]?.zh || k, V20_SOCIAL_LAYERS_META[k]?.en || k)).join(' → ');
-      const slots = getByPath(fv, 'communication.exposure_funnel.default_attention_slots') ?? 5;
-      return `${orderLbl} · ${bi(`注意力 ${slots}`, `Slots ${slots}`)}`;
+      const names = V17.sc.socialCircles.slice(0, 3).map((c) => c.name.slice(0, 6)).join(' · ');
+      return `${V17.sc.socialCircles.length} ${bi('个圈层', 'circles')} · ${names}`;
     }
     if (stepId === 'step_4_mechanisms') {
-      const mech = getByPath(fv, 'institutions.primary_mechanism') || 'K8';
-      const led = V17.sc.enableResources ? bi('已开启资源账本', 'Ledger ON') : bi('零资产模式', 'Zero-Asset');
-      return `${mech} · ${led}`;
+      const mech = V17.sc.selectedMechanisms.length ? V17.sc.selectedMechanisms.join('+') : 'K8';
+      const led = V17.sc.enableResources ? bi('含名额/资源规则', 'Quotas/Funds ON') : bi('零资产模式', 'Zero-Asset');
+      const rCnt = V17.sc.customRulesNl.filter((r) => String(r || '').trim()).length;
+      return `${mech} · ${led}${rCnt ? ` · ${rCnt} ${bi('条规则', 'rules')}` : ''}`;
     }
-    const shock = String(getByPath(fv, 'events.shocks_nl') || '').trim();
-    const metrics = String(getByPath(fv, 'evaluation.target_metrics') || '').trim();
-    if (shock) return shock.slice(0, 34) + (shock.length > 34 ? '…' : '');
-    if (metrics) return metrics.slice(0, 34);
+    const ab = V17.sc.abParallelEnabled ? bi('已开 A/B 对照', 'A/B ON') : '';
+    const ch = V17.sc.outputCharts.length ? `${V17.sc.outputCharts.length} ${bi('张图表', 'charts')}` : '';
+    if (ab || ch) return [ch, ab].filter(Boolean).join(' · ');
     return bi('选填 · 可直接启动或添加政策冲击', 'Optional · Ready to launch');
   }
 
@@ -6210,9 +7497,25 @@
     const reqBadge = f.required
       ? `<span class="v20-req-flag">${bi('必填', 'Req')}</span>`
       : `<span class="v20-opt-flag">${bi('选填', 'Opt')}</span>`;
-    const label = bi(f.label_zh, f.label_en);
-    const help = bi(f.help_zh || '', f.help_en || '');
-    const ph = bi(f.placeholder_zh || '', f.placeholder_en || '');
+    let label = bi(f.label_zh, f.label_en);
+    let help = bi(f.help_zh || '', f.help_en || '');
+    let ph = bi(f.placeholder_zh || '', f.placeholder_en || '');
+
+    // v21.0 plain-language label overrides (NO jargon!)
+    if (f.path === 'population.persondb_source.filter_rule_nl') {
+      label = bi('筛选并抽取哪些人（人群抽样条件）', 'Who to Include (Sampling Criteria)');
+      help = bi('从上面选中的人口数据库里，你想把哪一部分人拉进本次模拟？（如：按七普比例抽 100 人，或只抽一线城市上班族与高校学生）', 'Which part of the selected population database should join this simulation?');
+      ph = bi('例：按七普比例抽 100 人，或只抽一线城市上班族与高校学生', 'e.g. 100 stratified by census, or Tier-1 workers and college students');
+    } else if (f.path === 'population.persondb_source.context_column') {
+      label = bi('人物背景描述列（给大模型读的人设文本）', 'Persona Context Column (LLM Bio Text)');
+      help = bi('这一列的文字会直接作为 AI 市民的背景自我介绍注入提示词。', 'Text from this column is passed directly to the LLM as citizen background.');
+      ph = 'context';
+    } else if (f.path === 'population.persondb_source.pid_column') {
+      label = bi('人物唯一编号列 (pid)', 'Person ID Column (pid)');
+    } else if (f.path === 'evaluation.target_metrics') {
+      label = bi('补充自定义观测指标', 'Custom Observation Metrics');
+      ph = bi('例：青年购房意愿、社区谣言消退速度…', 'e.g. housing intent, rumor decay speed…');
+    }
     let ctrl = '';
 
     if (f.type === 'enum' && Array.isArray(f.enum)) {
@@ -6276,10 +7579,10 @@
     const rawSteps = Array.isArray(cat.standard_steps) && cat.standard_steps.length ? cat.standard_steps : [];
     const SHORT_LABELS = {
       step_1_world: bi('世界与时间', 'World & Time'),
-      step_2_persondb: bi('人口与 pid', 'PersonDB & pid'),
-      step_3_social: bi('关系网络', 'Social Layers'),
-      step_4_mechanisms: bi('机制与可选资产', 'Mechanisms'),
-      step_5_shocks: bi('冲击与指标', 'Shocks & KPIs'),
+      step_2_persondb: bi('筛选人口', 'Population'),
+      step_3_social: bi('社交圈层', 'Social Circles'),
+      step_4_mechanisms: bi('规则与资源', 'Rules & Quotas'),
+      step_5_shocks: bi('图表与 A/B 对照', 'Charts & A/B'),
     };
     const stepsForRail = rawSteps.map((s) => ({
       step_id: s.step_id,
@@ -6302,45 +7605,30 @@
       let innerFields = '';
       if (isOpen) {
         if (step.step_id === 'step_3_social') {
-          const orderedItems = V17.sc.socialLayersOrder.map((lid, idx) => {
-            const m = V20_SOCIAL_LAYERS_META[lid] || { zh: lid, en: lid, desc_zh: '', desc_en: '' };
-            return `
-              <div class="v20-sort-item" data-sort-id="${esc(lid)}">
-                <span class="v20-drag-handle" title="${bi('拖拽调整圈层传播优先级', 'Drag to reorder priority')}">${ic('grip', 14)}</span>
-                <span class="v20-sort-order-num">0${idx + 1}</span>
-                <div style="flex:1 1 auto;min-width:0;">
-                  <div style="font-size:13px;font-weight:580;color:var(--v20-ink);">${esc(bi(m.zh, m.en))}</div>
-                  <div style="font-size:11.5px;color:var(--v20-muted);">${esc(bi(m.desc_zh, m.desc_en))}</div>
-                </div>
-              </div>
-            `;
-          }).join('');
-          const otherFields = (step.fields || []).filter((f) => f.path !== 'communication.layers');
-          innerFields = `
-            <div class="v20-field-row">
-              <div class="v20-field-meta">
-                <div class="v20-field-label"><span>${bi('社会关系圈层优先级', 'Social Layer Priority')}</span><span class="v20-opt-flag">${bi('选填 · 可拖拽排序', 'Opt · Drag')}</span></div>
-                <div class="v20-field-guide">${bi('按住左侧手柄拖动，设定信息与社会影响的优先传播顺序。', 'Drag items to set the priority order of information diffusion.')}</div>
-                <span class="v20-field-key">communication.layers</span>
-              </div>
-              <div class="v20-field-ctrl">
-                <div class="v20-sort-list" id="v20SocialSortable">${orderedItems}</div>
-              </div>
-            </div>
-            ${otherFields.map(renderStdFieldRow).join('')}
-          `;
+          innerFields = renderStep3MultiplexHtml(step);
         } else if (step.step_id === 'step_4_mechanisms') {
-          const primaryField = (step.fields || []).find((f) => f.path === 'institutions.primary_mechanism');
           const cogField = (step.fields || []).find((f) => f.path === 'decisions.cognitive_mode');
-          const gatedFields = (step.fields || []).filter((f) => f.visible_when && f.visible_when.field === 'enable_resources');
           const switchHtml = window.V20Motion
             ? window.V20Motion.createSwitchHtml({
                 id: 'v20EnableResourcesSwitch',
                 checked: !!V17.sc.enableResources,
-                label: bi('本实验涉及金钱 / 稀缺资源账本', 'Track money / scarce resource ledger'),
-                sub: bi('纯舆论、投票、学术评审、应急避难、双向匹配等零资产研究请保持关闭；仅宏观经济或预算类模拟开启。', 'Keep OFF for zero-asset social worlds; enable ONLY for money, budgets, or traded goods.'),
+                label: bi('实验中是否存在有限的名额、预算、积分或金钱？（没有可跳过）', 'Are there limited slots, budgets, points, or money? (Optional)'),
+                sub: bi('纯舆论传播、投票、学术评审等无金钱/无名额研究请保持关闭；开启后用自然语言写规则，后端自动编译为守恒资源账本。', 'Keep OFF for zero-asset research; when ON, describe quotas or funds in plain language.'),
               })
-            : `<label><input type="checkbox" id="v20EnableResourcesSwitch" ${V17.sc.enableResources ? 'checked' : ''}/> ${bi('本实验涉及金钱 / 稀缺资源账本', 'Enable Resources')}</label>`;
+            : `<label><input type="checkbox" id="v20EnableResourcesSwitch" ${V17.sc.enableResources ? 'checked' : ''}/> ${bi('实验中是否存在有限的名额、预算、积分或金钱？（没有可跳过）', 'Limited quotas/funds?')}</label>`;
+
+          const mechChipsHtml = V21_MECH_FAMILIES.map((mf) => {
+            const on = V17.sc.selectedMechanisms.includes(mf.code);
+            return `<button type="button" class="v21-chip ${on ? 'active' : ''}" data-v21-mech="${esc(mf.code)}">${esc(bi(mf.zh, mf.en))} <span style="font-family:var(--mono);font-size:10px;opacity:0.7;">${esc(mf.code)}</span></button>`;
+          }).join('');
+
+          const customRulesHtml = V17.sc.customRulesNl.map((txt, rIdx) => `
+            <div class="v21-rule-item">
+              <span class="v21-rule-num">R${rIdx + 1}</span>
+              <textarea class="v20-textarea" style="min-height:48px;font-size:12.5px;flex:1 1 auto;" data-v21-rule-idx="${rIdx}" placeholder="${bi('用自然语言写一条行为规则，例如：当市民看到 3 条以上涨价吐槽时，减少非必需消费并向亲友群预警', 'Write a plain-language behavioral rule…')}">${esc(txt)}</textarea>
+              <button type="button" class="v20-btn sm icon ghost" data-v21-rule-del="${rIdx}" title="${bi('删除规则', 'Remove rule')}">${icTrash(13)}</button>
+            </div>
+          `).join('');
 
           const rulesHtml = V17.sc.rulesOrder.map((rid, idx) => {
             const m = V20_RULES_META[rid] || { zh: rid, en: rid, desc_zh: '', desc_en: '' };
@@ -6356,11 +7644,50 @@
             `;
           }).join('');
 
+          const curSeed = getByPath(V17.sc.formValues, 'metadata.root_seed') || 20261201;
           innerFields = `
-            ${primaryField ? renderStdFieldRow(primaryField) : ''}
+            <div class="v20-field-row">
+              <div class="v20-field-meta">
+                <div class="v20-field-label"><span>${bi('核心交互机制（可多选组合）', 'Core Mechanisms (Multi-Select)')}</span><span class="v20-req-flag">${bi('必填', 'Req')}</span></div>
+                <div class="v20-field-guide">${bi('选择本实验同时包含的社会互动机制，可叠加组合（如：信息传播 + 投票治理）。', 'Pick one or more complementary mechanisms for this experiment.')}</div>
+              </div>
+              <div class="v20-field-ctrl">
+                <div class="v21-chip-group">${mechChipsHtml}</div>
+              </div>
+            </div>
             <div class="v20-ledger-fold">
               ${switchHtml}
-              ${V17.sc.enableResources ? `<div class="v20-ledger-fields" id="v20LedgerFields">${gatedFields.map(renderStdFieldRow).join('')}</div>` : ''}
+              ${V17.sc.enableResources ? `
+                <div class="v20-ledger-fields" id="v20LedgerFields">
+                  <div style="font-size:12px;color:var(--v20-ink);font-weight:560;margin-bottom:6px;">${bi('用自然语言写清楚有哪些有限名额、积分或资金规则', 'Describe limited quotas, credits, or funds in plain language')}</div>
+                  <textarea class="v20-textarea" id="v21ResourcesNl" placeholder="${bi('例：医院每日限号 30 个（无金钱）；或：家庭初始存款 50000 元并征收 10% 消费税…', 'e.g. 30 hospital slots/day (no money); or household deposits with 10% tax…')}">${esc(V17.sc.resourcesNl)}</textarea>
+                  <div class="v21-chip-group" style="margin-top:8px;">
+                    ${V21_RESOURCE_EXAMPLES.map((ex) => `<button type="button" class="v21-chip ghost-ex" data-v21-res-ex="${esc(bi(ex.zh, ex.en))}">${esc(bi(ex.zh, ex.en))}</button>`).join('')}
+                  </div>
+                </div>
+              ` : ''}
+            </div>
+            <div class="v20-field-row" style="margin-top:10px;">
+              <div class="v20-field-meta">
+                <div class="v20-field-label"><span>${bi('自定义行为规则', 'Custom Behavioral Rules')}</span><span class="v20-opt-flag">${bi('选填 · 自然语言', 'Opt · NL')}</span></div>
+                <div class="v20-field-guide">${bi('用大白话写下任意条件反射或群体规则，系统会编译进每个市民的决策上下文。', 'Write any custom plain-language rule injected into agent decision logic.')}</div>
+              </div>
+              <div class="v20-field-ctrl">
+                <div class="v21-rule-list">${customRulesHtml}</div>
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <button type="button" class="v20-btn sm" data-v21-act="add-rule">${icPlus(12)}<span>${bi('添加自定义规则（自然语言）', 'Add Custom Rule (NL)')}</span></button>
+                  <button type="button" class="v21-chip ghost-ex" data-v21-act="add-rule-ex">${bi('填入示例：看到 3 条涨价吐槽后减少消费', 'Example: Cut spending after 3 price complaints')}</button>
+                </div>
+              </div>
+            </div>
+            <div class="v20-field-row">
+              <div class="v20-field-meta">
+                <div class="v20-field-label"><span>${bi('给 AI 市民的全局行为 Prompt 补充指令', 'Global Agent Prompt Instruction')}</span><span class="v20-opt-flag">${bi('选填', 'Opt')}</span></div>
+                <div class="v20-field-guide">${bi('追加给全部智能体大模型推理的系统级风格或研究约束指令。', 'Optional extra instruction appended to every AI citizen system prompt.')}</div>
+              </div>
+              <div class="v20-field-ctrl">
+                <textarea class="v20-textarea" id="v21GlobalPrompt" style="min-height:60px;" placeholder="${bi('例：请严格结合自身收入负担与所在圈层的最新消息，给出克制且真实的日常反应。', 'e.g. Respond realistically based on household budget and circle messages.')}">${esc(V17.sc.agentPromptInstruction)}</textarea>
+              </div>
             </div>
             ${cogField ? renderStdFieldRow(cogField) : ''}
             <div class="v20-field-row">
@@ -6372,16 +7699,62 @@
                 <div class="v20-sort-list" id="v20RulesSortable">${rulesHtml}</div>
               </div>
             </div>
+            <div class="v21-repro-strip">
+              <span>${ic('shield', 13)}<span>${bi('可复现协议包 (.societyir.json) · 固定种子 R1 严格复现 · 导出即可供他人完整复现本实验', 'Reproducible protocol (.societyir.json) · Fixed seed R1 exact replay · Export for full replication')}</span></span>
+              <span style="font-family:var(--mono);font-size:11px;color:var(--v20-muted);">seed=${esc(curSeed)}</span>
+            </div>
+          `;
+        } else if (step.step_id === 'step_5_shocks') {
+          const shockField = (step.fields || []).find((f) => f.path === 'events.shocks_nl');
+          const metricsField = (step.fields || []).find((f) => f.path === 'evaluation.target_metrics');
+          const abSwitchHtml = window.V20Motion
+            ? window.V20Motion.createSwitchHtml({
+                id: 'v21AbSwitch',
+                checked: !!V17.sc.abParallelEnabled,
+                label: bi('平行世界 A/B 对照实验（如果不干预会怎样？）', 'Parallel World A/B Test (What if we did nothing?)'),
+                sub: bi('系统用同一批人和随机种子同时跑 A 世界（维持现状）和 B 世界（加入你的政策/事件干预），直接对比两张图表差异。', 'Runs World A (baseline) and World B (with your intervention) using the exact same cohort and seed to diff outcomes directly.'),
+              })
+            : `<label><input type="checkbox" id="v21AbSwitch" ${V17.sc.abParallelEnabled ? 'checked' : ''}/> ${bi('平行世界 A/B 对照实验（如果不干预会怎样？）', 'Parallel World A/B Test')}</label>`;
+
+          const chartChipsHtml = V21_OUTPUT_CHARTS.map((ch) => {
+            const on = V17.sc.outputCharts.includes(ch.id);
+            return `<button type="button" class="v21-chip ${on ? 'active' : ''}" data-v21-chart="${esc(ch.id)}">${esc(bi(ch.zh, ch.en))}</button>`;
+          }).join('');
+
+          innerFields = `
+            ${shockField ? renderStdFieldRow(shockField) : ''}
+            <div class="v20-field-row">
+              <div class="v20-field-meta">
+                <div class="v20-field-label"><span>${bi('模拟结束后，想看哪些结果图表？', 'Which Output Charts After the Run?')}</span><span class="v20-opt-flag">${bi('可多选', 'Multi')}</span></div>
+                <div class="v20-field-guide">${bi('勾选需要在模拟结果中重点生成的科研分析图表。', 'Select the charts you want highlighted when simulation completes.')}</div>
+              </div>
+              <div class="v20-field-ctrl">
+                <div class="v21-chip-group">${chartChipsHtml}</div>
+              </div>
+            </div>
+            ${metricsField ? renderStdFieldRow(metricsField) : ''}
+            <div class="v21-ab-box">
+              ${abSwitchHtml}
+              ${V17.sc.abParallelEnabled ? `
+                <div class="v21-ab-fields" id="v21AbFields">
+                  <div style="font-size:12px;color:var(--v20-ink);font-weight:560;">${bi('B 世界加入什么政策或事件改变？', 'What changes in World B?')}</div>
+                  <input type="text" class="v20-input" id="v21AbDescInp" value="${esc(V17.sc.abWorldBDesc)}" placeholder="${bi('例：第 4 天官方提前发布权威辟谣公告，或第 6 月央行加息 50bp', 'e.g. Official debunk issued on Day 4, or +50bp rate hike in Month 6')}"/>
+                </div>
+              ` : ''}
+            </div>
           `;
         } else {
           innerFields = (step.fields || []).map(renderStdFieldRow).join('');
-          if (step.step_id === 'step_2_persondb' && V17.sc.importedPersonas.length > 0) {
-            innerFields += `
-              <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;font-size:12.5px;color:var(--v20-forest);">
-                <span>${bi(`已从人口库精确绑定 ${V17.sc.importedPersonas.length} 个 pid 记录`, `Bound ${V17.sc.importedPersonas.length} explicit pid records from PersonDB`)}</span>
-                <button type="button" class="v20-btn sm ghost" data-v17-sc-act="clear-cohort">${bi('清除绑定', 'Clear')}</button>
-              </div>
-            `;
+          if (step.step_id === 'step_2_persondb') {
+            if (V17.sc.importedPersonas.length > 0) {
+              innerFields += `
+                <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;font-size:12.5px;color:var(--v20-forest);">
+                  <span>${bi(`已从人口库精确绑定 ${V17.sc.importedPersonas.length} 个 pid 记录`, `Bound ${V17.sc.importedPersonas.length} explicit pid records from PersonDB`)}</span>
+                  <button type="button" class="v20-btn sm ghost" data-v17-sc-act="clear-cohort">${bi('清除绑定', 'Clear')}</button>
+                </div>
+              `;
+            }
+            innerFields += `<div id="v21Step2SummaryHost">${renderStep2PopulationSummaryHtml()}</div>`;
           }
         }
       }
@@ -6465,7 +7838,7 @@
             <span class="v17-mono" style="font-size:11px;color:var(--v20-subtle);">SocietyIR v${esc(V17.sc.formValues.ir_version || '1.3')}</span>
           </div>
           <button type="button" class="v20-btn v20-btn-ink" style="height:38px;padding:0 20px;font-size:13px;" id="v20RunSchemaBtn" data-v17-sc-act="run-sim" ${V17.sc.running ? 'disabled' : ''}>
-            ${V17.sc.running ? `<span class="v20-spinner"></span><span>${bi('正在启动模拟…', 'Launching…')}</span>` : `${ic('play', 12)}<span>${bi('运行模拟并进入上帝视角', 'Run & Open God-View')}</span>`}
+            ${V17.sc.running ? `<span class="v20-spinner"></span><span>${bi('正在编译并启动…', 'Compiling & Launching…')}</span>` : `${ic('play', 12)}<span>${bi('编译为可复现 JSON 并进入模拟世界', 'Compile & Enter Simulation World')}</span>`}
           </button>
         </div>
 
@@ -6569,10 +7942,12 @@
     const socialList = root.querySelector('#v20SocialSortable');
     if (socialList && window.V20Motion) {
       window.V20Motion.makeSortable(socialList, {
-        itemSelector: '.v20-sort-item',
+        itemSelector: '.v21-circle-item',
         onReorder: (order) => {
+          const byId = new Map(V17.sc.socialCircles.map((c) => [c.id, c]));
+          V17.sc.socialCircles = order.map((id) => byId.get(id)).filter(Boolean);
           V17.sc.socialLayersOrder = order;
-          setByPath(V17.sc.formValues, 'communication.layers', order.map((k) => V20_SOCIAL_LAYERS_META[k]?.zh || k).join('+'));
+          syncV21CustomFieldsToSpec();
           renderSchemaStudio();
         },
       });
@@ -6589,12 +7964,194 @@
       });
     }
 
-    // Step 4 Animate UI spring toggle for optional resource ledger
+    // Step 3 Dynamic Social Circle controls (add / preset / delete / inline edit / sliders / cross-density matrix!)
+    const refreshNetPreview = () => {
+      const host = root.querySelector('#v21NetPreviewHost');
+      if (host) host.innerHTML = renderMultiplexSvgPreviewHtml();
+    };
+    root.querySelectorAll('[data-v21-act]').forEach((b) => {
+      b.addEventListener('click', () => {
+        const a = b.dataset.v21Act;
+        if (a === 'add-circle') {
+          const idx = V17.sc.socialCircles.length;
+          const id = `c_custom_${Date.now().toString(36).slice(-4)}_${idx}`;
+          V17.sc.socialCircles.push({
+            id,
+            name: bi(`自定义圈层 ${idx + 1}`, `Custom Circle ${idx + 1}`),
+            members_nl: bi('请填写归入此圈层的人群描述', 'Describe who belongs in this circle'),
+            topology: 'small_world',
+            density: 50,
+            lag: 1,
+            fidelity: 85,
+            color: V21_CIRCLE_COLORS[idx % V21_CIRCLE_COLORS.length],
+          });
+          syncV21CustomFieldsToSpec();
+          renderSchemaStudio();
+        } else if (a === 'add-rule') {
+          V17.sc.customRulesNl.push('');
+          syncV21CustomFieldsToSpec();
+          renderSchemaStudio();
+        } else if (a === 'add-rule-ex') {
+          V17.sc.customRulesNl.push(bi(
+            '当市民看到 3 条以上涨价吐槽时，减少非必需消费并向亲友群预警',
+            'When a citizen sees 3+ price complaints, cut discretionary spending and warn family circle'
+          ));
+          syncV21CustomFieldsToSpec();
+          renderSchemaStudio();
+        }
+      });
+    });
+    root.querySelectorAll('[data-v21-add-preset]').forEach((b) => {
+      b.addEventListener('click', () => {
+        const pr = V21_CIRCLE_PRESETS[Number(b.dataset.v21AddPreset)];
+        if (!pr) return;
+        const idx = V17.sc.socialCircles.length;
+        V17.sc.socialCircles.push({
+          id: `c_pr_${Date.now().toString(36).slice(-4)}_${idx}`,
+          name: pr.name,
+          members_nl: pr.members_nl,
+          topology: pr.topology,
+          density: pr.density,
+          lag: pr.lag,
+          fidelity: pr.fidelity,
+          color: V21_CIRCLE_COLORS[idx % V21_CIRCLE_COLORS.length],
+        });
+        syncV21CustomFieldsToSpec();
+        renderSchemaStudio();
+      });
+    });
+    root.querySelectorAll('[data-v21-c-del]').forEach((b) => {
+      b.addEventListener('click', () => {
+        const i = Number(b.dataset.v21CDel);
+        if (V17.sc.socialCircles.length <= 1) return;
+        const [removed] = V17.sc.socialCircles.splice(i, 1);
+        if (removed) {
+          Object.keys(V17.sc.crossCircleDensity).forEach((k) => {
+            if (k.includes(removed.id)) delete V17.sc.crossCircleDensity[k];
+          });
+        }
+        syncV21CustomFieldsToSpec();
+        renderSchemaStudio();
+      });
+    });
+    root.querySelectorAll('[data-v21-c-idx]').forEach((el) => {
+      const idx = Number(el.dataset.v21CIdx);
+      const field = el.dataset.v21CField;
+      const evt = el.type === 'range' ? 'input' : (el.tagName === 'SELECT' ? 'change' : 'input');
+      el.addEventListener(evt, () => {
+        const c = V17.sc.socialCircles[idx];
+        if (!c) return;
+        if (field === 'density' || field === 'fidelity') {
+          c[field] = Number(el.value);
+          const min = field === 'fidelity' ? 50 : 0;
+          const pct = Math.round(((c[field] - min) / (100 - min)) * 100);
+          el.style.setProperty('--pct', `${pct}%`);
+          const lbl = root.querySelector(field === 'density' ? `#v21CDensVal_${idx}` : `#v21CFidVal_${idx}`);
+          if (lbl) lbl.textContent = `${c[field]}%`;
+          refreshNetPreview();
+        } else {
+          c[field] = el.value;
+          if (field === 'name' || field === 'members_nl') {
+            const { pulled } = getPulledPopulationPreview();
+            const estEl = root.querySelector(`[data-v21-c-est="${idx}"]`);
+            if (estEl) estEl.textContent = bi(`约 ${estimateCircleMembers(c, pulled)} 人`, `~${estimateCircleMembers(c, pulled)} people`);
+            if (field === 'name') refreshNetPreview();
+          }
+        }
+        syncV21CustomFieldsToSpec();
+      });
+      if (field === 'name') {
+        el.addEventListener('change', () => renderSchemaStudio());
+      }
+    });
+    root.querySelectorAll('[data-v21-c-lag]').forEach((b) => {
+      b.addEventListener('click', () => {
+        const [iStr, lgStr] = b.dataset.v21CLag.split(':');
+        const c = V17.sc.socialCircles[Number(iStr)];
+        if (!c) return;
+        c.lag = Number(lgStr);
+        syncV21CustomFieldsToSpec();
+        renderSchemaStudio();
+      });
+    });
+    root.querySelectorAll('[data-v21-pair]').forEach((sl) => {
+      sl.addEventListener('input', () => {
+        const [a, b] = sl.dataset.v21Pair.split('||');
+        const val = Number(sl.value);
+        setCrossDensity(a, b, val);
+        sl.style.setProperty('--pct', `${val}%`);
+        const lbl = root.querySelector(`#v21PairVal_${sl.dataset.v21Pidx}`);
+        if (lbl) lbl.textContent = `${val}%`;
+        refreshNetPreview();
+      });
+    });
+
+    // Step 4 Multi-select mechanisms, resource NL box, custom NL rules & global agent prompt
+    root.querySelectorAll('[data-v21-mech]').forEach((b) => {
+      b.addEventListener('click', () => {
+        const code = b.dataset.v21Mech;
+        const idx = V17.sc.selectedMechanisms.indexOf(code);
+        if (idx >= 0 && V17.sc.selectedMechanisms.length > 1) V17.sc.selectedMechanisms.splice(idx, 1);
+        else if (idx < 0) V17.sc.selectedMechanisms.push(code);
+        syncV21CustomFieldsToSpec();
+        renderSchemaStudio();
+      });
+    });
+    const resNlEl = root.querySelector('#v21ResourcesNl');
+    if (resNlEl) resNlEl.addEventListener('input', () => { V17.sc.resourcesNl = resNlEl.value; syncV21CustomFieldsToSpec(); });
+    root.querySelectorAll('[data-v21-res-ex]').forEach((b) => {
+      b.addEventListener('click', () => {
+        V17.sc.resourcesNl = b.dataset.v21ResEx;
+        syncV21CustomFieldsToSpec();
+        if (resNlEl) { resNlEl.value = V17.sc.resourcesNl; resNlEl.focus(); }
+      });
+    });
+    root.querySelectorAll('[data-v21-rule-idx]').forEach((ta) => {
+      ta.addEventListener('input', () => {
+        V17.sc.customRulesNl[Number(ta.dataset.v21RuleIdx)] = ta.value;
+        syncV21CustomFieldsToSpec();
+      });
+    });
+    root.querySelectorAll('[data-v21-rule-del]').forEach((b) => {
+      b.addEventListener('click', () => {
+        V17.sc.customRulesNl.splice(Number(b.dataset.v21RuleDel), 1);
+        syncV21CustomFieldsToSpec();
+        renderSchemaStudio();
+      });
+    });
+    const globPromptEl = root.querySelector('#v21GlobalPrompt');
+    if (globPromptEl) globPromptEl.addEventListener('input', () => { V17.sc.agentPromptInstruction = globPromptEl.value; syncV21CustomFieldsToSpec(); });
+
+    // Step 5 Output Chart chips & Parallel World A/B Test switch
+    root.querySelectorAll('[data-v21-chart]').forEach((b) => {
+      b.addEventListener('click', () => {
+        const cid = b.dataset.v21Chart;
+        const idx = V17.sc.outputCharts.indexOf(cid);
+        if (idx >= 0) V17.sc.outputCharts.splice(idx, 1);
+        else V17.sc.outputCharts.push(cid);
+        syncV21CustomFieldsToSpec();
+        renderSchemaStudio();
+      });
+    });
+    const abSw = root.querySelector('#v21AbSwitch');
+    if (abSw) {
+      abSw.addEventListener('change', () => {
+        V17.sc.abParallelEnabled = !!abSw.checked;
+        syncV21CustomFieldsToSpec();
+        renderSchemaStudio();
+        const abf = document.getElementById('v21AbFields');
+        if (abf && window.V20Motion) window.V20Motion.animateExpand(abf, 260);
+      });
+    }
+    const abDescInp = root.querySelector('#v21AbDescInp');
+    if (abDescInp) abDescInp.addEventListener('input', () => { V17.sc.abWorldBDesc = abDescInp.value; syncV21CustomFieldsToSpec(); });
+
+    // Step 4 Animate UI spring toggle for optional resource/quota rules
     const ledSw = root.querySelector('#v20EnableResourcesSwitch');
     if (ledSw) {
       ledSw.addEventListener('change', () => {
         V17.sc.enableResources = !!ledSw.checked;
-        setByPath(V17.sc.formValues, 'enable_resources', V17.sc.enableResources);
+        syncV21CustomFieldsToSpec();
         renderSchemaStudio();
         const lf = document.getElementById('v20LedgerFields');
         if (lf && window.V20Motion) window.V20Motion.animateExpand(lf, 280);
@@ -6617,6 +8174,12 @@
         setByPath(V17.sc.formValues, p, val);
         if (p === 'population.persondb_source.sample_size' && Number(val) > 0) {
           setByPath(V17.sc.formValues, 'population.total_agents', Number(val));
+          const sumHost = root.querySelector('#v21Step2SummaryHost');
+          if (sumHost) sumHost.innerHTML = renderStep2PopulationSummaryHtml();
+        }
+        if (p === 'population.persondb_source.filter_rule_nl') {
+          const sumHost = root.querySelector('#v21Step2SummaryHost');
+          if (sumHost) sumHost.innerHTML = renderStep2PopulationSummaryHtml();
         }
         if (p === 'institutions.primary_mechanism') {
           const isMacro = String(val).includes('K3+K12+K13');
@@ -6668,15 +8231,39 @@
   }
 
   async function runSchemaSimulation() {
+    syncV21CustomFieldsToSpec();
     V17.sc.running = true;
     renderSchemaStudio();
 
     const spec = clone(V17.sc.formValues);
     const personas = V17.sc.importedPersonas.slice();
+    const nlPrompt = String(V17.sc.nlPrompt || '').trim();
+    if (nlPrompt) {
+      await postJsonSafe(API_NL_COMPILE, {
+        prompt: nlPrompt,
+        text: nlPrompt,
+        lang: isZh() ? 'zh' : 'en',
+        base_spec: spec,
+        social_circles: spec.social_circles,
+        cross_circle_density: spec.cross_circle_density,
+        custom_rules_nl: spec.custom_rules_nl,
+        resources_nl: spec.resources_nl,
+        output_charts: spec.output_charts,
+        ab_parallel_world: spec.ab_parallel_world,
+        agent_prompt_instruction: spec.agent_prompt_instruction,
+      }, 10000);
+    }
     const resp = await postJsonSafe(API_RUN, {
       spec,
       personas,
       preset_id: V17.sc.presetId,
+      social_circles: spec.social_circles,
+      cross_circle_density: spec.cross_circle_density,
+      custom_rules_nl: spec.custom_rules_nl,
+      resources_nl: spec.resources_nl,
+      output_charts: spec.output_charts,
+      ab_parallel_world: spec.ab_parallel_world,
+      agent_prompt_instruction: spec.agent_prompt_instruction,
     }, 35000);
 
     let trace;
@@ -6713,7 +8300,7 @@
     renderSchemaStudio();
     if (typeof window.switchTab === 'function') window.switchTab('microworld');
     else renderMicroWorld();
-    showToast(bi(`已启动世界「${trace.title_zh}」并进入上帝视角`, `Launched "${trace.title_en}" in God-View`));
+    showToast(bi(`已编译可复现协议包并进入模拟世界「${trace.title_zh}」`, `Compiled .societyir.json & opened "${trace.title_en}" in Simulation World`));
   }
 
   /* ==================== v20.0 STUDIO 3: DECOUPLED PERSONDB (N=1,000 + CSV/JSON PLUG-IN) ==================== */
