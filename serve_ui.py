@@ -1,4 +1,4 @@
-"""Zero-dependency Frontend Server, API Reverse Proxy & Local SocietyIR v1.2 Live Runtime for ssinfra-ui (v19.0).
+"""Zero-dependency Frontend Server, API Reverse Proxy & Local SocietyIR v1.2 Live Runtime for ssinfra-ui (v20.0).
 
 Usage:
     python serve_ui.py --host 0.0.0.0 --port 3000 --backend http://127.0.0.1:18080
@@ -6,13 +6,14 @@ Usage:
 Then open http://127.0.0.1:3000 in your browser.
 - All /health, /v1/*, /v2/*, /v3/*, and /results/* requests are transparently proxied
   to the ssinfra-infra backend with full header and streaming/export fidelity.
-- Local /api/societyir/* and /api/personas endpoints bridge the UI directly to the real
-  SocietyIR v1.2 ReferenceEngine (compile, run, counterfactual shock injection, and agent interview).
+- Local /api/societyir/*, /api/personas, and /api/persondb/* endpoints bridge the UI
+  directly to the real SocietyIR v1.2 ReferenceEngine and pluggable PersonDB protocol.
 """
 
 from __future__ import annotations
 
 import argparse
+import gzip
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import mimetypes
@@ -54,6 +55,20 @@ except Exception as _exc:  # pragma: no cover - graceful fallback when societyir
     interview_agent = None  # type: ignore[assignment]
     run_schema_form_simulation = None  # type: ignore[assignment]
 
+try:
+    from societyir.personas.persondb_protocol import (  # type: ignore[import-not-found]
+        PersonDBRegistry,
+        generate_template_csv,
+    )
+
+    PERSONDB_AVAILABLE = True
+    PERSONDB_IMPORT_ERROR = ""
+except Exception as _pd_exc:  # pragma: no cover - graceful fallback when persondb module absent
+    PERSONDB_AVAILABLE = False
+    PERSONDB_IMPORT_ERROR = str(_pd_exc)
+    PersonDBRegistry = None  # type: ignore[assignment]
+    generate_template_csv = None  # type: ignore[assignment]
+
 PROXY_PREFIXES = ("/v1/", "/v2/", "/v3/")
 PROXY_EXACT = ("/health",)
 FORWARD_REQ_HEADERS = (
@@ -88,7 +103,36 @@ class UIProxyServer(ThreadingHTTPServer):
         self.active_traces: dict[str, dict[str, Any]] = {}
         self._demo_traces_cache: dict[str, Any] | None = None
         self._persona_bundle_cache: dict[str, Any] | None = None
+        self._persona_bundle_bytes_cache: bytes | None = None
+        self._persona_bundle_gzip_cache: bytes | None = None
+        self.persondb_registry = self._init_persondb_registry()
         super().__init__(server_address, UIProxyHandler)
+
+    def _init_persondb_registry(self) -> Any:
+        if not PERSONDB_AVAILABLE or PersonDBRegistry is None:
+            return None
+        for cand in (
+            DATA_DIR / "persona_pool.json",
+            SIBLING_SSINFRA / "societyir" / "personas" / "persona_pool.json",
+        ):
+            if cand.is_file():
+                return PersonDBRegistry(builtin_path=cand)
+        return PersonDBRegistry()
+
+    def load_persona_bundle_bytes(self) -> tuple[bytes, bytes]:
+        if self._persona_bundle_bytes_cache is not None and self._persona_bundle_gzip_cache is not None:
+            return self._persona_bundle_bytes_cache, self._persona_bundle_gzip_cache
+        for cand in (
+            DATA_DIR / "persona_pool.json",
+            SIBLING_SSINFRA / "societyir" / "personas" / "persona_pool.json",
+        ):
+            if cand.is_file():
+                raw = cand.read_bytes()
+                self._persona_bundle_bytes_cache = raw
+                self._persona_bundle_gzip_cache = gzip.compress(raw, compresslevel=6)
+                return raw, self._persona_bundle_gzip_cache
+        raw = json.dumps({"metadata": {}, "personas": []}, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+        return raw, gzip.compress(raw, compresslevel=6)
 
     def load_demo_traces(self) -> dict[str, Any]:
         if self._demo_traces_cache is not None:
@@ -146,12 +190,13 @@ class UIProxyHandler(BaseHTTPRequestHandler):
 
     def _send_json(self, status: int, payload: Any) -> None:
         body = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
-        self._send_bytes(
-            status,
-            body,
-            "application/json; charset=utf-8",
-            (("Cache-Control", "no-store"),),
-        )
+        extra: list[tuple[str, str]] = [("Cache-Control", "no-store")]
+        accept_enc = self.headers.get("Accept-Encoding", "")
+        if len(body) >= 32_768 and "gzip" in accept_enc.lower():
+            body = gzip.compress(body, compresslevel=6)
+            extra.append(("Content-Encoding", "gzip"))
+            extra.append(("Vary", "Accept-Encoding"))
+        self._send_bytes(status, body, "application/json; charset=utf-8", extra)
 
     def _read_json_body(self) -> dict[str, Any]:
         length = int(self.headers.get("Content-Length", "0") or "0")
@@ -218,6 +263,47 @@ class UIProxyHandler(BaseHTTPRequestHandler):
             self._send_json(404, {"ok": False, "error": "schema_catalog.json not found"})
             return True
 
+        if base == "/api/persondb/datasets":
+            if not PERSONDB_AVAILABLE or self.server.persondb_registry is None:
+                self._send_json(
+                    503,
+                    {
+                        "ok": False,
+                        "error": "PersonDB protocol module not available in local Python environment",
+                        "detail": PERSONDB_IMPORT_ERROR,
+                    },
+                )
+                return True
+            try:
+                listing = self.server.persondb_registry.list_datasets()
+                self._send_json(200, {"ok": True, **listing})
+            except Exception as exc:
+                self._send_json(500, {"ok": False, "error": f"{type(exc).__name__}: {exc}"})
+            return True
+
+        if base == "/api/persondb/template.csv":
+            if not PERSONDB_AVAILABLE or generate_template_csv is None:
+                self._send_json(
+                    503,
+                    {
+                        "ok": False,
+                        "error": "PersonDB protocol module not available in local Python environment",
+                        "detail": PERSONDB_IMPORT_ERROR,
+                    },
+                )
+                return True
+            csv_bytes = generate_template_csv().encode("utf-8-sig")
+            self._send_bytes(
+                200,
+                csv_bytes,
+                "text/csv; charset=utf-8",
+                (
+                    ("Content-Disposition", 'attachment; filename="persondb_template.csv"'),
+                    ("Cache-Control", "no-store"),
+                ),
+            )
+            return True
+
         if base == "/api/personas":
             bundle = self.server.load_persona_bundle()
             agil = (query.get("agil") or query.get("domain") or [""])[0].strip().upper()
@@ -227,7 +313,16 @@ class UIProxyHandler(BaseHTTPRequestHandler):
             limit_raw = (query.get("limit") or [""])[0].strip()
 
             if not (agil or q or role or city or limit_raw):
-                self._send_json(200, bundle)
+                raw, gz = self.server.load_persona_bundle_bytes()
+                if "gzip" in self.headers.get("Accept-Encoding", "").lower():
+                    self._send_bytes(
+                        200,
+                        gz,
+                        "application/json; charset=utf-8",
+                        (("Content-Encoding", "gzip"), ("Vary", "Accept-Encoding"), ("Cache-Control", "no-store")),
+                    )
+                else:
+                    self._send_bytes(200, raw, "application/json; charset=utf-8", (("Cache-Control", "no-store"),))
                 return True
 
             personas = list(bundle.get("personas", []))
@@ -243,9 +338,16 @@ class UIProxyHandler(BaseHTTPRequestHandler):
                     hay = " ".join(
                         str(p.get(k, ""))
                         for k in (
+                            "pid",
+                            "context",
+                            "context_zh",
+                            "context_en",
                             "persona_id",
                             "name_zh",
                             "name_en",
+                            "city_zh",
+                            "city_en",
+                            "education_zh",
                             "occupation_zh",
                             "occupation_en",
                             "role_archetype",
@@ -295,6 +397,66 @@ class UIProxyHandler(BaseHTTPRequestHandler):
         return False
 
     def _handle_api_post(self, base: str) -> bool:
+        if base in ("/api/persondb/upload", "/api/persondb/sample"):
+            if not PERSONDB_AVAILABLE or self.server.persondb_registry is None:
+                self._send_json(
+                    503,
+                    {
+                        "ok": False,
+                        "error": "PersonDB protocol module not available in local Python environment",
+                        "detail": PERSONDB_IMPORT_ERROR,
+                    },
+                )
+                return True
+            try:
+                body = self._read_json_body()
+            except Exception as exc:
+                self._send_json(400, {"ok": False, "error": f"Invalid JSON payload: {exc}"})
+                return True
+
+            if base == "/api/persondb/upload":
+                try:
+                    name = str(body.get("name") or "custom_persondb").strip() or "custom_persondb"
+                    fmt = str(body.get("format") or body.get("fmt") or "csv").strip().lower()
+                    content = body.get("content")
+                    if not isinstance(content, str):
+                        raise ValueError("Field 'content' must be a UTF-8 CSV or JSON string.")
+                    res = self.server.persondb_registry.register_dataset(content, name=name, fmt=fmt)
+                    self._send_json(200, res)
+                except ValueError as exc:
+                    self._send_json(400, {"ok": False, "error": str(exc)})
+                except Exception as exc:
+                    self._send_json(500, {"ok": False, "error": f"{type(exc).__name__}: {exc}"})
+                return True
+
+            # /api/persondb/sample
+            try:
+                dataset_id = str(body.get("dataset_id") or "china_census_cfps_1000").strip()
+                raw_n = body.get("n", 50)
+                n_val = int(raw_n) if raw_n is not None else 50
+                raw_pids = body.get("selected_pids")
+                selected_pids = list(raw_pids) if isinstance(raw_pids, list) else None
+                raw_filters = body.get("filters")
+                filters = dict(raw_filters) if isinstance(raw_filters, dict) else None
+                stratify_by = str(body["stratify_by"]).strip() if body.get("stratify_by") else None
+                seed = int(body.get("seed", 2026))
+                res = self.server.persondb_registry.sample_persondb(
+                    dataset_id,
+                    n=n_val,
+                    selected_pids=selected_pids,
+                    filters=filters,
+                    stratify_by=stratify_by,
+                    seed=seed,
+                )
+                self._send_json(200, res)
+            except KeyError as exc:
+                self._send_json(404, {"ok": False, "error": str(exc)})
+            except ValueError as exc:
+                self._send_json(400, {"ok": False, "error": str(exc)})
+            except Exception as exc:
+                self._send_json(500, {"ok": False, "error": f"{type(exc).__name__}: {exc}"})
+            return True
+
         if base not in (
             "/api/societyir/nl_compile",
             "/api/societyir/run",
@@ -427,9 +589,10 @@ class UIProxyHandler(BaseHTTPRequestHandler):
                 200,
                 {
                     "ok": True,
-                    "ui_build": "19.0",
+                    "ui_build": "20.0",
                     "backend": self.server.backend_url,
                     "societyir_ready": SOCIETYIR_AVAILABLE,
+                    "persondb_ready": PERSONDB_AVAILABLE,
                 },
             )
             return
@@ -458,6 +621,15 @@ class UIProxyHandler(BaseHTTPRequestHandler):
                     ctype = "application/json; charset=utf-8"
                 elif not ctype:
                     ctype = "application/octet-stream"
+                if candidate == (DATA_DIR / "persona_pool.json").resolve() and "gzip" in self.headers.get("Accept-Encoding", "").lower():
+                    _, gz = self.server.load_persona_bundle_bytes()
+                    self._send_bytes(
+                        200,
+                        gz,
+                        ctype,
+                        (("Content-Encoding", "gzip"), ("Vary", "Accept-Encoding")),
+                    )
+                    return
                 self._send_bytes(200, candidate.read_bytes(), ctype)
                 return
         if base.startswith("/results/"):
@@ -496,12 +668,12 @@ def main() -> None:
 
     httpd = UIProxyServer((args.host, args.port), backend_url=args.backend, ui_file=INDEX_HTML)
     print(
-        f"[ssinfra-ui] Serving v19.0 Living Pixel Micro-World Studio at http://127.0.0.1:{args.port} "
-        f"(bind {args.host}:{args.port}, societyir_ready={SOCIETYIR_AVAILABLE})",
+        f"[ssinfra-ui] Serving v20.0 Living Pixel Micro-World Studio at http://127.0.0.1:{args.port} "
+        f"(bind {args.host}:{args.port}, societyir_ready={SOCIETYIR_AVAILABLE}, persondb_ready={PERSONDB_AVAILABLE})",
         flush=True,
     )
     print(
-        f"[ssinfra-ui] Static assets from {PUBLIC_DIR} | Local API /api/societyir/*, /api/personas | "
+        f"[ssinfra-ui] Static assets from {PUBLIC_DIR} | Local API /api/societyir/*, /api/personas, /api/persondb/* | "
         f"Proxying /health, /v1/*, /v2/*, /v3/* -> {httpd.backend_url}",
         flush=True,
     )

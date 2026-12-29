@@ -22,6 +22,14 @@
   const API_SHOCK = '/api/societyir/shock';
   const API_INTERVIEW = '/api/societyir/interview';
   const API_NL_COMPILE = '/api/societyir/nl_compile';
+  const API_PERSONDB_DATASETS = '/api/persondb/datasets';
+  const API_PERSONDB_UPLOAD = '/api/persondb/upload';
+  const API_PERSONDB_SAMPLE = '/api/persondb/sample';
+  const API_PERSONDB_TEMPLATE = '/api/persondb/template.csv';
+  const ic = (name, size = 14, cls = '') =>
+    window.V20Motion && typeof window.V20Motion.icon === 'function'
+      ? window.V20Motion.icon(name, size, cls)
+      : '';
 
   /* ==================== v19.0 REAL LLM EMOTION, COT & DIALOGUE HELPERS ==================== */
   const EMOTION_META = {
@@ -140,41 +148,41 @@
     };
   }
 
-  /* ==================== AGIL & DOMAIN PALETTES ==================== */
+  /* ==================== AGIL & MUTED MIYAZAKI/STARDEW PALETTES (v20.0) ==================== */
   const AGIL_META = {
-    A: { zh: '经济适应', en: 'Adaptation', color: '#0d9488', soft: 'rgba(13,148,136,0.12)', pill: 'cyan' },
-    G: { zh: '目标治理', en: 'Governance', color: '#d97706', soft: 'rgba(217,119,6,0.12)', pill: 'amber' },
-    I: { zh: '社群整合', en: 'Integration', color: '#7c3aed', soft: 'rgba(124,58,237,0.12)', pill: 'violet' },
-    L: { zh: '文化潜移', en: 'Latency', color: '#2563eb', soft: 'rgba(37,99,235,0.12)', pill: 'blue' },
+    A: { zh: '经济适应', en: 'Adaptation', color: '#3B6B56', soft: 'rgba(59,107,86,0.12)', pill: 'emerald' },
+    G: { zh: '目标治理', en: 'Governance', color: '#B45309', soft: 'rgba(180,83,9,0.12)', pill: 'amber' },
+    I: { zh: '社群整合', en: 'Integration', color: '#3D5467', soft: 'rgba(61,84,103,0.12)', pill: 'slate' },
+    L: { zh: '文化潜移', en: 'Latency', color: '#64748B', soft: 'rgba(100,116,139,0.12)', pill: 'slate' },
   };
   const ARCH_PALETTE = {
-    central_bank: { coat: '#1e3a8a', accent: '#f59e0b', hair: '#475569', hat: 'gold',    skin: '#f4c7a1', pants: '#0f172a', item: 'badge',  style: 'neat' },
-    government:   { coat: '#334155', accent: '#e11d48', hair: '#1f2937', hat: 'none',    skin: '#f4c7a3', pants: '#1e293b', item: 'tie',    style: 'neat' },
-    bank:         { coat: '#047857', accent: '#fbbf24', hair: '#374151', hat: 'glasses', skin: '#efc09a', pants: '#064e3b', item: 'case',   style: 'neat' },
-    firm:         { coat: '#2563eb', accent: '#93c5fd', hair: '#27272a', hat: 'none',    skin: '#f5cca8', pants: '#1e3a5f', item: 'tie',    style: 'spiky' },
-    firm_nec:     { coat: '#0284c7', accent: '#fde047', hair: '#3f2e21', hat: 'hardhat', skin: '#f2c6a0', pants: '#334155', item: 'clip',   style: 'neat' },
-    firm_lux:     { coat: '#7c3aed', accent: '#f9a8d4', hair: '#2e1065', hat: 'none',    skin: '#f6d0b1', pants: '#312e81', item: 'case',   style: 'bob' },
-    worker:       { coat: '#0ea5e9', accent: '#f8fafc', hair: '#451a03', hat: 'cap',     skin: '#ecc198', pants: '#334155', item: 'bag',    style: 'spiky' },
-    hh_lf:        { coat: '#14b8a6', accent: '#fef08a', hair: '#3f2e21', hat: 'none',    skin: '#f2c6a0', pants: '#334155', item: 'bag',    style: 'bob' },
-    retiree:      { coat: '#8b5cf6', accent: '#ede9fe', hair: '#cbd5e1', hat: 'glasses', skin: '#f0c4a0', pants: '#475569', item: 'cane',   style: 'curly' },
-    hh_nlf:       { coat: '#6366f1', accent: '#e0e7ff', hair: '#cbd5e1', hat: 'beret',   skin: '#f3c8a4', pants: '#475569', item: 'none',   style: 'bob' },
-    doctor:       { coat: '#f8fafc', accent: '#0d9488', hair: '#1e293b', hat: 'cross',   skin: '#f4c7a3', pants: '#0f766e', item: 'steth',  style: 'bob' },
-    kol:          { coat: '#ec4899', accent: '#fde047', hair: '#581c87', hat: 'beret',   skin: '#f8d3b4', pants: '#312e81', item: 'cam',    style: 'ponytail' },
-    analyst:      { coat: '#4f46e5', accent: '#38bdf8', hair: '#1e293b', hat: 'glasses', skin: '#f2c59d', pants: '#1e293b', item: 'case',   style: 'neat' },
-    consumer:     { coat: '#f97316', accent: '#ffedd5', hair: '#3b2416', hat: 'none',    skin: '#f3c9a4', pants: '#334155', item: 'bag',    style: 'ponytail' },
-    moderator:    { coat: '#0891b2', accent: '#cffafe', hair: '#1e293b', hat: 'cap',     skin: '#efc29b', pants: '#164e63', item: 'badge',  style: 'spiky' },
-    citizen:      { coat: '#64748b', accent: '#e2e8f0', hair: '#334155', hat: 'none',    skin: '#f4c7a3', pants: '#1e293b', item: 'none',   style: 'bob' },
+    central_bank: { coat: '#3D5467', accent: '#D4A15A', hair: '#4A4E54', hat: 'gold',    skin: '#F3CBB0', pants: '#27313A', item: 'badge',  style: 'neat' },
+    government:   { coat: '#4A5560', accent: '#C56B4E', hair: '#2D3035', hat: 'none',    skin: '#F3CBB0', pants: '#2B3137', item: 'tie',    style: 'neat' },
+    bank:         { coat: '#3B6B56', accent: '#DFB668', hair: '#3B4248', hat: 'glasses', skin: '#EFC3A4', pants: '#244537', item: 'case',   style: 'neat' },
+    firm:         { coat: '#4C6A82', accent: '#B8C9D6', hair: '#33363B', hat: 'none',    skin: '#F4CEB3', pants: '#2C3F4E', item: 'tie',    style: 'spiky' },
+    firm_nec:     { coat: '#587A88', accent: '#E6CA7A', hair: '#4B3A2C', hat: 'hardhat', skin: '#F1C9AB', pants: '#3A4650', item: 'clip',   style: 'neat' },
+    firm_lux:     { coat: '#9B5B53', accent: '#EED0C8', hair: '#3B2825', hat: 'none',    skin: '#F5D2B9', pants: '#4A3A38', item: 'case',   style: 'bob' },
+    worker:       { coat: '#6E8F9C', accent: '#F3EEE4', hair: '#4B3321', hat: 'cap',     skin: '#ECC4A3', pants: '#3B444C', item: 'bag',    style: 'spiky' },
+    hh_lf:        { coat: '#5D8A76', accent: '#EFE2B8', hair: '#4B3A2C', hat: 'none',    skin: '#F1C9AB', pants: '#3B444C', item: 'bag',    style: 'bob' },
+    retiree:      { coat: '#8A7E72', accent: '#EFECE6', hair: '#C8C5BE', hat: 'glasses', skin: '#F0C8A8', pants: '#4A4945', item: 'cane',   style: 'curly' },
+    hh_nlf:       { coat: '#6E7F91', accent: '#E5E9EE', hair: '#C8C5BE', hat: 'beret',   skin: '#F2CBAE', pants: '#464E56', item: 'none',   style: 'bob' },
+    doctor:       { coat: '#F3EEE4', accent: '#3B6B56', hair: '#2D3035', hat: 'cross',   skin: '#F3CBB0', pants: '#2E5444', item: 'steth',  style: 'bob' },
+    kol:          { coat: '#C56B4E', accent: '#EFE0B2', hair: '#4B352D', hat: 'beret',   skin: '#F6D4BC', pants: '#463A35', item: 'cam',    style: 'ponytail' },
+    analyst:      { coat: '#495D6E', accent: '#A8C0D2', hair: '#2D3035', hat: 'glasses', skin: '#F1C8A6', pants: '#2C343B', item: 'case',   style: 'neat' },
+    consumer:     { coat: '#CE7E56', accent: '#F6E8D8', hair: '#4B3424', hat: 'none',    skin: '#F2CCA9', pants: '#3E4449', item: 'bag',    style: 'ponytail' },
+    moderator:    { coat: '#4F7A82', accent: '#DDE7E9', hair: '#2D3035', hat: 'cap',     skin: '#EFC6A5', pants: '#2D474D', item: 'badge',  style: 'spiky' },
+    citizen:      { coat: '#737B80', accent: '#ECE9E2', hair: '#3B4045', hat: 'none',    skin: '#F3CBB0', pants: '#34393D', item: 'none',   style: 'bob' },
   };
 
   const HOUSEHOLD_SWATCHES = [
-    { coat: '#f97316', accent: '#ffedd5', pants: '#334155' }, // coral-orange sweater
-    { coat: '#0ea5e9', accent: '#e0f2fe', pants: '#1e3a5f' }, // sky hoodie
-    { coat: '#eab308', accent: '#fef9c3', pants: '#451a03' }, // mustard cardigan
-    { coat: '#10b981', accent: '#d1fae5', pants: '#1e293b' }, // mint jacket
-    { coat: '#a855f7', accent: '#f3e8ff', pants: '#312e81' }, // lavender knit
-    { coat: '#ec4899', accent: '#fce7f3', pants: '#334155' }, // rose coat
-    { coat: '#ef4444', accent: '#fee2e2', pants: '#1e293b' }, // berry jacket
-    { coat: '#14b8a6', accent: '#ccfbf1', pants: '#0f172a' }, // teal pullover
+    { coat: '#C56B4E', accent: '#F5E7DA', pants: '#3E4449' }, // muted terracotta
+    { coat: '#5D8A9C', accent: '#E4EEF1', pants: '#2E3F4A' }, // dusty sky
+    { coat: '#C99E4E', accent: '#F6EDD2', pants: '#4D3D2B' }, // warm ochre
+    { coat: '#53826B', accent: '#DFEBE4', pants: '#2E3833' }, // forest sage
+    { coat: '#8E7D71', accent: '#EEE9E4', pants: '#3F3A35' }, // warm taupe
+    { coat: '#B56E6E', accent: '#F2E3E3', pants: '#443B3B' }, // muted rosewood
+    { coat: '#5A6D7E', accent: '#E5EAEF', pants: '#2C363F' }, // slate navy
+    { coat: '#7E9162', accent: '#EBF0E2', pants: '#363E2E' }, // olive moss
   ];
   const HAIR_SWATCHES = ['#3b2416', '#1e293b', '#5c3a21', '#27272a', '#6b4226', '#4a3525', '#78350f', '#334155'];
   const HAIR_STYLES = ['bob', 'spiky', 'ponytail', 'curly', 'neat'];
@@ -476,6 +484,9 @@
       processScope: 'tick', // 'tick' | 'all'
       hoveredZoneId: null,
       hoveredAgentId: null,
+      feedOpen: true,
+      activeSheet: null, // null | 'roster' | 'dialogues' | 'analytics'
+      dossierOpen: false,
       zoneCutaway: {}, // zoneId -> alpha 0..1
       agentRenderPos: {}, // agentId -> { x, y, tx, ty, moving, zone, waypoints, facing, walkPhase, strollTimer, strollX, strollY, chatTimer, chatIcon }
       smokePuffs: [],
@@ -518,21 +529,40 @@
       nlStatus: null, // { mode: 'live'|'local', summaryZh, summaryEn, pills: [] }
       nlParsedPills: [],
       nlFieldText: {}, // path -> natural language text entered by researcher
+      // v20.0 Clean 5-Step Progressive Standard Config state
+      activeStepId: 'step_1_world',
+      completedSteps: new Set(),
+      templateMode: 'macro_ref', // 'macro_ref' | 'blank_social'
+      socialLayersOrder: ['family', 'workplace', 'online'],
+      rulesOrder: ['exposure', 'deliberation', 'settlement'],
+      enableResources: true,
+      persondbSource: 'builtin_census_1000',
+      persondbDatasetId: 'china_census_cfps_1000',
     },
 
-    // Studio 3: Persona Pool
+    // Studio 3: Persona Pool (v20.0 Decoupled PersonDB N=1,000 + External CSV/JSON)
     pp: {
       search: '',
       facetTab: 'overview', // 'overview' | 'family' | 'school' | 'work' | 'finance' | 'social' | 'health' | 'psych'
       agil: 'ALL',
       cityTier: 'ALL',
       networkTier: 'ALL',
-      sortKey: 'persona_id',
+      sortKey: 'pid',
       sortDir: 'asc',
       pageSize: 24,
       page: 1,
       selectedIds: new Set(),
       focusedId: null,
+      activeDatasetId: 'china_census_cfps_1000',
+      datasets: [], // from GET /api/persondb/datasets + client uploaded
+      externalStores: {}, // dataset_id -> { meta, records }
+      calibOpen: false,
+      uploadOpen: false,
+      uploadBusy: false,
+      uploadError: '',
+      uploadName: '',
+      uploadFmt: 'csv',
+      uploadText: '',
     },
   };
 
@@ -603,10 +633,11 @@
     if (V17.dataLoaded || V17.dataLoading) return;
     V17.dataLoading = true;
     try {
-      const [scRes, ppRes, trRes] = await Promise.allSettled([
+      const [scRes, ppRes, trRes, dsRes] = await Promise.allSettled([
         fetch('/data/schema_catalog.json'),
         fetch('/data/persona_pool.json'),
         fetch('/data/demo_traces.json'),
+        fetch(API_PERSONDB_DATASETS),
       ]);
       if (scRes.status === 'fulfilled' && scRes.value.ok) {
         V17.schemaCatalog = await scRes.value.json();
@@ -618,6 +649,12 @@
       if (trRes.status === 'fulfilled' && trRes.value.ok) {
         const dt = await trRes.value.json();
         if (dt && dt.traces) V17.demoTraces = dt.traces;
+      }
+      if (dsRes.status === 'fulfilled' && dsRes.value.ok) {
+        const dsJson = await dsRes.value.json();
+        if (dsJson && Array.isArray(dsJson.datasets)) {
+          V17.pp.datasets = dsJson.datasets;
+        }
       }
     } catch (_) {
       // Fallbacks remain active cleanly
@@ -1634,15 +1671,17 @@
     if (!visibleIdSet.has(agentId)) {
       V17.mw.pinnedIds.add(agentId);
       const ag = getAgentById(tr, agentId);
-      showToast(bi(`📍 已将「${ag ? ag.name_zh : agentId}」置顶上台观察！`, `📍 Pinned "${ag ? ag.name_en : agentId}" onto the town stage!`));
+      showToast(bi(`已将「${ag ? ag.name_zh : agentId}」置顶上台观察`, `Pinned "${ag ? ag.name_en : agentId}" onto the town stage`));
     }
     V17.mw.selectedAgentId = agentId;
     V17.mw.flashAgentId = agentId;
     V17.mw.flashTimer = 1.9;
+    V17.mw.activeSheet = null;
+    V17.mw.dossierOpen = true;
     if (openTab) V17.mw.inspTab = openTab;
     renderMicroWorld();
-    const stage = document.getElementById('v17CanvasStage');
-    if (stage) stage.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    const slide = document.getElementById('v20DossierSlide');
+    if (slide) slide.classList.add('is-open');
   }
 
   function unpinAgent(agentId) {
@@ -1658,6 +1697,168 @@
     return `${tr ? tr.trace_id : ''}|${V17.mw.tick}|${agentId}`;
   }
 
+  /* ==================== v20.0 STRATEGY-GAME GOD-VIEW HELPERS ==================== */
+  function formatKpiVital(def, val) {
+    if (val == null || !Number.isFinite(Number(val))) return '—';
+    const n = Number(val);
+    const fmt = String(def.format || '');
+    const unit = def.unit || '';
+    if (fmt === '0.00') return `${n.toFixed(2)}${unit}`;
+    if (fmt === '0.0') return `${n.toFixed(1)}${unit}`;
+    if (fmt === '0' || Number.isInteger(n)) {
+      if (unit === '¥') return `¥${Math.round(n).toLocaleString()}`;
+      return `${Math.round(n).toLocaleString()}${unit && unit !== 'pts' ? unit : ''}`;
+    }
+    return `${n.toFixed(2)}${unit}`;
+  }
+
+  function updateGodVitalsNumberFlow(tr, tk) {
+    const defs = (tr && tr.kpi_defs) || [];
+    const kpis = (tk && tk.kpis) || {};
+    defs.slice(0, 4).forEach((def, idx) => {
+      const el = document.getElementById(`v20VitalVal_${idx}`);
+      if (!el) return;
+      const formatted = formatKpiVital(def, kpis[def.key]);
+      if (window.V20Motion && typeof window.V20Motion.renderNumberFlow === 'function') {
+        window.V20Motion.renderNumberFlow(el, formatted);
+      } else {
+        el.textContent = formatted;
+      }
+    });
+    const visInfo = getVisibleStageInfo(tr, tk);
+    const stageEl = document.getElementById('v20DockStageNf');
+    if (stageEl) {
+      const sTxt = `${visInfo.onStageCount} / ${visInfo.totalHumans}`;
+      if (window.V20Motion && typeof window.V20Motion.renderNumberFlow === 'function') {
+        window.V20Motion.renderNumberFlow(stageEl, sTxt);
+      } else {
+        stageEl.textContent = sTxt;
+      }
+    }
+  }
+
+  function renderGodFeedHtml(tr, tk) {
+    const mEvents = Array.isArray(tk.micro_events) ? tk.micro_events : [];
+    const visInfo = getVisibleStageInfo(tr, tk);
+    if (!mEvents.length) {
+      return `<div style="padding:14px 4px;font-size:12px;color:var(--v20-muted);">${esc(bi('本期暂无新事件播报', 'No world events this tick'))}</div>`;
+    }
+    return mEvents.map((me) => {
+      const cls = me.kind === 'shock' ? 'shock' : me.kind === 'trade' ? 'trade' : '';
+      const actors = Array.isArray(me.actors) ? me.actors.slice(0, 4) : [];
+      return `
+        <div class="v20-ev-row">
+          <div class="v20-ev-top">
+            <span class="v20-ev-time ${cls}">${esc(me.time_str || `T${V17.mw.tick}`)}</span>
+            <span class="v20-ev-title">${esc(bi(me.title_zh, me.title_en))}</span>
+          </div>
+          <div class="v20-ev-story">${esc(bi(me.story_zh, me.story_en))}</div>
+          ${actors.length ? `
+            <div class="v20-ev-actors">
+              ${actors.map((aid) => {
+                const aObj = getAgentById(tr, aid);
+                const lbl = aObj ? bi(aObj.name_zh, aObj.name_en) : aid;
+                const off = aObj && !visInfo.visibleIdSet.has(aid);
+                return `<button type="button" class="v20-actor-chip" data-v18-pin-focus="${esc(aid)}" title="${off ? bi('点击上台并打开档案', 'Pin & inspect') : bi('点击查看档案', 'Inspect')}">
+                  ${ic(off ? 'pin' : 'user', 11)}
+                  <span>${esc(lbl)}</span>
+                </button>`;
+              }).join('')}
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }).join('');
+  }
+
+  function renderGodDialoguesSheetHtml(tr, tk) {
+    const tickDlgs = getTickDialogues(tk);
+    const zoneById = new Map((tr.zones || []).map((z) => [z.id, z]));
+    const otherDlgTicks = (tr.ticks || [])
+      .map((x, idx) => ({ tick: x.tick ?? idx, cnt: getTickDialogues(x).length }))
+      .filter((x) => x.cnt > 0);
+    if (!tickDlgs.length) {
+      return `
+        <div style="text-align:center;padding:34px 16px;color:var(--v20-muted);">
+          <div style="margin-bottom:8px;">${ic('message', 24)}</div>
+          <strong style="color:var(--v20-ink);font-size:13.5px;">${bi(`第 ${V17.mw.tick + 1} 期暂无多轮对话`, `No multi-turn dialogues at tick ${V17.mw.tick + 1}`)}</strong>
+          <div style="font-size:12px;margin-top:6px;">${otherDlgTicks.length ? bi('可一键跳转至包含真实居民对话的周期：', 'Jump to a tick containing peer dialogues:') : bi('运行真机大模型轨迹后将在此呈现居民多轮对话。', 'Real GPU LLM traces populate multi-turn dialogues here.')}</div>
+          ${otherDlgTicks.length ? `<div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:12px;">${otherDlgTicks.slice(0, 10).map((x) => `<button type="button" class="v20-btn sm" data-v19-jump-tick="${x.tick}">T${x.tick + 1} · ${x.cnt}${bi('组', '')}</button>`).join('')}</div>` : ''}
+        </div>
+      `;
+    }
+    return `
+      ${otherDlgTicks.length > 1 ? `<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--v20-line);"><span style="font-size:11.5px;color:var(--v20-muted);">${bi('有对话周期：', 'Dialogue ticks:')}</span>${otherDlgTicks.slice(0, 12).map((x) => `<button type="button" class="v20-btn sm ${x.tick === V17.mw.tick ? 'active' : ''}" data-v19-jump-tick="${x.tick}">T${x.tick + 1} (${x.cnt})</button>`).join('')}</div>` : ''}
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px;">
+        ${tickDlgs.map((dlg, dIdx) => {
+          const z = zoneById.get(dlg.place_id);
+          const topic = bi(dlg.topic_zh || dlg.summary_zh || dlg.topic || `居民对话 #${dIdx + 1}`, dlg.topic_en || dlg.summary_en || dlg.topic || `Peer Chat #${dIdx + 1}`);
+          const turns = Array.isArray(dlg.turns) ? dlg.turns : [];
+          const firstSp = turns[0] ? (turns[0].speaker || turns[0].agent_id || turns[0].speaker_id) : null;
+          return `
+            <div style="border:1px solid var(--v20-line);border-radius:10px;padding:12px;background:rgba(255,255,255,0.75);">
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+                <span class="v17-pill slate mono" style="height:20px;font-size:10px;">${esc(z ? bi(z.label_zh, z.label_en) : (dlg.place_zh && isZh() ? dlg.place_zh : (dlg.place_en || bi('广场', 'Plaza'))))}</span>
+                ${dlg.time_str ? `<span class="v17-mono" style="font-size:10px;color:var(--v20-muted);">${esc(dlg.time_str)}</span>` : ''}
+                <strong style="font-size:12px;color:var(--v20-ink);">${esc(topic)}</strong>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:7px;">
+                ${turns.map((tn, tIdx) => {
+                  const sid = tn.speaker || tn.agent_id || tn.speaker_id || '';
+                  const sObj = getAgentById(tr, sid);
+                  const sName = sObj ? bi(sObj.name_zh, sObj.name_en) : bi(tn.speaker_name_zh || tn.name_zh || sid, tn.speaker_name_en || tn.name_en || sid);
+                  const isR = firstSp ? (sid && sid !== firstSp) : (tIdx % 2 === 1);
+                  const txt = bi(tn.text_zh || tn.utterance_zh || tn.text || tn.content || '', tn.text_en || tn.utterance_en || tn.text || tn.content || '');
+                  return `
+                    <div style="display:flex;flex-direction:column;align-items:${isR ? 'flex-end' : 'flex-start'};gap:2px;">
+                      <button type="button" class="v20-actor-chip" data-v18-pin-focus="${esc(sid)}" ${!sid ? 'disabled' : ''}>${esc(sName)}</button>
+                      <div style="max-width:92%;font-size:11.5px;line-height:1.45;padding:7px 10px;border-radius:9px;background:${isR ? 'rgba(20,21,23,0.06)' : 'rgba(255,255,255,0.92)'};border:1px solid var(--v20-line);color:var(--v20-ink);">${esc(txt)}</div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `;
+  }
+
+  function renderGodSheetHtml(tr, tk) {
+    const sh = V17.mw.activeSheet;
+    if (!sh) return '';
+    const titles = {
+      roster: { ico: 'users', zh: '居民名录与上台置顶', en: 'Citizen Roster & Pinning' },
+      dialogues: { ico: 'message', zh: '真实多轮对话记录', en: 'Multi-Turn Peer Dialogues' },
+      analytics: { ico: 'chart', zh: '宏观趋势与典型事实核验', en: 'Macro Sparklines & Stylized Facts' },
+    };
+    const meta = titles[sh] || titles.roster;
+    let body = '';
+    if (sh === 'roster') body = '<div id="v18OverflowDrawer" class="v18-overflow-drawer"></div>';
+    else if (sh === 'dialogues') body = renderGodDialoguesSheetHtml(tr, tk);
+    else if (sh === 'analytics') {
+      body = `
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+          <span style="font-size:12px;color:var(--v20-muted);">${bi('点击任意曲线可立即跳转到对应时间步', 'Click any sparkline to scrub to that tick')}</span>
+          <button type="button" class="v20-btn sm" id="v20CopyMerkleBtn">${ic('copy', 12)}<span>#${esc(String(tk.merkle || tr.merkle_final || '').slice(0, 10))}…</span></button>
+        </div>
+        <div class="v17-kpi-strip" id="v17KpiStrip"></div>
+        <div id="v17SfBarWrap"></div>
+      `;
+    }
+    return `
+      <div class="v20-sheet-backdrop" id="v20SheetBackdrop">
+        <section class="v20-liquid-glass v20-sheet" role="dialog" aria-modal="true" aria-label="${esc(bi(meta.zh, meta.en))}">
+          <header class="v20-sheet-head">
+            <div class="v20-sheet-title">${ic(meta.ico, 15)}<span>${esc(bi(meta.zh, meta.en))}</span></div>
+            <button type="button" class="v20-btn sm icon" data-v17-act="close-sheet" aria-label="Close">${ic('close', 14)}</button>
+          </header>
+          <div class="v20-sheet-body">${body}</div>
+        </section>
+      </div>
+    `;
+  }
+
   function renderMicroWorld() {
     const root = document.getElementById('v17MicroWorldRoot');
     if (!root) return;
@@ -1670,8 +1871,14 @@
     const pct = Math.round((V17.mw.tick / totalT) * 100);
     const visInfo = getVisibleStageInfo(tr, tk);
     const capOpts = tr.observable_cap_options || [12, 18, 24];
+    const prov = tr.llm_provenance;
+    const isRealGpu = prov && prov.mode === 'real_gpu_llm';
+    const gpuTxt = isRealGpu
+      ? `${prov.gpu_name || prov.gpu || 'GPU'} · ${String(prov.model_id || prov.model || 'LLM').split('/').pop()} · ${prov.total_llm_calls ?? prov.llm_calls ?? 0}`
+      : (V17.mw.apiMode === 'live' ? bi('后端内核求解', 'Live Backend') : bi('本地实时推演', 'Local Sim'));
+
     const scenarios = [
-      { id: 'wonderecon_macro', zh: 'WonderEcon 宏观', en: 'WonderEcon Macro' },
+      { id: 'wonderecon_macro', zh: isRealGpu ? `WonderEcon 真机大模型 (${tr.human_agents_count || tr.n_agents}人)` : 'WonderEcon 宏观', en: 'WonderEcon Macro' },
       { id: 'medical_insurance', zh: '医保门诊改革', en: 'Medical Insurance' },
       { id: 'xiaohongshu_feed', zh: '小红书传播', en: 'Xiaohongshu Feed' },
       { id: 'collective_governance', zh: '公共治理', en: 'Governance' },
@@ -1680,196 +1887,177 @@
       scenarios.push({ id: 'custom', zh: `自定义: ${String(tr.title_zh || tr.title_en || 'Custom').slice(0, 12)}`, en: `Custom: ${String(tr.title_en || tr.title_zh || 'Custom').slice(0, 12)}` });
     }
 
-    const shockMarkersHtml = tr.ticks
-      .filter((x) => x.shock)
-      .map((x) => `<span class="v17-shock-marker" style="left:${(x.tick / totalT) * 100}%" title="${esc(bi(x.shock.label_zh || '冲击', x.shock.label_en || 'Shock'))} @ T${x.tick}"></span>`)
-      .join('');
+    const tickLabelStr = (() => {
+      const s = String(bi(tk.stage_summary_zh || '', tk.stage_summary_en || ''));
+      const m = s.match(/第\s*\d+\s*[月天周轮期]/);
+      return m ? `${m[0]} · ${V17.mw.tick + 1} / ${totalT + 1}` : `Tick ${V17.mw.tick + 1} / ${totalT + 1}`;
+    })();
+    const kpiDefs = (tr.kpi_defs || []).slice(0, 4);
+    const totalDlgCount = countTraceDialogues(tr);
+    const tickDlgCount = getTickDialogues(tk).length;
+    const ovfCount = getOverflowRows(tr, tk).length;
 
     root.innerHTML = `
-      <div class="v17-hero-head">
-        <div>
-          <span class="v17-eyebrow">⚡ SocietyIR v${esc(tr.ir_version || '1.2')} · ${bi('Smallville 通用小世界过程剧场', 'Universal Smallville Micro-World')}</span>
-          <h2 class="v17-h1">${esc(bi(tr.title_zh, tr.title_en))}</h2>
-          <p class="v17-sub">${bi(
-            '画布仅展示可观测人类市民（机构指标直接悬于建筑顶部）；悬停小人偷看心声与输出，点击右栏小事件或展开名册随时把任何居民置顶上台！',
-            'Human-only town canvas with live institutional badges on buildings. Hover any citizen for mind & output, click any Micro-Event actor, or pin anyone from the overflow roster!'
-          )}</p>
+      <div class="v20-god-shell" id="v20GodShell">
+        <!-- Full-Bleed Miyazaki / Stardew Pixel Town Canvas -->
+        <div class="v20-god-stage" id="v17CanvasStage">
+          <canvas id="v17TownCanvas"></canvas>
+          <div class="v17-hover-card" id="v17AgentHoverCard" hidden></div>
         </div>
-        <div class="v17-head-meta">
-          ${(() => {
-            const prov = tr.llm_provenance;
-            if (prov && prov.mode === 'real_gpu_llm') {
-              const gpu = prov.gpu_name || prov.gpu || 'GPU';
-              const model = prov.model_id || prov.model || 'LLM';
-              const calls = prov.total_llm_calls ?? prov.llm_calls ?? 0;
-              const nDlg = prov.total_dialogues ?? prov.n_dialogues ?? countTraceDialogues(tr);
-              return `<span class="v19-gpu-badge" title="${esc(bi('由真实 GPU 大模型端到端推理生成，非脚本占位文案', 'Generated end-to-end by real GPU LLM inference'))}">
-                <span class="v19-gpu-dot"></span>
-                ${esc(bi(
-                  `⚡ 真机大模型实跑 · ${gpu} · ${model} · ${calls} 次真实推理 · ${nDlg} 组多轮对话`,
-                  `⚡ Real GPU LLM · ${gpu} · ${model} · ${calls} calls · ${nDlg} dialogues`
-                ))}
-              </span>`;
-            }
-            return `<span class="v17-pill ${V17.mw.apiMode === 'live' ? 'emerald' : 'blue'}">
-              <span class="v17-pill-dot"></span>
-              ${V17.mw.apiMode === 'live' ? bi('后端内核求解', 'Live Backend IR') : bi('本地实时推演', 'Local Live Sim')}
-            </span>`;
-          })()}
-          <span class="v17-pill blue mono" id="v18StageCountPill">${bi(`画布观测 ${visInfo.onStageCount} / ${visInfo.totalHumans} 位人类市民`, `On Stage ${visInfo.onStageCount} / ${visInfo.totalHumans} Humans`)}</span>
-          ${tr.institutions && tr.institutions.length ? `<span class="v17-pill slate mono">🏛 ${tr.institutions.length} ${bi('机构上墙', 'Institutions')}</span>` : ''}
-          <button class="v17-btn sm" data-v17-act="open-plugin">🔌 ${bi('接入任意模拟', 'Plug In Any Sim')}</button>
-          <button class="v17-btn sm" data-v17-act="go-schema">⚙ ${bi('修改原语参数', 'Edit Schema')}</button>
-        </div>
-      </div>
 
-      <!-- Top Control Ribbon -->
-      <div class="v17-glass v17-mw-ribbon">
-        <div class="v17-mw-ribbon-top">
-          <div class="v17-scen-pills">
-            ${scenarios.map((s) => `
-              <button class="v17-scen-pill ${V17.mw.scenarioId === s.id ? 'active' : ''}" data-v17-scen="${s.id}">
-                ${esc(bi(s.zh, s.en))}
-              </button>
-            `).join('')}
+        <!-- HUD 1: Top-Left Liquid Glass — World Clock & Rolling NumberFlow Vitals -->
+        <div class="v20-liquid-glass v20-hud-tl">
+          <div class="v20-hud-tl-row">
+            <select class="v20-scen-select" id="v20ScenSelect" aria-label="${bi('切换场景', 'Scenario')}">
+              ${scenarios.map((s) => `<option value="${s.id}" ${V17.mw.scenarioId === s.id ? 'selected' : ''}>${esc(bi(s.zh, s.en))}</option>`).join('')}
+            </select>
+            <span class="v20-gpu-dot-chip" title="${esc(gpuTxt)}"><i></i><span>${esc(gpuTxt)}</span></span>
           </div>
-          <div class="v17-mw-ribbon-right">
-            <div class="v17-seg" aria-label="Observable Cap" title="${bi('控制画布同时呈现的焦点人类数量，避免人群拥挤', 'Adjust visible spotlight citizen cap')}">
-              <span class="v18-seg-prefix">${bi('画布上限', 'Cap')}</span>
-              ${capOpts.map((c) => `
-                <button class="v17-seg-btn ${Number(V17.mw.observableCap) === Number(c) ? 'active' : ''}" data-v18-cap="${c}">${c}${bi('人', '')}</button>
-              `).join('')}
+          <div class="v20-hud-controls">
+            <button type="button" class="v20-btn sm icon" data-v17-act="step-prev" title="${bi('上一步', 'Prev')}">${ic('prev', 13)}</button>
+            <button type="button" class="v20-play-btn" data-v17-act="toggle-play" style="min-width:68px;">
+              ${V17.mw.playing ? `${ic('pause', 11)}<span>${bi('暂停', 'Pause')}</span>` : `${ic('play', 11)}<span>${bi('播放', 'Play')}</span>`}
+            </button>
+            <button type="button" class="v20-btn sm icon" data-v17-act="step-next" title="${bi('下一步', 'Next')}">${ic('next', 13)}</button>
+            <div class="v20-spd-seg" aria-label="Speed">
+              ${[1, 2, 4].map((sp) => `<button type="button" class="${V17.mw.speed === sp ? 'active' : ''}" data-v17-speed="${sp}">${sp}×</button>`).join('')}
             </div>
-            ${V17.mw.branchLabel ? `
-              <button class="v17-pill amber" style="cursor:pointer;" data-v17-act="toggle-branch" title="${bi('切换基线/冲击分支', 'Toggle Baseline / Shock Branch')}">
-                ⎇ ${esc(V17.mw.branchLabel)}
-              </button>
-            ` : ''}
-            <span class="v17-pill emerald">🛡️ Δ=0</span>
-            <button class="v17-pill mono v17-hash-chip" data-v17-act="copy-merkle" title="${bi('点击复制完整 Merkle Hash', 'Click to copy full Merkle Hash')}">
-              #${esc(String(tk.merkle || tr.merkle_final || '').slice(0, 8))}…
-            </button>
-            <button class="v17-btn sm ${V17.mw.showBubbles ? 'active' : ''}" data-v17-act="toggle-bubbles">
-              💬 ${bi('气泡', 'Bubbles')}
-            </button>
-            <button class="v17-btn sm v17-btn-shock" data-v17-act="toggle-shock-pop">
-              ⚡ ${bi('政策冲击', 'Shock')}
-            </button>
-            <div class="v17-shock-popover" id="v17ShockPop" ${V17.mw.shockOpen ? '' : 'hidden'}>
-              <div style="display:flex;align-items:center;justify-content:space-between;">
-                <strong style="font-size:12.5px;">${bi('⚡ 在当前 Tick 注入政策冲击', '⚡ Inject Policy Shock at T' + V17.mw.tick)}</strong>
-                <button class="v17-btn sm icon" data-v17-act="close-shock-pop" style="width:24px;height:24px;">×</button>
+            <div class="v20-scrub-wrap">
+              <div class="v20-scrub-lbl">
+                <strong id="v20ScrubLabel">${esc(tickLabelStr)}</strong>
+                <span>${tk.shock ? esc(bi(tk.shock.label_zh || '冲击', tk.shock.label_en || 'Shock')) : (V17.mw.branchLabel ? esc(V17.mw.branchLabel) : '')}</span>
               </div>
-              <button class="v17-shock-opt" data-v17-shock="rate_hike">
-                <div class="v17-shock-opt-title"><span>${bi('央行加息 +50bp', 'PBOC Rate Hike +50bp')}</span><span class="v17-pill amber">K13</span></div>
-                <div class="v17-shock-opt-desc">${bi('紧缩信贷与贴现率，观察股市估值与就业传导。', 'Tightens credit & discount rate; watch equity & Okun response.')}</div>
-              </button>
-              <button class="v17-shock-opt" data-v17-shock="fiscal_stimulus">
-                <div class="v17-shock-opt-title"><span>${bi('财政补贴刺激 +10%', 'Fiscal Stimulus +10%')}</span><span class="v17-pill emerald">K1</span></div>
-                <div class="v17-shock-opt-desc">${bi('定向发放消费券与企业减税，拉动内需与 CPI。', 'Direct household transfer & tax relief boosting demand.')}</div>
-              </button>
-              <button class="v17-shock-opt" data-v17-shock="rumor">
-                <div class="v17-shock-opt-title"><span>${bi('市场突发谣言冲击', 'Market Rumor Shock')}</span><span class="v17-pill rose">K8</span></div>
-                <div class="v17-shock-opt-desc">${bi('双缓冲复杂传染扩散恐慌，激发全员 S2 慢思考核验。', 'Triggers panic contagion and surges S2 deliberation.')}</div>
-              </button>
+              <div class="v20-scrub-track">
+                <input type="range" min="0" max="${totalT}" step="1" value="${V17.mw.tick}" id="v17TickScrubber" class="v20-scrubber" style="--pct:${pct}%"/>
+              </div>
             </div>
           </div>
+          ${kpiDefs.length ? `
+            <div class="v20-vitals-row">
+              ${kpiDefs.map((def, idx) => `
+                <div class="v20-vital">
+                  <span class="v20-vital-k">${esc(bi(def.label_zh, def.label_en))}</span>
+                  <span class="v20-vital-v" id="v20VitalVal_${idx}">—</span>
+                </div>
+              `).join('')}
+              <span class="v20-conserve-dot" title="${bi('复式记账零守恒误差', 'Double-entry conservation verified')}">${ic('shield', 12)}<span>Δ=0</span></span>
+            </div>
+          ` : ''}
         </div>
 
-        <div class="v17-mw-playback">
-          <div class="v17-play-group">
-            <button class="v17-btn sm icon" data-v17-act="step-prev" title="${bi('上一步', 'Step -1')}">◀</button>
-            <button class="v17-btn sm v17-btn-primary" data-v17-act="toggle-play" style="min-width:78px;">
-              ${V17.mw.playing ? '⏸ ' + bi('暂停', 'Pause') : '▶ ' + bi('播放', 'Play')}
+        <!-- HUD 2: Top-Right Liquid Glass — Collapsible Live World Event Feed -->
+        ${!V17.mw.dossierOpen ? `
+          <aside class="v20-liquid-glass v20-hud-tr ${V17.mw.feedOpen ? '' : 'is-collapsed'}" id="v20EventFeed">
+            <div class="v20-feed-head">
+              <span class="v20-feed-title">${ic('bolt', 13)}<span>${bi(`第 ${V17.mw.tick + 1} 期世界事件`, `Tick ${V17.mw.tick + 1} Events`)}</span></span>
+              <button type="button" class="v20-btn sm icon ghost" data-v17-act="toggle-feed" title="${bi('折叠/展开事件流', 'Toggle Feed')}">${ic(V17.mw.feedOpen ? 'chevronUp' : 'chevronDown', 14)}</button>
+            </div>
+            ${V17.mw.feedOpen ? `<div class="v20-feed-list" id="v20FeedList">${renderGodFeedHtml(tr, tk)}</div>` : ''}
+          </aside>
+        ` : ''}
+
+        <!-- God-Mode Policy Shock Popover -->
+        <div class="v20-liquid-glass v20-shock-popover" id="v17ShockPop" ${V17.mw.shockOpen ? '' : 'hidden'}>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:2px;">
+            <strong style="font-size:12.5px;color:var(--v20-ink);">${bi(`在第 ${V17.mw.tick + 1} 期投放外生冲击`, `Inject Shock at Tick ${V17.mw.tick + 1}`)}</strong>
+            <button type="button" class="v20-btn sm icon ghost" data-v17-act="close-shock-pop">${ic('close', 13)}</button>
+          </div>
+          <button type="button" class="v17-shock-opt" data-v17-shock="rate_hike">
+            <div class="v17-shock-opt-title"><span>${bi('央行加息 +50bp', 'PBOC Rate Hike +50bp')}</span><span class="v17-pill amber">K13</span></div>
+            <div class="v17-shock-opt-desc">${bi('紧缩信贷与贴现率，观察股市估值与就业传导。', 'Tightens credit & discount rate; watch equity & Okun response.')}</div>
+          </button>
+          <button type="button" class="v17-shock-opt" data-v17-shock="fiscal_stimulus">
+            <div class="v17-shock-opt-title"><span>${bi('财政补贴刺激 +10%', 'Fiscal Stimulus +10%')}</span><span class="v17-pill emerald">K1</span></div>
+            <div class="v17-shock-opt-desc">${bi('定向发放消费券与企业减税，拉动内需与 CPI。', 'Direct household transfer & tax relief boosting demand.')}</div>
+          </button>
+          <button type="button" class="v17-shock-opt" data-v17-shock="rumor">
+            <div class="v17-shock-opt-title"><span>${bi('市场突发谣言冲击', 'Market Rumor Shock')}</span><span class="v17-pill rose">K8</span></div>
+            <div class="v17-shock-opt-desc">${bi('双缓冲复杂传染扩散恐慌，激发全员 S2 慢思考核验。', 'Triggers panic contagion and surges S2 deliberation.')}</div>
+          </button>
+        </div>
+
+        <!-- HUD 3: Bottom-Center Liquid Glass God-Mode Dock -->
+        <nav class="v20-liquid-glass v20-hud-dock" aria-label="God-Mode Controls">
+          <button type="button" class="v20-dock-btn is-shock ${V17.mw.shockOpen ? 'active' : ''}" data-v17-act="toggle-shock-pop">
+            ${ic('bolt', 13)}<span>${bi('投放冲击', 'Shock')}</span>
+          </button>
+          ${V17.mw.branchLabel ? `
+            <button type="button" class="v20-dock-btn active" data-v17-act="toggle-branch" title="${bi('切换基线/冲击分支', 'Toggle branch')}">
+              ${ic('shuffle', 12)}<span>${esc(V17.mw.branchLabel.slice(0, 10))}</span>
             </button>
-            <button class="v17-btn sm icon" data-v17-act="step-next" title="${bi('下一步', 'Step +1')}">▶</button>
-          </div>
+          ` : ''}
+          <span class="v20-dock-sep"></span>
+          <button type="button" class="v20-dock-btn" data-v17-act="cycle-cap" title="${bi('循环切换画布同时观测人数上限', 'Cycle visible citizen cap')}">
+            ${ic('eye', 13)}<span>${bi('画布', 'Cap')} ${V17.mw.observableCap}</span>
+            <span class="v17-mono" style="font-size:10.5px;color:var(--v20-muted);" id="v20DockStageNf">${visInfo.onStageCount} / ${visInfo.totalHumans}</span>
+          </button>
+          <button type="button" class="v20-dock-btn ${V17.mw.activeSheet === 'roster' ? 'active' : ''}" data-v17-act="sheet-roster">
+            ${ic('users', 13)}<span>${bi(`居民名录 (${ovfCount})`, `Roster (${ovfCount})`)}</span>
+          </button>
+          <button type="button" class="v20-dock-btn ${V17.mw.activeSheet === 'dialogues' ? 'active' : ''}" data-v17-act="sheet-dialogues">
+            ${ic('message', 13)}<span>${bi(`真实对话 (${tickDlgCount || totalDlgCount})`, `Dialogues (${tickDlgCount || totalDlgCount})`)}</span>
+          </button>
+          <button type="button" class="v20-dock-btn ${V17.mw.activeSheet === 'analytics' ? 'active' : ''}" data-v17-act="sheet-analytics">
+            ${ic('chart', 13)}<span>${bi('宏观与规律', 'Macro & Laws')}</span>
+          </button>
+          <span class="v20-dock-sep"></span>
+          <button type="button" class="v20-dock-btn ${V17.mw.showBubbles ? 'active' : ''}" data-v17-act="toggle-bubbles" title="${bi('显示/隐藏对话气泡', 'Toggle bubbles')}">
+            ${ic('bubble', 13)}<span>${bi('气泡', 'Bubbles')}</span>
+          </button>
+          <button type="button" class="v20-dock-btn" data-v17-act="open-plugin">
+            ${ic('plug', 13)}<span>${bi('接入外部模拟', 'Plug In')}</span>
+          </button>
+          <button type="button" class="v20-dock-btn" data-v17-act="go-schema" title="${bi('返回原语配置', 'Edit Schema')}">
+            ${ic('sliders', 13)}
+          </button>
+        </nav>
 
-          <div class="v17-seg" aria-label="Speed">
-            ${[0.5, 1, 2, 4].map((sp) => `
-              <button class="v17-seg-btn ${V17.mw.speed === sp ? 'active' : ''}" data-v17-speed="${sp}">${sp}×</button>
-            `).join('')}
-          </div>
+        <!-- HUD 4: Right Slide-In Liquid Glass Citizen Dossier (Hidden by default!) -->
+        <aside class="v20-liquid-glass v20-dossier-slide ${V17.mw.dossierOpen ? 'is-open' : ''}" id="v20DossierSlide" aria-label="${bi('居民档案', 'Citizen Dossier')}">
+          <div id="v17MwInspector" style="display:flex;flex-direction:column;height:100%;overflow:hidden;"></div>
+        </aside>
 
-          <div class="v17-scrubber-wrap">
-            <div class="v17-scrubber-top">
-              <span class="v17-mono" style="font-weight:700;color:var(--v17-ink);">Tick ${V17.mw.tick} / ${totalT}</span>
-              <span>${tk.shock ? '⚡ ' + esc(bi(tk.shock.label_zh || '冲击', tk.shock.label_en || 'Shock')) : bi('确定性回放时间轴', 'Deterministic Scrub Timeline')}</span>
-            </div>
-            <div class="v17-scrubber-track">
-              <input type="range" min="0" max="${totalT}" step="1" value="${V17.mw.tick}" id="v17TickScrubber" class="v17-scrubber" style="--pct:${pct}%"/>
-              ${shockMarkersHtml}
-            </div>
-          </div>
-        </div>
+        <!-- Floating Liquid Glass Bottom Sheet (Roster / Dialogues / Macro & Laws) -->
+        ${renderGodSheetHtml(tr, tk)}
       </div>
-
-      <!-- Split Co-Viewing Workspace -->
-      <div class="v17-mw-workspace">
-        <!-- Left: HiDPI Pixel-Art Town Canvas -->
-        <div class="v17-glass v17-canvas-card">
-          <div class="v17-canvas-topbar">
-            <div class="v17-stage-ticker">
-              <span class="v17-pill blue mono" id="v17StageTickBadge">T${tk.tick ?? V17.mw.tick}</span>
-              <span id="v17StageText">${esc(bi(tk.stage_summary_zh || '', tk.stage_summary_en || ''))}</span>
-            </div>
-            <div class="v17-stage-kernels" id="v17StageKernels">
-              ${(tk.active_kernels || []).map((k) => `<span class="v17-pill violet mono">${esc(k)}</span>`).join('')}
-            </div>
-          </div>
-          <div class="v17-canvas-stage" id="v17CanvasStage">
-            <canvas id="v17TownCanvas"></canvas>
-            <div class="v17-hover-card" id="v17AgentHoverCard" hidden></div>
-          </div>
-          <div class="v17-canvas-legend">
-            <div class="v17-leg-items">
-              <span class="v17-leg-dot"><span class="v17-leg-swatch ring-s1"></span>S1 ${bi('快思考', 'Fast')}</span>
-              <span class="v17-leg-dot"><span class="v17-leg-swatch ring-s2"></span>S2 ${bi('慢思考', 'Slow')}</span>
-              <span class="v17-leg-dot"><span class="v17-leg-swatch" style="background:#d97706"></span>${bi('资金/商品', 'Money/Goods')}</span>
-              <span class="v17-leg-dot"><span class="v17-leg-swatch" style="background:#4f46e5"></span>${bi('政策冲击', 'Policy')}</span>
-              <span class="v17-leg-dot"><span class="v17-leg-swatch" style="background:#059669"></span>${bi('股市/信贷', 'Equity/Credit')}</span>
-              <span class="v17-leg-dot"><span class="v17-leg-swatch" style="background:#e11d48"></span>${bi('社交/谣言', 'Social/Rumor')}</span>
-            </div>
-            <span class="v17-hud-hint">${bi('🏛 悬停房屋=透视室内 · 🧍 悬停小人=心声与输出 · 🖱 选中仅显示关联连线', '🏛 Hover House = Cutaway · 🧍 Hover Citizen = Mind & Output · 🖱 Selected Shows Focus Arc')}</span>
-          </div>
-        </div>
-
-        <!-- Right: Unified Micro-Events, Mind, 8-Facet Dossier & Interview Inspector -->
-        <div class="v17-glass v17-inspector-card" id="v17MwInspector"></div>
-      </div>
-
-      <!-- Synchronized KPI Sparklines -->
-      <div class="v17-kpi-strip" id="v17KpiStrip"></div>
-
-      <!-- Collapsible Overflow Roster Drawer (Large-N Visibility) -->
-      <div id="v18OverflowDrawer" class="v17-glass v18-overflow-drawer"></div>
-
-      <!-- WonderEcon 6 Stylized Facts Verification Bar -->
-      <div id="v17SfBarWrap"></div>
 
       <!-- Universal External Simulation Plug-In Modal -->
       ${renderPluginModalHtml()}
     `;
 
     bindMicroWorldEvents(root);
+    updateGodVitalsNumberFlow(tr, tk);
     renderMwInspector();
-    renderMwSparklines();
-    renderOverflowDrawer();
-    renderMwStylizedFacts();
+    if (V17.mw.activeSheet === 'roster') {
+      V17.mw.overflowOpen = true;
+      renderOverflowDrawer();
+    } else if (V17.mw.activeSheet === 'analytics') {
+      renderMwSparklines();
+      renderMwStylizedFacts();
+      const mkBtn = root.querySelector('#v20CopyMerkleBtn');
+      if (mkBtn && window.V20Motion) {
+        window.V20Motion.bindCopyButton(mkBtn, () => (tk && tk.merkle) || tr.merkle_final || '', { doneLabel: bi('已复制', 'Copied') });
+      }
+    }
     mountTownCanvas();
+    // Remember cap options reference
+    void capOpts;
   }
 
   function bindMicroWorldEvents(root) {
-    root.querySelectorAll('[data-v17-scen]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const sid = btn.dataset.v17Scen;
+    const scenSel = root.querySelector('#v20ScenSelect');
+    if (scenSel) {
+      scenSel.addEventListener('change', () => {
+        const sid = scenSel.value;
         if (sid === V17.mw.scenarioId) return;
         V17.mw.playing = false;
         V17.mw.shockOpen = false;
+        V17.mw.activeSheet = null;
+        V17.mw.dossierOpen = false;
         ensureMicroWorldTrace(sid);
         renderMicroWorld();
       });
-    });
+    }
 
     root.querySelectorAll('[data-v17-speed]').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -1886,12 +2074,26 @@
       });
     }
 
-    root.querySelectorAll('[data-v18-cap]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        V17.mw.observableCap = Number(btn.dataset.v18Cap) || 18;
-        V17.mw.overflowPage = 1;
-        V17.mw.lastHoverKey = '';
-        renderMicroWorld();
+    const sheetBg = root.querySelector('#v20SheetBackdrop');
+    if (sheetBg) {
+      sheetBg.addEventListener('click', (ev) => {
+        if (ev.target === sheetBg) {
+          V17.mw.activeSheet = null;
+          renderMicroWorld();
+        }
+      });
+    }
+
+    root.querySelectorAll('[data-v18-pin-focus]').forEach((b) => {
+      b.addEventListener('click', () => pinAndFocusAgent(b.dataset.v18PinFocus));
+    });
+    root.querySelectorAll('[data-v19-jump-tick]').forEach((b) => {
+      b.addEventListener('click', () => {
+        const tr = V17.mw.trace;
+        V17.mw.playing = false;
+        V17.mw.tick = clamp(Number(b.dataset.v19JumpTick) || 0, 0, Math.max(0, (tr?.ticks?.length || 1) - 1));
+        if (V17.mw.activeSheet === 'dialogues') renderMicroWorld();
+        else syncTickUI(true);
       });
     });
 
@@ -1912,7 +2114,9 @@
         } else if (act === 'toggle-play') {
           V17.mw.playing = !V17.mw.playing;
           if (V17.mw.playing && V17.mw.tick >= tr.ticks.length - 1) V17.mw.tick = 0;
-          btn.innerHTML = V17.mw.playing ? '⏸ ' + bi('暂停', 'Pause') : '▶ ' + bi('播放', 'Play');
+          btn.innerHTML = V17.mw.playing
+            ? `${ic('pause', 11)}<span>${bi('暂停', 'Pause')}</span>`
+            : `${ic('play', 11)}<span>${bi('播放', 'Play')}</span>`;
         } else if (act === 'step-prev') {
           V17.mw.playing = false;
           V17.mw.tick = Math.max(0, V17.mw.tick - 1);
@@ -1924,15 +2128,39 @@
         } else if (act === 'toggle-bubbles') {
           V17.mw.showBubbles = !V17.mw.showBubbles;
           btn.classList.toggle('active', V17.mw.showBubbles);
-        } else if (act === 'copy-merkle') {
-          const tk = getCurrentTickObj();
-          const h = (tk && tk.merkle) || tr.merkle_final || '';
-          if (navigator.clipboard) navigator.clipboard.writeText(h).catch(() => {});
-          showToast(bi(`已复制 Merkle Hash: ${h}`, `Copied Merkle Hash: ${h}`));
+        } else if (act === 'toggle-feed') {
+          V17.mw.feedOpen = !V17.mw.feedOpen;
+          renderMicroWorld();
+        } else if (act === 'cycle-cap') {
+          const opts = (tr && tr.observable_cap_options) || [12, 18, 24];
+          const curIdx = opts.indexOf(Number(V17.mw.observableCap));
+          V17.mw.observableCap = opts[(curIdx + 1) % opts.length];
+          V17.mw.overflowPage = 1;
+          V17.mw.lastHoverKey = '';
+          renderMicroWorld();
+        } else if (act === 'sheet-roster') {
+          V17.mw.shockOpen = false;
+          V17.mw.activeSheet = V17.mw.activeSheet === 'roster' ? null : 'roster';
+          renderMicroWorld();
+        } else if (act === 'sheet-dialogues') {
+          V17.mw.shockOpen = false;
+          V17.mw.activeSheet = V17.mw.activeSheet === 'dialogues' ? null : 'dialogues';
+          renderMicroWorld();
+        } else if (act === 'sheet-analytics') {
+          V17.mw.shockOpen = false;
+          V17.mw.activeSheet = V17.mw.activeSheet === 'analytics' ? null : 'analytics';
+          renderMicroWorld();
+        } else if (act === 'close-sheet') {
+          V17.mw.activeSheet = null;
+          renderMicroWorld();
+        } else if (act === 'close-dossier') {
+          V17.mw.dossierOpen = false;
+          renderMicroWorld();
         } else if (act === 'toggle-shock-pop') {
           V17.mw.shockOpen = !V17.mw.shockOpen;
           const pop = root.querySelector('#v17ShockPop');
           if (pop) pop.hidden = !V17.mw.shockOpen;
+          btn.classList.toggle('active', V17.mw.shockOpen);
         } else if (act === 'close-shock-pop') {
           V17.mw.shockOpen = false;
           const pop = root.querySelector('#v17ShockPop');
@@ -2312,28 +2540,35 @@
       sc.value = String(V17.mw.tick);
       sc.style.setProperty('--pct', `${Math.round((V17.mw.tick / totalT) * 100)}%`);
     }
-    const topLabel = document.querySelector('#v17MicroWorldRoot .v17-scrubber-top');
-    if (topLabel) {
-      topLabel.innerHTML = `<span class="v17-mono" style="font-weight:700;color:var(--v17-ink);">Tick ${V17.mw.tick} / ${totalT}</span><span>${tk.shock ? '⚡ ' + esc(bi(tk.shock.label_zh || '冲击', tk.shock.label_en || 'Shock')) : bi('确定性回放时间轴', 'Deterministic Scrub Timeline')}</span>`;
+    const scrubLbl = document.getElementById('v20ScrubLabel');
+    if (scrubLbl) {
+      const s = String(bi(tk.stage_summary_zh || '', tk.stage_summary_en || ''));
+      const m = s.match(/第\s*\d+\s*[月天周轮期]/);
+      scrubLbl.textContent = m ? `${m[0]} · ${V17.mw.tick + 1} / ${totalT + 1}` : `Tick ${V17.mw.tick + 1} / ${totalT + 1}`;
     }
-    const tickBadge = document.getElementById('v17StageTickBadge');
-    if (tickBadge) tickBadge.textContent = `T${tk.tick ?? V17.mw.tick}`;
-    const stageTxt = document.getElementById('v17StageText');
-    if (stageTxt) stageTxt.textContent = bi(tk.stage_summary_zh || '', tk.stage_summary_en || '');
-    const stageK = document.getElementById('v17StageKernels');
-    if (stageK) stageK.innerHTML = (tk.active_kernels || []).map((k) => `<span class="v17-pill violet mono">${esc(k)}</span>`).join('');
-    const hashChip = document.querySelector('[data-v17-act="copy-merkle"]');
-    if (hashChip) hashChip.textContent = `#${String(tk.merkle || '').slice(0, 8)}…`;
     if (updatePlayBtn) {
       const pbtn = document.querySelector('[data-v17-act="toggle-play"]');
-      if (pbtn) pbtn.innerHTML = V17.mw.playing ? '⏸ ' + bi('暂停', 'Pause') : '▶ ' + bi('播放', 'Play');
+      if (pbtn) {
+        pbtn.innerHTML = V17.mw.playing
+          ? `${ic('pause', 11)}<span>${bi('暂停', 'Pause')}</span>`
+          : `${ic('play', 11)}<span>${bi('播放', 'Play')}</span>`;
+      }
     }
+    // Live NumberFlow digit-rolling odometer update!
+    updateGodVitalsNumberFlow(tr, tk);
+    // Live Top-Right Event Feed refresh
+    const feedList = document.getElementById('v20FeedList');
+    if (feedList) {
+      feedList.innerHTML = renderGodFeedHtml(tr, tk);
+      feedList.querySelectorAll('[data-v18-pin-focus]').forEach((b) => {
+        b.addEventListener('click', () => pinAndFocusAgent(b.dataset.v18PinFocus));
+      });
+    }
+    const feedTitle = document.querySelector('#v20EventFeed .v20-feed-title span');
+    if (feedTitle) feedTitle.textContent = bi(`第 ${V17.mw.tick + 1} 期世界事件`, `Tick ${V17.mw.tick + 1} Events`);
+
     // Update target positions & build stone-road walking waypoints across zone transitions for visible humans
     const visInfo = getVisibleStageInfo(tr, tk);
-    const pill = document.getElementById('v18StageCountPill');
-    if (pill) {
-      pill.textContent = bi(`画布观测 ${visInfo.onStageCount} / ${visInfo.totalHumans} 位人类市民`, `On Stage ${visInfo.onStageCount} / ${visInfo.totalHumans} Humans`);
-    }
     visInfo.visibleStates.forEach((st) => {
       const prev = V17.mw.agentRenderPos[st.id];
       const nextZone = tr.zones.find((z) => z.id === st.zone);
@@ -2356,9 +2591,28 @@
       }
     });
     V17.mw.lastHoverKey = '';
-    renderMwInspector();
-    renderMwSparklines();
-    renderOverflowDrawer();
+    if (V17.mw.dossierOpen) renderMwInspector();
+    if (V17.mw.activeSheet === 'analytics') {
+      renderMwSparklines();
+      renderMwStylizedFacts();
+    } else if (V17.mw.activeSheet === 'roster') {
+      renderOverflowDrawer();
+    } else if (V17.mw.activeSheet === 'dialogues') {
+      const sb = document.querySelector('#v20SheetBackdrop .v20-sheet-body');
+      if (sb) {
+        sb.innerHTML = renderGodDialoguesSheetHtml(tr, tk);
+        sb.querySelectorAll('[data-v18-pin-focus]').forEach((b) => {
+          b.addEventListener('click', () => pinAndFocusAgent(b.dataset.v18PinFocus));
+        });
+        sb.querySelectorAll('[data-v19-jump-tick]').forEach((b) => {
+          b.addEventListener('click', () => {
+            V17.mw.playing = false;
+            V17.mw.tick = clamp(Number(b.dataset.v19JumpTick) || 0, 0, Math.max(0, tr.ticks.length - 1));
+            syncTickUI(true);
+          });
+        });
+      }
+    }
   }
 
   function renderMwInspector() {
@@ -2378,12 +2632,12 @@
     const isOnStage = visInfo.visibleIdSet.has(agent.id);
 
     const tickDlgs = getTickDialogues(tk);
+    if (V17.mw.inspTab === 'events') V17.mw.inspTab = 'mind';
     const tabs = [
-      { id: 'events',    zh: '📰 小事件',   en: 'Events' },
-      { id: 'mind',      zh: '🧠 深度心智', en: 'Mind' },
-      { id: 'dialogues', zh: `💬 对话${tickDlgs.length ? '·' + tickDlgs.length : ''}`, en: `Chat${tickDlgs.length ? '·' + tickDlgs.length : ''}` },
-      { id: 'persona',   zh: '🪪 8维档案',  en: '8-Facet' },
-      { id: 'interview', zh: '🎙 访谈接管', en: 'Interview' },
+      { id: 'mind',      zh: '心智与推理',   en: 'Mind & CoT' },
+      { id: 'dialogues', zh: `真实对话${tickDlgs.length ? ' (' + tickDlgs.length + ')' : ''}`, en: `Dialogues${tickDlgs.length ? ' (' + tickDlgs.length + ')' : ''}` },
+      { id: 'persona',   zh: '8维档案',      en: '8-Facet' },
+      { id: 'interview', zh: '访谈与接管',   en: 'Interview' },
     ];
 
     let bodyHtml = '';
@@ -2456,7 +2710,7 @@
           <div class="v19-meter-grid">
             <div class="v19-meter-item">
               <div class="v19-meter-lbl"><span>${bi('S2 慢思考权重', 'S2 Deliberation')}</span><span>${Math.round((state.s2_prob || 0) * 100)}%</span></div>
-              <div class="v17-bar-track" style="height:6px;"><div class="v17-bar-fill" style="width:${Math.round((state.s2_prob || 0) * 100)}%;background:${isS2 ? 'linear-gradient(90deg,#7c3aed,#ec4899)' : 'linear-gradient(90deg,#06b6d4,#2563eb)'};"></div></div>
+              <div class="v17-bar-track" style="height:6px;"><div class="v17-bar-fill" style="width:${Math.round((state.s2_prob || 0) * 100)}%;background:${isS2 ? '#B45309' : '#3D5467'};"></div></div>
             </div>
             <div class="v19-meter-item">
               <div class="v19-meter-lbl"><span>${bi('心理承压指数', 'Stress Index')}</span><span>${stressPct}%</span></div>
@@ -2510,7 +2764,7 @@
                   <strong>${Math.round(pr.p * 100)}%</strong>
                 </div>
                 <div class="v17-bar-track">
-                  <div class="v17-bar-fill" style="width:${Math.round(pr.p * 100)}%;background:${idx === 0 ? 'linear-gradient(90deg,#2563eb,#7c3aed)' : idx === 1 ? '#0d9488' : '#94a3b8'};"></div>
+                  <div class="v17-bar-fill" style="width:${Math.round(pr.p * 100)}%;background:${idx === 0 ? '#1B5E4B' : idx === 1 ? '#3D5467' : '#94A3B8'};"></div>
                 </div>
               </div>
             `).join('')}
@@ -2691,17 +2945,20 @@
           </div>
         </div>
         <div class="v17-insp-stepper">
-          <button class="v17-btn sm icon" data-v17-step-ag="-1" title="${bi('上一位', 'Prev')}">‹</button>
-          <button class="v17-btn sm icon" data-v17-step-ag="1" title="${bi('下一位', 'Next')}">›</button>
+          <button type="button" class="v20-btn sm icon ghost" data-v17-step-ag="-1" title="${bi('上一位', 'Prev')}">${ic('prev', 13)}</button>
+          <button type="button" class="v20-btn sm icon ghost" data-v17-step-ag="1" title="${bi('下一位', 'Next')}">${ic('next', 13)}</button>
+          <button type="button" class="v20-btn sm icon ghost" data-v17-act="close-dossier" title="${bi('收起档案', 'Close')}">${ic('close', 13)}</button>
         </div>
       </div>
       <div class="v17-insp-tabs">
-        ${tabs.map((tb) => `<button class="v17-insp-tab ${V17.mw.inspTab === tb.id ? 'active' : ''}" data-v17-itab="${tb.id}">${esc(bi(tb.zh, tb.en))}</button>`).join('')}
+        ${tabs.map((tb) => `<button type="button" class="v17-insp-tab ${V17.mw.inspTab === tb.id ? 'active' : ''}" data-v17-itab="${tb.id}">${esc(bi(tb.zh, tb.en))}</button>`).join('')}
       </div>
       <div class="v17-insp-body">${bodyHtml}</div>
     `;
 
     paintAvatarCanvas(box.querySelector('#v17InspAvatar'), agent.archetype, agent.color, 0, agent.id);
+    const closeDosBtn = box.querySelector('[data-v17-act="close-dossier"]');
+    if (closeDosBtn) closeDosBtn.addEventListener('click', () => { V17.mw.dossierOpen = false; renderMicroWorld(); });
 
     box.querySelectorAll('[data-v17-itab]').forEach((b) => {
       b.addEventListener('click', () => { V17.mw.inspTab = b.dataset.v17Itab; renderMwInspector(); });
@@ -2853,8 +3110,8 @@
     const pageRows = filtered.slice((V17.mw.overflowPage - 1) * pgSize, V17.mw.overflowPage * pgSize);
 
     const headerTitle = allOverflow.length > 0
-      ? bi(`👥 其余 ${allOverflow.length} 位居民（画布上限外 · 已同步推演）`, `👥 Remaining ${allOverflow.length} Citizens (Off-Stage · Synchronized)`)
-      : bi('👥 全部人类居民均已在画布上观测', '👥 All human citizens are currently on stage');
+      ? bi(`其余 ${allOverflow.length} 位居民（画布上限外 · 已同步推演）`, `Remaining ${allOverflow.length} Citizens (Off-Stage · Synchronized)`)
+      : bi('全部人类居民均已在画布上观测', 'All human citizens are currently on stage');
 
     box.innerHTML = `
       <button type="button" class="v18-ovf-head" id="v18OvfToggleBtn">
@@ -3071,7 +3328,7 @@
     wrap.innerHTML = `
       <div class="v17-glass v17-sf-bar">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-          <strong style="font-size:12.5px;">${bi('📐 WonderEcon 6 大宏观典型事实核验 scorecard', '📐 WonderEcon 6 Macroeconomic Stylized Facts Scorecard')}</strong>
+          <strong style="font-size:12.5px;">${bi('WonderEcon 6 大宏观典型事实核验表', 'WonderEcon 6 Macroeconomic Stylized Facts Scorecard')}</strong>
           <span class="v17-pill emerald">${sf.filter((x) => x.passed).length} / ${sf.length} ${bi('方向验证通过', 'Passed')}</span>
         </div>
         <div class="v17-sf-grid">
@@ -3194,11 +3451,10 @@
     V17.mw.ctx = c.getContext('2d');
     const dpr = Math.min(2.5, window.devicePixelRatio || 1);
     const w = stage.clientWidth;
-    const h = Math.max(500, Math.round(w * (LOGIC_H / LOGIC_W)));
-    stage.style.height = Math.min(680, h) + 'px';
-    const fh = stage.clientHeight || h;
+    const fh = stage.clientHeight || Math.max(540, Math.round(w * (LOGIC_H / LOGIC_W)));
     c.width = Math.round(w * dpr);
     c.height = Math.round(fh * dpr);
+    // Keep entire village legible while maximizing cinematic viewport fill
     const scale = Math.min(w / LOGIC_W, fh / LOGIC_H);
     _canvasTransform = {
       scale,
@@ -3302,7 +3558,15 @@
     });
     if (hitAg) {
       V17.mw.inspTab = 'mind';
+      V17.mw.dossierOpen = true;
+      V17.mw.activeSheet = null;
       selectAgent(hitAg, true);
+      const slide = document.getElementById('v20DossierSlide');
+      if (slide) slide.classList.add('is-open');
+    } else if (V17.mw.dossierOpen) {
+      V17.mw.dossierOpen = false;
+      const slide = document.getElementById('v20DossierSlide');
+      if (slide) slide.classList.remove('is-open');
     }
   }
 
@@ -3363,7 +3627,7 @@
         const fill = idx === 0
           ? 'linear-gradient(90deg,#10b981,#059669)'
           : idx === 1
-          ? 'linear-gradient(90deg,#3b82f6,#6366f1)'
+          ? '#3D5467'
           : '#94a3b8';
         return `
           <div class="v17-hc-prob-row">
@@ -3464,48 +3728,48 @@
     const ctx = c.getContext('2d');
     const rng = makeRng(772026);
 
-    // 1. Warm Sunlit 16x16 Pixel Grass Tiles (Stardew meadow feel!)
+    // 1. Miyazaki / Stardew Muted Sage 16x16 Pixel Grass Tiles (v20.0)
     const tile = 16;
     for (let y = 0; y < LOGIC_H; y += tile) {
       for (let x = 0; x < LOGIC_W; x += tile) {
         const checker = ((x / tile) + (y / tile)) & 1;
-        ctx.fillStyle = checker ? '#add780' : '#b8df8b';
+        ctx.fillStyle = checker ? '#C0D3AE' : '#C9DAB8';
         ctx.fillRect(x, y, tile, tile);
         // Subtle pixel grass blade texture
         const r = rng();
         if (r < 0.34) {
-          ctx.fillStyle = '#9ac86b';
+          ctx.fillStyle = '#B0C79B';
           ctx.fillRect(x + 3 + Math.floor(rng() * 8), y + 4 + Math.floor(rng() * 7), 2, 3);
           ctx.fillRect(x + 5 + Math.floor(rng() * 7), y + 5 + Math.floor(rng() * 7), 2, 2);
         } else if (r > 0.78) {
-          ctx.fillStyle = '#c8e99e';
+          ctx.fillStyle = '#D7E4C8';
           ctx.fillRect(x + 4 + Math.floor(rng() * 8), y + 3 + Math.floor(rng() * 8), 2, 2);
         }
       }
     }
 
-    // Lush darker border foliage grass along top & bottom edges
-    ctx.fillStyle = 'rgba(83,140,62,0.18)';
+    // Soft sage border meadow along top & bottom edges
+    ctx.fillStyle = 'rgba(59,107,86,0.12)';
     ctx.fillRect(0, 0, LOGIC_W, 18);
     ctx.fillRect(0, LOGIC_H - 18, LOGIC_W, 18);
 
-    // 2. Winding Eastern Pixel Brook + Two Cozy Duck Ponds
+    // 2. Winding Eastern Pixel Brook + Two Cozy Duck Ponds (muted dusty-cerulean)
     const drawWaterOval = (cx, cy, rx, ry) => {
-      ctx.fillStyle = '#e6d5b2'; // warm sandy shore
+      ctx.fillStyle = '#E5D9C3'; // warm sandy shore
       ctx.beginPath(); ctx.ellipse(cx, cy, rx + 5, ry + 5, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#539eb5'; // deeper bank edge
+      ctx.fillStyle = '#6C9FB0'; // muted bank edge
       ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#73c5dc'; // sunlit sky-blue pond water
+      ctx.fillStyle = '#89B8C6'; // sunlit soft sky-water
       ctx.beginPath(); ctx.ellipse(cx - 1, cy - 1, rx - 3, ry - 3, 0, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = 'rgba(255,255,255,0.22)';
       ctx.beginPath(); ctx.ellipse(cx - rx * 0.25, cy - ry * 0.28, rx * 0.35, ry * 0.22, 0, 0, Math.PI * 2); ctx.fill();
     };
     // Continuous brook bed along far right (x=974..1020)
-    ctx.fillStyle = '#e6d5b2';
+    ctx.fillStyle = '#E5D9C3';
     ctx.fillRect(973, 0, 47, LOGIC_H);
-    ctx.fillStyle = '#539eb5';
+    ctx.fillStyle = '#6C9FB0';
     ctx.fillRect(978, 0, 42, LOGIC_H);
-    ctx.fillStyle = '#73c5dc';
+    ctx.fillStyle = '#89B8C6';
     ctx.fillRect(982, 0, 38, LOGIC_H);
     // Two wider cozy duck pond coves (north & south of bridge!)
     drawWaterOval(994, 184, 24, 52);
@@ -3533,16 +3797,16 @@
       ctx.fillRect(rx - 1, ry - 14, 4, 5);
     });
 
-    // 3. Paved Cream/Sandstone Cobblestone Roads & Sidewalk Curbs
+    // 3. Paved Warm Sandstone Cobblestone Roads & Sidewalk Curbs (v20.0)
     const drawCobbleStrip = (x, y, w, h, horiz) => {
       // Curb border shadow
-      ctx.fillStyle = '#9aa86f';
+      ctx.fillStyle = '#A8B899';
       ctx.fillRect(x - 2, y - 2, w + 4, h + 4);
-      ctx.fillStyle = '#cfc2a6';
+      ctx.fillStyle = '#D6CCB8';
       ctx.fillRect(x, y, w, h);
-      // Warm cream cobblestone fill
+      // Warm sandstone cobblestone fill
       const pad = 4;
-      ctx.fillStyle = '#e8dec8';
+      ctx.fillStyle = '#ECE5D5';
       ctx.fillRect(x + (horiz ? 0 : pad), y + (horiz ? pad : 0), w - (horiz ? 0 : pad * 2), h - (horiz ? pad * 2 : 0));
       // Individual staggered cobble stones
       const stepX = 16;
@@ -3550,9 +3814,9 @@
       for (let cy = y + (horiz ? pad + 2 : 2); cy < y + h - (horiz ? pad + 4 : 4); cy += stepY) {
         const shift = ((Math.floor(cy / stepY)) % 2) * 8;
         for (let cx = x + (horiz ? 4 : pad + 2) + shift; cx < x + w - (horiz ? 6 : pad + 6); cx += stepX) {
-          ctx.fillStyle = rng() > 0.45 ? '#f2ead9' : '#dfd3b8';
+          ctx.fillStyle = rng() > 0.45 ? '#F3EEE4' : '#E2D8C4';
           ctx.fillRect(cx, cy, 11, 7);
-          ctx.fillStyle = 'rgba(130,115,86,0.18)';
+          ctx.fillStyle = 'rgba(130,115,86,0.14)';
           ctx.fillRect(cx, cy + 6, 11, 1);
         }
       }
@@ -4059,9 +4323,9 @@
         ctx.fillRect(bx + px - 2, by + 44, 16, 5);
         ctx.fillRect(bx + px - 2, by + bh - 15, 16, 4);
       });
-      // Triangular pediment roof with slate-blue/terracotta trim
-      const rCol = z.id.includes('gov') || z.id.includes('health') || z.id.includes('town') ? '#b45309' : '#2e4a7d';
-      const rHi  = z.id.includes('gov') || z.id.includes('health') || z.id.includes('town') ? '#d97706' : '#4065a4';
+    // Muted Miyazaki terracotta & slate-navy architectural facades (v20.0)
+    const rCol = z.id.includes('gov') || z.id.includes('health') || z.id.includes('town') ? '#C56B4E' : '#3D5467';
+    const rHi  = z.id.includes('gov') || z.id.includes('health') || z.id.includes('town') ? '#D68266' : '#516B80';
       ctx.fillStyle = rCol;
       ctx.beginPath();
       ctx.moveTo(bx - 4, by + 42);
@@ -4231,24 +4495,24 @@
       ctx.fillRect(bx + 3 + sw, by + 66, 4, 4);
     } else if (style === 'exchange') {
       const isMedia = /creator|algo|viral|studio|feed|算法|流量|创作/.test(`${z.id} ${z.label_zh}`);
-      // Sleek Art-Deco Slate-Blue / Violet Financial Tower
-      ctx.fillStyle = isMedia ? '#4c1d95' : '#1e3a5f';
+      // Sleek Art-Deco Muted Slate-Navy / Terracotta Financial Tower (v20.0)
+      ctx.fillStyle = isMedia ? '#4A5F6E' : '#2E4050';
       ctx.fillRect(bx + bw - 14, by + 30, 14, bh - 30);
-      ctx.fillStyle = isMedia ? '#6d28d9' : '#334e6f';
+      ctx.fillStyle = isMedia ? '#5F7787' : '#3D5467';
       ctx.fillRect(bx + 8, by + 30, bw - 22, bh - 30);
       // Stepped Art-Deco tiered roof crown
-      ctx.fillStyle = isMedia ? '#3b0764' : '#0f2540';
+      ctx.fillStyle = isMedia ? '#344652' : '#243442';
       ctx.fillRect(bx + 2, by + 22, bw - 4, 12);
       ctx.fillRect(bx + 36, by + 8, bw - 72, 16);
       ctx.fillRect(bx + 76, by - 4, bw - 152, 14);
       // Blinking antenna spire
       ctx.fillStyle = '#94a3b8';
       ctx.fillRect(bx + bw / 2 - 1, by - 18, 2, 16);
-      ctx.fillStyle = Math.sin(t * 6) > 0 ? '#ef4444' : '#fca5a5';
+      ctx.fillStyle = Math.sin(t * 6) > 0 ? '#C56B4E' : '#E5B2A1';
       ctx.beginPath(); ctx.arc(bx + bw / 2, by - 18, 3, 0, Math.PI * 2); ctx.fill();
       // Tall arched illuminated glass windows
       [24, 58, bw - 82, bw - 48].forEach((wx) => {
-        ctx.fillStyle = isMedia ? '#ddd6fe' : '#bae6fd';
+        ctx.fillStyle = isMedia ? '#DDE5EA' : '#C9DAE5';
         ctx.fillRect(bx + wx, by + 40, 22, 46);
         ctx.fillStyle = '#ffffff';
         ctx.fillRect(bx + wx + 3, by + 43, 5, 38);
@@ -4550,8 +4814,8 @@
     const cw = c.width / dpr;
     const ch = c.height / dpr;
 
-    // Lush sunlit meadow outer letterbox fill (seamless with canvas terrain!)
-    ctx.fillStyle = '#add780';
+    // Soft Miyazaki sage-meadow outer fill (seamless with canvas terrain!)
+    ctx.fillStyle = '#C9DAB8';
     ctx.fillRect(0, 0, cw, ch);
 
     ctx.translate(_canvasTransform.ox, _canvasTransform.oy);
@@ -4862,10 +5126,10 @@
       ctx.fillStyle = 'rgba(20, 35, 18, 0.28)';
       ctx.beginPath(); ctx.ellipse(rp.x, rp.y + 2, isHov || isSel ? 13 : 10.5, 4.2, 0, 0, Math.PI * 2); ctx.fill();
 
-      // Cognitive Mode Foot Aura (S1 cyan vs S2 pulsing violet-gold)
+      // Cognitive Mode Foot Aura (S1 muted slate-teal vs S2 warm amber-gold pulse)
       if (isS2) {
-        const pulse = REDUCED ? 0 : Math.sin(T * 4.5 + (idHash % 5)) * 2.2;
-        ctx.strokeStyle = 'rgba(124, 58, 237, 0.76)';
+        const pulse = REDUCED ? 0 : Math.sin(T * 4.2 + (idHash % 5)) * 2.0;
+        ctx.strokeStyle = 'rgba(180, 83, 9, 0.72)';
         ctx.lineWidth = 2.0;
         ctx.beginPath(); ctx.ellipse(rp.x, rp.y + 1, 14 + pulse, 6.2 + pulse * 0.28, 0, 0, Math.PI * 2); ctx.stroke();
         // Tiny golden pixel lightbulb gently floating when S2 slow thinking!
@@ -5035,6 +5299,27 @@
         ctx.fillText(text, bx + bw / 2, by + bh / 2 + 0.5);
         ctx.textAlign = 'left';
       });
+    }
+
+    // 13. Gently drifting translucent cloud shadows across the sunlit village (Miyazaki atmosphere!)
+    if (!REDUCED) {
+      ctx.save();
+      ctx.fillStyle = 'rgba(34, 52, 46, 0.055)';
+      const clouds = [
+        { rx: 145, ry: 68, spd: 11, y: 120, off: 0 },
+        { rx: 190, ry: 82, spd: 8.5, y: 390, off: 460 },
+        { rx: 125, ry: 56, spd: 14, y: 260, off: 840 },
+      ];
+      clouds.forEach((cl) => {
+        const cx = ((cl.off + T * cl.spd) % (LOGIC_W + cl.rx * 4)) - cl.rx * 2;
+        ctx.beginPath();
+        ctx.ellipse(cx, cl.y, cl.rx, cl.ry, -0.12, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.ellipse(cx + cl.rx * 0.45, cl.y + cl.ry * 0.22, cl.rx * 0.65, cl.ry * 0.7, -0.08, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.restore();
     }
 
     ctx.restore();
@@ -5500,7 +5785,7 @@
       V17.sc.modifiedPaths.add('metadata.title');
       V17.sc.modifiedPaths.add('population.total_agents');
       V17.sc.modifiedPaths.add('clock.total_ticks');
-      showToast(bi('✨ 已通过后端智能编译并同步至 7 层原语树！', '✨ Compiled via backend NL compiler into 7-layer schema!'));
+      showToast(bi('已通过后端编译并自动填充五步配置', 'Compiled via backend NL compiler into 5-step schema'));
     } else {
       const parsed = compileNaturalLanguageToSchema(prompt);
       if (parsed) {
@@ -5515,13 +5800,19 @@
         V17.sc.modifiedPaths.add('metadata.title');
         V17.sc.modifiedPaths.add('population.total_agents');
         V17.sc.modifiedPaths.add('clock.total_ticks');
-        showToast(bi('✨ 已自动将自然语言转为 SocietyIR v1.2 原语配置！', '✨ Auto-compiled natural language into SocietyIR v1.2!'));
+        showToast(bi('已自动解析自然语言并填充五步配置', 'Auto-compiled natural language into 5-step schema'));
       }
     }
-    V17.sc.expandedLayers.add('layer_1_identity');
-    V17.sc.expandedLayers.add('layer_2_clock');
-    V17.sc.expandedLayers.add('layer_3_population');
-    V17.sc.expandedLayers.add('layer_7_cognition_eval');
+    const inferredMacro = /央行|利率|加息|gdp|通胀|宏观|股市|银行|补贴|税|macro|rate|inflation|stock|tax/i.test(prompt);
+    V17.sc.enableResources = inferredMacro;
+    setByPath(V17.sc.formValues, 'enable_resources', inferredMacro);
+    if (!getByPath(V17.sc.formValues, 'events.shocks_nl')) {
+      setByPath(V17.sc.formValues, 'events.shocks_nl', prompt);
+    }
+    const nVal = getByPath(V17.sc.formValues, 'population.total_agents');
+    if (nVal) setByPath(V17.sc.formValues, 'population.persondb_source.sample_size', Number(nVal));
+    V17.sc.completedSteps.add('step_1_world');
+    V17.sc.activeStepId = 'step_2_persondb';
     renderSchemaStudio();
   }
 
@@ -5792,182 +6083,425 @@
     `;
   }
 
+  /* ==================== v20.0 STUDIO 2: CLEAN 5-STEP PROGRESSIVE SCHEMA ==================== */
+  const V20_SOCIAL_LAYERS_META = {
+    family:    { zh: '家庭圈层',       en: 'Family & Household',     desc_zh: '强关系·高信任·户内同住与亲属传播', desc_en: 'Strong ties, high trust, household co-residents' },
+    workplace: { zh: '职场与校园圈层', en: 'Workplace & Campus',     desc_zh: '中度弱关系·日常协作与同行规范压力', desc_en: 'Daily peer ties, workplace norms & reputation' },
+    online:    { zh: '线上社区与媒体', en: 'Online Feeds & Media',   desc_zh: '高入度广播枢纽·推荐流与跨群弱桥接', desc_en: 'Broadcast hubs, feeds & cross-group weak bridges' },
+  };
+  const V20_RULES_META = {
+    exposure:     { zh: '信息曝光漏斗',   en: 'Exposure Funnel',        desc_zh: '有限注意力槽位截断与局部可见隔离', desc_en: 'Bounded attention slots & local observability' },
+    deliberation: { zh: '快慢双系统路由', en: 'Dual-System Routing',    desc_zh: '平时 S1 直觉响应，冲击/高风险触发 S2 审慎推理', desc_en: 'Heuristic S1 default; shocks escalate to S2' },
+    settlement:   { zh: '确定性规则清算', en: 'Deterministic Settlement', desc_zh: '严格同种子可复现；开启账本后启用守恒清算', desc_en: 'Bit-exact replay; double-entry if ledger ON' },
+  };
+
+  function getActivePersondbList() {
+    const builtin = {
+      dataset_id: 'china_census_cfps_1000',
+      name: bi('内置 · 中国七普/CFPS 1,000 人基准库', 'Built-in · China Census 1,000'),
+      row_count: ((V17.personaPool && V17.personaPool.personas) || []).length || 1000,
+      is_builtin: true,
+    };
+    const seen = new Set([builtin.dataset_id]);
+    const out = [builtin];
+    (V17.pp.datasets || []).forEach((d) => {
+      const id = d.dataset_id || d.id;
+      if (!id || seen.has(id)) return;
+      seen.add(id);
+      out.push({
+        dataset_id: id,
+        name: d.name || d.title || id,
+        row_count: d.row_count || d.n_rows || d.count || 0,
+        is_builtin: !!d.is_builtin,
+      });
+    });
+    Object.keys(V17.pp.externalStores || {}).forEach((id) => {
+      if (seen.has(id)) return;
+      seen.add(id);
+      const st = V17.pp.externalStores[id];
+      out.push({
+        dataset_id: id,
+        name: (st.meta && st.meta.name) || id,
+        row_count: (st.records || []).length,
+        is_builtin: false,
+      });
+    });
+    return out;
+  }
+
+  function getActivePersondbRecords(datasetId) {
+    const id = datasetId || V17.pp.activeDatasetId || 'china_census_cfps_1000';
+    if (id !== 'china_census_cfps_1000' && V17.pp.externalStores[id]) {
+      return V17.pp.externalStores[id].records || [];
+    }
+    return (V17.personaPool && V17.personaPool.personas) || [];
+  }
+
+  function applyV20Template(mode) {
+    V17.sc.templateMode = mode;
+    if (mode === 'blank_social') {
+      applySchemaPreset('custom_nl', false);
+      V17.sc.enableResources = false;
+      setByPath(V17.sc.formValues, 'enable_resources', false);
+      setByPath(V17.sc.formValues, 'institutions.primary_mechanism', 'K8');
+      setByPath(V17.sc.formValues, 'metadata.domain', 'L');
+      setByPath(V17.sc.formValues, 'metadata.title', bi('空白零资产社会研究', 'Blank Zero-Asset Social Study'));
+      setByPath(V17.sc.formValues, 'metadata.description', '');
+      setByPath(V17.sc.formValues, 'population.persondb_source.source_type', 'builtin_census_1000');
+      setByPath(V17.sc.formValues, 'population.persondb_source.sample_size', 100);
+      setByPath(V17.sc.formValues, 'resources', {});
+      setByPath(V17.sc.formValues, 'settlement.tax_subsidy', '');
+    } else {
+      applySchemaPreset('wonderecon_macro', false);
+      V17.sc.enableResources = true;
+      setByPath(V17.sc.formValues, 'enable_resources', true);
+      setByPath(V17.sc.formValues, 'institutions.primary_mechanism', 'K3+K12+K13');
+      setByPath(V17.sc.formValues, 'population.persondb_source.source_type', 'builtin_census_1000');
+      setByPath(V17.sc.formValues, 'population.persondb_source.sample_size', 156);
+    }
+    V17.sc.activeStepId = 'step_1_world';
+    V17.sc.completedSteps = new Set();
+    renderSchemaStudio();
+  }
+
+  function buildStepSummary(stepId) {
+    const fv = V17.sc.formValues;
+    if (stepId === 'step_1_world') {
+      const title = getByPath(fv, 'metadata.title') || bi('未命名世界', 'Untitled World');
+      const ticks = getByPath(fv, 'clock.total_ticks') || 12;
+      const unit = getByPath(fv, 'clock.unit') || 'month';
+      return `${title} · ${ticks} ${unit}`;
+    }
+    if (stepId === 'step_2_persondb') {
+      const ds = getActivePersondbList().find((x) => x.dataset_id === (V17.sc.persondbDatasetId || 'china_census_cfps_1000'));
+      const n = getByPath(fv, 'population.persondb_source.sample_size') || getByPath(fv, 'population.total_agents') || 100;
+      const imported = V17.sc.importedPersonas.length;
+      return `${ds ? ds.name : bi('内置七普1000人基准库', 'Built-in Census 1000')} · ${imported ? bi(`已绑定 pid ${imported} 人`, `${imported} pid bound`) : bi(`抽样 ${n} 人`, `Sample ${n}`)}`;
+    }
+    if (stepId === 'step_3_social') {
+      const orderLbl = V17.sc.socialLayersOrder.map((k) => bi(V20_SOCIAL_LAYERS_META[k]?.zh || k, V20_SOCIAL_LAYERS_META[k]?.en || k)).join(' → ');
+      const slots = getByPath(fv, 'communication.exposure_funnel.default_attention_slots') ?? 5;
+      return `${orderLbl} · ${bi(`注意力 ${slots}`, `Slots ${slots}`)}`;
+    }
+    if (stepId === 'step_4_mechanisms') {
+      const mech = getByPath(fv, 'institutions.primary_mechanism') || 'K8';
+      const led = V17.sc.enableResources ? bi('已开启资源账本', 'Ledger ON') : bi('零资产模式', 'Zero-Asset');
+      return `${mech} · ${led}`;
+    }
+    const shock = String(getByPath(fv, 'events.shocks_nl') || '').trim();
+    const metrics = String(getByPath(fv, 'evaluation.target_metrics') || '').trim();
+    if (shock) return shock.slice(0, 34) + (shock.length > 34 ? '…' : '');
+    if (metrics) return metrics.slice(0, 34);
+    return bi('选填 · 可直接启动或添加政策冲击', 'Optional · Ready to launch');
+  }
+
+  function getStdStepFieldVal(f) {
+    const v = getByPath(V17.sc.formValues, f.path);
+    if (v !== undefined && v !== null) return v;
+    if (f.path === 'population.persondb_source.sample_size') {
+      return V17.sc.importedPersonas.length || getByPath(V17.sc.formValues, 'population.total_agents') || f.default || 100;
+    }
+    if (f.path === 'enable_resources') return !!V17.sc.enableResources;
+    return f.default !== undefined ? f.default : '';
+  }
+
+  function renderStdFieldRow(f) {
+    const val = getStdStepFieldVal(f);
+    const reqBadge = f.required
+      ? `<span class="v20-req-flag">${bi('必填', 'Req')}</span>`
+      : `<span class="v20-opt-flag">${bi('选填', 'Opt')}</span>`;
+    const label = bi(f.label_zh, f.label_en);
+    const help = bi(f.help_zh || '', f.help_en || '');
+    const ph = bi(f.placeholder_zh || '', f.placeholder_en || '');
+    let ctrl = '';
+
+    if (f.type === 'enum' && Array.isArray(f.enum)) {
+      if (f.path === 'population.persondb_source.source_type') {
+        const dsList = getActivePersondbList();
+        const curDsId = V17.sc.persondbDatasetId || 'china_census_cfps_1000';
+        const recs = getActivePersondbRecords(curDsId);
+        const samplePids = recs.slice(0, 5).map((r) => r.pid || r.persona_id).filter(Boolean);
+        ctrl = `
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <select class="v20-select" id="v20Step2DatasetSel" style="flex:1 1 260px;">
+              ${dsList.map((ds) => `<option value="${esc(ds.dataset_id)}" ${curDsId === ds.dataset_id ? 'selected' : ''}>${esc(ds.name)} (${ds.row_count})</option>`).join('')}
+            </select>
+            <button type="button" class="v20-btn sm" data-v20-open-upload="studio">${ic('upload', 13)}<span>${bi('上传 CSV/JSON 人口表', 'Upload CSV/JSON')}</span></button>
+          </div>
+          ${samplePids.length ? `<div class="v20-pid-preview"><span>${bi('pid 对齐预览:', 'pid preview:')}</span>${samplePids.map((id) => `<span class="v20-pid-chip">${esc(id)}</span>`).join('')}<span>…</span></div>` : ''}
+        `;
+      } else {
+        ctrl = `
+          <select class="v20-select" data-v20-path="${esc(f.path)}" data-v20-type="enum">
+            ${f.enum.map((opt) => {
+              const ov = typeof opt === 'object' ? opt.value : opt;
+              const ol = typeof opt === 'object' ? bi(opt.label_zh, opt.label_en) : opt;
+              return `<option value="${esc(ov)}" ${String(val) === String(ov) ? 'selected' : ''}>${esc(ol)}</option>`;
+            }).join('')}
+          </select>
+        `;
+      }
+    } else if (f.type === 'integer' || f.type === 'number') {
+      ctrl = `<input type="number" class="v20-input v17-mono" style="max-width:180px;" data-v20-path="${esc(f.path)}" data-v20-type="${esc(f.type)}" value="${esc(val)}" ${f.min != null ? `min="${f.min}"` : ''} ${f.max != null ? `max="${f.max}"` : ''}/>`;
+    } else if (f.type === 'textarea') {
+      ctrl = `<textarea class="v20-textarea" data-v20-path="${esc(f.path)}" data-v20-type="string" placeholder="${esc(ph)}">${esc(val)}</textarea>`;
+    } else if (f.type === 'object') {
+      const disp = val && typeof val === 'object' && Object.keys(val).length ? JSON.stringify(val) : '';
+      ctrl = `<input type="text" class="v20-input" data-v20-path="${esc(f.path)}" data-v20-type="object_nl" value="${esc(disp)}" placeholder="${esc(ph)}"/>`;
+    } else {
+      ctrl = `<input type="text" class="v20-input" data-v20-path="${esc(f.path)}" data-v20-type="string" value="${esc(val)}" placeholder="${esc(ph)}"/>`;
+    }
+
+    return `
+      <div class="v20-field-row">
+        <div class="v20-field-meta">
+          <div class="v20-field-label"><span>${esc(label)}</span>${reqBadge}</div>
+          ${help ? `<div class="v20-field-guide">${esc(help)}</div>` : ''}
+          <span class="v20-field-key">${esc(f.path)}</span>
+        </div>
+        <div class="v20-field-ctrl">${ctrl}</div>
+      </div>
+    `;
+  }
+
   function renderSchemaStudio() {
     const root = getSchemaHost();
     if (!root) return;
     if (!V17.schemaCatalog) {
-      root.innerHTML = `<div class="v18-schema-loading">${bi('正在加载 SocietyIR v1.2 原语树（7 层 / 196 项大白话字段）…', 'Loading SocietyIR v1.2 Primitive Tree (7 Layers / 196 fields)…')}</div>`;
+      root.innerHTML = `<div style="padding:36px 0;text-align:center;color:var(--v20-muted);">${bi('正在加载标准原语五步配置…', 'Loading 5-step standard schema…')}</div>`;
       return;
     }
 
     const cat = V17.schemaCatalog;
-    const sum = cat.summary || {};
-    const missing = validateSchema();
-    const curPreset = (cat.presets || []).find((p) => p.preset_id === V17.sc.presetId) || (cat.presets || [])[0];
-    const activeKernels = (curPreset && curPreset.highlight_kernels) || [];
+    const rawSteps = Array.isArray(cat.standard_steps) && cat.standard_steps.length ? cat.standard_steps : [];
+    const SHORT_LABELS = {
+      step_1_world: bi('世界与时间', 'World & Time'),
+      step_2_persondb: bi('人口与 pid', 'PersonDB & pid'),
+      step_3_social: bi('关系网络', 'Social Layers'),
+      step_4_mechanisms: bi('机制与可选资产', 'Mechanisms'),
+      step_5_shocks: bi('冲击与指标', 'Shocks & KPIs'),
+    };
+    const stepsForRail = rawSteps.map((s) => ({
+      step_id: s.step_id,
+      title: bi(s.title_zh, s.title_en),
+      shortLabel: SHORT_LABELS[s.step_id] || bi(s.title_zh, s.title_en),
+    }));
+    const activeIdx = Math.max(0, rawSteps.findIndex((s) => s.step_id === V17.sc.activeStepId));
+    if (!V17.sc.activeStepId && rawSteps[0]) V17.sc.activeStepId = rawSteps[0].step_id;
 
-    const TEMPLATE_CHOICES = [
-      {
-        id: 'wonderecon_macro',
-        zh: '🌐 宏观社会经济标准模板 (WonderEcon 基准)',
-        en: '🌐 Macro Economy Reference (WonderEcon)',
-        title_zh: '完整 5 市场宏观参考模板，展示 7 层原语与 K1–K14 如何协同工作',
-        title_en: 'Full 5-market macro reference demonstrating all 7 layers & K1–K14',
-      },
-      {
-        id: 'custom_nl',
-        zh: '✏️ 从自然语言自定义我的研究',
-        en: '✏️ Custom Research from Natural Language',
-        title_zh: '用自然语言描述你的任意科研场景，自动编译为 SocietyIR v1.2',
-        title_en: 'Describe your own world in plain language and auto-compile into SocietyIR v1.2',
-      },
-    ];
+    const railHtml = window.V20Motion
+      ? window.V20Motion.renderProgressRail(stepsForRail, activeIdx, V17.sc.completedSteps)
+      : '';
+
+    const stepsHtml = rawSteps.map((step, sIdx) => {
+      const isOpen = step.step_id === V17.sc.activeStepId;
+      const isDone = V17.sc.completedSteps.has(step.step_id);
+      const cleanTitle = String(bi(step.title_zh, step.title_en)).replace(/^\d+\s*[·.]\s*/, '');
+      const summary = buildStepSummary(step.step_id);
+
+      let innerFields = '';
+      if (isOpen) {
+        if (step.step_id === 'step_3_social') {
+          const orderedItems = V17.sc.socialLayersOrder.map((lid, idx) => {
+            const m = V20_SOCIAL_LAYERS_META[lid] || { zh: lid, en: lid, desc_zh: '', desc_en: '' };
+            return `
+              <div class="v20-sort-item" data-sort-id="${esc(lid)}">
+                <span class="v20-drag-handle" title="${bi('拖拽调整圈层传播优先级', 'Drag to reorder priority')}">${ic('grip', 14)}</span>
+                <span class="v20-sort-order-num">0${idx + 1}</span>
+                <div style="flex:1 1 auto;min-width:0;">
+                  <div style="font-size:13px;font-weight:580;color:var(--v20-ink);">${esc(bi(m.zh, m.en))}</div>
+                  <div style="font-size:11.5px;color:var(--v20-muted);">${esc(bi(m.desc_zh, m.desc_en))}</div>
+                </div>
+              </div>
+            `;
+          }).join('');
+          const otherFields = (step.fields || []).filter((f) => f.path !== 'communication.layers');
+          innerFields = `
+            <div class="v20-field-row">
+              <div class="v20-field-meta">
+                <div class="v20-field-label"><span>${bi('社会关系圈层优先级', 'Social Layer Priority')}</span><span class="v20-opt-flag">${bi('选填 · 可拖拽排序', 'Opt · Drag')}</span></div>
+                <div class="v20-field-guide">${bi('按住左侧手柄拖动，设定信息与社会影响的优先传播顺序。', 'Drag items to set the priority order of information diffusion.')}</div>
+                <span class="v20-field-key">communication.layers</span>
+              </div>
+              <div class="v20-field-ctrl">
+                <div class="v20-sort-list" id="v20SocialSortable">${orderedItems}</div>
+              </div>
+            </div>
+            ${otherFields.map(renderStdFieldRow).join('')}
+          `;
+        } else if (step.step_id === 'step_4_mechanisms') {
+          const primaryField = (step.fields || []).find((f) => f.path === 'institutions.primary_mechanism');
+          const cogField = (step.fields || []).find((f) => f.path === 'decisions.cognitive_mode');
+          const gatedFields = (step.fields || []).filter((f) => f.visible_when && f.visible_when.field === 'enable_resources');
+          const switchHtml = window.V20Motion
+            ? window.V20Motion.createSwitchHtml({
+                id: 'v20EnableResourcesSwitch',
+                checked: !!V17.sc.enableResources,
+                label: bi('本实验涉及金钱 / 稀缺资源账本', 'Track money / scarce resource ledger'),
+                sub: bi('纯舆论、投票、学术评审、应急避难、双向匹配等零资产研究请保持关闭；仅宏观经济或预算类模拟开启。', 'Keep OFF for zero-asset social worlds; enable ONLY for money, budgets, or traded goods.'),
+              })
+            : `<label><input type="checkbox" id="v20EnableResourcesSwitch" ${V17.sc.enableResources ? 'checked' : ''}/> ${bi('本实验涉及金钱 / 稀缺资源账本', 'Enable Resources')}</label>`;
+
+          const rulesHtml = V17.sc.rulesOrder.map((rid, idx) => {
+            const m = V20_RULES_META[rid] || { zh: rid, en: rid, desc_zh: '', desc_en: '' };
+            return `
+              <div class="v20-sort-item" data-sort-id="${esc(rid)}">
+                <span class="v20-drag-handle" title="${bi('拖拽调整执行顺序', 'Drag to reorder')}">${ic('grip', 14)}</span>
+                <span class="v20-sort-order-num">0${idx + 1}</span>
+                <div style="flex:1 1 auto;min-width:0;">
+                  <div style="font-size:13px;font-weight:580;color:var(--v20-ink);">${esc(bi(m.zh, m.en))}</div>
+                  <div style="font-size:11.5px;color:var(--v20-muted);">${esc(bi(m.desc_zh, m.desc_en))}</div>
+                </div>
+              </div>
+            `;
+          }).join('');
+
+          innerFields = `
+            ${primaryField ? renderStdFieldRow(primaryField) : ''}
+            <div class="v20-ledger-fold">
+              ${switchHtml}
+              ${V17.sc.enableResources ? `<div class="v20-ledger-fields" id="v20LedgerFields">${gatedFields.map(renderStdFieldRow).join('')}</div>` : ''}
+            </div>
+            ${cogField ? renderStdFieldRow(cogField) : ''}
+            <div class="v20-field-row">
+              <div class="v20-field-meta">
+                <div class="v20-field-label"><span>${bi('单步制度执行序列', 'Active Institutional Order')}</span><span class="v20-opt-flag">${bi('选填 · 可拖拽排序', 'Opt · Drag')}</span></div>
+                <div class="v20-field-guide">${bi('定义每个模拟周期内信息曝光、认知路由与规则清算的先后次序。', 'Order of exposure, cognition, and settlement inside each tick.')}</div>
+              </div>
+              <div class="v20-field-ctrl">
+                <div class="v20-sort-list" id="v20RulesSortable">${rulesHtml}</div>
+              </div>
+            </div>
+          `;
+        } else {
+          innerFields = (step.fields || []).map(renderStdFieldRow).join('');
+          if (step.step_id === 'step_2_persondb' && V17.sc.importedPersonas.length > 0) {
+            innerFields += `
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;font-size:12.5px;color:var(--v20-forest);">
+                <span>${bi(`已从人口库精确绑定 ${V17.sc.importedPersonas.length} 个 pid 记录`, `Bound ${V17.sc.importedPersonas.length} explicit pid records from PersonDB`)}</span>
+                <button type="button" class="v20-btn sm ghost" data-v17-sc-act="clear-cohort">${bi('清除绑定', 'Clear')}</button>
+              </div>
+            `;
+          }
+        }
+      }
+
+      const nextStep = rawSteps[sIdx + 1];
+      return `
+        <section class="v20-step-sec ${isOpen ? 'is-open' : ''}" data-v20-step-card="${esc(step.step_id)}">
+          <button type="button" class="v20-step-head" data-v20-step-toggle="${esc(step.step_id)}" aria-expanded="${isOpen ? 'true' : 'false'}">
+            <div class="v20-step-head-left">
+              <span class="v20-step-idx">0${sIdx + 1}</span>
+              <span class="v20-step-title">${esc(cleanTitle)}</span>
+              ${!isOpen ? `<span class="v20-step-summary">${esc(summary)}</span>` : ''}
+            </div>
+            <div class="v20-step-head-right">
+              ${isDone && !isOpen ? `<span class="v20-step-done-tag">${ic('check', 12)}<span>${bi('已设定', 'Done')}</span></span>` : ''}
+              ${ic(isOpen ? 'chevronUp' : 'chevronDown', 15)}
+            </div>
+          </button>
+          ${isOpen ? `
+            <div class="v20-step-body" data-v20-step-body="${esc(step.step_id)}">
+              <p class="v20-step-desc">${esc(bi(step.subtitle_zh || '', step.subtitle_en || ''))}</p>
+              ${innerFields}
+              ${nextStep ? `
+                <div class="v20-step-foot">
+                  <button type="button" class="v20-btn sm" data-v20-next-step="${esc(nextStep.step_id)}" data-v20-cur-step="${esc(step.step_id)}">
+                    <span>${bi('完成本步，展开下一步', 'Complete & Continue')}</span>
+                    ${ic('arrowRight', 13)}
+                  </button>
+                </div>
+              ` : ''}
+            </div>
+          ` : ''}
+        </section>
+      `;
+    }).join('');
 
     root.innerHTML = `
-      <div class="v18-schema-shell">
-        <!-- v19.0 Pure Natural-Language Smart Bar -->
-        <div class="v19-nl-bar">
-          <div class="v19-nl-head">
-            <div class="v19-nl-title">
-              <span>✨ ${bi('自然语言一键转原语', 'Natural Language → SocietyIR v1.2')}</span>
-              <span class="v17-pill emerald" style="height:20px;font-size:10px;">${bi('无需手写 JSON', 'Zero Manual JSON')}</span>
-            </div>
-            <div class="v19-nl-chips">
-              ${NL_EXAMPLE_CHIPS.map((c) => `
-                <button type="button" class="v19-nl-chip" data-v19-nl-chip="${esc(c.id)}">${esc(bi(c.label_zh, c.label_en))}</button>
-              `).join('')}
-            </div>
+      <div class="v20-sc-wrap">
+        <header class="v20-sc-head">
+          <div>
+            <h2 class="v20-sc-title" id="v20SchemaHeading">${bi('标准原语配置', 'Standard Schema')}</h2>
+            <p class="v20-sc-sub">${bi('五步渐进展开 · 支持纯社会零资产研究与宏观经济账本 · 人口表与规则完全解耦', 'Five calm progressive steps · Zero-asset social research or macro ledgers · Decoupled PersonDB by pid')}</p>
           </div>
-          <div class="v19-nl-input-row">
-            <textarea class="v17-textarea v19-nl-prompt" id="v19NlPromptInput" rows="2" placeholder="${bi('用 1–3 句自然语言描述你的研究实验，例如：156名居民与企业银行，模拟13个月，第6个月央行加息50bp并提高财政补贴5%…', 'Describe your custom simulation in 1–3 sentences, e.g.: 156 households & firms over 13 months; hike rates +50bp and raise subsidies 5% at month 6…')}">${esc(V17.sc.nlPrompt)}</textarea>
-            <button type="button" class="v17-btn v17-btn-primary v19-nl-submit" id="v19NlCompileBtn" data-v17-sc-act="nl-compile" ${V17.sc.nlCompiling ? 'disabled' : ''}>
-              ${V17.sc.nlCompiling ? `⏳ ${bi('正在编译…', 'Compiling…')}` : `✨ ${bi('自动转为原语配置', 'Auto-Compile')}`}
+          <div class="v20-seg-ref" role="tablist" aria-label="Template Reference">
+            <button type="button" class="${V17.sc.templateMode !== 'blank_social' ? 'active' : ''}" data-v20-tpl="macro_ref">${bi('宏观社会经济基准模板', 'Macro Reference')}</button>
+            <button type="button" class="${V17.sc.templateMode === 'blank_social' ? 'active' : ''}" data-v20-tpl="blank_social">${bi('空白零资产社会研究', 'Blank Zero-Asset Study')}</button>
+          </div>
+        </header>
+
+        <!-- Quiet Hairline Natural-Language Quick-Fill Strip -->
+        <div class="v20-nl-strip">
+          <div class="v20-nl-row">
+            <input type="text" class="v20-nl-input" id="v19NlPromptInput" value="${esc(V17.sc.nlPrompt)}" placeholder="${bi('用一句自然语言描述你的研究场景，例如：120名居民在校园谣言爆发后第4天官方辟谣前的信任演化…', 'Describe your scenario in plain language, e.g.: 120 residents facing a rumor before an official debunk on day 4…')}"/>
+            <button type="button" class="v20-btn v20-btn-ink" id="v19NlCompileBtn" data-v17-sc-act="nl-compile">
+              ${ic('sparkle', 13)}<span>${bi('自动解析并填充步骤', 'Parse & Fill Steps')}</span>
             </button>
           </div>
-          ${V17.sc.nlStatus ? `
-            <div class="v19-nl-parsed-strip">
-              <span class="v19-nl-parsed-lead">✓ ${esc(bi(V17.sc.nlStatus.summaryZh, V17.sc.nlStatus.summaryEn))}</span>
-              <div class="v19-nl-parsed-pills">
-                ${(V17.sc.nlStatus.pills || []).map((pl) => `<span class="v17-pill emerald" style="height:20px;font-size:10px;">${esc(pl)}</span>`).join('')}
-                <span class="v17-pill slate mono" style="height:20px;font-size:9.5px;">${V17.sc.nlStatus.mode === 'live' ? bi('后端编译', 'Live API') : bi('即时解析', 'Local NL')}</span>
-              </div>
+          <div class="v20-nl-meta">
+            <div class="v20-nl-examples">
+              <span style="font-size:11.5px;color:var(--v20-subtle);">${bi('示例：', 'Examples:')}</span>
+              ${NL_EXAMPLE_CHIPS.map((c) => `<button type="button" class="v20-nl-ex-link" data-v19-nl-chip="${esc(c.id)}">${esc(bi(c.label_zh, c.label_en))}</button>`).join('')}
             </div>
-          ` : ''}
+            ${V17.sc.nlStatus ? `<span class="v20-nl-status">${ic('check', 12)}<span>${esc(bi(V17.sc.nlStatus.summaryZh, V17.sc.nlStatus.summaryEn))}</span></span>` : ''}
+          </div>
         </div>
 
-        <!-- Slim Calm Toolbar (Macro Reference + Custom Only) -->
-        <div class="v18-sc-toolbar">
-          <div class="v18-sc-row">
-            <div class="v18-sc-presets">
-              <span class="v18-sc-lbl">${bi('场景模板', 'Templates')}</span>
-              ${TEMPLATE_CHOICES.map((tc) => `
-                <button type="button" class="v18-preset-pill ${V17.sc.presetId === tc.id ? 'active' : ''}" data-v17-preset="${esc(tc.id)}" title="${esc(bi(tc.title_zh, tc.title_en))}">${esc(bi(tc.zh, tc.en))}</button>
-              `).join('')}
-            </div>
-            <div class="v18-sc-cta-group">
-              <span class="v17-pill ${missing.length ? 'rose' : 'emerald'}" style="height:26px;">
-                ${missing.length ? `⚠ ${bi(`缺 ${missing.length} 项必填`, `${missing.length} missing`)}` : `✓ ${bi('配置就绪', 'Valid')}`}
-              </span>
-              <button type="button" class="v17-btn sm ${V17.sc.jsonExpanded ? 'active' : ''}" data-v17-sc-act="toggle-json">{ } ${bi('查看自动生成的 JSON', 'Inspect Auto JSON')}</button>
-              <button type="button" class="v17-btn v17-btn-primary" data-v17-sc-act="run-sim" ${V17.sc.running ? 'disabled' : ''}>
-                ${V17.sc.running ? `⏳ ${bi('正在启动…', 'Launching…')}` : `🚀 ${bi('按原语运行并进入小世界', 'Run & Open Micro-World')}`}
-              </button>
-            </div>
-          </div>
+        <!-- Sleek 5-Step Hairline Progress Rail -->
+        ${railHtml}
 
-          <div class="v18-sc-row v18-sc-subrow">
-            <div class="v18-sc-view-tabs">
-              <button type="button" class="v18-tab-btn ${V17.sc.tier === 'quick' && !V17.sc.onlyRequired ? 'active' : ''}" data-v17-tier="quick">⚡ ${bi('极简常用 12 项', 'Quick 12')}</button>
-              <button type="button" class="v18-tab-btn ${V17.sc.tier === 'standard' && !V17.sc.onlyRequired ? 'active' : ''}" data-v17-tier="standard">📋 ${bi('标准配置', 'Standard')}</button>
-              <button type="button" class="v18-tab-btn ${V17.sc.tier === 'expert' && !V17.sc.onlyRequired ? 'active' : ''}" data-v17-tier="expert">🌳 ${bi('全部 7 层原语 196 项', 'All 7 Layers (196)')}</button>
-              <button type="button" class="v18-tab-btn ${V17.sc.onlyRequired ? 'active' : ''}" data-v17-sc-act="only-req">${bi(`仅看必填 ${sum.required_fields || 31}`, `Required ${sum.required_fields || 31}`)}</button>
-              <button type="button" class="v18-tab-btn ${V17.sc.onlyV12 ? 'active' : ''}" data-v17-sc-act="only-v12">v1.2 +${sum.v1_2_new_fields || 21}</button>
-            </div>
-            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-              <input class="v17-input" id="v17SchemaSearch" value="${esc(V17.sc.search)}" placeholder="${bi('搜索大白话名 / 填写说明 / 键名…', 'Search plain name / guide / key…')}" style="width:225px;height:30px;"/>
-              <button type="button" class="v18-link-btn" data-v17-sc-act="expand-all">${bi('展开', 'Expand')}</button>
-              <span style="color:rgba(15,23,42,0.18);">·</span>
-              <button type="button" class="v18-link-btn" data-v17-sc-act="collapse-all">${bi('折叠', 'Collapse')}</button>
-            </div>
-          </div>
-
-          ${V17.sc.importedPersonas.length > 0 ? `
-            <div class="v17-cohort-banner" style="margin-top:4px;">
-              <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-                <div class="v17-mini-stack">
-                  ${V17.sc.importedPersonas.slice(0, 6).map((p) => {
-                    const am = AGIL_META[p.agil_domain] || AGIL_META.A;
-                    return `<span class="v17-mini-dot" style="background:${am.color}" title="${esc(bi(p.name_zh, p.name_en))}">${esc(p.name_zh.slice(0, 1))}</span>`;
-                  }).join('')}
-                </div>
-                <strong>${bi(`已绑定 ${V17.sc.importedPersonas.length} 位模拟市民`, `${V17.sc.importedPersonas.length} Personas Imported`)}</strong>
-                <span style="color:var(--v17-ink-2);font-size:11.5px;">→ ${bi('已同步至人口库字段 population.persona_pool_binding', 'Bound to population.persona_pool_binding')}</span>
-              </div>
-              <button type="button" class="v17-btn sm" data-v17-sc-act="clear-cohort">${bi('移除队列', 'Clear')}</button>
-            </div>
-          ` : ''}
+        <!-- Progressive 5-Step Collapsible Accordion -->
+        <div class="v20-steps-list" id="v20StepsAccordion">
+          ${stepsHtml}
         </div>
 
-        <!-- Slide-Down JSON Drawer (Default Collapsed!) -->
+        <!-- Clean Footer Action Bar -->
+        <div class="v20-sc-footer">
+          <div class="v20-sc-footer-left">
+            <button type="button" class="v20-btn sm ghost" data-v17-sc-act="toggle-json">
+              ${ic('code', 13)}<span>${V17.sc.jsonExpanded ? bi('收起编译 JSON', 'Hide Compiled JSON') : bi('查看编译 JSON', 'Inspect Compiled JSON')}</span>
+            </button>
+            <span class="v17-mono" style="font-size:11px;color:var(--v20-subtle);">SocietyIR v${esc(V17.sc.formValues.ir_version || '1.3')}</span>
+          </div>
+          <button type="button" class="v20-btn v20-btn-ink" style="height:38px;padding:0 20px;font-size:13px;" id="v20RunSchemaBtn" data-v17-sc-act="run-sim" ${V17.sc.running ? 'disabled' : ''}>
+            ${V17.sc.running ? `<span class="v20-spinner"></span><span>${bi('正在启动模拟…', 'Launching…')}</span>` : `${ic('play', 12)}<span>${bi('运行模拟并进入上帝视角', 'Run & Open God-View')}</span>`}
+          </button>
+        </div>
+
         ${V17.sc.jsonExpanded ? `
-          <div class="v18-json-drawer">
-            <div class="v18-json-drawer-head">
-              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-                <strong style="font-size:12.5px;color:#e2e8f0;">SocietyIR v${esc(V17.sc.formValues.ir_version || '1.2')} · ${esc(getByPath(V17.sc.formValues, 'metadata.world_id') || 'custom_world')}.societyir.json</strong>
-                ${activeKernels.slice(0, 6).map((k) => `<span class="v18-json-ktag">${esc(k.replace('std.', '').replace('@1', ''))}</span>`).join('')}
-              </div>
+          <div class="v20-json-panel">
+            <div class="v20-json-head">
+              <span>${esc(getByPath(V17.sc.formValues, 'metadata.world_id') || 'custom_world')}.societyir.json</span>
               <div style="display:flex;gap:6px;">
-                <button type="button" class="v17-btn sm" data-v17-sc-act="copy-json">📋 ${bi('复制 JSON', 'Copy')}</button>
-                <button type="button" class="v17-btn sm" data-v17-sc-act="dl-json">⬇ ${bi('导出 .societyir.json', 'Export')}</button>
-                <button type="button" class="v17-btn sm icon" data-v17-sc-act="toggle-json">×</button>
+                <button type="button" class="v20-btn sm" id="v20CopyJsonBtn" style="height:26px;">${ic('copy', 12)}<span>${bi('复制', 'Copy')}</span></button>
+                <button type="button" class="v20-btn sm" data-v17-sc-act="dl-json" style="height:26px;">${ic('download', 12)}<span>${bi('导出', 'Export')}</span></button>
               </div>
             </div>
-            <pre class="v17-json-pre" style="border-radius:0 0 12px 12px;max-height:300px;">${highlightJson(V17.sc.formValues)}</pre>
+            <pre>${highlightJson(V17.sc.formValues)}</pre>
           </div>
         ` : ''}
-
-        <!-- Calm Borderless-Feel 7-Layer Collapsible Tree -->
-        <div class="v18-tree-list">
-          ${(cat.layers || []).map((layer) => {
-            const per = (sum.per_layer || []).find((x) => x.layer_id === layer.layer_id) || {};
-            const isOpen = V17.sc.search.trim().length > 0 || V17.sc.tier === 'quick' || V17.sc.expandedLayers.has(layer.layer_id);
-            const inner = (layer.fields || []).map((f) => renderFieldNode(f, 0)).join('');
-            if (!inner && (V17.sc.search.trim() || V17.sc.onlyRequired || V17.sc.onlyV12 || V17.sc.tier === 'quick')) return '';
-            const plainL = LAYER_PLAIN_TITLES[layer.layer_id] || { zh: layer.title_zh, en: layer.title_en };
-            return `
-              <section class="v18-layer-section">
-                <button type="button" class="v18-layer-row" data-v17-layer="${esc(layer.layer_id)}">
-                  <div class="v18-layer-left">
-                    <span class="v18-layer-caret">${isOpen ? '▾' : '▸'}</span>
-                    <span class="v18-layer-title">${esc(bi(plainL.zh, plainL.en))}</span>
-                    <span class="v18-layer-sub">${esc(bi(layer.subtitle_zh || layer.summary_zh || '', layer.subtitle_en || layer.summary_en || ''))}</span>
-                  </div>
-                  <div class="v18-layer-right">
-                    <span class="v18-tag req">${bi('必填', 'Req')} ${per.required ?? 0}</span>
-                    <span class="v18-tag opt">${bi('选填', 'Opt')} ${per.optional ?? 0}</span>
-                  </div>
-                </button>
-                ${isOpen ? `<div class="v18-layer-content">${inner || `<div class="v18-empty-row">${bi('当前筛选条件下无匹配字段', 'No fields match active filter')}</div>`}</div>` : ''}
-              </section>
-            `;
-          }).join('')}
-        </div>
       </div>
+      ${V17.pp.uploadOpen ? renderPersondbUploadModalHtml() : ''}
     `;
 
     bindSchemaEvents(root);
+    if (window.V20Motion) {
+      const hEl = root.querySelector('#v20SchemaHeading');
+      if (hEl) window.V20Motion.splitReveal(hEl);
+      const copyBtn = root.querySelector('#v20CopyJsonBtn');
+      if (copyBtn) window.V20Motion.bindCopyButton(copyBtn, () => JSON.stringify(V17.sc.formValues, null, 2), { doneLabel: bi('已复制', 'Copied') });
+    }
   }
 
   function bindSchemaEvents(root) {
-    const nlPromptEl = root.querySelector('#v19NlPromptInput');
-    if (nlPromptEl) {
-      nlPromptEl.addEventListener('input', () => {
-        V17.sc.nlPrompt = nlPromptEl.value;
-      });
-      nlPromptEl.addEventListener('keydown', (ev) => {
+    const nlInput = root.querySelector('#v19NlPromptInput');
+    if (nlInput) {
+      nlInput.addEventListener('input', () => { V17.sc.nlPrompt = nlInput.value; });
+      nlInput.addEventListener('keydown', (ev) => {
         if ((ev.ctrlKey || ev.metaKey) && ev.key === 'Enter') {
           ev.preventDefault();
-          runNaturalLanguageCompile();
+          triggerV20NlCompile(root);
         }
       });
     }
@@ -5980,155 +6514,157 @@
         if (inp) { inp.value = V17.sc.nlPrompt; inp.focus(); }
       });
     });
-    root.querySelectorAll('[data-v19-nl-path]').forEach((inp) => {
-      inp.addEventListener('input', () => {
-        V17.sc.nlFieldText[inp.dataset.v19NlPath] = inp.value;
+
+    root.querySelectorAll('[data-v20-tpl]').forEach((b) => {
+      b.addEventListener('click', () => applyV20Template(b.dataset.v20Tpl));
+    });
+
+    const switchStepWithFlip = (nextId, markDoneId = null) => {
+      if (markDoneId) V17.sc.completedSteps.add(markDoneId);
+      const acc = root.querySelector('#v20StepsAccordion');
+      const cards = acc ? acc.querySelectorAll('.v20-step-sec') : [];
+      const mutate = () => {
+        V17.sc.activeStepId = nextId;
+        renderSchemaStudio();
+        const openBody = document.querySelector(`[data-v20-step-body="${nextId}"]`);
+        if (openBody && window.V20Motion) window.V20Motion.animateExpand(openBody, 300);
+      };
+      if (window.V20Motion && cards.length) {
+        window.V20Motion.flip(cards, mutate, { duration: 300 });
+      } else {
+        mutate();
+      }
+    };
+
+    root.querySelectorAll('[data-v20-rail-step]').forEach((b) => {
+      b.addEventListener('click', () => switchStepWithFlip(b.dataset.v20RailStep));
+    });
+    root.querySelectorAll('[data-v20-step-toggle]').forEach((b) => {
+      b.addEventListener('click', () => switchStepWithFlip(b.dataset.v20StepToggle));
+    });
+    root.querySelectorAll('[data-v20-next-step]').forEach((b) => {
+      b.addEventListener('click', () => switchStepWithFlip(b.dataset.v20NextStep, b.dataset.v20CurStep));
+    });
+
+    // Step 2 PersonDB selector & upload trigger
+    const dsSel = root.querySelector('#v20Step2DatasetSel');
+    if (dsSel) {
+      dsSel.addEventListener('change', () => {
+        V17.sc.persondbDatasetId = dsSel.value;
+        V17.sc.persondbSource = dsSel.value === 'china_census_cfps_1000' ? 'builtin_census_1000' : 'external_file';
+        setByPath(V17.sc.formValues, 'population.persondb_source.source_type', V17.sc.persondbSource);
+        setByPath(V17.sc.formValues, 'population.persondb_source.dataset_id', dsSel.value);
+        renderSchemaStudio();
       });
-      inp.addEventListener('keydown', (ev) => {
-        if (ev.key === 'Enter') {
-          ev.preventDefault();
-          const path = inp.dataset.v19NlPath;
-          const res = applyNlFieldText(path, inp.value);
-          showToast(bi(`✓ 已自动将「${path}」解析为 ${res.count} 项结构化 JSON`, `✓ Auto-parsed "${path}" into ${res.count} JSON entries`));
+    }
+    root.querySelectorAll('[data-v20-open-upload]').forEach((b) => {
+      b.addEventListener('click', () => {
+        V17.pp.uploadOpen = true;
+        V17.pp.uploadError = '';
+        renderSchemaStudio();
+      });
+    });
+
+    // Step 3 & Step 4 dnd-kit drag-to-reorder sortables
+    const socialList = root.querySelector('#v20SocialSortable');
+    if (socialList && window.V20Motion) {
+      window.V20Motion.makeSortable(socialList, {
+        itemSelector: '.v20-sort-item',
+        onReorder: (order) => {
+          V17.sc.socialLayersOrder = order;
+          setByPath(V17.sc.formValues, 'communication.layers', order.map((k) => V20_SOCIAL_LAYERS_META[k]?.zh || k).join('+'));
+          renderSchemaStudio();
+        },
+      });
+    }
+    const rulesList = root.querySelector('#v20RulesSortable');
+    if (rulesList && window.V20Motion) {
+      window.V20Motion.makeSortable(rulesList, {
+        itemSelector: '.v20-sort-item',
+        onReorder: (order) => {
+          V17.sc.rulesOrder = order;
+          setByPath(V17.sc.formValues, 'institutions.sequence', order);
+          renderSchemaStudio();
+        },
+      });
+    }
+
+    // Step 4 Animate UI spring toggle for optional resource ledger
+    const ledSw = root.querySelector('#v20EnableResourcesSwitch');
+    if (ledSw) {
+      ledSw.addEventListener('change', () => {
+        V17.sc.enableResources = !!ledSw.checked;
+        setByPath(V17.sc.formValues, 'enable_resources', V17.sc.enableResources);
+        renderSchemaStudio();
+        const lf = document.getElementById('v20LedgerFields');
+        if (lf && window.V20Motion) window.V20Motion.animateExpand(lf, 280);
+      });
+    }
+
+    // Standard field bindings
+    root.querySelectorAll('[data-v20-path]').forEach((el) => {
+      const evt = el.tagName === 'SELECT' ? 'change' : 'change';
+      el.addEventListener(evt, () => {
+        const p = el.dataset.v20Path;
+        const tp = el.dataset.v20Type;
+        let val = el.value;
+        if (tp === 'integer') val = val === '' ? '' : parseInt(val, 10);
+        else if (tp === 'number') val = val === '' ? '' : parseFloat(val);
+        else if (tp === 'object_nl') {
+          try { val = val.trim().startsWith('{') ? JSON.parse(val) : (val.trim() ? { summary_nl: val.trim() } : {}); }
+          catch (_) { val = { summary_nl: val.trim() }; }
+        }
+        setByPath(V17.sc.formValues, p, val);
+        if (p === 'population.persondb_source.sample_size' && Number(val) > 0) {
+          setByPath(V17.sc.formValues, 'population.total_agents', Number(val));
+        }
+        if (p === 'institutions.primary_mechanism') {
+          const isMacro = String(val).includes('K3+K12+K13');
+          V17.sc.enableResources = isMacro;
+          setByPath(V17.sc.formValues, 'enable_resources', isMacro);
           renderSchemaStudio();
         }
       });
     });
-    root.querySelectorAll('[data-v19-nl-apply]').forEach((b) => {
-      b.addEventListener('click', () => {
-        const path = b.dataset.v19NlApply;
-        const inp = root.querySelector(`[data-v19-nl-path="${CSS.escape(path)}"]`);
-        const txt = inp ? inp.value : (V17.sc.nlFieldText[path] || '');
-        if (!txt.trim()) {
-          showToast(bi('请先输入自然语言描述', 'Please enter a plain-language description first'));
-          if (inp) inp.focus();
-          return;
-        }
-        const res = applyNlFieldText(path, txt);
-        showToast(bi(`✓ 已自动转为 ${res.count} 项合法 JSON（可在顶部 { } 抽屉查看）`, `✓ Converted to ${res.count} valid JSON entries`));
-        renderSchemaStudio();
-      });
-    });
-    root.querySelectorAll('[data-v17-preset]').forEach((b) => {
-      b.addEventListener('click', () => {
-        applySchemaPreset(b.dataset.v17Preset, true);
-        if (b.dataset.v17Preset === 'custom_nl') {
-          showToast(bi('已切换为自定义研究模板，请直接输入自然语言描述！', 'Custom template ready — describe your research in plain language!'));
-        } else {
-          showToast(bi('已载入宏观社会经济标准模板 (WonderEcon 基准)', 'Loaded Macro Economy Reference Template (WonderEcon)'));
-        }
-      });
-    });
-    root.querySelectorAll('[data-v17-tier]').forEach((b) => {
-      b.addEventListener('click', () => {
-        V17.sc.tier = b.dataset.v17Tier;
-        V17.sc.onlyRequired = false;
-        renderSchemaStudio();
-      });
-    });
-    root.querySelectorAll('[data-v17-layer]').forEach((b) => {
-      b.addEventListener('click', () => {
-        const id = b.dataset.v17Layer;
-        if (V17.sc.expandedLayers.has(id)) V17.sc.expandedLayers.delete(id);
-        else V17.sc.expandedLayers.add(id);
-        renderSchemaStudio();
-      });
-    });
-    root.querySelectorAll('[data-v17-toggle-group]').forEach((b) => {
-      b.addEventListener('click', () => {
-        const p = b.dataset.v17ToggleGroup;
-        if (V17.sc.expandedGroups.has(p)) V17.sc.expandedGroups.delete(p);
-        else V17.sc.expandedGroups.add(p);
-        renderSchemaStudio();
-      });
-    });
-    const search = root.querySelector('#v17SchemaSearch');
-    if (search) {
-      search.addEventListener('input', () => {
-        V17.sc.search = search.value;
-        renderSchemaStudio();
-        const re = document.getElementById('v17SchemaSearch');
-        if (re) { re.focus(); re.setSelectionRange(re.value.length, re.value.length); }
-      });
-    }
-    root.querySelectorAll('[data-v17-range]').forEach((rngEl) => {
-      rngEl.addEventListener('input', () => {
-        const p = rngEl.dataset.v17Range;
-        const numInput = root.querySelector(`[data-v17-path="${CSS.escape(p)}"]`);
-        if (numInput) numInput.value = rngEl.value;
-      });
-      rngEl.addEventListener('change', () => {
-        const p = rngEl.dataset.v17Range;
-        const rec = V17.sc.fieldByPath.get(p);
-        const v = rec && rec.field.type === 'integer' ? parseInt(rngEl.value, 10) : parseFloat(rngEl.value);
-        setByPath(V17.sc.formValues, p, v);
-        V17.sc.modifiedPaths.add(p);
-        renderSchemaStudio();
-      });
-    });
-    root.querySelectorAll('[data-v17-path]').forEach((el) => {
-      const evt = el.type === 'checkbox' || el.tagName === 'SELECT' ? 'change' : 'change';
-      el.addEventListener(evt, () => {
-        const p = el.dataset.v17Path;
-        const tp = el.dataset.v17Type;
-        let val;
-        if (tp === 'boolean') val = el.checked;
-        else if (tp === 'integer') val = el.value === '' ? '' : parseInt(el.value, 10);
-        else if (tp === 'number') val = el.value === '' ? '' : parseFloat(el.value);
-        else if (tp === 'json') {
-          try { val = JSON.parse(el.value); }
-          catch (_) { showToast(bi('JSON 格式有误，未保存此改动', 'Invalid JSON; change ignored')); return; }
-        } else {
-          val = el.value;
-        }
-        setByPath(V17.sc.formValues, p, val);
-        V17.sc.modifiedPaths.add(p);
-        renderSchemaStudio();
-      });
-    });
-    root.querySelectorAll('[data-v17-reset]').forEach((b) => {
-      b.addEventListener('click', () => {
-        const p = b.dataset.v17Reset;
-        const def = getByPath(V17.sc.defaultValues, p);
-        if (def !== undefined) setByPath(V17.sc.formValues, p, clone(def));
-        V17.sc.modifiedPaths.delete(p);
-        renderSchemaStudio();
-      });
-    });
+
     root.querySelectorAll('[data-v17-sc-act]').forEach((b) => {
       b.addEventListener('click', () => {
         const act = b.dataset.v17ScAct;
-        if (act === 'only-req') { V17.sc.onlyRequired = !V17.sc.onlyRequired; renderSchemaStudio(); }
-        else if (act === 'only-v12') { V17.sc.onlyV12 = !V17.sc.onlyV12; renderSchemaStudio(); }
-        else if (act === 'expand-all') {
-          (V17.schemaCatalog.layers || []).forEach((l) => V17.sc.expandedLayers.add(l.layer_id));
-          V17.sc.flatFields.forEach((r) => { if (r.field.children && r.field.children.length) V17.sc.expandedGroups.add(r.field.path); });
-          renderSchemaStudio();
-        } else if (act === 'collapse-all') {
-          V17.sc.expandedLayers.clear();
-          V17.sc.expandedGroups.clear();
-          renderSchemaStudio();
-        } else if (act === 'toggle-json') {
-          V17.sc.jsonExpanded = !V17.sc.jsonExpanded;
-          renderSchemaStudio();
+        if (act === 'nl-compile') triggerV20NlCompile(root);
+        else if (act === 'toggle-json') { V17.sc.jsonExpanded = !V17.sc.jsonExpanded; renderSchemaStudio(); }
+        else if (act === 'dl-json') {
+          const wid = getByPath(V17.sc.formValues, 'metadata.world_id') || 'custom_world';
+          downloadFile(`${wid}.societyir.json`, JSON.stringify(V17.sc.formValues, null, 2), 'application/json');
         } else if (act === 'clear-cohort') {
           V17.sc.importedPersonas = [];
           delete V17.sc.formValues.population?.persona_pool_binding;
           renderSchemaStudio();
-        } else if (act === 'copy-json') {
-          const txt = JSON.stringify(V17.sc.formValues, null, 2);
-          if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(() => {});
-          showToast(bi('已复制 SocietyIR JSON', 'SocietyIR JSON copied'));
-        } else if (act === 'dl-json') {
-          const wid = getByPath(V17.sc.formValues, 'metadata.world_id') || 'custom_world';
-          downloadFile(`${wid}.societyir.json`, JSON.stringify(V17.sc.formValues, null, 2), 'application/json');
-        } else if (act === 'nl-compile') {
-          runNaturalLanguageCompile();
         } else if (act === 'run-sim') {
           runSchemaSimulation();
         }
       });
     });
+
+    if (V17.pp.uploadOpen) bindPersondbUploadModalEvents(root, 'studio');
+  }
+
+  async function triggerV20NlCompile(root) {
+    const btn = root.querySelector('#v19NlCompileBtn');
+    const inp = root.querySelector('#v19NlPromptInput');
+    if (inp) V17.sc.nlPrompt = inp.value;
+    if (!String(V17.sc.nlPrompt || '').trim()) {
+      showToast(bi('请先输入一句研究场景描述', 'Please enter a scenario description first'));
+      if (inp) inp.focus();
+      return;
+    }
+    if (btn && window.V20Motion) {
+      window.V20Motion.setButtonState(btn, 'loading', { loading: bi('正在解析…', 'Parsing…') });
+    }
+    await runNaturalLanguageCompile();
+    const btnAfter = document.querySelector('#v19NlCompileBtn');
+    if (btnAfter && window.V20Motion) {
+      window.V20Motion.setButtonState(btnAfter, 'done', { done: bi('已填充 5 步', 'Filled 5 steps') });
+    }
   }
 
   async function runSchemaSimulation() {
@@ -6177,30 +6713,197 @@
     renderSchemaStudio();
     if (typeof window.switchTab === 'function') window.switchTab('microworld');
     else renderMicroWorld();
-    showToast(bi(`🚀 自定义世界「${trace.title_zh}」已启动！`, `🚀 Custom world "${trace.title_en}" launched!`));
+    showToast(bi(`已启动世界「${trace.title_zh}」并进入上帝视角`, `Launched "${trace.title_en}" in God-View`));
   }
 
-  /* ==================== STUDIO 3: 8-FACET RELATIONAL PERSON TABLE (v2.0.0) ==================== */
+  /* ==================== v20.0 STUDIO 3: DECOUPLED PERSONDB (N=1,000 + CSV/JSON PLUG-IN) ==================== */
   const PP_FACET_TABS = [
-    { id: 'overview', gid: 'identity', zh: '📋 综合总览', en: '📋 Overview' },
-    { id: 'family',   gid: 'family',   zh: '🏠 家庭生活', en: '🏠 Family' },
-    { id: 'school',   gid: 'school',   zh: '🎓 学校与学习', en: '🎓 School' },
-    { id: 'work',     gid: 'work',     zh: '💼 职场与工作', en: '💼 Work' },
-    { id: 'finance',  gid: 'finance',  zh: '💰 财务与消费', en: '💰 Finance' },
-    { id: 'social',   gid: 'social',   zh: '💬 社交与媒介', en: '💬 Social' },
-    { id: 'health',   gid: 'health_routine', zh: '🩺 健康与作息', en: '🩺 Health' },
-    { id: 'psych',    gid: 'psych',    zh: '🧠 心理校准参数', en: '🧠 Psych' },
+    { id: 'overview', gid: 'identity',       zh: '综合总览',       en: 'Overview' },
+    { id: 'family',   gid: 'family',         zh: '家庭',           en: 'Family' },
+    { id: 'school',   gid: 'school',         zh: '学校',           en: 'School' },
+    { id: 'work',     gid: 'work',           zh: '职场',           en: 'Work' },
+    { id: 'finance',  gid: 'finance',        zh: '财务',           en: 'Finance' },
+    { id: 'social',   gid: 'social',         zh: '社交',           en: 'Social' },
+    { id: 'health',   gid: 'health_routine', zh: '作息',           en: 'Routine' },
+    { id: 'psych',    gid: 'psych',          zh: '心理与 Context', en: 'Psych & Context' },
   ];
 
+  function parseCsvClientFallback(csvText) {
+    const lines = String(csvText || '').replace(/^\uFEFF/, '').split(/\r?\n/).filter((l) => l.trim().length > 0);
+    if (lines.length < 2) throw new Error(bi('CSV 至少需要表头行和 1 条数据行', 'CSV requires header + at least 1 data row'));
+    const splitCsvLine = (line) => {
+      const out = [];
+      let cur = '';
+      let q = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (q && line[i + 1] === '"') { cur += '"'; i++; }
+          else q = !q;
+        } else if (ch === ',' && !q) { out.push(cur.trim()); cur = ''; }
+        else cur += ch;
+      }
+      out.push(cur.trim());
+      return out;
+    };
+    const headers = splitCsvLine(lines[0]);
+    if (!headers.length || headers[0].toLowerCase() !== 'pid') {
+      throw new Error(bi(`第 1 列列名必须为 pid（当前为 "${headers[0] || ''}"）`, `Column 1 must be "pid" (got "${headers[0] || ''}")`));
+    }
+    const rows = [];
+    for (let i = 1; i < lines.length; i++) {
+      const cols = splitCsvLine(lines[i]);
+      const obj = {};
+      headers.forEach((h, idx) => { obj[h] = cols[idx] !== undefined ? cols[idx] : ''; });
+      if (!obj.pid) continue;
+      obj.persona_id = obj.persona_id || obj.pid;
+      obj.name_zh = obj.name_zh || obj.name || obj.pid;
+      obj.name_en = obj.name_en || obj.name || obj.pid;
+      obj.context = obj.context || obj.context_zh || obj.context_en || '';
+      rows.push(obj);
+    }
+    return rows;
+  }
+
+  function renderPersondbUploadModalHtml() {
+    return `
+      <div class="v20-modal-backdrop" id="v20UploadModalBg">
+        <div class="v20-liquid-glass v20-modal-card" role="dialog" aria-modal="true" aria-label="${bi('上传外部人口数据库', 'Upload External PersonDB')}">
+          <div class="v20-sheet-head">
+            <div class="v20-sheet-title">${ic('upload', 15)}<span>${bi('上传外部 CSV / JSON 人口表', 'Upload External CSV / JSON PersonDB')}</span></div>
+            <button type="button" class="v20-btn sm icon ghost" id="v20UploadCloseBtn">${ic('close', 14)}</button>
+          </div>
+          <div class="v20-modal-body">
+            <p style="font-size:12.5px;color:var(--v20-muted);margin:0;line-height:1.55;">
+              ${bi('协议契约：第 1 列必须为唯一主键 pid，建议包含 context 画像文本及任意自定义切面列。上传后可在人口库浏览并直接在工坊第 2 步绑定抽样。', 'Contract: Column 1 must be unique primary key pid, plus optional context text and any custom facet columns.')}
+            </p>
+            <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+              <input type="text" class="v20-input" id="v20UploadNameInput" value="${esc(V17.pp.uploadName)}" placeholder="${bi('数据集名称，例如：my_campus_panel', 'Dataset name, e.g.: my_campus_panel')}" style="flex:1 1 200px;"/>
+              <select class="v20-select" id="v20UploadFmtSel" style="width:110px;">
+                <option value="csv" ${V17.pp.uploadFmt === 'csv' ? 'selected' : ''}>CSV</option>
+                <option value="json" ${V17.pp.uploadFmt === 'json' ? 'selected' : ''}>JSON</option>
+              </select>
+              <a class="v20-btn sm" href="${API_PERSONDB_TEMPLATE}" download="persondb_template.csv" style="text-decoration:none;">${ic('download', 12)}<span>${bi('标准模板 CSV', 'Template CSV')}</span></a>
+            </div>
+            <label class="v20-dropzone" id="v20UploadDropzone">
+              <input type="file" id="v20UploadFileInput" accept=".csv,.json,text/csv,application/json" style="display:none;"/>
+              <div style="margin-bottom:4px;color:var(--v20-ink);">${ic('upload', 18)}</div>
+              <div style="font-size:12.5px;font-weight:580;color:var(--v20-ink);">${bi('点击选择 .csv / .json 文件，或粘贴内容到下方', 'Click to pick a .csv / .json file, or paste below')}</div>
+            </label>
+            <textarea class="v20-textarea v17-mono" id="v20UploadTextArea" rows="6" style="font-size:11.5px;" placeholder="pid,name_zh,age,occupation_zh,context&#10;P0001,林知夏,28,产品经理,P0001|28女/上海/本科/关注AI与社区议题">${esc(V17.pp.uploadText)}</textarea>
+            ${V17.pp.uploadError ? `<div style="font-size:12px;color:var(--v20-red);">${esc(V17.pp.uploadError)}</div>` : ''}
+            <div style="display:flex;justify-content:flex-end;gap:8px;">
+              <button type="button" class="v20-btn sm" id="v20UploadCancelBtn">${bi('取消', 'Cancel')}</button>
+              <button type="button" class="v20-btn v20-btn-ink sm" id="v20UploadSubmitBtn" ${V17.pp.uploadBusy ? 'disabled' : ''}>
+                ${V17.pp.uploadBusy ? `<span class="v20-spinner"></span><span>${bi('校验上传中…', 'Uploading…')}</span>` : `${ic('check', 13)}<span>${bi('校验并加载人口表', 'Validate & Load')}</span>`}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function bindPersondbUploadModalEvents(root, origin) {
+    const rerender = () => (origin === 'studio' ? renderSchemaStudio() : renderPersonaPool());
+    const close = () => { V17.pp.uploadOpen = false; V17.pp.uploadError = ''; rerender(); };
+    const bg = root.querySelector('#v20UploadModalBg');
+    if (bg) bg.addEventListener('click', (ev) => { if (ev.target === bg) close(); });
+    const cBtn = root.querySelector('#v20UploadCloseBtn');
+    const canBtn = root.querySelector('#v20UploadCancelBtn');
+    if (cBtn) cBtn.addEventListener('click', close);
+    if (canBtn) canBtn.addEventListener('click', close);
+
+    const nmEl = root.querySelector('#v20UploadNameInput');
+    const fmtEl = root.querySelector('#v20UploadFmtSel');
+    const txtEl = root.querySelector('#v20UploadTextArea');
+    const fEl = root.querySelector('#v20UploadFileInput');
+    if (nmEl) nmEl.addEventListener('input', () => { V17.pp.uploadName = nmEl.value; });
+    if (fmtEl) fmtEl.addEventListener('change', () => { V17.pp.uploadFmt = fmtEl.value; });
+    if (txtEl) txtEl.addEventListener('input', () => { V17.pp.uploadText = txtEl.value; });
+    if (fEl) {
+      fEl.addEventListener('change', () => {
+        const file = fEl.files && fEl.files[0];
+        if (!file) return;
+        const isJson = /\.json$/i.test(file.name);
+        V17.pp.uploadFmt = isJson ? 'json' : 'csv';
+        V17.pp.uploadName = file.name.replace(/\.(csv|json)$/i, '');
+        const reader = new FileReader();
+        reader.onload = () => { V17.pp.uploadText = String(reader.result || ''); rerender(); };
+        reader.readAsText(file, 'utf-8');
+      });
+    }
+
+    const subBtn = root.querySelector('#v20UploadSubmitBtn');
+    if (subBtn) {
+      subBtn.addEventListener('click', async () => {
+        const content = String(V17.pp.uploadText || '').trim();
+        const name = String(V17.pp.uploadName || 'custom_persondb').trim() || 'custom_persondb';
+        const fmt = V17.pp.uploadFmt || 'csv';
+        if (!content) {
+          V17.pp.uploadError = bi('请先选择文件或粘贴 CSV/JSON 数据', 'Please choose a file or paste CSV/JSON content');
+          rerender();
+          return;
+        }
+        V17.pp.uploadBusy = true;
+        V17.pp.uploadError = '';
+        rerender();
+
+        let parsedRows = [];
+        try {
+          if (fmt === 'json') {
+            const j = JSON.parse(content);
+            const arr = Array.isArray(j) ? j : (Array.isArray(j.personas) ? j.personas : (Array.isArray(j.records) ? j.records : []));
+            if (!arr.length || !arr[0].pid) throw new Error(bi('JSON 记录必须包含 pid 主键字段', 'JSON records must include a "pid" key'));
+            parsedRows = arr.map((r) => Object.assign({}, r, { persona_id: r.persona_id || r.pid, name_zh: r.name_zh || r.name || r.pid, name_en: r.name_en || r.name || r.pid }));
+          } else {
+            parsedRows = parseCsvClientFallback(content);
+          }
+        } catch (err) {
+          V17.pp.uploadBusy = false;
+          V17.pp.uploadError = err.message || String(err);
+          rerender();
+          return;
+        }
+
+        // Also send to live backend POST /api/persondb/upload if available
+        let datasetId = `ext_${name.replace(/[^a-z0-9_]/gi, '_').toLowerCase()}_${Date.now().toString(36).slice(-4)}`;
+        const apiResp = await postJsonSafe(API_PERSONDB_UPLOAD, { name, format: fmt, content }, 12000);
+        if (apiResp.ok && apiResp.data && (apiResp.data.dataset_id || apiResp.data.id)) {
+          datasetId = apiResp.data.dataset_id || apiResp.data.id;
+        }
+
+        V17.pp.externalStores[datasetId] = {
+          meta: { dataset_id: datasetId, name, row_count: parsedRows.length, format: fmt, is_builtin: false },
+          records: parsedRows,
+        };
+        V17.pp.activeDatasetId = datasetId;
+        V17.sc.persondbDatasetId = datasetId;
+        V17.sc.persondbSource = 'external_file';
+        setByPath(V17.sc.formValues, 'population.persondb_source.source_type', 'external_file');
+        setByPath(V17.sc.formValues, 'population.persondb_source.dataset_id', datasetId);
+        V17.pp.uploadBusy = false;
+        V17.pp.uploadOpen = false;
+        V17.pp.selectedIds.clear();
+        V17.pp.page = 1;
+        V17.pp.focusedId = null;
+        showToast(bi(`已加载外部人口库「${name}」（${parsedRows.length} 人 · pid 已校验）`, `Loaded external PersonDB "${name}" (${parsedRows.length} rows, pid verified)`));
+        rerender();
+      });
+    }
+  }
+
   function getFilteredPersonas() {
-    const all = (V17.personaPool && V17.personaPool.personas) || [];
+    const all = getActivePersondbRecords(V17.pp.activeDatasetId);
     const q = V17.pp.search.trim().toLowerCase();
+    const isBuiltin = V17.pp.activeDatasetId === 'china_census_cfps_1000';
     const filtered = all.filter((p) => {
-      if (V17.pp.agil !== 'ALL' && p.agil_domain !== V17.pp.agil) return false;
-      if (V17.pp.cityTier !== 'ALL' && p.city_tier !== V17.pp.cityTier) return false;
-      if (V17.pp.networkTier !== 'ALL' && p.network_tier !== V17.pp.networkTier) return false;
+      if (isBuiltin && V17.pp.agil !== 'ALL' && p.agil_domain !== V17.pp.agil) return false;
+      if (isBuiltin && V17.pp.cityTier !== 'ALL' && p.city_tier !== V17.pp.cityTier) return false;
+      if (isBuiltin && V17.pp.networkTier !== 'ALL' && p.network_tier !== V17.pp.networkTier) return false;
       if (!q) return true;
       return [
+        p.pid, p.context, p.context_zh, p.context_en,
         p.persona_id, p.household_id, p.name_zh, p.name_en, p.city_zh, p.city_en,
         p.occupation_zh, p.occupation_en, p.family_role_zh, p.family_role_en,
         p.school_status_zh, p.major_background_zh, p.work_pressure_zh, p.work_pressure_en,
@@ -6208,11 +6911,11 @@
         p.role_archetype, p.primary_circle, p.personality_summary_zh,
       ].some((s) => String(s || '').toLowerCase().includes(q));
     });
-    const k = V17.pp.sortKey;
+    const k = V17.pp.sortKey === 'persona_id' ? 'pid' : V17.pp.sortKey;
     const dir = V17.pp.sortDir === 'desc' ? -1 : 1;
     filtered.sort((a, b) => {
-      const av = a[k];
-      const bv = b[k];
+      const av = a[k] !== undefined ? a[k] : (k === 'pid' ? a.persona_id : '');
+      const bv = b[k] !== undefined ? b[k] : (k === 'pid' ? b.persona_id : '');
       if (typeof av === 'number' && typeof bv === 'number') return (av - bv) * dir;
       return String(av || '').localeCompare(String(bv || '')) * dir;
     });
@@ -6220,18 +6923,27 @@
   }
 
   function sampleStratified24() {
-    const all = (V17.personaPool && V17.personaPool.personas) || [];
+    const all = getActivePersondbRecords(V17.pp.activeDatasetId);
     if (!all.length) return;
     V17.pp.selectedIds.clear();
-    ['A', 'G', 'I', 'L'].forEach((dom) => {
-      const bucket = all.filter((p) => p.agil_domain === dom);
-      const step = Math.max(1, Math.floor(bucket.length / 6));
-      const offset = Math.floor(Math.random() * step);
-      for (let i = 0; i < 6 && i * step + offset < bucket.length; i++) {
-        V17.pp.selectedIds.add(bucket[(i * step + offset) % bucket.length].persona_id);
-      }
-    });
-    showToast(bi('已按 AGIL 四域各 6 人完成均衡抽样（共 24 人）', 'Stratified sample selected: 6 per AGIL domain (24 total)'));
+    if (V17.pp.activeDatasetId === 'china_census_cfps_1000') {
+      // Proportional seven-census sample of 24 by AGIL domain & household balance
+      const quotas = { A: 11, G: 5, I: 3, L: 5 };
+      ['A', 'G', 'I', 'L'].forEach((dom) => {
+        const bucket = all.filter((p) => p.agil_domain === dom);
+        const take = quotas[dom] || 6;
+        const step = Math.max(1, Math.floor(bucket.length / take));
+        const offset = Math.floor(Math.random() * step);
+        for (let i = 0; i < take && i * step + offset < bucket.length; i++) {
+          const item = bucket[(i * step + offset) % bucket.length];
+          V17.pp.selectedIds.add(item.pid || item.persona_id);
+        }
+      });
+      showToast(bi('已按七普/AGIL 比例抽样 24 人（pid 已就绪）', 'Selected 24 proportional census sample by pid'));
+    } else {
+      all.slice(0, 24).forEach((item) => V17.pp.selectedIds.add(item.pid || item.persona_id));
+      showToast(bi(`已选取前 ${V17.pp.selectedIds.size} 条 pid 记录`, `Selected ${V17.pp.selectedIds.size} pid records`));
+    }
     renderPersonaPool();
   }
 
@@ -6248,378 +6960,359 @@
   }
 
   function exportSelectedPersonas(fmt) {
-    const all = (V17.personaPool && V17.personaPool.personas) || [];
+    const all = getActivePersondbRecords(V17.pp.activeDatasetId);
     const list = V17.pp.selectedIds.size > 0
-      ? all.filter((p) => V17.pp.selectedIds.has(p.persona_id))
+      ? all.filter((p) => V17.pp.selectedIds.has(p.pid || p.persona_id))
       : getFilteredPersonas();
     if (!list.length) return;
     if (fmt === 'json') {
-      downloadFile(`ssinfra_personas_${list.length}.json`, JSON.stringify({ version: '2.0.0', count: list.length, personas: list }, null, 2), 'application/json');
+      downloadFile(`persondb_${list.length}.json`, JSON.stringify({ version: '3.0.0', count: list.length, personas: list }, null, 2), 'application/json');
     } else {
-      const cols = (V17.personaPool && Array.isArray(V17.personaPool.schema_columns) && V17.personaPool.schema_columns.length)
+      const baseCols = (V17.pp.activeDatasetId === 'china_census_cfps_1000' && V17.personaPool && Array.isArray(V17.personaPool.schema_columns) && V17.personaPool.schema_columns.length)
         ? V17.personaPool.schema_columns
         : Object.keys(list[0]);
+      const cols = ['pid'].concat(baseCols.filter((c) => c !== 'pid'));
       const lines = [cols.join(',')].concat(list.map((row) => cols.map((c) => {
         const v = Array.isArray(row[c]) ? row[c].join('|') : String(row[c] ?? '');
         return `"${v.replace(/"/g, '""')}"`;
       }).join(',')));
-      // UTF-8 BOM so Microsoft Excel opens Chinese characters cleanly!
-      downloadFile(`ssinfra_personas_${list.length}_90cols.csv`, '\uFEFF' + lines.join('\n'), 'text/csv;charset=utf-8');
+      downloadFile(`persondb_${list.length}.csv`, '\uFEFF' + lines.join('\n'), 'text/csv;charset=utf-8');
     }
-    showToast(bi(`已导出 ${list.length} 位市民全部 90 个切面字段 (${fmt.toUpperCase()})`, `Exported ${list.length} persons across 90 fields (${fmt.toUpperCase()})`));
+    showToast(bi(`已导出 ${list.length} 条记录（首列 pid · ${fmt.toUpperCase()}）`, `Exported ${list.length} rows (col 1 pid · ${fmt.toUpperCase()})`));
   }
 
   function renderPersonaTableHeader(sortArrow) {
     const tab = V17.pp.facetTab || 'overview';
     const chkTh = `<th style="width:34px;"><input type="checkbox" id="v17PpSelectPage"/></th>`;
-    const idTh = `<th class="sortable" data-v17-sort="persona_id">${bi('ID / 户号 · 姓名', 'ID / HH · Name')}${sortArrow('persona_id')}</th>`;
+    const pidTh = `<th class="v20-pid-col sortable" data-v17-sort="pid">pid${sortArrow('pid')}</th>`;
+    if (V17.pp.activeDatasetId !== 'china_census_cfps_1000') {
+      const sample = getActivePersondbRecords(V17.pp.activeDatasetId)[0] || {};
+      const cols = Object.keys(sample).filter((c) => c !== 'pid' && c !== 'persona_id').slice(0, 6);
+      return `<tr>${chkTh}${pidTh}${cols.map((c) => `<th>${esc(c)}</th>`).join('')}</tr>`;
+    }
     if (tab === 'family') {
-      return `<tr>${chkTh}${idTh}<th class="sortable" data-v17-sort="household_id">${bi('户号', 'HH ID')}${sortArrow('household_id')}</th><th>${bi('婚姻', 'Marital')}</th><th>${bi('家庭角色', 'Family Role')}</th><th class="sortable" data-v17-sort="household_size">${bi('户人数', 'Size')}${sortArrow('household_size')}</th><th>${bi('抚养赡养负担', 'Dependents')}</th><th>${bi('住房按揭', 'Housing')}</th><th>${bi('家庭决策权', 'Decision Role')}</th></tr>`;
+      return `<tr>${chkTh}${pidTh}<th>${bi('姓名', 'Name')}</th><th class="sortable" data-v17-sort="household_id">${bi('户号', 'HH ID')}${sortArrow('household_id')}</th><th>${bi('婚姻', 'Marital')}</th><th>${bi('家庭角色', 'Role')}</th><th class="sortable" data-v17-sort="household_size">${bi('人数', 'Size')}${sortArrow('household_size')}</th><th>${bi('住房', 'Housing')}</th><th>${bi('家庭决策权', 'Decision')}</th></tr>`;
     }
     if (tab === 'school') {
-      return `<tr>${chkTh}${idTh}<th class="sortable" data-v17-sort="education">${bi('最高学历', 'Education')}${sortArrow('education')}</th><th>${bi('在校/进修状态', 'Status')}</th><th>${bi('专业背景', 'Major')}</th><th>${bi('信息获取与学习习惯', 'Info & Learning Habit')}</th></tr>`;
+      return `<tr>${chkTh}${pidTh}<th>${bi('姓名', 'Name')}</th><th class="sortable" data-v17-sort="education">${bi('最高学历', 'Edu')}${sortArrow('education')}</th><th>${bi('在校/进修', 'Status')}</th><th>${bi('专业背景', 'Major')}</th><th>${bi('信息与学习习惯', 'Info Habit')}</th></tr>`;
     }
     if (tab === 'work') {
-      return `<tr>${chkTh}${idTh}<th>${bi('就业状态', 'Status')}</th><th>${bi('单位性质', 'Sector')}</th><th>${bi('职业', 'Occupation')}</th><th>${bi('ISCO 编码', 'ISCO Group')}</th><th>${bi('工时制度', 'Schedule')}</th><th>${bi('现实职场压力源', 'Work Pressure')}</th></tr>`;
+      return `<tr>${chkTh}${pidTh}<th>${bi('姓名', 'Name')}</th><th>${bi('就业状态', 'Status')}</th><th>${bi('单位性质', 'Sector')}</th><th>${bi('职业', 'Occupation')}</th><th>${bi('工时制度', 'Schedule')}</th><th>${bi('现实职场压力源', 'Pressure')}</th></tr>`;
     }
     if (tab === 'finance') {
-      return `<tr>${chkTh}${idTh}<th class="sortable" data-v17-sort="monthly_income_cny">${bi('月收入', 'Income')}${sortArrow('monthly_income_cny')}</th><th class="sortable" data-v17-sort="liquid_savings_cny">${bi('流动储蓄', 'Savings')}${sortArrow('liquid_savings_cny')}</th><th class="sortable" data-v17-sort="debt_cny">${bi('负债/房贷', 'Debt')}${sortArrow('debt_cny')}</th><th class="sortable" data-v17-sort="monthly_fixed_cost_cny">${bi('月固定支出', 'Fixed Cost')}${sortArrow('monthly_fixed_cost_cny')}</th><th>${bi('消费风格', 'Consumption')}</th><th>${bi('理财习惯', 'Investment')}</th></tr>`;
+      return `<tr>${chkTh}${pidTh}<th>${bi('姓名', 'Name')}</th><th class="sortable" data-v17-sort="monthly_income_cny">${bi('月收入', 'Income')}${sortArrow('monthly_income_cny')}</th><th class="sortable" data-v17-sort="liquid_savings_cny">${bi('流动储蓄', 'Savings')}${sortArrow('liquid_savings_cny')}</th><th class="sortable" data-v17-sort="debt_cny">${bi('负债', 'Debt')}${sortArrow('debt_cny')}</th><th>${bi('消费风格', 'Consumption')}</th><th>${bi('理财习惯', 'Investment')}</th></tr>`;
     }
     if (tab === 'social') {
-      return `<tr>${chkTh}${idTh}<th>${bi('线下核心圈层', 'Offline Circles')}</th><th>${bi('线上常驻平台', 'Online Platforms')}</th><th>${bi('社区角色', 'Community Role')}</th><th>${bi('网络层级', 'Network Tier')}</th></tr>`;
+      return `<tr>${chkTh}${pidTh}<th>${bi('姓名', 'Name')}</th><th>${bi('线下核心圈层', 'Offline Circles')}</th><th>${bi('线上常驻平台', 'Online Platforms')}</th><th>${bi('社区角色', 'Role')}</th><th>${bi('层级', 'Tier')}</th></tr>`;
     }
     if (tab === 'health') {
-      return `<tr>${chkTh}${idTh}<th>${bi('健康与就医状态', 'Health & Care Status')}</th><th>${bi('四段式一日作息轨迹 (ATUS)', 'Daily Routine (ATUS)')}</th></tr>`;
+      return `<tr>${chkTh}${pidTh}<th>${bi('姓名', 'Name')}</th><th>${bi('健康与就医状态', 'Health')}</th><th>${bi('一日作息轨迹 (ATUS)', 'Daily Routine')}</th></tr>`;
     }
     if (tab === 'psych') {
-      return `<tr>${chkTh}${idTh}<th>${bi('性格标签', 'Personality')}</th><th>${bi('大五 OCEAN', 'Big Five')}</th><th class="sortable" data-v17-sort="risk_aversion">${bi('风险厌恶', 'Risk Av.')}${sortArrow('risk_aversion')}</th><th class="sortable" data-v17-sort="loss_aversion_lambda">${bi('损失厌恶 λ', 'Loss λ')}${sortArrow('loss_aversion_lambda')}</th><th class="sortable" data-v17-sort="institutional_trust">${bi('信任度', 'Trust')}${sortArrow('institutional_trust')}</th><th class="sortable" data-v17-sort="s2_deliberation_rate">${bi('慢思考 S2', 'S2 Rate')}${sortArrow('s2_deliberation_rate')}</th></tr>`;
+      return `<tr>${chkTh}${pidTh}<th>${bi('姓名', 'Name')}</th><th>${bi('性格标签', 'Trait')}</th><th class="sortable" data-v17-sort="risk_aversion">${bi('风险厌恶', 'RA')}${sortArrow('risk_aversion')}</th><th class="sortable" data-v17-sort="institutional_trust">${bi('信任', 'Trust')}${sortArrow('institutional_trust')}</th><th>${bi('标准 context 画像摘要', 'Context String')}</th></tr>`;
     }
-    return `<tr>${chkTh}${idTh}<th class="sortable" data-v17-sort="age">${bi('城市 / 学历', 'City / Edu')}${sortArrow('age')}</th><th>${bi('家庭角色', 'Family')}</th><th>${bi('职场岗位', 'Occupation')}</th><th class="sortable" data-v17-sort="monthly_income_cny">${bi('月薪 / 住房', 'Pay / Housing')}${sortArrow('monthly_income_cny')}</th><th>${bi('一日作息', 'Routine')}</th><th>${bi('性格画像', 'Trait')}</th></tr>`;
+    return `<tr>${chkTh}${pidTh}<th>${bi('姓名 · 户号', 'Name · HH')}</th><th class="sortable" data-v17-sort="age">${bi('年龄 / 城市 / 学历', 'Age / City / Edu')}${sortArrow('age')}</th><th>${bi('家庭角色', 'Family')}</th><th>${bi('职业', 'Occupation')}</th><th class="sortable" data-v17-sort="monthly_income_cny">${bi('月薪', 'Income')}${sortArrow('monthly_income_cny')}</th><th>${bi('context 摘要', 'Context')}</th></tr>`;
   }
 
   function renderPersonaRowCells(p) {
-    const am = AGIL_META[p.agil_domain] || AGIL_META.A;
-    const checked = V17.pp.selectedIds.has(p.persona_id);
-    const chkTd = `<td><input type="checkbox" data-v17-pchk="${esc(p.persona_id)}" ${checked ? 'checked' : ''}/></td>`;
-    const idTd = `
-      <td>
-        <div class="v17-pp-name-cell">
-          <span class="v17-pp-dot-avatar" style="background:${am.color};">${esc(p.name_zh.slice(0, 1))}</span>
-          <div style="min-width:0;">
-            <div style="font-weight:680;white-space:nowrap;">${esc(bi(p.name_zh, p.name_en))} <span class="v17-pill ${am.pill}" style="height:16px;padding:0 5px;font-size:9px;">${esc(p.agil_domain)}</span></div>
-            <div class="v17-mono" style="font-size:10px;color:var(--v17-ink-3);">${esc(p.persona_id)} · ${esc(p.household_id || '—')} · ${p.age}${p.gender === 'Female' ? bi('女', 'F') : bi('男', 'M')}</div>
-          </div>
-        </div>
-      </td>
-    `;
+    const pid = p.pid || p.persona_id || '';
+    const checked = V17.pp.selectedIds.has(pid);
+    const chkTd = `<td><input type="checkbox" data-v17-pchk="${esc(pid)}" ${checked ? 'checked' : ''}/></td>`;
+    const pidTd = `<td class="v20-pid-col">${esc(pid)}</td>`;
+    if (V17.pp.activeDatasetId !== 'china_census_cfps_1000') {
+      const sample = getActivePersondbRecords(V17.pp.activeDatasetId)[0] || p;
+      const cols = Object.keys(sample).filter((c) => c !== 'pid' && c !== 'persona_id').slice(0, 6);
+      return `${chkTd}${pidTd}${cols.map((c) => `<td style="max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(p[c] ?? '')}</td>`).join('')}`;
+    }
+    const nameTd = `<td style="white-space:nowrap;"><strong>${esc(bi(p.name_zh, p.name_en))}</strong> <span style="font-family:var(--mono);font-size:10.5px;color:var(--v20-subtle);">${esc(p.household_id || '')}</span></td>`;
     const tab = V17.pp.facetTab || 'overview';
     if (tab === 'family') {
-      return `${chkTd}${idTd}<td><span class="v17-pill mono blue" style="height:20px;font-size:10px;">${esc(p.household_id || '—')}</span></td><td>${esc(bi(p.marital_status_zh, p.marital_status_en))}</td><td><strong>${esc(bi(p.family_role_zh, p.family_role_en))}</strong></td><td class="v17-mono">${p.household_size || '—'}${bi('人', '')}</td><td class="v18-cell-wrap">${esc(bi(p.dependents_zh, p.dependents_en))}</td><td>${esc(bi(p.housing_status_zh, p.housing_status_en))}</td><td class="v18-cell-wrap">${esc(bi(p.family_decision_role_zh, p.family_decision_role_en))}</td>`;
+      return `${chkTd}${pidTd}<td><strong>${esc(bi(p.name_zh, p.name_en))}</strong></td><td class="v17-mono">${esc(p.household_id || '—')}</td><td>${esc(bi(p.marital_status_zh, p.marital_status_en))}</td><td>${esc(bi(p.family_role_zh, p.family_role_en))}</td><td class="v17-mono">${p.household_size || '—'}</td><td>${esc(bi(p.housing_status_zh, p.housing_status_en))}</td><td>${esc(bi(p.family_decision_role_zh, p.family_decision_role_en))}</td>`;
     }
     if (tab === 'school') {
-      return `${chkTd}${idTd}<td><strong>${esc(bi(p.education_zh || p.education, p.education))}</strong></td><td>${esc(bi(p.school_status_zh, p.school_status_en))}</td><td>${esc(bi(p.major_background_zh, p.major_background_en))}</td><td class="v18-cell-wrap" style="max-width:300px;">${esc(bi(p.info_learning_habit_zh, p.info_learning_habit_en))}</td>`;
+      return `${chkTd}${pidTd}<td><strong>${esc(bi(p.name_zh, p.name_en))}</strong></td><td>${esc(bi(p.education_zh || p.education, p.education))}</td><td>${esc(bi(p.school_status_zh, p.school_status_en))}</td><td>${esc(bi(p.major_background_zh, p.major_background_en))}</td><td style="max-width:300px;">${esc(bi(p.info_learning_habit_zh, p.info_learning_habit_en))}</td>`;
     }
     if (tab === 'work') {
-      return `${chkTd}${idTd}<td><span class="v17-pill emerald" style="height:20px;font-size:10px;">${esc(bi(p.employment_status_zh, p.employment_status_en))}</span></td><td>${esc(bi(p.work_sector_zh, p.work_sector_en))}</td><td><strong>${esc(bi(p.occupation_zh, p.occupation_en))}</strong></td><td style="font-size:11px;color:var(--v17-ink-2);">${esc(bi(p.isco_group_zh, p.isco_group_en))}</td><td>${esc(bi(p.work_schedule_zh, p.work_schedule_en))}</td><td class="v18-cell-wrap" style="max-width:240px;">${esc(bi(p.work_pressure_zh, p.work_pressure_en))}</td>`;
+      return `${chkTd}${pidTd}<td><strong>${esc(bi(p.name_zh, p.name_en))}</strong></td><td>${esc(bi(p.employment_status_zh, p.employment_status_en))}</td><td>${esc(bi(p.work_sector_zh, p.work_sector_en))}</td><td><strong>${esc(bi(p.occupation_zh, p.occupation_en))}</strong></td><td>${esc(bi(p.work_schedule_zh, p.work_schedule_en))}</td><td style="max-width:240px;color:var(--v20-muted);">${esc(bi(p.work_pressure_zh, p.work_pressure_en))}</td>`;
     }
     if (tab === 'finance') {
-      return `${chkTd}${idTd}<td class="v17-mono"><strong>¥${Number(p.monthly_income_cny || 0).toLocaleString()}</strong></td><td class="v17-mono">¥${Number(p.liquid_savings_cny || 0).toLocaleString()}</td><td class="v17-mono" style="color:${p.debt_cny > 0 ? 'var(--v17-rose)' : 'var(--v17-ink-3)'};">¥${Number(p.debt_cny || 0).toLocaleString()}</td><td class="v17-mono">¥${Number(p.monthly_fixed_cost_cny || 0).toLocaleString()}</td><td class="v18-cell-wrap">${esc(bi(p.consumption_style_zh, p.consumption_style_en))}</td><td class="v18-cell-wrap">${esc(bi(p.investment_habit_zh, p.investment_habit_en))}</td>`;
+      return `${chkTd}${pidTd}<td><strong>${esc(bi(p.name_zh, p.name_en))}</strong></td><td class="v17-mono">¥${Number(p.monthly_income_cny || 0).toLocaleString()}</td><td class="v17-mono">¥${Number(p.liquid_savings_cny || 0).toLocaleString()}</td><td class="v17-mono" style="color:${p.debt_cny > 0 ? 'var(--v20-red)' : 'var(--v20-muted)'};">¥${Number(p.debt_cny || 0).toLocaleString()}</td><td>${esc(bi(p.consumption_style_zh, p.consumption_style_en))}</td><td>${esc(bi(p.investment_habit_zh, p.investment_habit_en))}</td>`;
     }
     if (tab === 'social') {
-      return `${chkTd}${idTd}<td class="v18-cell-wrap">${esc(bi(p.offline_circles_zh || p.primary_circle, p.offline_circles_en || p.primary_circle))}</td><td class="v18-cell-wrap">${esc(bi(p.online_platforms_zh || p.media_channel, p.online_platforms_en || p.media_channel))}</td><td>${esc(bi(p.community_role_zh, p.community_role_en))}</td><td><span class="v17-pill ${p.network_tier === 'hub' ? 'amber' : p.network_tier === 'bridge' ? 'blue' : 'slate'}" style="height:20px;font-size:10px;">${esc(p.network_tier)}</span></td>`;
+      return `${chkTd}${pidTd}<td><strong>${esc(bi(p.name_zh, p.name_en))}</strong></td><td>${esc(bi(p.offline_circles_zh || p.primary_circle, p.offline_circles_en || p.primary_circle))}</td><td>${esc(bi(p.online_platforms_zh || p.media_channel, p.online_platforms_en || p.media_channel))}</td><td>${esc(bi(p.community_role_zh, p.community_role_en))}</td><td class="v17-mono">${esc(p.network_tier || '—')}</td>`;
     }
     if (tab === 'health') {
-      return `${chkTd}${idTd}<td style="min-width:190px;"><strong>${esc(bi(p.health_status_zh, p.health_status_en))}</strong></td><td class="v18-cell-wrap" style="max-width:460px;line-height:1.45;">${esc(bi(p.daily_routine_zh, p.daily_routine_en))}</td>`;
+      return `${chkTd}${pidTd}<td><strong>${esc(bi(p.name_zh, p.name_en))}</strong></td><td>${esc(bi(p.health_status_zh, p.health_status_en))}</td><td style="max-width:440px;color:var(--v20-ink-2);line-height:1.45;">${esc(bi(p.daily_routine_zh, p.daily_routine_en))}</td>`;
     }
     if (tab === 'psych') {
-      const oceanBars = [
-        ['O', p.openness, '#7c3aed'], ['C', p.conscientiousness, '#2563eb'],
-        ['E', p.extraversion, '#d97706'], ['A', p.agreeableness, '#059669'], ['N', p.neuroticism, '#e11d48'],
-      ];
-      return `${chkTd}${idTd}<td class="v18-cell-wrap" style="max-width:190px;">${esc(bi(p.personality_summary_zh || p.schwartz_value, p.personality_summary_en || p.schwartz_value))}</td><td><div class="v17-ocean-mini" title="${oceanBars.map((b) => `${b[0]}:${Number(b[1]).toFixed(2)}`).join(' ')}">${oceanBars.map((b) => `<span style="height:${Math.round(Math.max(0.12, b[1]) * 18)}px;background:${b[2]};"></span>`).join('')}</div></td><td class="v17-mono">${Number(p.risk_aversion || 0).toFixed(2)}</td><td class="v17-mono">λ ${Number(p.loss_aversion_lambda || 0).toFixed(2)}</td><td class="v17-mono">${Math.round(Number(p.institutional_trust || 0) * 100)}%</td><td class="v17-mono"><span class="v17-pill violet" style="height:20px;font-size:10px;">${Math.round(Number(p.s2_deliberation_rate || 0) * 100)}%</span></td>`;
+      const ctxStr = bi(p.context_zh || p.context || '', p.context_en || p.context || '');
+      return `${chkTd}${pidTd}<td><strong>${esc(bi(p.name_zh, p.name_en))}</strong></td><td>${esc(bi(p.personality_summary_zh || p.schwartz_value, p.personality_summary_en || p.schwartz_value))}</td><td class="v17-mono">${Number(p.risk_aversion || 0).toFixed(2)}</td><td class="v17-mono">${Math.round(Number(p.institutional_trust || 0) * 100)}%</td><td class="v17-mono" style="max-width:360px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;color:var(--v20-muted);" title="${esc(ctxStr)}">${esc(ctxStr)}</td>`;
     }
-    return `${chkTd}${idTd}<td><div>${esc(bi(p.city_zh || p.city_tier, p.city_en || p.city_tier))} · ${esc(bi(p.education_zh || p.education, p.education))}</div><div style="font-size:10.5px;color:var(--v17-ink-3);">${esc(bi(p.city_tier_zh || p.city_tier, p.city_tier))}</div></td><td class="v18-cell-wrap" style="max-width:130px;">${esc(bi(p.family_role_zh, p.family_role_en))}</td><td class="v18-cell-wrap" style="max-width:160px;"><strong>${esc(bi(p.occupation_zh, p.occupation_en))}</strong></td><td class="v17-mono" style="white-space:nowrap;">¥${Number(p.monthly_income_cny || 0).toLocaleString()}<div style="font-size:10px;color:var(--v17-ink-3);">${esc(bi(p.housing_status_zh, p.housing_status_en))}</div></td><td class="v18-cell-wrap" style="max-width:200px;font-size:11px;color:var(--v17-ink-2);">${esc(bi(p.daily_routine_zh, p.daily_routine_en))}</td><td class="v18-cell-wrap" style="max-width:150px;font-size:11px;">${esc(bi(p.personality_summary_zh || p.schwartz_value, p.personality_summary_en || p.schwartz_value))}</td>`;
+    const ctxOv = bi(p.context_zh || p.context || '', p.context_en || p.context || '');
+    return `${chkTd}${pidTd}${nameTd}<td>${p.age} · ${esc(bi(p.city_zh || p.city_tier, p.city_en || p.city_tier))} · ${esc(bi(p.education_zh || p.education, p.education))}</td><td>${esc(bi(p.family_role_zh, p.family_role_en))}</td><td>${esc(bi(p.occupation_zh, p.occupation_en))}</td><td class="v17-mono">¥${Number(p.monthly_income_cny || 0).toLocaleString()}</td><td style="max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11.5px;color:var(--v20-muted);" title="${esc(ctxOv)}">${esc(ctxOv)}</td>`;
+  }
+
+  function renderCalibrationDrawerHtml() {
+    const meta = (V17.personaPool && V17.personaPool.metadata) || {};
+    const calib = Array.isArray(meta.calibration_report) ? meta.calibration_report : [];
+    const benches = Array.isArray(meta.database_benchmarks) ? meta.database_benchmarks : [];
+    return `
+      <div class="v20-calib-drawer" id="v20CalibDrawer">
+        <div>
+          <h4 class="v20-calib-title">${bi('官方 NBS / 七普 2020 目标 vs 内置 N=1,000 实测', 'Official Census Targets vs Built-in N=1,000 Actual')}</h4>
+          <table class="v20-calib-table">
+            <thead>
+              <tr>
+                <th>${bi('维度', 'Dimension')}</th>
+                <th>${bi('分组', 'Bucket')}</th>
+                <th>${bi('官方目标', 'Target')}</th>
+                <th>${bi('本库实测', 'Actual')}</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              ${calib.map((r) => `
+                <tr>
+                  <td style="color:var(--v20-muted);white-space:nowrap;">${esc(bi(r.dimension_zh || r.dimension, r.dimension))}</td>
+                  <td style="font-weight:540;">${esc(bi(r.category_zh || r.category, r.category))}</td>
+                  <td class="v17-mono">${esc(r.target)}</td>
+                  <td class="v17-mono" style="color:var(--v20-forest);font-weight:600;">${esc(r.actual)}</td>
+                  <td>${r.actual_pct != null ? `<span class="v20-calib-bar"><i style="width:${Math.min(100, Number(r.actual_pct))}%"></i></span>` : ''}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+        <div>
+          <h4 class="v20-calib-title">${bi('国际社会模拟与权威调查库规模对照', 'Field Database Scale Benchmark')}</h4>
+          ${benches.map((b) => {
+            const isOurs = /ssinfra/i.test(String(b.dataset || ''));
+            return `
+              <div class="v20-bench-row ${isOurs ? 'is-ours' : ''}">
+                <div>
+                  <div style="font-size:12.5px;font-weight:${isOurs ? 680 : 560};color:var(--v20-ink);">${esc(b.dataset)}</div>
+                  <div style="font-size:11px;color:var(--v20-muted);margin-top:2px;">${esc(bi(b.notes_zh || b.population_frame, b.notes_en || b.population_frame))}</div>
+                </div>
+                <div class="v17-mono" style="font-size:12px;font-weight:650;color:${isOurs ? 'var(--v20-forest)' : 'var(--v20-ink)'};white-space:nowrap;">${esc(b.scale)}</div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    `;
   }
 
   function renderPersonaPool() {
     const root = document.getElementById('v17PersonasRoot');
     if (!root) return;
     if (!V17.personaPool) {
-      root.innerHTML = `<div class="v17-glass" style="padding:28px;text-align:center;color:var(--v17-ink-2);">${bi('正在加载关系型人口画像库（240 市民 × 165 家庭户 × 90 字段）…', 'Loading Relational Person Database (240 × 165 HH × 90 fields)…')}</div>`;
+      root.innerHTML = `<div style="padding:36px 0;text-align:center;color:var(--v20-muted);">${bi('正在加载七普校准人口数据库 (N=1,000)…', 'Loading Census-Calibrated PersonDB (N=1,000)…')}</div>`;
       return;
     }
 
-    const all = V17.personaPool.personas || [];
-    const stats = V17.personaPool.summary_stats || {};
-    const fGroups = V17.personaPool.facet_groups || [];
+    const dsList = getActivePersondbList();
+    const isBuiltin = V17.pp.activeDatasetId === 'china_census_cfps_1000';
+    const meta = V17.personaPool.metadata || {};
+    const all = getActivePersondbRecords(V17.pp.activeDatasetId);
     const filtered = getFilteredPersonas();
     const totalPages = Math.max(1, V17.pp.pageSize === 0 ? 1 : Math.ceil(filtered.length / V17.pp.pageSize));
     V17.pp.page = clamp(V17.pp.page, 1, totalPages);
     const pageRows = V17.pp.pageSize === 0
       ? filtered
       : filtered.slice((V17.pp.page - 1) * V17.pp.pageSize, V17.pp.page * V17.pp.pageSize);
-    const focused = all.find((p) => p.persona_id === V17.pp.focusedId) || null;
-    const selectedList = all.filter((p) => V17.pp.selectedIds.has(p.persona_id));
-
-    const sortArrow = (key) => V17.pp.sortKey === key ? (V17.pp.sortDir === 'asc' ? ' ↑' : ' ↓') : '';
-    const agilCounts = stats.by_agil_domain || { A: 60, G: 60, I: 60, L: 60 };
-    const selAgil = { A: 0, G: 0, I: 0, L: 0 };
-    selectedList.forEach((p) => { selAgil[p.agil_domain] = (selAgil[p.agil_domain] || 0) + 1; });
-
-    const curTabMeta = PP_FACET_TABS.find((t) => t.id === V17.pp.facetTab) || PP_FACET_TABS[0];
-    const curGroup = fGroups.find((g) => g.id === curTabMeta.gid);
+    const focused = all.find((p) => (p.pid || p.persona_id) === V17.pp.focusedId) || null;
+    const selCount = V17.pp.selectedIds.size;
+    const sortArrow = (key) => (V17.pp.sortKey === key || (key === 'pid' && V17.pp.sortKey === 'persona_id')) ? (V17.pp.sortDir === 'asc' ? ' ↑' : ' ↓') : '';
 
     root.innerHTML = `
-      <div class="v17-hero-head">
-        <div>
-          <span class="v17-eyebrow emerald">CFPS 家庭追踪 · CGSS 职业调查 · CHFS 家庭金融 · ATUS 作息 · AgentSociety</span>
-          <h2 class="v17-h1">${bi('八维生活切面关系型人口画像库', 'Multi-Life-Domain Relational Person Database')}</h2>
-          <p class="v17-sub">${bi(
-            '覆盖家庭生活、学校学习、职场工作、财务消费、社交媒介、健康作息与心理参数 8 大生活切面，同户号成员点击可互跳；点击任意行滑出完整档案抽屉。',
-            'Authentic 240-citizen database across 165 linked households and 8 life-domain facets. Click any row to open the full 8-facet dossier drawer with linked household members!'
-          )}</p>
-        </div>
-        <div class="v17-head-meta">
-          <span class="v17-pill blue">${stats.total_personas || all.length} ${bi('真实市民', 'Citizens')}</span>
-          <span class="v17-pill violet">${stats.unique_households || 165} ${bi('关联家庭户', 'Households')}</span>
-          <span class="v17-pill emerald">${stats.facet_group_count || 8} ${bi('大生活切面', 'Life Facets')}</span>
-          <span class="v17-pill slate">${stats.field_count || 90} ${bi('标准字段', 'Fields')}</span>
-        </div>
-      </div>
-
-      <!-- Search & Filter Bar -->
-      <div class="v17-glass v17-pp-toolbar">
-        <div class="v17-pp-filters">
-          <div class="v17-pp-filter-group">
-            <input class="v17-input" id="v17PpSearch" value="${esc(V17.pp.search)}" placeholder="${bi('搜索姓名 / 城市 / 职业 / 户号 / 压力 / 作息…', 'Search name / city / job / family / routine…')}" style="width:270px;"/>
-            <div class="v17-seg">
-              <button class="v17-seg-btn ${V17.pp.agil === 'ALL' ? 'active' : ''}" data-v17-agil="ALL">${bi('全部', 'All')} ${all.length}</button>
-              <button class="v17-seg-btn ${V17.pp.agil === 'A' ? 'active' : ''}" data-v17-agil="A">A ${bi('经济', '')} ${agilCounts.A || 60}</button>
-              <button class="v17-seg-btn ${V17.pp.agil === 'G' ? 'active' : ''}" data-v17-agil="G">G ${bi('治理', '')} ${agilCounts.G || 60}</button>
-              <button class="v17-seg-btn ${V17.pp.agil === 'I' ? 'active' : ''}" data-v17-agil="I">I ${bi('社群', '')} ${agilCounts.I || 60}</button>
-              <button class="v17-seg-btn ${V17.pp.agil === 'L' ? 'active' : ''}" data-v17-agil="L">L ${bi('文化', '')} ${agilCounts.L || 60}</button>
-            </div>
-            <select class="v17-select" id="v17PpCity">
-              <option value="ALL">${bi('全部城市层级', 'All City Tiers')}</option>
-              ${['Tier1', 'Tier2', 'Tier3', 'TownRural'].map((c) => `<option value="${c}" ${V17.pp.cityTier === c ? 'selected' : ''}>${c}</option>`).join('')}
-            </select>
+      <div class="v20-pp-wrap">
+        <header class="v20-pp-header">
+          <div>
+            <h2 class="v20-pp-h1" id="v20PersondbHeading">${bi('人口数据库', 'Person Database')}</h2>
+            <p class="v20-pp-sub">${bi('独立人群文件契约：第 1 列 pid 精确对齐 + 多生活切面 + context，支持内置七普 1,000 人基准库或上传自定义外部数据库。', 'Decoupled interchange contract: Column 1 pid + multi-life-domain facets + context. Use the built-in N=1,000 Census panel or plug in your own CSV/JSON database.')}</p>
           </div>
-          <div class="v17-pp-filter-group">
-            <button class="v17-btn sm v17-btn-primary" data-v17-pp-act="sample24">🎲 ${bi('按社会比例抽样 24 人', 'Sample 24 Stratified')}</button>
-            <button class="v17-btn sm" data-v17-pp-act="clear-sel">${bi('清空', 'Clear')}</button>
+          <div class="v20-pp-stats-inline">
+            <span><strong>${all.length.toLocaleString()}</strong>${bi('人', 'rows')}</span>
+            ${isBuiltin ? `<span><strong>${meta.unique_households || 621}</strong>${bi('户', 'HH')}</span><span><strong>${meta.facet_group_count || 8}</strong>${bi('切面', 'facets')}</span><span><strong>${meta.field_count || 94}</strong>${bi('字段', 'cols')}</span>` : ''}
           </div>
-        </div>
-      </div>
+        </header>
 
-      <!-- 8 Life-Domain Facet Column Switcher Tabs directly above full-width Spreadsheet Table -->
-      <div class="v18-facet-bar">
-        <div class="v18-facet-tabs" role="tablist">
-          ${PP_FACET_TABS.map((ft) => `
-            <button type="button" class="v18-facet-tab ${V17.pp.facetTab === ft.id ? 'active' : ''}" data-v18-ftab="${ft.id}">
-              ${esc(bi(ft.zh, ft.en))}
+        <!-- Dataset Switcher & External Upload Hairline Bar -->
+        <div class="v20-ds-bar">
+          <div class="v20-ds-tabs" role="tablist">
+            ${dsList.map((ds) => `
+              <button type="button" class="v20-ds-tab ${V17.pp.activeDatasetId === ds.dataset_id ? 'active' : ''}" data-v20-ds="${esc(ds.dataset_id)}">
+                ${ic('database', 12)}
+                <span>${esc(ds.name)}</span>
+                <span class="v17-mono" style="opacity:0.7;font-size:10.5px;">${ds.row_count}</span>
+              </button>
+            `).join('')}
+          </div>
+          <div class="v20-ds-actions">
+            <button type="button" class="v20-btn sm" data-v17-pp-act="toggle-calib">
+              ${ic('shield', 13)}<span>${bi('权威校准与国际库规模对照', 'Calibration & Scale')}</span>
             </button>
-          `).join('')}
+            <a class="v20-btn sm" href="${API_PERSONDB_TEMPLATE}" download="persondb_template.csv" style="text-decoration:none;">
+              ${ic('download', 13)}<span>${bi('下载标准模板 CSV', 'Template CSV')}</span>
+            </a>
+            <button type="button" class="v20-btn v20-btn-ink sm" data-v17-pp-act="open-upload">
+              ${ic('upload', 13)}<span>${bi('上传外部 CSV / JSON 人口表', 'Upload CSV / JSON')}</span>
+            </button>
+          </div>
         </div>
-        ${curGroup ? `<span class="v18-facet-src">${esc(curGroup.source_standard || '')}</span>` : ''}
-      </div>
 
-      <!-- Full-Width Clean Spreadsheet Table (Zero permanent cramped side pane!) -->
-      <div class="v17-glass v17-table-card">
-        <div class="v17-table-scroll">
-          <table class="v17-table v18-pp-table">
+        ${V17.pp.calibOpen ? renderCalibrationDrawerHtml() : ''}
+
+        <!-- Calm Search & Filter Row -->
+        <div class="v20-pp-filters">
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <input class="v20-input" id="v17PpSearch" value="${esc(V17.pp.search)}" placeholder="${bi('搜索 pid / 姓名 / 城市 / 职业 / context…', 'Search pid / name / city / job / context…')}" style="width:270px;height:32px;"/>
+            ${isBuiltin ? `
+              <select class="v20-select" id="v17PpAgilSel" style="width:118px;height:32px;">
+                <option value="ALL">${bi('全部域', 'All AGIL')}</option>
+                ${['A', 'G', 'I', 'L'].map((d) => `<option value="${d}" ${V17.pp.agil === d ? 'selected' : ''}>AGIL-${d}</option>`).join('')}
+              </select>
+              <select class="v20-select" id="v17PpCity" style="width:132px;height:32px;">
+                <option value="ALL">${bi('全部城市层级', 'All Tiers')}</option>
+                ${['Tier1', 'Tier2', 'Tier3', 'TownRural'].map((c) => `<option value="${c}" ${V17.pp.cityTier === c ? 'selected' : ''}>${c}</option>`).join('')}
+              </select>
+            ` : ''}
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <button type="button" class="v20-btn sm" data-v17-pp-act="sample24">${bi('按七普比例抽样 24 人', 'Sample 24 Stratified')}</button>
+            ${selCount > 0 ? `<button type="button" class="v20-btn sm ghost" data-v17-pp-act="clear-sel">${bi('清空选择', 'Clear')}</button>` : ''}
+          </div>
+        </div>
+
+        <!-- 8 Monochrome Typography Life-Domain Facet Tabs -->
+        ${isBuiltin ? `
+          <div class="v20-facet-line">
+            <div class="v20-facet-tabs" role="tablist">
+              ${PP_FACET_TABS.map((ft) => `<button type="button" class="v20-facet-tab ${V17.pp.facetTab === ft.id ? 'active' : ''}" data-v18-ftab="${ft.id}">${esc(bi(ft.zh, ft.en))}</button>`).join('')}
+            </div>
+            <span style="font-family:var(--mono);font-size:10.5px;color:var(--v20-subtle);white-space:nowrap;">${bi('第 1 列 pid 固定左对齐', 'Col 1 pid pinned left')}</span>
+          </div>
+        ` : ''}
+
+        <!-- Full-Width Editorial Table (Column 1 pid sticky!) -->
+        <div class="v20-table-wrap">
+          <table class="v20-table">
             <thead>${renderPersonaTableHeader(sortArrow)}</thead>
             <tbody>
               ${pageRows.map((p) => {
-                const checked = V17.pp.selectedIds.has(p.persona_id);
-                const isFoc = V17.pp.focusedId === p.persona_id;
-                return `<tr class="${checked ? 'is-selected' : ''} ${isFoc ? 'is-focused' : ''}" data-v17-prow="${esc(p.persona_id)}">${renderPersonaRowCells(p)}</tr>`;
-              }).join('') || `<tr><td colspan="10" style="text-align:center;padding:24px;color:var(--v17-ink-3);">${bi('未匹配到符合条件的市民', 'No matching citizens found')}</td></tr>`}
+                const pid = p.pid || p.persona_id || '';
+                const checked = V17.pp.selectedIds.has(pid);
+                const isFoc = V17.pp.focusedId === pid;
+                return `<tr class="${checked ? 'is-selected' : ''} ${isFoc ? 'is-focused' : ''}" data-v17-prow="${esc(pid)}">${renderPersonaRowCells(p)}</tr>`;
+              }).join('') || `<tr><td colspan="9" style="text-align:center;padding:28px;color:var(--v20-muted);">${bi('未匹配到符合条件的记录', 'No matching rows')}</td></tr>`}
             </tbody>
           </table>
         </div>
-        <div class="v17-table-foot">
-          <span>${bi(`筛选结果 ${filtered.length} / ${all.length} 人 · 第 ${V17.pp.page}/${totalPages} 页 · 点击任意行展开 8 维档案与同户家人`, `Showing ${filtered.length} of ${all.length} · Page ${V17.pp.page}/${totalPages} · Click any row for 8-facet dossier & household`)}</span>
+
+        <div class="v20-table-foot">
+          <span>${bi(`匹配 ${filtered.length} / ${all.length} 人 · 第 ${V17.pp.page} / ${totalPages} 页 · 点击任意行滑出完整档案`, `${filtered.length} of ${all.length} rows · Page ${V17.pp.page} / ${totalPages}`)}</span>
           <div style="display:flex;align-items:center;gap:6px;">
-            <select class="v17-select" id="v17PpSize" style="height:28px;">
+            <select class="v20-select" id="v17PpSize" style="width:94px;height:28px;">
               <option value="24" ${V17.pp.pageSize === 24 ? 'selected' : ''}>24 / ${bi('页', 'pg')}</option>
               <option value="48" ${V17.pp.pageSize === 48 ? 'selected' : ''}>48 / ${bi('页', 'pg')}</option>
-              <option value="0" ${V17.pp.pageSize === 0 ? 'selected' : ''}>${bi('全部显示', 'Show All')}</option>
+              <option value="0" ${V17.pp.pageSize === 0 ? 'selected' : ''}>${bi('全部', 'All')}</option>
             </select>
-            <button class="v17-btn sm" data-v17-pp-act="prev-pg" ${V17.pp.page <= 1 ? 'disabled' : ''}>‹</button>
-            <button class="v17-btn sm" data-v17-pp-act="next-pg" ${V17.pp.page >= totalPages ? 'disabled' : ''}>›</button>
+            <button type="button" class="v20-btn sm icon" data-v17-pp-act="prev-pg" ${V17.pp.page <= 1 ? 'disabled' : ''}>${ic('prev', 13)}</button>
+            <button type="button" class="v20-btn sm icon" data-v17-pp-act="next-pg" ${V17.pp.page >= totalPages ? 'disabled' : ''}>${ic('next', 13)}</button>
           </div>
         </div>
       </div>
 
-      <!-- Sticky Cohort Dock -->
-      <div class="v17-cohort-dock">
-        <div class="v17-cohort-dock-left">
-          <div class="v17-mini-stack">
-            ${selectedList.slice(0, 7).map((p) => {
-              const am = AGIL_META[p.agil_domain] || AGIL_META.A;
-              return `<span class="v17-mini-dot" style="background:${am.color}">${esc(p.name_zh.slice(0, 1))}</span>`;
-            }).join('')}
-          </div>
-          <div>
-            <strong style="font-size:13px;">${bi(`已选 ${selectedList.length} 位模拟个体`, `${selectedList.length} Selected`)}</strong>
-            <span class="v17-mono" style="font-size:11px;color:var(--v17-ink-3);margin-left:8px;">A:${selAgil.A} G:${selAgil.G} I:${selAgil.I} L:${selAgil.L}</span>
-          </div>
-        </div>
-        <div class="v17-cohort-dock-right">
-          <button class="v17-btn sm" data-v17-pp-act="exp-csv">⬇ ${bi('导出标准 CSV (Excel)', 'Export CSV (Excel)')}</button>
-          <button class="v17-btn sm" data-v17-pp-act="exp-json">⬇ ${bi('导出 JSON', 'Export JSON')}</button>
-          <button class="v17-btn v17-btn-primary" data-v17-pp-act="load-schema" ${selectedList.length === 0 ? 'disabled' : ''}>
-            ⚡ ${bi('载入社会模拟工坊（原语配置模式）', 'Load into Studio (Primitive Schema)')}
-          </button>
-        </div>
+      <!-- Bottom Floating Liquid Glass Cohort Bar -->
+      <div class="v20-liquid-glass v20-cohort-float">
+        <span class="v20-cohort-count">${ic('users', 13)}<span>${bi(`已按 pid 选定 ${selCount} 人`, `${selCount} pid selected`)}</span></span>
+        <button type="button" class="v20-btn sm" data-v17-pp-act="sample24">${bi('按七普比例抽样 24 人', 'Sample 24')}</button>
+        <button type="button" class="v20-btn sm" data-v17-pp-act="exp-csv">${ic('download', 12)}<span>${bi('导出 CSV', 'Export CSV')}</span></button>
+        <button type="button" class="v20-btn v20-btn-ink sm" data-v17-pp-act="load-schema" ${selCount === 0 ? 'disabled' : ''}>
+          ${ic('arrowRight', 12)}<span>${bi('绑定 pid 导入工坊', 'Bind pid into Studio')}</span>
+        </button>
       </div>
 
-      <!-- Slide-Over 8-Facet Citizen Dossier Drawer -->
       ${focused ? renderPersonaDossierDrawer(focused, all) : ''}
+      ${V17.pp.uploadOpen ? renderPersondbUploadModalHtml() : ''}
     `;
 
-    // Sync select-all checkbox state
     const selPageChk = root.querySelector('#v17PpSelectPage');
-    if (selPageChk) selPageChk.checked = pageRows.length > 0 && pageRows.every((p) => V17.pp.selectedIds.has(p.persona_id));
-
-    if (focused) {
-      paintAvatarCanvas(root.querySelector('#v17PpInspAvatar'), focused.role_archetype, (AGIL_META[focused.agil_domain] || AGIL_META.A).color, 0, focused.persona_id);
+    if (selPageChk) selPageChk.checked = pageRows.length > 0 && pageRows.every((p) => V17.pp.selectedIds.has(p.pid || p.persona_id));
+    if (focused && isBuiltin && root.querySelector('#v17PpInspAvatar')) {
+      paintAvatarCanvas(root.querySelector('#v17PpInspAvatar'), focused.role_archetype, (AGIL_META[focused.agil_domain] || AGIL_META.A).color, 0, focused.pid || focused.persona_id);
     }
     bindPersonaEvents(root, pageRows, totalPages);
+    if (window.V20Motion) {
+      const hEl = root.querySelector('#v20PersondbHeading');
+      if (hEl) window.V20Motion.splitReveal(hEl);
+      const copyCtxBtn = root.querySelector('#v20CopyContextBtn');
+      if (copyCtxBtn && focused) {
+        window.V20Motion.bindCopyButton(copyCtxBtn, () => focused.context || focused.context_zh || JSON.stringify(focused, null, 2), { doneLabel: bi('已复制', 'Copied') });
+      }
+    }
   }
 
   function renderPersonaDossierDrawer(p, all) {
-    const am = AGIL_META[p.agil_domain] || AGIL_META.A;
-    const inQueue = V17.pp.selectedIds.has(p.persona_id);
+    const pid = p.pid || p.persona_id || '';
+    const inQueue = V17.pp.selectedIds.has(pid);
     const householdMembers = p.household_id
-      ? all.filter((x) => x.household_id === p.household_id && x.persona_id !== p.persona_id)
+      ? all.filter((x) => x.household_id === p.household_id && (x.pid || x.persona_id) !== pid)
       : [];
+    const ctxText = bi(p.context_zh || p.context || '', p.context_en || p.context || '');
     const ocean = [
-      { k: bi('开放性 O', 'O'), v: p.openness, c: '#7c3aed' },
-      { k: bi('尽责性 C', 'C'), v: p.conscientiousness, c: '#2563eb' },
-      { k: bi('外向性 E', 'E'), v: p.extraversion, c: '#d97706' },
-      { k: bi('宜人性 A', 'A'), v: p.agreeableness, c: '#059669' },
-      { k: bi('神经质 N', 'N'), v: p.neuroticism, c: '#e11d48' },
+      { k: 'O', v: p.openness, c: '#3D5467' },
+      { k: 'C', v: p.conscientiousness, c: '#1B5E4B' },
+      { k: 'E', v: p.extraversion, c: '#B45309' },
+      { k: 'A', v: p.agreeableness, c: '#53826B' },
+      { k: 'N', v: p.neuroticism, c: '#B91C1C' },
     ];
     return `
       <div class="v18-drawer-backdrop" id="v18PpDrawerBg">
-        <aside class="v18-dossier-drawer" role="dialog" aria-modal="true" aria-label="${esc(bi(p.name_zh, p.name_en))}">
+        <aside class="v20-liquid-glass v18-dossier-drawer" role="dialog" aria-modal="true" aria-label="${esc(pid)}" style="background:rgba(255,255,255,0.88);backdrop-filter:blur(24px);">
           <div class="v18-dossier-head">
             <div class="v17-avatar-box lg"><canvas id="v17PpInspAvatar" width="48" height="64"></canvas></div>
             <div style="flex:1;min-width:0;">
               <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-                <strong style="font-size:17px;">${esc(bi(p.name_zh, p.name_en))}</strong>
-                <span class="v17-pill mono slate" style="height:20px;font-size:10px;">${esc(p.persona_id)}</span>
-                <span class="v17-pill mono blue" style="height:20px;font-size:10px;">${esc(p.household_id || '—')}</span>
-                <span class="v17-pill ${am.pill}" style="height:20px;font-size:10px;">AGIL-${esc(p.agil_domain)}</span>
+                <strong style="font-size:17px;">${esc(bi(p.name_zh || pid, p.name_en || pid))}</strong>
+                <span class="v17-pill mono slate" style="height:20px;font-size:10px;">${esc(pid)}</span>
+                ${p.household_id ? `<span class="v17-pill mono slate" style="height:20px;font-size:10px;">${esc(p.household_id)}</span>` : ''}
               </div>
-              <div style="font-size:12.5px;color:var(--v17-ink-2);margin-top:3px;">${esc(bi(p.occupation_zh, p.occupation_en))} · ${esc(bi(p.city_zh || p.city_tier, p.city_en || p.city_tier))}</div>
+              <div style="font-size:12px;color:var(--v20-muted);margin-top:3px;">${esc(bi(p.occupation_zh || '', p.occupation_en || ''))}${p.city_zh ? ` · ${esc(bi(p.city_zh, p.city_en || p.city_zh))}` : ''}</div>
             </div>
-            <button type="button" class="v17-btn sm icon" data-v17-pp-act="close-insp" title="Close">×</button>
+            <button type="button" class="v20-btn sm icon ghost" data-v17-pp-act="close-insp" aria-label="Close">${ic('close', 14)}</button>
           </div>
 
           <div class="v18-dossier-body">
-            <button type="button" class="v17-btn ${inQueue ? 'active' : 'v17-btn-primary'}" style="width:100%;" data-v17-pp-toggle="${esc(p.persona_id)}">
-              ${inQueue ? `✓ ${bi('已在模拟队列中（点击移出）', 'In Cohort (Click to Remove)')}` : `+ ${bi('加入模拟队列', 'Add to Cohort')}`}
-            </button>
-
-            <div class="v17-motto-card">“${esc(bi(p.decision_motto_zh, p.decision_motto_en))}”</div>
-            <div style="font-size:12px;color:var(--v17-ink-2);line-height:1.55;">${esc(bi(p.bio_zh, p.bio_en))}</div>
-
-            <div class="v18-dossier-grid">
-              <section class="v18-dossier-sec">
-                <h4>1. ${bi('基础人口', 'Identity')}</h4>
-                <dl>
-                  <dt>${bi('年龄/性别/婚姻', 'Age/Sex/Marital')}</dt><dd>${p.age} · ${esc(p.gender)} · ${esc(bi(p.marital_status_zh, p.marital_status_en))}</dd>
-                  <dt>${bi('居住城市', 'City')}</dt><dd>${esc(bi(p.city_zh || p.city_tier, p.city_en || p.city_tier))} (${esc(bi(p.city_tier_zh || p.city_tier, p.city_tier))})</dd>
-                </dl>
-              </section>
-
-              <section class="v18-dossier-sec">
-                <h4>2. ${bi('家庭生活', 'Family Life')}</h4>
-                <dl>
-                  <dt>${bi('户号 / 角色', 'HH / Role')}</dt><dd>${esc(p.household_id || '—')} · ${esc(bi(p.family_role_zh, p.family_role_en))} (${p.household_size || 1}${bi('人', '')})</dd>
-                  <dt>${bi('抚养赡养', 'Dependents')}</dt><dd>${esc(bi(p.dependents_zh, p.dependents_en))}</dd>
-                  <dt>${bi('住房与决策权', 'Housing / Role')}</dt><dd>${esc(bi(p.housing_status_zh, p.housing_status_en))} · ${esc(bi(p.family_decision_role_zh, p.family_decision_role_en))}</dd>
-                </dl>
-                ${householdMembers.length ? `
-                  <div class="v18-coresidents">
-                    <span class="v18-cr-lbl">${bi('同户家人（点击跳转档案）：', 'Co-Resident Family (Click to inspect):')}</span>
-                    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:5px;">
-                      ${householdMembers.map((m) => `
-                        <button type="button" class="v18-cr-chip" data-v17-pinsp="${esc(m.persona_id)}">
-                          👤 ${esc(bi(m.name_zh, m.name_en))} <small>${esc(bi(m.family_role_zh, m.family_role_en))} · ${m.age}</small>
-                        </button>
-                      `).join('')}
-                    </div>
-                  </div>
-                ` : `<div style="font-size:11px;color:var(--v17-ink-3);margin-top:4px;">${bi('独居户 / 暂无其他录入成员', 'Single-member household in sample')}</div>`}
-              </section>
-
-              <section class="v18-dossier-sec">
-                <h4>3. ${bi('学校与学习', 'School & Learning')}</h4>
-                <dl>
-                  <dt>${bi('最高学历 / 状态', 'Edu / Status')}</dt><dd>${esc(bi(p.education_zh || p.education, p.education))} · ${esc(bi(p.school_status_zh, p.school_status_en))}</dd>
-                  <dt>${bi('专业背景', 'Major')}</dt><dd>${esc(bi(p.major_background_zh, p.major_background_en))}</dd>
-                  <dt>${bi('学习与信息习惯', 'Info Habit')}</dt><dd>${esc(bi(p.info_learning_habit_zh, p.info_learning_habit_en))}</dd>
-                </dl>
-              </section>
-
-              <section class="v18-dossier-sec">
-                <h4>4. ${bi('职场与工作', 'Work & Career')}</h4>
-                <dl>
-                  <dt>${bi('状态 / 单位', 'Status / Sector')}</dt><dd>${esc(bi(p.employment_status_zh, p.employment_status_en))} · ${esc(bi(p.work_sector_zh, p.work_sector_en))}</dd>
-                  <dt>${bi('职业 / ISCO', 'Job / ISCO')}</dt><dd>${esc(bi(p.occupation_zh, p.occupation_en))} (${esc(bi(p.isco_group_zh, p.isco_group_en))})</dd>
-                  <dt>${bi('工时 / 压力源', 'Schedule / Stress')}</dt><dd>${esc(bi(p.work_schedule_zh, p.work_schedule_en))} · ${esc(bi(p.work_pressure_zh, p.work_pressure_en))}</dd>
-                </dl>
-              </section>
-
-              <section class="v18-dossier-sec">
-                <h4>5. ${bi('财务与消费', 'Finance & Consumption')}</h4>
-                <dl>
-                  <dt>${bi('月收入 / 固定支出', 'Income / Fixed')}</dt><dd class="v17-mono">¥${Number(p.monthly_income_cny || 0).toLocaleString()} / ¥${Number(p.monthly_fixed_cost_cny || 0).toLocaleString()}</dd>
-                  <dt>${bi('储蓄 / 负债', 'Savings / Debt')}</dt><dd class="v17-mono">¥${Number(p.liquid_savings_cny || 0).toLocaleString()} / ¥${Number(p.debt_cny || 0).toLocaleString()}</dd>
-                  <dt>${bi('消费 / 理财风格', 'Style')}</dt><dd>${esc(bi(p.consumption_style_zh, p.consumption_style_en))} · ${esc(bi(p.investment_habit_zh, p.investment_habit_en))}</dd>
-                </dl>
-              </section>
-
-              <section class="v18-dossier-sec">
-                <h4>6. ${bi('社交与媒介', 'Social & Media')}</h4>
-                <dl>
-                  <dt>${bi('线下圈层', 'Offline Circles')}</dt><dd>${esc(bi(p.offline_circles_zh || p.primary_circle, p.offline_circles_en || p.primary_circle))}</dd>
-                  <dt>${bi('线上平台', 'Online Platforms')}</dt><dd>${esc(bi(p.online_platforms_zh || p.media_channel, p.online_platforms_en || p.media_channel))}</dd>
-                  <dt>${bi('社区角色 / 层级', 'Role / Tier')}</dt><dd>${esc(bi(p.community_role_zh, p.community_role_en))} · ${esc(p.network_tier)}</dd>
-                </dl>
-              </section>
-
-              <section class="v18-dossier-sec v18-span2">
-                <h4>7. ${bi('健康与四段式一日作息', 'Health & Daily Routine')}</h4>
-                <dl>
-                  <dt>${bi('健康状态', 'Health')}</dt><dd>${esc(bi(p.health_status_zh, p.health_status_en))}</dd>
-                  <dt>${bi('一日作息', 'Routine')}</dt><dd>${esc(bi(p.daily_routine_zh, p.daily_routine_en))}</dd>
-                </dl>
-              </section>
-
-              <section class="v18-dossier-sec v18-span2">
-                <h4>8. ${bi('心理校准参数与座右铭', 'Psychological Parameters')}</h4>
-                <div class="v18-psych-strip">
-                  <span>λ=${Number(p.loss_aversion_lambda || 2).toFixed(2)}</span>
-                  <span>RA=${Number(p.risk_aversion || 0.5).toFixed(2)}</span>
-                  <span>β=${Number(p.discount_factor_beta || 0.9).toFixed(3)}</span>
-                  <span>${bi('信任', 'Trust')} ${Math.round(Number(p.institutional_trust || 0.6) * 100)}%</span>
-                  <span>S2 ${Math.round(Number(p.s2_deliberation_rate || 0.5) * 100)}%</span>
-                  <span>${esc(p.schwartz_value || '—')}</span>
-                </div>
-                <div class="v17-bar-list" style="margin-top:8px;">
-                  ${ocean.map((o) => `
-                    <div class="v17-bar-row">
-                      <div class="v17-bar-meta"><span>${o.k}</span><strong>${Number(o.v || 0).toFixed(2)}</strong></div>
-                      <div class="v17-bar-track"><div class="v17-bar-fill" style="width:${Math.round((o.v || 0) * 100)}%;background:${o.c};"></div></div>
-                    </div>
-                  `).join('')}
-                </div>
-              </section>
+            <div style="display:flex;gap:8px;">
+              <button type="button" class="v20-btn ${inQueue ? '' : 'v20-btn-ink'}" style="flex:1 1 auto;" data-v17-pp-toggle="${esc(pid)}">
+                ${inQueue ? `${ic('check', 13)}<span>${bi('已选入队列（点击移出）', 'Selected (Remove)')}</span>` : `<span>${bi('加入模拟队列', 'Add pid to Cohort')}</span>`}
+              </button>
+              <button type="button" class="v20-btn sm" id="v20CopyContextBtn">${ic('copy', 12)}<span>${bi('复制 context', 'Copy context')}</span></button>
             </div>
+
+            ${ctxText ? `<div style="padding:10px 12px;border-radius:8px;background:rgba(20,21,23,0.04);border:1px solid var(--v20-line);font-family:var(--mono);font-size:11px;line-height:1.55;color:var(--v20-ink);word-break:break-word;">${esc(ctxText)}</div>` : ''}
+
+            ${V17.pp.activeDatasetId === 'china_census_cfps_1000' ? `
+              <div class="v18-dossier-grid">
+                <section class="v18-dossier-sec"><h4>1. ${bi('基础人口', 'Identity')}</h4><dl><dt>${bi('年龄/性别/婚姻', 'Age/Sex')}</dt><dd>${p.age} · ${esc(p.gender)} · ${esc(bi(p.marital_status_zh, p.marital_status_en))}</dd><dt>${bi('城市', 'City')}</dt><dd>${esc(bi(p.city_zh, p.city_en))}</dd></dl></section>
+                <section class="v18-dossier-sec"><h4>2. ${bi('家庭', 'Family')}</h4><dl><dt>${bi('户号/角色', 'HH/Role')}</dt><dd>${esc(p.household_id || '—')} · ${esc(bi(p.family_role_zh, p.family_role_en))}</dd><dt>${bi('住房', 'Housing')}</dt><dd>${esc(bi(p.housing_status_zh, p.housing_status_en))}</dd></dl>
+                  ${householdMembers.length ? `<div class="v18-coresidents"><span class="v18-cr-lbl">${bi('同户成员：', 'Co-residents:')}</span><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:5px;">${householdMembers.map((m) => `<button type="button" class="v20-actor-chip" data-v17-pinsp="${esc(m.pid || m.persona_id)}">${esc(bi(m.name_zh, m.name_en))} · ${esc(m.pid || m.persona_id)}</button>`).join('')}</div></div>` : ''}
+                </section>
+                <section class="v18-dossier-sec"><h4>3. ${bi('学校', 'School')}</h4><dl><dt>${bi('学历', 'Education')}</dt><dd>${esc(bi(p.education_zh || p.education, p.education))}</dd><dt>${bi('专业/习惯', 'Major')}</dt><dd>${esc(bi(p.major_background_zh, p.major_background_en))}</dd></dl></section>
+                <section class="v18-dossier-sec"><h4>4. ${bi('职场', 'Work')}</h4><dl><dt>${bi('单位/职业', 'Job')}</dt><dd>${esc(bi(p.work_sector_zh, p.work_sector_en))} · ${esc(bi(p.occupation_zh, p.occupation_en))}</dd><dt>${bi('压力', 'Pressure')}</dt><dd>${esc(bi(p.work_pressure_zh, p.work_pressure_en))}</dd></dl></section>
+                <section class="v18-dossier-sec"><h4>5. ${bi('财务', 'Finance')}</h4><dl><dt>${bi('月收/支出', 'Inc/Fixed')}</dt><dd class="v17-mono">¥${Number(p.monthly_income_cny || 0).toLocaleString()} / ¥${Number(p.monthly_fixed_cost_cny || 0).toLocaleString()}</dd><dt>${bi('储蓄/负债', 'Sav/Debt')}</dt><dd class="v17-mono">¥${Number(p.liquid_savings_cny || 0).toLocaleString()} / ¥${Number(p.debt_cny || 0).toLocaleString()}</dd></dl></section>
+                <section class="v18-dossier-sec"><h4>6. ${bi('社交', 'Social')}</h4><dl><dt>${bi('圈层', 'Circles')}</dt><dd>${esc(bi(p.offline_circles_zh, p.offline_circles_en))}</dd><dt>${bi('平台', 'Platforms')}</dt><dd>${esc(bi(p.online_platforms_zh, p.online_platforms_en))}</dd></dl></section>
+                <section class="v18-dossier-sec v18-span2"><h4>7. ${bi('健康与作息', 'Routine')}</h4><dl><dt>${bi('健康', 'Health')}</dt><dd>${esc(bi(p.health_status_zh, p.health_status_en))}</dd><dt>${bi('作息', 'Daily')}</dt><dd>${esc(bi(p.daily_routine_zh, p.daily_routine_en))}</dd></dl></section>
+                <section class="v18-dossier-sec v18-span2"><h4>8. ${bi('心理校准参数', 'Psych Calibration')}</h4>
+                  <div class="v17-bar-list">${ocean.map((o) => `<div class="v17-bar-row"><div class="v17-bar-meta"><span>${o.k}</span><strong>${Number(o.v || 0).toFixed(2)}</strong></div><div class="v17-bar-track"><div class="v17-bar-fill" style="width:${Math.round((o.v || 0) * 100)}%;background:${o.c};"></div></div></div>`).join('')}</div>
+                </section>
+              </div>
+            ` : `
+              <div style="font-size:12px;">
+                ${Object.entries(p).map(([k, v]) => `<div style="display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--v20-line);"><span class="v17-mono" style="color:var(--v20-muted);">${esc(k)}</span><span style="text-align:right;word-break:break-word;">${esc(String(v ?? ''))}</span></div>`).join('')}
+              </div>
+            `}
           </div>
         </aside>
       </div>
@@ -6637,12 +7330,20 @@
         if (re) { re.focus(); re.setSelectionRange(re.value.length, re.value.length); }
       });
     }
+    root.querySelectorAll('[data-v20-ds]').forEach((b) => {
+      b.addEventListener('click', () => {
+        V17.pp.activeDatasetId = b.dataset.v20Ds;
+        V17.pp.page = 1;
+        V17.pp.focusedId = null;
+        V17.pp.selectedIds.clear();
+        renderPersonaPool();
+      });
+    });
     root.querySelectorAll('[data-v18-ftab]').forEach((b) => {
       b.addEventListener('click', () => { V17.pp.facetTab = b.dataset.v18Ftab; renderPersonaPool(); });
     });
-    root.querySelectorAll('[data-v17-agil]').forEach((b) => {
-      b.addEventListener('click', () => { V17.pp.agil = b.dataset.v17Agil; V17.pp.page = 1; renderPersonaPool(); });
-    });
+    const agilSel = root.querySelector('#v17PpAgilSel');
+    if (agilSel) agilSel.addEventListener('change', () => { V17.pp.agil = agilSel.value; V17.pp.page = 1; renderPersonaPool(); });
     const city = root.querySelector('#v17PpCity');
     if (city) city.addEventListener('change', () => { V17.pp.cityTier = city.value; V17.pp.page = 1; renderPersonaPool(); });
     const psize = root.querySelector('#v17PpSize');
@@ -6661,8 +7362,9 @@
     if (selPage) {
       selPage.addEventListener('change', () => {
         pageRows.forEach((p) => {
-          if (selPage.checked) V17.pp.selectedIds.add(p.persona_id);
-          else V17.pp.selectedIds.delete(p.persona_id);
+          const id = p.pid || p.persona_id;
+          if (selPage.checked) V17.pp.selectedIds.add(id);
+          else V17.pp.selectedIds.delete(id);
         });
         renderPersonaPool();
       });
@@ -6677,29 +7379,14 @@
         renderPersonaPool();
       });
     });
-
     root.querySelectorAll('[data-v17-pinsp]').forEach((b) => {
-      b.addEventListener('click', (ev) => {
-        ev.stopPropagation();
-        V17.pp.focusedId = b.dataset.v17Pinsp;
-        renderPersonaPool();
-      });
+      b.addEventListener('click', (ev) => { ev.stopPropagation(); V17.pp.focusedId = b.dataset.v17Pinsp; renderPersonaPool(); });
     });
-
     root.querySelectorAll('[data-v17-prow]').forEach((tr) => {
-      tr.addEventListener('click', () => {
-        V17.pp.focusedId = tr.dataset.v17Prow;
-        renderPersonaPool();
-      });
+      tr.addEventListener('click', () => { V17.pp.focusedId = tr.dataset.v17Prow; renderPersonaPool(); });
     });
-
     const bg = root.querySelector('#v18PpDrawerBg');
-    if (bg) {
-      bg.addEventListener('click', (ev) => {
-        if (ev.target === bg) { V17.pp.focusedId = null; renderPersonaPool(); }
-      });
-    }
-
+    if (bg) bg.addEventListener('click', (ev) => { if (ev.target === bg) { V17.pp.focusedId = null; renderPersonaPool(); } });
     root.querySelectorAll('[data-v17-pp-toggle]').forEach((b) => {
       b.addEventListener('click', () => {
         const id = b.dataset.v17PpToggle;
@@ -6708,27 +7395,34 @@
         renderPersonaPool();
       });
     });
-
     root.querySelectorAll('[data-v17-pp-act]').forEach((b) => {
       b.addEventListener('click', () => {
         const act = b.dataset.v17PpAct;
         if (act === 'sample24') sampleStratified24();
         else if (act === 'clear-sel') { V17.pp.selectedIds.clear(); renderPersonaPool(); }
         else if (act === 'close-insp') { V17.pp.focusedId = null; renderPersonaPool(); }
+        else if (act === 'toggle-calib') { V17.pp.calibOpen = !V17.pp.calibOpen; renderPersonaPool(); }
+        else if (act === 'open-upload') { V17.pp.uploadOpen = true; V17.pp.uploadError = ''; renderPersonaPool(); }
         else if (act === 'prev-pg') { V17.pp.page = Math.max(1, V17.pp.page - 1); renderPersonaPool(); }
         else if (act === 'next-pg') { V17.pp.page = Math.min(totalPages, V17.pp.page + 1); renderPersonaPool(); }
         else if (act === 'exp-csv') exportSelectedPersonas('csv');
         else if (act === 'exp-json') exportSelectedPersonas('json');
         else if (act === 'load-schema') {
-          const all = (V17.personaPool && V17.personaPool.personas) || [];
-          V17.sc.importedPersonas = all.filter((p) => V17.pp.selectedIds.has(p.persona_id));
+          const all = getActivePersondbRecords(V17.pp.activeDatasetId);
+          V17.sc.importedPersonas = all.filter((p) => V17.pp.selectedIds.has(p.pid || p.persona_id));
+          V17.sc.persondbDatasetId = V17.pp.activeDatasetId;
+          V17.sc.persondbSource = V17.pp.activeDatasetId === 'china_census_cfps_1000' ? 'builtin_census_1000' : 'external_file';
           bindImportedPersonasIntoForm();
-          showToast(bi(`已将 ${V17.sc.importedPersonas.length} 位市民载入社会模拟工坊（原语配置模式）！`, `Loaded ${V17.sc.importedPersonas.length} citizens into Studio (Primitive Schema)!`));
+          setByPath(V17.sc.formValues, 'population.persondb_source.sample_size', V17.sc.importedPersonas.length);
+          V17.sc.activeStepId = 'step_2_persondb';
+          showToast(bi(`已按 pid 绑定 ${V17.sc.importedPersonas.length} 人并导入社会模拟工坊`, `Bound ${V17.sc.importedPersonas.length} pid rows into Studio`));
           if (typeof window.switchTab === 'function') window.switchTab('schema');
           else renderSchemaStudio();
         }
       });
     });
+
+    if (V17.pp.uploadOpen) bindPersondbUploadModalEvents(root, 'personas');
   }
 
   /* ==================== LIFECYCLE & BILINGUAL REACTIVITY ==================== */
@@ -6846,6 +7540,16 @@
           V17.mw.pluginOpen = false;
           const m = document.getElementById('v18PluginModal');
           if (m) m.hidden = true;
+        } else if (V17.pp.uploadOpen) {
+          V17.pp.uploadOpen = false;
+          V17.pp.uploadError = '';
+          renderCurrentTab();
+        } else if (V17.mw.activeSheet) {
+          V17.mw.activeSheet = null;
+          renderMicroWorld();
+        } else if (V17.mw.dossierOpen) {
+          V17.mw.dossierOpen = false;
+          renderMicroWorld();
         } else if (V17.pp.focusedId) {
           V17.pp.focusedId = null;
           renderPersonaPool();

@@ -2694,29 +2694,31 @@
     const modeBar = document.getElementById('v14ModeBar');
     if (!modeBar) return;
     const zh = isZh();
+    const ic = (name) => (window.V20Motion && typeof window.V20Motion.icon === 'function' ? window.V20Motion.icon(name, 14) : '');
 
     modeBar.innerHTML = `
       <div class="v14-mode-seg" role="tablist" aria-label="Studio Mode">
         <button type="button" class="v14-mode-btn ${V14.mode === 'simple' ? 'active' : ''}" data-v14-mode="simple">
-          <span>✨ ${escHtml(zh ? '极简开箱模式 · 傻瓜 3 步' : 'Simple Studio · 3-Step Express')}</span>
-          <span class="v14-mode-tag">${escHtml(zh ? '推荐' : 'Default')}</span>
+          ${ic('sparkle')}
+          <span>${escHtml(zh ? '快速引导向导' : 'Guided Express')}</span>
         </button>
         <button type="button" class="v14-mode-btn ${V14.mode === 'expert' ? 'active' : ''}" data-v14-mode="expert">
-          <span>🌳 ${escHtml(zh ? '原语配置模式 · 自然语言转原语' : 'Primitive Schema · Natural Language')}</span>
+          ${ic('sliders')}
+          <span>${escHtml(zh ? '标准原语配置' : 'Standard Schema')}</span>
         </button>
       </div>
       <div class="v14-mode-actions">
-        <button type="button" class="v14-pill-btn" id="v14BtnV15Laws" style="border-color:rgba(37,99,235,0.28);background:#EFF6FF;color:#1D4ED8;">
-          <span>🧭</span>
-          <span>${escHtml(zh ? 'v1.1 规律与策略库' : 'v1.1 Laws & Strategies')}</span>
+        <button type="button" class="v14-pill-btn" id="v14BtnV15Laws">
+          ${ic('compass')}
+          <span>${escHtml(zh ? '规律与策略库' : 'Laws & Strategies')}</span>
         </button>
         <button type="button" class="v14-pill-btn" id="v14BtnProtoTop">
-          <span>📜</span>
-          <span>${escHtml(zh ? 'SS-Protocol v2.0 (.sspec.json)' : 'SS-Protocol v2.0 (.sspec.json)')}</span>
+          ${ic('fileText')}
+          <span>${escHtml(zh ? '协议导出 (.sspec)' : 'SS-Protocol (.sspec)')}</span>
         </button>
         <button type="button" class="v14-pill-btn" id="v14BtnUtTop">
-          <span>🧪</span>
-          <span>${escHtml(zh ? 'AGIL 行为准入单测 (40 题)' : 'AGIL Unit Tests (40)')}</span>
+          ${ic('flask')}
+          <span>${escHtml(zh ? '行为准入单测 (40)' : 'Unit Tests (40)')}</span>
         </button>
       </div>
     `;
@@ -2750,14 +2752,14 @@
     box.innerHTML = `
       <div class="v14-expert-proto-head">
         <div class="v14-expert-proto-title">
-          <span>📜</span>
-          <span>${escHtml(zh ? '实时编译 SocietyIR v1.0-rc1 标准协议（.societyir.json）' : 'Live Compiled SocietyIR v1.0-rc1 (.societyir.json)')}</span>
+          ${window.V20Motion ? window.V20Motion.icon('code', 14) : ''}
+          <span>${escHtml(zh ? '实时编译 SocietyIR 标准协议（.societyir.json）' : 'Live Compiled SocietyIR (.societyir.json)')}</span>
           <span class="v14-mode-tag">AGIL-${escHtml(V14.domain)} · N=${getTotalSelectedAgents() || 20}</span>
         </div>
         <div class="v14-mode-actions">
-          <button type="button" class="v14-pill-btn" id="v14SyncToExpertBtn">🔄 ${escHtml(zh ? '同步到下方专业表单' : 'Sync to Expert Form')}</button>
-          <button type="button" class="v14-pill-btn" id="v14CopyExpertProtoBtn">📋 ${escHtml(zh ? '复制协议' : 'Copy JSON')}</button>
-          <button type="button" class="v14-pill-btn" id="v14DlExpertProtoBtn">⬇ ${escHtml(zh ? '导出 .societyir.json' : 'Export .societyir.json')}</button>
+          <button type="button" class="v14-pill-btn" id="v14SyncToExpertBtn">${escHtml(zh ? '同步到下方表单' : 'Sync to Form')}</button>
+          <button type="button" class="v14-pill-btn" id="v14CopyExpertProtoBtn">${escHtml(zh ? '复制协议' : 'Copy JSON')}</button>
+          <button type="button" class="v14-pill-btn" id="v14DlExpertProtoBtn">${escHtml(zh ? '导出 JSON' : 'Export JSON')}</button>
         </div>
       </div>
       <div class="v14-expert-proto-body"><pre id="v14ExpertProtoPre">${escHtml(jsonStr)}</pre></div>

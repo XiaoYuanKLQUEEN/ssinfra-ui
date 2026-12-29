@@ -1,17 +1,21 @@
 {
-  "version": "1.2",
-  "title_zh": "SocietyIR v1.2 七层分级结构化 Schema 目录",
-  "title_en": "SocietyIR v1.2 7-Layer Hierarchical Schema Catalog",
+  "version": "1.3",
+  "title_zh": "SocietyIR v1.3 通用社会仿真五步标准配置与七层 Schema 目录",
+  "title_en": "SocietyIR v1.3 Domain-General 5-Step Standard Schema & 7-Layer Catalog",
   "summary": {
     "total_fields": 196,
-    "required_fields": 31,
-    "optional_fields": 165,
+    "required_fields": 30,
+    "optional_fields": 166,
     "defaulted_fields": 194,
     "quick_tier_fields": 12,
     "standard_tier_fields": 89,
     "expert_tier_fields": 95,
     "v1_2_new_fields": 21,
     "layer_count": 7,
+    "standard_step_count": 5,
+    "standard_field_count": 21,
+    "standard_required_count": 6,
+    "standard_optional_count": 15,
     "kernel_count": 14,
     "behavior_preset_count": 13,
     "preset_count": 6,
@@ -78,8 +82,8 @@
         "title_zh": "第 4 层：守恒资源账本、公共状态与计量单位",
         "title_en": "Layer 4: Conserved Resources, Public State & Units",
         "total": 19,
-        "required": 5,
-        "optional": 14,
+        "required": 4,
+        "optional": 15,
         "defaulted": 18,
         "quick": 1,
         "standard": 8,
@@ -130,6 +134,454 @@
       }
     ]
   },
+  "standard_steps": [
+    {
+      "step_id": "step_1_world",
+      "order": 1,
+      "title_zh": "1 · 世界目标与时间节拍",
+      "title_en": "1 · World Goal & Time Horizon",
+      "subtitle_zh": "设定实验标题、仿真时长与随机种子；无需任何财务或资产假设。",
+      "subtitle_en": "Define the world title, horizon, time unit, and optional seed—no financial assumptions required.",
+      "unfolds_after": null,
+      "fields": [
+        {
+          "path": "metadata.title",
+          "key": "title",
+          "label_zh": "世界标题",
+          "label_en": "World Title",
+          "required": true,
+          "type": "string",
+          "default": "",
+          "placeholder_zh": "例如：校园谣言传播与信任流失实验",
+          "placeholder_en": "e.g., Campus Rumor & Trust Erosion",
+          "help_zh": "必填：用一句简洁的话描述你要模拟的社会现象或政策问题。",
+          "help_en": "Required: a short human-readable title for this simulation."
+        },
+        {
+          "path": "clock.total_ticks",
+          "key": "total_ticks",
+          "label_zh": "模拟总步数",
+          "label_en": "Total Ticks",
+          "required": true,
+          "type": "integer",
+          "default": 12,
+          "min": 1,
+          "max": 365,
+          "help_zh": "必填：连续推演多少步（默认 12）。",
+          "help_en": "Required: number of logical steps to simulate (default 12)."
+        },
+        {
+          "path": "clock.unit",
+          "key": "unit",
+          "label_zh": "时间单位",
+          "label_en": "Time Unit",
+          "required": true,
+          "type": "enum",
+          "default": "month",
+          "enum": [
+            {
+              "value": "month",
+              "label_zh": "月 (month)",
+              "label_en": "Month"
+            },
+            {
+              "value": "week",
+              "label_zh": "周 (week)",
+              "label_en": "Week"
+            },
+            {
+              "value": "day",
+              "label_zh": "天 (day)",
+              "label_en": "Day"
+            },
+            {
+              "value": "hour",
+              "label_zh": "小时 (hour)",
+              "label_en": "Hour"
+            },
+            {
+              "value": "round",
+              "label_zh": "轮次 (round)",
+              "label_en": "Round"
+            },
+            {
+              "value": "tick",
+              "label_zh": "通用步 (tick)",
+              "label_en": "Tick"
+            }
+          ],
+          "help_zh": "必填：每一步在现实中代表多久（默认 month）。",
+          "help_en": "Required: real-world meaning of one simulation tick (default month)."
+        },
+        {
+          "path": "metadata.root_seed",
+          "key": "root_seed",
+          "label_zh": "随机种子",
+          "label_en": "Root Seed",
+          "required": false,
+          "type": "integer",
+          "default": 202601,
+          "help_zh": "选填：固定随机种子保证结果 100% 可复现（默认 202601）。",
+          "help_en": "Optional: deterministic seed for bit-exact replay (default 202601)."
+        },
+        {
+          "path": "metadata.description",
+          "key": "description",
+          "label_zh": "自然语言世界目标",
+          "label_en": "Natural-Language World Goal",
+          "required": false,
+          "type": "textarea",
+          "default": "",
+          "placeholder_zh": "例如：观察 120 名居民在谣言出现后第 4 天官方辟谣前的信任演化轨迹。",
+          "placeholder_en": "e.g., Observe trust erosion among 120 residents after a rumor emerges and before an official debunk.",
+          "help_zh": "选填：用自然语言补充研究问题、场景背景或关注的现象。",
+          "help_en": "Optional: free-form research question or scenario goal."
+        }
+      ]
+    },
+    {
+      "step_id": "step_2_persondb",
+      "order": 2,
+      "title_zh": "2 · 人口数据源与按 pid 抽样",
+      "title_en": "2 · PersonDB Source & pid Sampling",
+      "subtitle_zh": "直接绑定独立人口库（按 pid 与 context），不再把人物塞进规则文件。",
+      "subtitle_en": "Bind cleanly to a standalone PersonDB table by pid and context.",
+      "unfolds_after": "step_1_world",
+      "fields": [
+        {
+          "path": "population.persondb_source.source_type",
+          "key": "source_type",
+          "label_zh": "人口数据源",
+          "label_en": "PersonDB Source",
+          "required": true,
+          "type": "enum",
+          "default": "builtin_census_1000",
+          "enum": [
+            {
+              "value": "builtin_census_1000",
+              "label_zh": "内置七普1000人基准库",
+              "label_en": "Built-in Census 1000 PersonDB"
+            },
+            {
+              "value": "external_file",
+              "label_zh": "上传外部 CSV·JSON 人口表",
+              "label_en": "Upload External CSV/JSON PersonDB"
+            }
+          ],
+          "help_zh": "必填：选择内置全国七普 1000 人库或上传自有 CSV/JSON 人口文件。",
+          "help_en": "Required: use the built-in 1,000-person Census DB or upload an external CSV/JSON file."
+        },
+        {
+          "path": "population.persondb_source.sample_size",
+          "key": "sample_size",
+          "label_zh": "抽样人数 N",
+          "label_en": "Sample Size N",
+          "required": true,
+          "type": "integer",
+          "default": 100,
+          "min": 1,
+          "max": 1000,
+          "help_zh": "必填：从人口库中抽取多少名主体参与模拟（默认 100）。",
+          "help_en": "Required: number of agents to sample from PersonDB (default 100)."
+        },
+        {
+          "path": "population.persondb_source.pid_column",
+          "key": "pid_column",
+          "label_zh": "主键列名 (pid)",
+          "label_en": "PID Column",
+          "required": false,
+          "type": "string",
+          "default": "pid",
+          "help_zh": "选填：人口表中的人物唯一标识列名（默认 pid）。",
+          "help_en": "Optional: unique person ID column name (default pid)."
+        },
+        {
+          "path": "population.persondb_source.context_column",
+          "key": "context_column",
+          "label_zh": "画像文本列名 (context)",
+          "label_en": "Context Column",
+          "required": false,
+          "type": "string",
+          "default": "context",
+          "help_zh": "选填：存放人物背景文本或画像摘要的列名（默认 context）。",
+          "help_en": "Optional: column storing person background/context text (default context)."
+        },
+        {
+          "path": "population.persondb_source.filter_rule_nl",
+          "key": "filter_rule_nl",
+          "label_zh": "自然语言分层/筛选规则",
+          "label_en": "Stratification / Filter Rule (NL)",
+          "required": false,
+          "type": "string",
+          "default": "",
+          "placeholder_zh": "例如：按七普全国比例抽样，或仅抽一线城市 25-45 岁",
+          "placeholder_en": "e.g., Stratified by national census ratio, or Tier-1 cities aged 25-45",
+          "help_zh": "选填：用自然语言描述分层比例或筛选条件。",
+          "help_en": "Optional: natural-language stratification or cohort filter rule."
+        }
+      ]
+    },
+    {
+      "step_id": "step_3_social",
+      "order": 3,
+      "title_zh": "3 · 社会关系圈层与信息传播",
+      "title_en": "3 · Social Layers & Information Flow",
+      "subtitle_zh": "配置多层社交网络、注意力上限与观测延迟。",
+      "subtitle_en": "Configure multiplex relationship layers, attention limits, and observation lag.",
+      "unfolds_after": "step_2_persondb",
+      "fields": [
+        {
+          "path": "communication.layers",
+          "key": "layers",
+          "label_zh": "多层社会关系圈层",
+          "label_en": "Multiplex Social Layers",
+          "required": false,
+          "type": "string",
+          "default": "家庭+职场+线上社区",
+          "help_zh": "选填：信息与影响通过哪些圈层传播（默认 家庭+职场+线上社区）。",
+          "help_en": "Optional: social network layers carrying messages and influence (default family+workplace+online)."
+        },
+        {
+          "path": "communication.exposure_funnel.default_attention_slots",
+          "key": "default_attention_slots",
+          "label_zh": "每步注意力槽位",
+          "label_en": "Attention Slots per Tick",
+          "required": false,
+          "type": "integer",
+          "default": 5,
+          "min": 1,
+          "max": 50,
+          "help_zh": "选填：每人每步最多关注几条消息或内容（默认 5）。",
+          "help_en": "Optional: max messages/items an agent attends to per tick (default 5)."
+        },
+        {
+          "path": "observations.default.snapshot_lag",
+          "key": "snapshot_lag",
+          "label_zh": "观测延迟（步）",
+          "label_en": "Observation Lag (ticks)",
+          "required": false,
+          "type": "integer",
+          "default": 0,
+          "min": 0,
+          "max": 12,
+          "help_zh": "选填：0 表示看实时状态，1+ 表示存在统计或口碑滞后（默认 0）。",
+          "help_en": "Optional: 0 for live state, 1+ for delayed social/statistical visibility (default 0)."
+        }
+      ]
+    },
+    {
+      "step_id": "step_4_mechanisms",
+      "order": 4,
+      "title_zh": "4 · 核心行为机制与可选资源账本",
+      "title_en": "4 · Core Mechanisms & Optional Ledger",
+      "subtitle_zh": "先选主导社会机制；仅在涉及货币/预算/物资交易时才按需开启资源账本，绝不强制开局现金。",
+      "subtitle_en": "Pick the primary mechanism first; resource/ledger fields appear ONLY when explicitly enabled.",
+      "unfolds_after": "step_3_social",
+      "fields": [
+        {
+          "path": "institutions.primary_mechanism",
+          "key": "primary_mechanism",
+          "label_zh": "核心机制族",
+          "label_en": "Primary Mechanism Family",
+          "required": true,
+          "type": "enum",
+          "default": "K8",
+          "enum": [
+            {
+              "value": "K8",
+              "label_zh": "信息传播与舆论演变 K8",
+              "label_en": "Information Contagion & Opinion K8",
+              "default_enable_resources": false
+            },
+            {
+              "value": "K7",
+              "label_zh": "群体投票与规范治理 K7",
+              "label_en": "Collective Voting & Governance K7",
+              "default_enable_resources": false
+            },
+            {
+              "value": "K5",
+              "label_zh": "双边匹配 K5",
+              "label_en": "Bilateral Stable Matching K5",
+              "default_enable_resources": false
+            },
+            {
+              "value": "K2",
+              "label_zh": "名额排队与分流 K2",
+              "label_en": "Capacity Queue & Rationing K2",
+              "default_enable_resources": false
+            },
+            {
+              "value": "K3+K12+K13",
+              "label_zh": "多市场宏观经济 K3+K12+K13",
+              "label_en": "Multi-Market Macroeconomy K3+K12+K13",
+              "default_enable_resources": true
+            },
+            {
+              "value": "K6",
+              "label_zh": "内容推荐排序 K6",
+              "label_en": "Feed Ranking & Exposure K6",
+              "default_enable_resources": false
+            },
+            {
+              "value": "multi",
+              "label_zh": "多机制组合",
+              "label_en": "Multi-Mechanism Composition",
+              "default_enable_resources": false
+            }
+          ],
+          "help_zh": "必填：决定世界的主导交互制度（市场类机制自动开启账本，纯社会类机制默认零资产）。",
+          "help_en": "Required: selects the primary resolution kernel(s). Defaults enable_resources=false for social worlds and true for macro markets."
+        },
+        {
+          "path": "enable_resources",
+          "key": "enable_resources",
+          "label_zh": "启用资源/货币账本",
+          "label_en": "Enable Resources & Ledger",
+          "required": false,
+          "type": "boolean",
+          "default": false,
+          "default_by_mechanism": {
+            "K8": false,
+            "K7": false,
+            "K5": false,
+            "K2": false,
+            "K6": false,
+            "multi": false,
+            "K3+K12+K13": true
+          },
+          "controls_visibility_of": [
+            "resources",
+            "settlement.tax_subsidy"
+          ],
+          "help_zh": "选填：纯舆论、投票、学术评审、导师双选、疫苗行为等零资产世界请保持关闭（false）；仅经济/预算/收费类模拟打开。",
+          "help_en": "Optional: leave OFF (false) for zero-asset social worlds; enable ONLY when tracking money, budgets, or traded goods."
+        },
+        {
+          "path": "resources",
+          "key": "resources",
+          "label_zh": "资源与资产账本",
+          "label_en": "Resources & Assets",
+          "required": false,
+          "type": "object",
+          "default": {},
+          "visible_when": {
+            "field": "enable_resources",
+            "equals": true
+          },
+          "placeholder_zh": "例如：现金、必需品、股票或避难所床位（可留空）",
+          "placeholder_en": "e.g., cash, goods, equity, or shelter beds",
+          "help_zh": "选填（仅开启资源账本时显示）：按需声明守恒货币或容量池，不强制默认现金。",
+          "help_en": "Optional (shown only when enable_resources=true): declare conserved or capacitated assets."
+        },
+        {
+          "path": "settlement.tax_subsidy",
+          "key": "tax_subsidy",
+          "label_zh": "税率/补贴/佣金规则",
+          "label_en": "Tax / Subsidy / Fee Rule",
+          "required": false,
+          "type": "string",
+          "default": "",
+          "visible_when": {
+            "field": "enable_resources",
+            "equals": true
+          },
+          "placeholder_zh": "例如：个税 5%，平台抽成 15%",
+          "placeholder_en": "e.g., PIT 5%, platform commission 15%",
+          "help_zh": "选填（仅开启资源账本时显示）：用自然语言填写税费或补贴规则。",
+          "help_en": "Optional (shown only when enable_resources=true): tax, subsidy, or fee policy."
+        },
+        {
+          "path": "decisions.cognitive_mode",
+          "key": "cognitive_mode",
+          "label_zh": "主体认知模式",
+          "label_en": "Cognitive Mode",
+          "required": false,
+          "type": "enum",
+          "default": "dual_system",
+          "enum": [
+            {
+              "value": "dual_system",
+              "label_zh": "快慢双系统 (dual_system)",
+              "label_en": "Dual System (System 1 + 2)"
+            },
+            {
+              "value": "system1_heuristic",
+              "label_zh": "直觉启发式 (system1_heuristic)",
+              "label_en": "System 1 Heuristic"
+            },
+            {
+              "value": "system2_deliberative",
+              "label_zh": "审慎慢思考 (system2_deliberative)",
+              "label_en": "System 2 Deliberative"
+            },
+            {
+              "value": "declarative_algebra",
+              "label_zh": "声明式效用代数 (declarative_algebra)",
+              "label_en": "Declarative Behavior Algebra"
+            },
+            {
+              "value": "rule_based",
+              "label_zh": "确定性规则 (rule_based)",
+              "label_en": "Deterministic Rules"
+            }
+          ],
+          "help_zh": "选填：默认快慢双系统（dual_system）。",
+          "help_en": "Optional: default dual_system."
+        }
+      ]
+    },
+    {
+      "step_id": "step_5_shocks",
+      "order": 5,
+      "title_zh": "5 · 外生事件冲击与结果指标",
+      "title_en": "5 · Exogenous Shocks & Target Metrics",
+      "subtitle_zh": "用自然语言描述中途发生的事件或政策变化，以及希望观察的指标与反事实分支。",
+      "subtitle_en": "Optionally add natural-language shocks, target metrics, and counterfactual branches.",
+      "unfolds_after": "step_4_mechanisms",
+      "fields": [
+        {
+          "path": "events.shocks_nl",
+          "key": "shocks_nl",
+          "label_zh": "外生事件/政策冲击",
+          "label_en": "Policy / Event Shocks (NL)",
+          "required": false,
+          "type": "textarea",
+          "default": "",
+          "placeholder_zh": "例如：第 4 天官方发布辟谣公告，或第 3 期暴雨预警开放应急避难所",
+          "placeholder_en": "e.g., Day 4 official debunk broadcast, or tick 3 flood alert opens emergency shelters",
+          "help_zh": "选填：描述在什么时间发生什么外部事件或规则调整。",
+          "help_en": "Optional: describe timed shocks or mid-run rule enactments in plain language."
+        },
+        {
+          "path": "evaluation.target_metrics",
+          "key": "target_metrics",
+          "label_zh": "关注的结果指标",
+          "label_en": "Target Metrics",
+          "required": false,
+          "type": "string",
+          "default": "",
+          "placeholder_zh": "例如：谣言感染率、群组信任度、避难所占用率、稳定匹配率",
+          "placeholder_en": "e.g., rumor adoption rate, trust erosion, shelter utilization, match rate",
+          "help_zh": "选填：告诉系统最想重点追踪与对比的宏观结果指标。",
+          "help_en": "Optional: outcome metrics to highlight and compare across ticks."
+        },
+        {
+          "path": "evaluation.counterfactual_branch",
+          "key": "counterfactual_branch",
+          "label_zh": "反事实对照分支",
+          "label_en": "Counterfactual Branch",
+          "required": false,
+          "type": "string",
+          "default": "",
+          "placeholder_zh": "例如：对比无辟谣公告基线分支 / 对比实名抽签机制",
+          "placeholder_en": "e.g., Compare against no-debunk baseline / seeded lottery",
+          "help_zh": "选填：定义与基准运行共享随机种子的 CRN 反事实对照分支。",
+          "help_en": "Optional: describe a paired CRN counterfactual intervention branch."
+        }
+      ]
+    }
+  ],
   "layers": [
     {
       "layer_id": "layer_1_identity",
@@ -158,15 +610,16 @@
           "required": true,
           "has_default": true,
           "default": "1.2",
-          "help_zh": "声明世界规范采用的 SocietyIR 版本；使用多阶段时钟或 K12–K14 宏观核时选择 1.2。",
-          "help_en": "SocietyIR specification version. Use 1.2 for intra-tick clock.stages, persona pool binding, and K12–K14 kernels.",
+          "help_zh": "声明世界规范采用的 SocietyIR 版本；1.3 支持零资产社会模拟与 PersonDB 按 pid 绑定，向下兼容 1.0–1.2。",
+          "help_en": "SocietyIR specification version. 1.3 makes resources strictly optional for zero-asset worlds and adds persondb_source binding (100% compatible with 1.0–1.2).",
           "ui_tier": "standard",
           "introduced_in": "1.0",
           "children": [],
           "enum": [
             "1.0",
             "1.1",
-            "1.2"
+            "1.2",
+            "1.3"
           ]
         },
         {
@@ -1737,7 +2190,7 @@
             }
           },
           "type": "object",
-          "required": true,
+          "required": false,
           "has_default": true,
           "default": {
             "cash": {
@@ -1752,8 +2205,8 @@
               }
             }
           },
-          "help_zh": "至少定义 1 项守恒或容量资源（如现金 cash、股权 shares、商品库存 goods、存款 deposits、号源 slots）。",
-          "help_en": "At least one conserved or capacitated ledger (cash, shares, goods, deposits, slots).",
+          "help_zh": "选填：仅当模拟涉及金钱、股票、物资或配额账本时填写；纯舆论/投票/匹配/传染等零资产世界可留空或省略。",
+          "help_en": "Optional: define conserved or capacitated ledgers only for economic/allocation worlds. Omit or pass {} for pure zero-asset social worlds.",
           "ui_tier": "quick",
           "introduced_in": "1.0",
           "children": [
@@ -2177,8 +2630,8 @@
       ],
       "summary": {
         "total": 19,
-        "required": 5,
-        "optional": 14,
+        "required": 4,
+        "optional": 15,
         "defaulted": 18,
         "quick": 1,
         "standard": 8,
