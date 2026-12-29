@@ -55,21 +55,78 @@
     L: { zh: '文化潜移', en: 'Latency', color: '#2563eb', soft: 'rgba(37,99,235,0.12)', pill: 'blue' },
   };
   const ARCH_PALETTE = {
-    central_bank: { coat: '#1e3a8a', accent: '#f59e0b', hair: '#475569', hat: 'gold', skin: '#f1c29b', pants: '#0f172a', item: 'badge' },
-    government:   { coat: '#334155', accent: '#e11d48', hair: '#1f2937', hat: 'none', skin: '#f4c7a3', pants: '#1e293b', item: 'tie' },
-    bank:         { coat: '#047857', accent: '#fbbf24', hair: '#374151', hat: 'none', skin: '#efc09a', pants: '#064e3b', item: 'case' },
-    firm:         { coat: '#2563eb', accent: '#93c5fd', hair: '#27272a', hat: 'none', skin: '#f5cca8', pants: '#1e3a5f', item: 'tie' },
-    worker:       { coat: '#0ea5e9', accent: '#f8fafc', hair: '#451a03', hat: 'cap',  skin: '#ecc198', pants: '#334155', item: 'bag' },
-    hh_lf:        { coat: '#14b8a6', accent: '#fef08a', hair: '#3f2e21', hat: 'none', skin: '#f2c6a0', pants: '#334155', item: 'bag' },
-    retiree:      { coat: '#8b5cf6', accent: '#ede9fe', hair: '#cbd5e1', hat: 'glasses', skin: '#f0c4a0', pants: '#475569', item: 'cane' },
-    hh_nlf:       { coat: '#6366f1', accent: '#e0e7ff', hair: '#d1d5db', hat: 'glasses', skin: '#f3c8a4', pants: '#475569', item: 'none' },
-    doctor:       { coat: '#f8fafc', accent: '#0d9488', hair: '#1e293b', hat: 'cross', skin: '#f4c7a3', pants: '#0f766e', item: 'steth' },
-    kol:          { coat: '#ec4899', accent: '#fde047', hair: '#581c87', hat: 'beret', skin: '#f8d3b4', pants: '#312e81', item: 'cam' },
-    analyst:      { coat: '#4f46e5', accent: '#38bdf8', hair: '#1e293b', hat: 'glasses', skin: '#f2c59d', pants: '#1e293b', item: 'case' },
-    consumer:     { coat: '#f97316', accent: '#ffedd5', hair: '#3b2416', hat: 'none', skin: '#f3c9a4', pants: '#334155', item: 'bag' },
-    moderator:    { coat: '#0891b2', accent: '#cffafe', hair: '#1e293b', hat: 'cap',  skin: '#efc29b', pants: '#164e63', item: 'badge' },
-    citizen:      { coat: '#64748b', accent: '#e2e8f0', hair: '#334155', hat: 'none', skin: '#f4c7a3', pants: '#1e293b', item: 'none' },
+    central_bank: { coat: '#1e3a8a', accent: '#f59e0b', hair: '#475569', hat: 'gold',    skin: '#f4c7a1', pants: '#0f172a', item: 'badge',  style: 'neat' },
+    government:   { coat: '#334155', accent: '#e11d48', hair: '#1f2937', hat: 'none',    skin: '#f4c7a3', pants: '#1e293b', item: 'tie',    style: 'neat' },
+    bank:         { coat: '#047857', accent: '#fbbf24', hair: '#374151', hat: 'glasses', skin: '#efc09a', pants: '#064e3b', item: 'case',   style: 'neat' },
+    firm:         { coat: '#2563eb', accent: '#93c5fd', hair: '#27272a', hat: 'none',    skin: '#f5cca8', pants: '#1e3a5f', item: 'tie',    style: 'spiky' },
+    firm_nec:     { coat: '#0284c7', accent: '#fde047', hair: '#3f2e21', hat: 'hardhat', skin: '#f2c6a0', pants: '#334155', item: 'clip',   style: 'neat' },
+    firm_lux:     { coat: '#7c3aed', accent: '#f9a8d4', hair: '#2e1065', hat: 'none',    skin: '#f6d0b1', pants: '#312e81', item: 'case',   style: 'bob' },
+    worker:       { coat: '#0ea5e9', accent: '#f8fafc', hair: '#451a03', hat: 'cap',     skin: '#ecc198', pants: '#334155', item: 'bag',    style: 'spiky' },
+    hh_lf:        { coat: '#14b8a6', accent: '#fef08a', hair: '#3f2e21', hat: 'none',    skin: '#f2c6a0', pants: '#334155', item: 'bag',    style: 'bob' },
+    retiree:      { coat: '#8b5cf6', accent: '#ede9fe', hair: '#cbd5e1', hat: 'glasses', skin: '#f0c4a0', pants: '#475569', item: 'cane',   style: 'curly' },
+    hh_nlf:       { coat: '#6366f1', accent: '#e0e7ff', hair: '#cbd5e1', hat: 'beret',   skin: '#f3c8a4', pants: '#475569', item: 'none',   style: 'bob' },
+    doctor:       { coat: '#f8fafc', accent: '#0d9488', hair: '#1e293b', hat: 'cross',   skin: '#f4c7a3', pants: '#0f766e', item: 'steth',  style: 'bob' },
+    kol:          { coat: '#ec4899', accent: '#fde047', hair: '#581c87', hat: 'beret',   skin: '#f8d3b4', pants: '#312e81', item: 'cam',    style: 'ponytail' },
+    analyst:      { coat: '#4f46e5', accent: '#38bdf8', hair: '#1e293b', hat: 'glasses', skin: '#f2c59d', pants: '#1e293b', item: 'case',   style: 'neat' },
+    consumer:     { coat: '#f97316', accent: '#ffedd5', hair: '#3b2416', hat: 'none',    skin: '#f3c9a4', pants: '#334155', item: 'bag',    style: 'ponytail' },
+    moderator:    { coat: '#0891b2', accent: '#cffafe', hair: '#1e293b', hat: 'cap',     skin: '#efc29b', pants: '#164e63', item: 'badge',  style: 'spiky' },
+    citizen:      { coat: '#64748b', accent: '#e2e8f0', hair: '#334155', hat: 'none',    skin: '#f4c7a3', pants: '#1e293b', item: 'none',   style: 'bob' },
   };
+
+  const HOUSEHOLD_SWATCHES = [
+    { coat: '#f97316', accent: '#ffedd5', pants: '#334155' }, // coral-orange sweater
+    { coat: '#0ea5e9', accent: '#e0f2fe', pants: '#1e3a5f' }, // sky hoodie
+    { coat: '#eab308', accent: '#fef9c3', pants: '#451a03' }, // mustard cardigan
+    { coat: '#10b981', accent: '#d1fae5', pants: '#1e293b' }, // mint jacket
+    { coat: '#a855f7', accent: '#f3e8ff', pants: '#312e81' }, // lavender knit
+    { coat: '#ec4899', accent: '#fce7f3', pants: '#334155' }, // rose coat
+    { coat: '#ef4444', accent: '#fee2e2', pants: '#1e293b' }, // berry jacket
+    { coat: '#14b8a6', accent: '#ccfbf1', pants: '#0f172a' }, // teal pullover
+  ];
+  const HAIR_SWATCHES = ['#3b2416', '#1e293b', '#5c3a21', '#27272a', '#6b4226', '#4a3525', '#78350f', '#334155'];
+  const HAIR_STYLES = ['bob', 'spiky', 'ponytail', 'curly', 'neat'];
+
+  const ACTION_LABELS = {
+    deposit_order:         { zh: '存贷挂牌报价', en: 'Deposit Order' },
+    post_deposit_rate:     { zh: '调整存款利率报价', en: 'Post Deposit Rate' },
+    cb_policy:             { zh: '货币政策决策', en: 'Monetary Policy' },
+    cb_set_liquidity:      { zh: '调节基准利率与流动性', en: 'Set Policy Rate' },
+    prod_plan:             { zh: '排产与用工计划', en: 'Production Plan' },
+    run_production:        { zh: '组织生产与发薪', en: 'Run Production' },
+    gov_fiscal:            { zh: '财政税收调控', en: 'Fiscal Policy' },
+    gov_transfer_rule:     { zh: '发放民生转移支付', en: 'Fiscal Transfer' },
+    goods_order:           { zh: '商品采购下单', en: 'Goods Order' },
+    buy_necessity:         { zh: '消费生活必需品', en: 'Buy Necessities' },
+    buy_luxury:            { zh: '选购高端消费品', en: 'Buy Luxury Goods' },
+    stock_order:           { zh: '股票集合竞价调仓', en: 'Stock Order' },
+    sell_stock_nec:        { zh: '卖出必需品股票', en: 'Sell Staple Stock' },
+    buy_stock_nec:         { zh: '申购必需品股票', en: 'Buy Staple Stock' },
+    buy_stock_lux:         { zh: '申购消费龙头股', en: 'Buy Luxury Stock' },
+    deposit_residual_cash: { zh: '闲置现金转存定期', en: 'Deposit Cash' },
+    labor_order:           { zh: '劳动力市场应聘', en: 'Labor Order' },
+    apply_job:             { zh: '投递求职岗位', en: 'Apply for Job' },
+    operate_hospital:      { zh: '医院接诊运营', en: 'Operate Hospital' },
+    self_care:             { zh: '居家观察自理', en: 'Home Self-Care' },
+    seek_care:             { zh: '医院门诊就医', en: 'Seek Hospital Care' },
+    request_feed:          { zh: '浏览推荐流', en: 'Browse Algo Feed' },
+    publish:               { zh: '发布种草笔记', en: 'Publish Note' },
+    harvest_cpr:           { zh: '公共算力采集', en: 'Harvest Compute' },
+    cast_vote:             { zh: '参与治理投票', en: 'Cast Vote' },
+    NO:                    { zh: '投反对票 (NO)', en: 'Vote NO' },
+    YES:                   { zh: '投赞成票 (YES)', en: 'Vote YES' },
+    ABSTAIN:               { zh: '投弃权票 (ABSTAIN)', en: 'Abstain' },
+  };
+
+  function formatActionLabel(raw) {
+    if (!raw) return bi('观望待命', 'Holding');
+    const s = String(raw).trim();
+    if (ACTION_LABELS[s]) return bi(ACTION_LABELS[s].zh, ACTION_LABELS[s].en);
+    const lower = s.toLowerCase();
+    if (ACTION_LABELS[lower]) return bi(ACTION_LABELS[lower].zh, ACTION_LABELS[lower].en);
+    // If already contains CJK, return directly
+    if (/[\u4e00-\u9fff]/.test(s)) return s;
+    return s.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+  }
 
   function resolveArchetype(raw) {
     const k = String(raw || '').toLowerCase();
@@ -77,143 +134,214 @@
     if (/central|pboc|fed|央行/.test(k)) return 'central_bank';
     if (/gov|policy|regulat|bureau|civil|财政|政府|医保|居委/.test(k)) return 'government';
     if (/bank|credit|lender|银行/.test(k)) return 'bank';
+    if (/firm_lux|luxury/.test(k)) return 'firm_lux';
+    if (/firm_nec|necess/.test(k)) return 'firm_nec';
     if (/firm|exec|manager|ceo|entrep|企业|厂商/.test(k)) return 'firm';
     if (/doc|nurse|clinic|hosp|医/.test(k)) return 'doctor';
-    if (/kol|creator|media|journal|brand|博主|创作者|网红/.test(k)) return 'kol';
-    if (/retir|elder|senior|patient|退休|老人|患者/.test(k)) return 'retiree';
-    if (/analyst|invest|fact|audit|研究|分析|审计/.test(k)) return 'analyst';
-    if (/mod|organ|connect|union|主持|组织/.test(k)) return 'moderator';
-    if (/work|gig|farm|tech|emp|工|职/.test(k)) return 'worker';
+    if (/kol|creator|media|journal|brand|seeding|博主|创作者|网红/.test(k)) return 'kol';
+    if (/retir|elder|senior|patient|rural|退休|老人|患者/.test(k)) return 'retiree';
+    if (/analyst|invest|fact|audit|prober|研究|分析|审计/.test(k)) return 'analyst';
+    if (/mod|organ|connect|union|maintainer|主持|组织/.test(k)) return 'moderator';
+    if (/work|gig|farm|tech|emp|driver|contributor|工|职/.test(k)) return 'worker';
     if (/hh_lf|labor/.test(k)) return 'hh_lf';
     if (/hh_nlf|student/.test(k)) return 'hh_nlf';
-    if (/consum|shop|buyer/.test(k)) return 'consumer';
+    if (/consum|shop|buyer|white_collar|travel/.test(k)) return 'consumer';
+    if (/lurker|freerider/.test(k)) return 'citizen';
     return 'citizen';
   }
 
-  /* ==================== PROCEDURAL 12x16 PIXEL-ART SPRITE CACHE ==================== */
+  /* ==================== PROCEDURAL 14x18 CHIBI PIXEL-ART SPRITE CACHE ==================== */
   const SPRITE_CACHE = new Map();
-  function getPixelSprite(archKey, tintColor, frame = 0) {
+  function getPixelSprite(archKey, tintColor, frame = 0, variantSeed = '', blink = false) {
     const resolved = resolveArchetype(archKey);
-    const key = `${resolved}|${tintColor || ''}|${frame ? 1 : 0}`;
+    const vHash = variantSeed ? fnv1a(variantSeed) : 0;
+    const fIdx = ((Number(frame) || 0) % 4 + 4) % 4;
+    const key = `${resolved}|${tintColor || ''}|${fIdx}|${variantSeed ? (vHash & 63) : 'd'}|${blink ? 1 : 0}`;
     if (SPRITE_CACHE.has(key)) return SPRITE_CACHE.get(key);
 
     const p = Object.assign({}, ARCH_PALETTE[resolved] || ARCH_PALETTE.citizen);
-    if (tintColor && resolved === 'citizen') p.coat = tintColor;
-    else if (tintColor && (resolved === 'worker' || resolved === 'consumer' || resolved === 'hh_lf')) {
+    const isHousehold = ['worker', 'hh_lf', 'hh_nlf', 'consumer', 'citizen'].includes(resolved);
+    if (variantSeed && isHousehold) {
+      const sw = HOUSEHOLD_SWATCHES[vHash % HOUSEHOLD_SWATCHES.length];
+      p.coat = sw.coat;
+      p.accent = sw.accent;
+      p.pants = sw.pants;
+      p.hair = resolved === 'hh_nlf' && (vHash % 3 === 0) ? '#cbd5e1' : HAIR_SWATCHES[(vHash >> 3) % HAIR_SWATCHES.length];
+      p.style = HAIR_STYLES[(vHash >> 6) % HAIR_STYLES.length];
+      if ((vHash % 5) === 0 && p.hat === 'none') p.hat = 'cap';
+      else if ((vHash % 7) === 0 && p.hat === 'none') p.hat = 'glasses';
+    } else if (tintColor && resolved === 'citizen') {
       p.coat = tintColor;
     }
 
     const c = document.createElement('canvas');
-    c.width = 12;
-    c.height = 16;
+    c.width = 14;
+    c.height = 18;
     const g = c.getContext('2d');
     const px = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
-
-    // Outline dark tone
     const ol = '#1e293b';
 
-    // Hair / Hat top
+    // Dark pixel helper for crisp 1px silhouette outline around chibi head & body
+    // Outer head outline (rounded chibi 10x7)
+    px(3, 1, 8, 1, ol);
+    px(2, 2, 1, 6, ol);
+    px(11, 2, 1, 6, ol);
+    px(3, 8, 8, 1, ol);
+
+    // Hair / Hat silhouette
     if (p.hat === 'beret') {
-      px(2, 1, 8, 2, p.coat);
-      px(3, 0, 5, 1, p.coat);
-      px(2, 2, 8, 1, p.accent);
+      px(3, 0, 7, 1, ol);
+      px(2, 1, 9, 3, p.coat);
+      px(4, 1, 5, 1, 'rgba(255,255,255,0.28)');
+      px(3, 3, 8, 1, p.accent);
     } else if (p.hat === 'cap') {
-      px(3, 1, 6, 2, p.coat);
-      px(3, 2, 8, 1, p.coat);
-      px(4, 1, 2, 1, p.accent);
+      px(3, 0, 8, 1, ol);
+      px(3, 1, 8, 2, p.coat);
+      px(3, 3, 10, 1, p.coat);
+      px(12, 3, 1, 1, ol);
+      px(5, 1, 3, 1, p.accent);
+    } else if (p.hat === 'hardhat') {
+      px(4, 0, 6, 1, ol);
+      px(3, 1, 8, 2, '#facc15');
+      px(2, 3, 10, 1, '#eab308');
+      px(6, 1, 2, 1, '#fef9c3');
     } else if (p.hat === 'gold') {
-      px(3, 1, 6, 2, p.hair);
-      px(4, 0, 4, 1, '#fbbf24');
+      px(3, 1, 8, 3, p.hair);
+      px(5, 0, 4, 1, '#f59e0b');
+      px(6, 1, 2, 1, '#fde047');
     } else if (p.hat === 'cross') {
-      px(3, 1, 6, 2, p.hair);
-      px(5, 0, 2, 2, '#f8fafc');
-      px(5, 0, 2, 1, '#e11d48');
+      px(4, 0, 6, 2, '#ffffff');
+      px(4, 0, 6, 1, ol);
+      px(6, 1, 2, 1, '#e11d48');
+      px(3, 2, 8, 2, p.hair);
     } else {
-      px(3, 1, 6, 2, p.hair);
-      px(2, 2, 8, 2, p.hair);
+      px(3, 1, 8, 3, p.hair);
+      px(4, 2, 3, 1, 'rgba(255,255,255,0.16)');
+      if (p.style === 'spiky') {
+        px(3, 0, 2, 1, p.hair);
+        px(7, 0, 2, 1, p.hair);
+        px(10, 1, 1, 1, p.hair);
+      } else if (p.style === 'ponytail') {
+        px(11, 4, 2, 3, p.hair);
+        px(13, 5, 1, 2, ol);
+        px(11, 4, 1, 1, p.accent);
+      } else if (p.style === 'bob') {
+        px(2, 4, 1, 4, p.hair);
+        px(11, 4, 1, 4, p.hair);
+      } else if (p.style === 'curly') {
+        px(2, 2, 1, 5, p.hair);
+        px(11, 2, 1, 5, p.hair);
+        px(4, 0, 6, 1, p.hair);
+      }
     }
 
-    // Face
-    px(3, 3, 6, 4, p.skin);
-    px(2, 3, 1, 2, p.hair);
-    px(9, 3, 1, 2, p.hair);
-    // Eyes
-    px(4, 4, 1, 1, ol);
-    px(7, 4, 1, 1, ol);
-    // Blush / glasses
+    // Face interior
+    px(3, 4, 8, 4, p.skin);
+    // Side hair tufts
+    px(3, 4, 1, 2, p.hair);
+    px(10, 4, 1, 2, p.hair);
+    // Subtle chin highlight/cheek blush
+    px(3, 6, 1, 1, '#fda4af');
+    px(10, 6, 1, 1, '#fda4af');
+
+    // Expressive eyes (with cute blink!)
+    if (blink) {
+      px(4, 6, 2, 1, ol);
+      px(8, 6, 2, 1, ol);
+    } else {
+      px(4, 5, 2, 2, ol);
+      px(8, 5, 2, 2, ol);
+      px(4, 5, 1, 1, '#ffffff');
+      px(8, 5, 1, 1, '#ffffff');
+    }
     if (p.hat === 'glasses') {
-      px(3, 4, 2, 1, '#334155');
-      px(5, 4, 2, 1, '#475569');
-      px(7, 4, 2, 1, '#334155');
-    } else {
-      px(3, 5, 1, 1, '#fda4af');
-      px(8, 5, 1, 1, '#fda4af');
+      px(3, 5, 3, 1, '#334155');
+      px(6, 5, 2, 1, '#64748b');
+      px(8, 5, 3, 1, '#334155');
+      px(3, 6, 1, 1, '#334155');
+      px(10, 6, 1, 1, '#334155');
     }
-    // Smile pixel
-    px(5, 6, 2, 1, '#9a5b4a');
+    // Cute tiny mouth
+    px(6, 7, 2, 1, '#b4534a');
 
-    // Torso / Outfit
-    px(3, 7, 6, 5, p.coat);
-    px(2, 8, 1, 3, p.coat);
-    px(9, 8, 1, 3, p.coat);
-    // Hands
-    px(2, 11, 1, 1, p.skin);
-    px(9, 11, 1, 1, p.skin);
-    // Crisp dark shoulder edge
-    px(3, 7, 6, 1, 'rgba(255,255,255,0.22)');
+    // Torso outline + filled chibi body
+    px(2, 9, 10, 1, ol);
+    px(1, 10, 1, 4, ol);
+    px(12, 10, 1, 4, ol);
+    px(2, 14, 10, 1, ol);
+    px(2, 10, 10, 4, p.coat);
+    // Arms slightly swinging on walk frames
+    const armShift = fIdx === 1 ? 1 : (fIdx === 3 ? -1 : 0);
+    px(2, 10 + Math.max(0, armShift), 1, 3, p.coat);
+    px(11, 10 + Math.max(0, -armShift), 1, 3, p.coat);
+    px(2, 13, 1, 1, p.skin);
+    px(11, 13, 1, 1, p.skin);
+    // Collar highlight
+    px(4, 9, 6, 1, 'rgba(255,255,255,0.28)');
 
-    // Accessories
+    // Outfit accessories
     if (p.item === 'tie') {
-      px(5, 7, 2, 1, '#ffffff');
-      px(5, 8, 2, 3, p.accent);
+      px(5, 9, 4, 1, '#ffffff');
+      px(6, 10, 2, 3, p.accent);
     } else if (p.item === 'badge') {
-      px(7, 8, 1, 1, p.accent);
-      px(4, 7, 4, 1, '#ffffff');
+      px(5, 9, 4, 1, '#ffffff');
+      px(8, 11, 2, 1, p.accent);
     } else if (p.item === 'steth') {
-      px(4, 7, 1, 3, p.accent);
-      px(7, 7, 1, 3, p.accent);
-      px(5, 10, 2, 1, '#64748b');
+      px(5, 9, 1, 3, p.accent);
+      px(8, 9, 1, 3, p.accent);
+      px(6, 12, 2, 1, '#475569');
     } else if (p.item === 'case') {
-      px(9, 11, 3, 2, '#78350f');
-      px(10, 10, 1, 1, '#92400e');
+      px(11, 13, 3, 2, '#78350f');
+      px(12, 12, 1, 1, '#b45309');
     } else if (p.item === 'bag') {
-      px(0, 10, 2, 3, '#d97706');
-      px(2, 8, 1, 2, '#92400e');
+      px(0, 12, 2, 3, '#d97706');
+      px(1, 10, 1, 2, '#92400e');
     } else if (p.item === 'cam') {
-      px(4, 8, 4, 2, '#1e293b');
-      px(5, 8, 2, 1, p.accent);
+      px(5, 11, 4, 2, '#1e293b');
+      px(6, 11, 2, 1, p.accent);
     } else if (p.item === 'cane') {
-      px(10, 10, 1, 5, '#78350f');
-      px(9, 10, 2, 1, '#92400e');
+      px(12, 11, 1, 6, '#78350f');
+      px(11, 11, 2, 1, '#92400e');
+    } else if (p.item === 'clip') {
+      px(11, 11, 2, 3, '#fef3c7');
+      px(11, 10, 2, 1, '#78350f');
     }
 
-    // Legs (alternating walking frame!)
-    if (frame === 0) {
-      px(3, 12, 2, 3, p.pants);
-      px(7, 12, 2, 3, p.pants);
-      px(3, 15, 2, 1, ol);
-      px(7, 15, 2, 1, ol);
+    // 4-frame animated legs & shoes with dark outline
+    if (fIdx === 1) {
+      // Left foot forward
+      px(3, 14, 3, 3, p.pants);
+      px(8, 14, 3, 2, p.pants);
+      px(2, 16, 4, 2, ol);
+      px(8, 15, 3, 2, ol);
+    } else if (fIdx === 3) {
+      // Right foot forward
+      px(3, 14, 3, 2, p.pants);
+      px(8, 14, 3, 3, p.pants);
+      px(3, 15, 3, 2, ol);
+      px(8, 16, 4, 2, ol);
     } else {
-      px(3, 12, 2, 2, p.pants);
-      px(7, 12, 2, 4, p.pants);
-      px(2, 14, 2, 1, ol);
-      px(8, 15, 2, 1, ol);
+      // Standing / passing
+      px(3, 14, 3, 2, p.pants);
+      px(8, 14, 3, 2, p.pants);
+      px(3, 16, 3, 2, ol);
+      px(8, 16, 3, 2, ol);
     }
 
     SPRITE_CACHE.set(key, c);
     return c;
   }
 
-  function paintAvatarCanvas(canvasEl, arch, tint, frame = 0) {
+  function paintAvatarCanvas(canvasEl, arch, tint, frame = 0, variantSeed = '') {
     if (!canvasEl) return;
-    const sp = getPixelSprite(arch, tint, frame);
+    const sp = getPixelSprite(arch, tint, frame, variantSeed, false);
     const ctx = canvasEl.getContext('2d');
     ctx.imageSmoothingEnabled = false;
     ctx.clearRect(0, 0, canvasEl.width, canvasEl.height);
-    const scale = Math.min(canvasEl.width / 12, canvasEl.height / 16);
-    const dw = 12 * scale;
-    const dh = 16 * scale;
-    ctx.drawImage(sp, (canvasEl.width - dw) / 2, (canvasEl.height - dh) / 2, dw, dh);
+    const scale = Math.min(canvasEl.width / 14, canvasEl.height / 18);
+    const dw = 14 * scale;
+    const dh = 18 * scale;
+    ctx.drawImage(sp, Math.round((canvasEl.width - dw) / 2), Math.round((canvasEl.height - dh) / 2), Math.round(dw), Math.round(dh));
   }
 
   /* ==================== GLOBAL STATE ==================== */
@@ -245,7 +373,10 @@
       hoveredZoneId: null,
       hoveredAgentId: null,
       zoneCutaway: {}, // zoneId -> alpha 0..1
-      agentRenderPos: {}, // agentId -> { x, y, tx, ty, moving }
+      agentRenderPos: {}, // agentId -> { x, y, tx, ty, moving, zone, waypoints, facing, walkPhase, strollTimer, strollX, strollY, chatTimer, chatIcon }
+      smokePuffs: [],
+      chatPopups: [],
+      lastHoverKey: '',
       flashAgentId: null,
       flashTimer: 0,
       chatHistory: {}, // key: `${traceId}|${agentId}` -> [{role, text}]
@@ -391,38 +522,52 @@
   }
 
   /* ==================== CLIENT-SIDE DETERMINISTIC TRACE GENERATOR ==================== */
+  /* ==================== ARCHITECTURAL 1020x620 TOWN LOT SLOTS ==================== */
+  const TOWN_SLOTS = [
+    { x: 54,  y: 28,  w: 264, h: 208 }, // top-left
+    { x: 378, y: 28,  w: 264, h: 208 }, // top-center
+    { x: 702, y: 28,  w: 264, h: 208 }, // top-right
+    { x: 54,  y: 366, w: 264, h: 208 }, // bottom-left
+    { x: 378, y: 366, w: 264, h: 208 }, // bottom-center
+    { x: 702, y: 366, w: 264, h: 208 }, // bottom-right
+  ];
+  const ROAD_Y = 303;
+  const BOULEVARD_TOP_DOOR_Y = 258;
+  const BOULEVARD_BOT_DOOR_Y = 352;
+  const YARD_TOP_OFFSET = 140; // Building footprint sits in z.y..z.y+134, courtyard/patio in z.y+134..z.y+208
+
   const TOWN_ZONES_BY_SCENARIO = {
     wonderecon_macro: [
-      { id: 'central_bank', label_zh: '央行大楼', label_en: 'Central Bank', x: 52,  y: 44,  w: 230, h: 175, color: '#3b82f6', roof: '#1d4ed8', icon: '🏦', kernels: ['K13', 'P0'] },
-      { id: 'gov_hall',     label_zh: '财政与政务厅', label_en: 'Gov Treasury', x: 365, y: 40,  w: 230, h: 165, color: '#f59e0b', roof: '#b45309', icon: '🏛️', kernels: ['K1', 'K14'] },
-      { id: 'exchange',     label_zh: '证券交易所', label_en: 'Equity Exchange', x: 678, y: 44,  w: 230, h: 175, color: '#8b5cf6', roof: '#6d28d9', icon: '📈', kernels: ['K3', 'K4'] },
-      { id: 'comm_bank',    label_zh: '商业银行', label_en: 'Comm Bank', x: 52,  y: 332, w: 230, h: 175, color: '#10b981', roof: '#047857', icon: '💳', kernels: ['K13', 'K12'] },
-      { id: 'firm_hub',     label_zh: '企业与招聘园', label_en: 'Firm District', x: 365, y: 342, w: 230, h: 170, color: '#06b6d4', roof: '#0e7490', icon: '🏭', kernels: ['K12', 'K14'] },
-      { id: 'households',   label_zh: '居民生活街区', label_en: 'Household Town', x: 678, y: 332, w: 230, h: 175, color: '#f43f5e', roof: '#be123c', icon: '🏡', kernels: ['K12', 'S1/S2'] },
+      { id: 'central_bank', label_zh: '央行大楼', label_en: 'Central Bank',     ...TOWN_SLOTS[0], color: '#ef4444', roof: '#991b1b', icon: 'landmark',    kernels: ['K13', 'P0'] },
+      { id: 'gov_hall',     label_zh: '财政与政务厅', label_en: 'Gov Treasury', ...TOWN_SLOTS[1], color: '#f59e0b', roof: '#b45309', icon: 'landmark',    kernels: ['K1', 'K14'] },
+      { id: 'exchange',     label_zh: '证券交易所', label_en: 'Equity Exchange',  ...TOWN_SLOTS[2], color: '#6366f1', roof: '#3730a3', icon: 'trending-up', kernels: ['K3', 'K4'] },
+      { id: 'comm_bank',    label_zh: '商业银行', label_en: 'Comm Bank',          ...TOWN_SLOTS[3], color: '#10b981', roof: '#047857', icon: 'building-2',  kernels: ['K13', 'K12'] },
+      { id: 'firm_hub',     label_zh: '企业与招聘园', label_en: 'Firm District',  ...TOWN_SLOTS[4], color: '#0ea5e9', roof: '#0369a1', icon: 'factory',     kernels: ['K12', 'K14'] },
+      { id: 'households',   label_zh: '居民生活街区', label_en: 'Household Town', ...TOWN_SLOTS[5], color: '#f43f5e', roof: '#be123c', icon: 'home',        kernels: ['K12', 'S1/S2'] },
     ],
     medical_insurance: [
-      { id: 'health_bureau', label_zh: '医保监管局', label_en: 'Health Bureau', x: 52,  y: 44,  w: 230, h: 175, color: '#f59e0b', roof: '#b45309', icon: '🏛️', kernels: ['K1', 'K7'] },
-      { id: 'city_hospital', label_zh: '三甲中心医院', label_en: 'City Hospital', x: 365, y: 40,  w: 230, h: 165, color: '#0d9488', roof: '#0f766e', icon: '🏥', kernels: ['K2', 'K5'] },
-      { id: 'fund_pool',     label_zh: '统筹基金池', label_en: 'Insurance Pool', x: 678, y: 44,  w: 230, h: 175, color: '#2563eb', roof: '#1d4ed8', icon: '🛡️', kernels: ['K1', 'K13'] },
-      { id: 'clinic',        label_zh: '社区全科诊所', label_en: 'Comm Clinic', x: 52,  y: 332, w: 230, h: 175, color: '#10b981', roof: '#047857', icon: '🩺', kernels: ['K2', 'K12'] },
-      { id: 'pharmacy',      label_zh: '集采药房中心', label_en: 'Pharmacy Hub', x: 365, y: 342, w: 230, h: 170, color: '#8b5cf6', roof: '#6d28d9', icon: '💊', kernels: ['K3', 'K12'] },
-      { id: 'patients',      label_zh: '居民社区', label_en: 'Residents', x: 678, y: 332, w: 230, h: 175, color: '#ec4899', roof: '#be185d', icon: '🏡', kernels: ['S1/S2', 'K8'] },
+      { id: 'health_bureau', label_zh: '医保监管局', label_en: 'Health Bureau',   ...TOWN_SLOTS[0], color: '#f59e0b', roof: '#b45309', icon: 'shield',      kernels: ['K1', 'K7'] },
+      { id: 'city_hospital', label_zh: '三甲中心医院', label_en: 'City Hospital', ...TOWN_SLOTS[1], color: '#0d9488', roof: '#0f766e', icon: 'hospital',    kernels: ['K2', 'K5'] },
+      { id: 'fund_pool',     label_zh: '统筹基金池', label_en: 'Insurance Pool',  ...TOWN_SLOTS[2], color: '#2563eb', roof: '#1d4ed8', icon: 'building-2',  kernels: ['K1', 'K13'] },
+      { id: 'clinic',        label_zh: '社区全科诊所', label_en: 'Comm Clinic',   ...TOWN_SLOTS[3], color: '#10b981', roof: '#047857', icon: 'stethoscope', kernels: ['K2', 'K12'] },
+      { id: 'pharmacy',      label_zh: '集采药房中心', label_en: 'Pharmacy Hub',  ...TOWN_SLOTS[4], color: '#8b5cf6', roof: '#6d28d9', icon: 'store',       kernels: ['K3', 'K12'] },
+      { id: 'patients',      label_zh: '居民社区', label_en: 'Residents',         ...TOWN_SLOTS[5], color: '#ec4899', roof: '#be185d', icon: 'home',        kernels: ['S1/S2', 'K8'] },
     ],
     xiaohongshu_feed: [
-      { id: 'creator_hub', label_zh: '创作者工坊', label_en: 'Creator Studio', x: 52,  y: 44,  w: 230, h: 175, color: '#ec4899', roof: '#be185d', icon: '🎨', kernels: ['K6', 'K8'] },
-      { id: 'algo_core',   label_zh: '推荐算法中枢', label_en: 'Feed Algo Core', x: 365, y: 40,  w: 230, h: 165, color: '#7c3aed', roof: '#5b21b6', icon: '⚡', kernels: ['K6', 'P1'] },
-      { id: 'viral_pool',  label_zh: '爆款流量池', label_en: 'Viral Hotpool', x: 678, y: 44,  w: 230, h: 175, color: '#f97316', roof: '#c2410c', icon: '🔥', kernels: ['K6', 'K14'] },
-      { id: 'fact_desk',   label_zh: '辟谣核验站', label_en: 'Fact-Check Desk', x: 52,  y: 332, w: 230, h: 175, color: '#0891b2', roof: '#0e7490', icon: '🔍', kernels: ['K8', 'K7'] },
-      { id: 'brand_plaza', label_zh: '品牌商业广场', label_en: 'Brand Plaza', x: 365, y: 342, w: 230, h: 170, color: '#10b981', roof: '#047857', icon: '🛍️', kernels: ['K3', 'K12'] },
-      { id: 'user_lounge', label_zh: '社区浏览广场', label_en: 'User Lounge', x: 678, y: 332, w: 230, h: 175, color: '#2563eb', roof: '#1d4ed8', icon: '💬', kernels: ['K8', 'K11'] },
+      { id: 'creator_hub', label_zh: '创作者工坊', label_en: 'Creator Studio',    ...TOWN_SLOTS[0], color: '#ec4899', roof: '#be185d', icon: 'sparkles',       kernels: ['K6', 'K8'] },
+      { id: 'algo_core',   label_zh: '推荐算法中枢', label_en: 'Feed Algo Core',  ...TOWN_SLOTS[1], color: '#7c3aed', roof: '#5b21b6', icon: 'flame',          kernels: ['K6', 'P1'] },
+      { id: 'viral_pool',  label_zh: '爆款流量池', label_en: 'Viral Hotpool',     ...TOWN_SLOTS[2], color: '#f97316', roof: '#c2410c', icon: 'trending-up',    kernels: ['K6', 'K14'] },
+      { id: 'fact_desk',   label_zh: '辟谣核验站', label_en: 'Fact-Check Desk',   ...TOWN_SLOTS[3], color: '#0891b2', roof: '#0e7490', icon: 'shield',         kernels: ['K8', 'K7'] },
+      { id: 'brand_plaza', label_zh: '品牌商业广场', label_en: 'Brand Plaza',     ...TOWN_SLOTS[4], color: '#10b981', roof: '#047857', icon: 'shopping-bag',   kernels: ['K3', 'K12'] },
+      { id: 'user_lounge', label_zh: '社区浏览广场', label_en: 'User Lounge',     ...TOWN_SLOTS[5], color: '#2563eb', roof: '#1d4ed8', icon: 'message-circle', kernels: ['K8', 'K11'] },
     ],
     collective_governance: [
-      { id: 'town_hall',    label_zh: '议事大厅', label_en: 'Town Hall', x: 52,  y: 44,  w: 230, h: 175, color: '#f59e0b', roof: '#b45309', icon: '🏛️', kernels: ['K7', 'K1'] },
-      { id: 'delib_square', label_zh: '公共协商广场', label_en: 'Delib Square', x: 365, y: 40,  w: 230, h: 165, color: '#7c3aed', roof: '#5b21b6', icon: '🗳️', kernels: ['K7', 'K8'] },
-      { id: 'audit_office', label_zh: '透明审计室', label_en: 'Audit Office', x: 678, y: 44,  w: 230, h: 175, color: '#2563eb', roof: '#1d4ed8', icon: '📊', kernels: ['K14', 'P5'] },
-      { id: 'mutual_pool',  label_zh: '公共互助池', label_en: 'Mutual Aid Pool', x: 52,  y: 332, w: 230, h: 175, color: '#10b981', roof: '#047857', icon: '🤝', kernels: ['K2', 'K1'] },
-      { id: 'media_kiosk',  label_zh: '公告舆论亭', label_en: 'Media Kiosk', x: 365, y: 342, w: 230, h: 170, color: '#ec4899', roof: '#be185d', icon: '📢', kernels: ['K8', 'K11'] },
-      { id: 'blocks',       label_zh: '邻里住宅区', label_en: 'Neighborhood', x: 678, y: 332, w: 230, h: 175, color: '#06b6d4', roof: '#0e7490', icon: '🏘️', kernels: ['S1/S2', 'K10'] },
+      { id: 'town_hall',    label_zh: '议事大厅', label_en: 'Town Hall',          ...TOWN_SLOTS[0], color: '#f59e0b', roof: '#b45309', icon: 'vote',            kernels: ['K7', 'K1'] },
+      { id: 'delib_square', label_zh: '公共协商广场', label_en: 'Delib Square',   ...TOWN_SLOTS[1], color: '#7c3aed', roof: '#5b21b6', icon: 'messages-square', kernels: ['K7', 'K8'] },
+      { id: 'audit_office', label_zh: '透明审计室', label_en: 'Audit Office',     ...TOWN_SLOTS[2], color: '#2563eb', roof: '#1d4ed8', icon: 'scale',           kernels: ['K14', 'P5'] },
+      { id: 'mutual_pool',  label_zh: '公共互助池', label_en: 'Mutual Aid Pool',  ...TOWN_SLOTS[3], color: '#10b981', roof: '#047857', icon: 'building-2',      kernels: ['K2', 'K1'] },
+      { id: 'media_kiosk',  label_zh: '公告舆论亭', label_en: 'Media Kiosk',      ...TOWN_SLOTS[4], color: '#ec4899', roof: '#be185d', icon: 'megaphone',       kernels: ['K8', 'K11'] },
+      { id: 'blocks',       label_zh: '邻里住宅区', label_en: 'Neighborhood',     ...TOWN_SLOTS[5], color: '#06b6d4', roof: '#0e7490', icon: 'home',            kernels: ['S1/S2', 'K10'] },
     ],
   };
 
@@ -497,18 +642,24 @@
   }
 
   function posInZone(zone, localIdx, totalInZone, rng) {
-    const padX = 28;
-    const padTop = 64;
-    const padBot = 24;
-    const cols = Math.max(2, Math.ceil(Math.sqrt(totalInZone)));
-    const rows = Math.max(1, Math.ceil(totalInZone / cols));
+    // Position citizens in the sunlit front courtyard/patio below the architectural building so NONE are occluded
+    const count = Math.max(1, totalInZone);
+    const padX = 24;
+    const yardTop = zone.y + YARD_TOP_OFFSET + 8;
+    const yardBot = zone.y + zone.h - 6;
+    const cols = count <= 2 ? Math.max(2, count) : (count <= 6 ? 3 : (count <= 10 ? 5 : 6));
+    const rows = Math.max(1, Math.ceil(count / cols));
     const c = localIdx % cols;
     const r = Math.floor(localIdx / cols);
-    const cellW = (zone.w - padX * 2) / cols;
-    const cellH = (zone.h - padTop - padBot) / rows;
+    const usableW = Math.max(80, zone.w - padX * 2);
+    const cellW = usableW / cols;
+    const cellH = Math.max(22, (yardBot - yardTop) / rows);
+    const stagger = (r % 2 === 1 && rows > 1) ? 9 : 0;
+    const jx = rng ? (rng() - 0.5) * 10 : 0;
+    const jy = rng ? (rng() - 0.5) * 5 : 0;
     return {
-      x: zone.x + padX + cellW * (c + 0.5) + (rng() - 0.5) * 14,
-      y: zone.y + padTop + cellH * (r + 0.5) + (rng() - 0.5) * 10,
+      x: clamp(zone.x + padX + cellW * (c + 0.5) + stagger + jx, zone.x + 22, zone.x + zone.w - 22),
+      y: clamp(yardTop + cellH * (r + 0.55) + jy, zone.y + YARD_TOP_OFFSET + 10, zone.y + zone.h - 6),
     };
   }
 
@@ -983,31 +1134,50 @@
   }
 
   function normalizeTrace(rawTrace) {
-    // Normalize zone/agent coordinates, icons, agent traits, and stylized facts cleanly
+    // Remap zones cleanly into the 6 architectural town lots (1020x620) and place citizens in sunlit front courtyards
     if (!rawTrace || !Array.isArray(rawTrace.zones) || !rawTrace.zones.length) return rawTrace;
     const t = clone(rawTrace);
-    const maxX = Math.max(...t.zones.map((z) => (z.x || 0) + (z.w || 0)));
-    const maxY = Math.max(...t.zones.map((z) => (z.y || 0) + (z.h || 0)));
-    let sx = 1, sy = 1, ox = 0, oy = 0;
-    if (maxX <= 1.2 && maxY <= 1.2) {
-      sx = 900; sy = 500; ox = 30; oy = 30;
-    } else if (maxX <= 105 && maxY <= 105) {
-      sx = 9.0; sy = 5.0; ox = 30; oy = 30;
-    } else if (maxX > 1000 || maxY > 600) {
-      sx = 900 / maxX; sy = 500 / maxY; ox = 30; oy = 30;
-    }
-    const mapX = (x) => ox + x * sx;
-    const mapY = (y) => oy + y * sy;
+    const rawIcons = t.zones.map((z) => String(z.icon || ''));
 
-    t.zones.forEach((z) => {
-      z.icon = mapZoneIcon(z.icon);
-      if (sx !== 1 || sy !== 1) {
-        z.x = Math.round(mapX(z.x || 0));
-        z.y = Math.round(mapY(z.y || 0));
+    if (t.zones.length === 6) {
+      // Preserve logical 3x2 grid slot by normalized center coordinates
+      const maxCX = Math.max(1, ...t.zones.map((z) => (z.x || 0) + (z.w || 0) * 0.5));
+      const maxCY = Math.max(1, ...t.zones.map((z) => (z.y || 0) + (z.h || 0) * 0.5));
+      const indexed = t.zones.map((z, idx) => ({
+        idx,
+        cx: ((z.x || 0) + (z.w || 0) * 0.5) / maxCX,
+        cy: ((z.y || 0) + (z.h || 0) * 0.5) / maxCY,
+      }));
+      indexed.sort((a, b) => {
+        const ra = a.cy < 0.55 ? 0 : 1;
+        const rb = b.cy < 0.55 ? 0 : 1;
+        if (ra !== rb) return ra - rb;
+        return a.cx - b.cx;
+      });
+      indexed.forEach((item, slotIdx) => {
+        const z = t.zones[item.idx];
+        const slot = TOWN_SLOTS[slotIdx];
+        z.x = slot.x;
+        z.y = slot.y;
+        z.w = slot.w;
+        z.h = slot.h;
+        z._rawIcon = rawIcons[item.idx];
+        z.icon = mapZoneIcon(z.icon);
+      });
+    } else {
+      const maxX = Math.max(1, ...t.zones.map((z) => (z.x || 0) + (z.w || 0)));
+      const maxY = Math.max(1, ...t.zones.map((z) => (z.y || 0) + (z.h || 0)));
+      const sx = maxX <= 1.2 ? 912 : maxX <= 105 ? 9.12 : 912 / maxX;
+      const sy = maxY <= 1.2 ? 546 : maxY <= 105 ? 5.46 : 546 / maxY;
+      t.zones.forEach((z, idx) => {
+        z._rawIcon = rawIcons[idx];
+        z.icon = mapZoneIcon(z.icon);
+        z.x = Math.round(54 + (z.x || 0) * sx);
+        z.y = Math.round(28 + (z.y || 0) * sy);
         z.w = Math.round((z.w || 180) * sx);
         z.h = Math.round((z.h || 140) * sy);
-      }
-    });
+      });
+    }
 
     t.agents = (t.agents || []).map((a) => {
       const traits = (a.traits && typeof a.traits === 'object') ? a.traits : {};
@@ -1047,10 +1217,25 @@
       });
     });
 
+    const zoneById = new Map(t.zones.map((z) => [z.id, z]));
     (t.ticks || []).forEach((tk) => {
+      const groups = new Map();
       (tk.agent_states || []).forEach((st) => {
-        if ((sx !== 1 || sy !== 1) && typeof st.x === 'number') st.x = Math.round(mapX(st.x));
-        if ((sx !== 1 || sy !== 1) && typeof st.y === 'number') st.y = Math.round(mapY(st.y));
+        const zId = zoneById.has(st.zone) ? st.zone : t.zones[0].id;
+        if (!groups.has(zId)) groups.set(zId, []);
+        groups.get(zId).push(st);
+      });
+      groups.forEach((arr, zId) => {
+        const zone = zoneById.get(zId);
+        // Sort deterministically by agent id so standing order stays steady & natural across ticks
+        arr.sort((a, b) => String(a.id).localeCompare(String(b.id)));
+        arr.forEach((st, localIdx) => {
+          const rng = makeRng(fnv1a(`${t.trace_id || t.world_id}|${zId}|${st.id}|${tk.tick || 0}`));
+          const p = posInZone(zone, localIdx, arr.length, rng);
+          st.zone = zId;
+          st.x = Math.round(p.x);
+          st.y = Math.round(p.y);
+        });
       });
     });
     return t;
@@ -1069,6 +1254,11 @@
     V17.mw.selectedAgentId = trace.agents && trace.agents[0] ? trace.agents[0].id : null;
     V17.mw.agentRenderPos = {};
     V17.mw.zoneCutaway = {};
+    V17.mw.smokePuffs = [];
+    V17.mw.chatPopups = [];
+    V17.mw.hoveredAgentId = null;
+    V17.mw.hoveredZoneId = null;
+    V17.mw.lastHoverKey = '';
     V17.mw.apiMode = raw ? 'live' : 'local';
   }
 
@@ -1126,8 +1316,8 @@
           <span class="v17-eyebrow">⚡ SocietyIR v${esc(tr.ir_version || '1.2')} · ${bi('像素微世界过程披露', 'Pixel Micro-World Process Theater')}</span>
           <h2 class="v17-h1">${esc(bi(tr.title_zh, tr.title_en))}</h2>
           <p class="v17-sub">${bi(
-            '悬停建筑开启 X-Ray 透视查看室内网格与运行内核；点击任意市民检视快慢思考、访谈对话或接管决策。',
-            'Hover any building for X-Ray interior cutaway & active kernels. Click any pixel citizen to inspect Mind, Interview, or Take Over.'
+            '阳光 2.5D 像素小镇：把鼠标移到任意小人头上，立即偷看此刻他在想什么与输出了什么；悬停房屋可掀开屋顶透视室内！',
+            'Sunlit 2.5D pixel RPG town: hover any citizen to peek at their inner thought & model output; hover any building to fade its roof and inspect the interior!'
           )}</p>
         </div>
         <div class="v17-head-meta">
@@ -1230,6 +1420,7 @@
           </div>
           <div class="v17-canvas-stage" id="v17CanvasStage">
             <canvas id="v17TownCanvas"></canvas>
+            <div class="v17-hover-card" id="v17AgentHoverCard" hidden></div>
           </div>
           <div class="v17-canvas-legend">
             <div class="v17-leg-items">
@@ -1240,7 +1431,7 @@
               <span class="v17-leg-dot"><span class="v17-leg-swatch" style="background:#059669"></span>${bi('股市/信贷', 'Equity/Credit')}</span>
               <span class="v17-leg-dot"><span class="v17-leg-swatch" style="background:#e11d48"></span>${bi('社交/谣言', 'Social/Rumor')}</span>
             </div>
-            <span style="color:var(--v17-ink-3);">${bi('悬停建筑开启 X-Ray 透视', 'Hover building for X-Ray')}</span>
+            <span class="v17-hud-hint">${bi('🏛 悬停房屋=透视室内 · 🧍 悬停小人=偷看心声与输出 · 🖱 点击小人=访谈与接管', '🏛 Hover House = Cutaway · 🧍 Hover Citizen = Mind & Output · 🖱 Click = Interview & Take Over')}</span>
           </div>
         </div>
 
@@ -1417,16 +1608,29 @@
       const pbtn = document.querySelector('[data-v17-act="toggle-play"]');
       if (pbtn) pbtn.innerHTML = V17.mw.playing ? '⏸ ' + bi('暂停', 'Pause') : '▶ ' + bi('播放', 'Play');
     }
-    // Update target positions for smooth walking interpolation
+    // Update target positions & build stone-road walking waypoints across zone transitions
     tk.agent_states.forEach((st) => {
       const prev = V17.mw.agentRenderPos[st.id];
+      const nextZone = tr.zones.find((z) => z.id === st.zone);
       if (!prev) {
-        V17.mw.agentRenderPos[st.id] = { x: st.x, y: st.y, tx: st.x, ty: st.y, moving: false };
+        V17.mw.agentRenderPos[st.id] = createAgentWalkState(st, tr.zones);
       } else {
+        const sameZone = prev.zone === st.zone;
+        prev.zone = st.zone;
         prev.tx = st.x;
         prev.ty = st.y;
+        prev.strollX = st.x;
+        prev.strollY = st.y;
+        if (!sameZone && nextZone && !REDUCED) {
+          prev.waypoints = buildRoadWaypoints(prev.x, prev.y, st.x, st.y, tr.zones);
+        } else if (Math.hypot(st.x - prev.x, st.y - prev.y) > 22 && !REDUCED) {
+          prev.waypoints = [{ x: st.x, y: st.y }];
+        } else {
+          prev.waypoints = [];
+        }
       }
     });
+    V17.mw.lastHoverKey = '';
     renderMwInspector();
     renderMwSparklines();
   }
@@ -1478,7 +1682,7 @@
             ${probs.map((pr, idx) => `
               <div class="v17-bar-row">
                 <div class="v17-bar-meta">
-                  <span>${esc(bi(pr.label_zh, pr.label_en))}</span>
+                  <span>${esc(formatActionLabel(pr.label_zh && isZh() ? pr.label_zh : (pr.label_en || pr.action || pr.label_zh)))}</span>
                   <strong>${Math.round(pr.p * 100)}%</strong>
                 </div>
                 <div class="v17-bar-track">
@@ -1637,7 +1841,7 @@
       <div class="v17-insp-body">${bodyHtml}</div>
     `;
 
-    paintAvatarCanvas(box.querySelector('#v17InspAvatar'), agent.archetype, agent.color, 0);
+    paintAvatarCanvas(box.querySelector('#v17InspAvatar'), agent.archetype, agent.color, 0, agent.id);
 
     box.querySelectorAll('[data-v17-itab]').forEach((b) => {
       b.addEventListener('click', () => { V17.mw.inspTab = b.dataset.v17Itab; renderMwInspector(); });
@@ -1839,12 +2043,102 @@
     `;
   }
 
-  /* ==================== PIXEL-ART TOWN CANVAS ENGINE ==================== */
-  const LOGIC_W = 960;
-  const LOGIC_H = 560;
+  /* ==================== STARDEW-STYLE 2.5D PIXEL-ART TOWN ENGINE ==================== */
+  const LOGIC_W = 1020;
+  const LOGIC_H = 620;
   let _canvasTransform = { scale: 1, ox: 0, oy: 0 };
-
+  let _terrainCacheCanvas = null;
   let _mwWindowResizeBound = false;
+
+  function drawRoundedRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  }
+
+  function classifyBuildingStyle(z) {
+    const id = String(z.id || '').toLowerCase();
+    const ic = String(z._rawIcon || z.icon || '').toLowerCase();
+    const lb = `${z.label_zh || ''} ${z.label_en || ''}`.toLowerCase();
+    const all = `${id} ${ic} ${lb}`;
+    if (/hospital|clinic|三甲|医院|诊所|stethoscope/.test(all)) return 'hospital';
+    if (/central_bank|policy_hall|health_bureau|town_hall|landmark|shield|vote|sliders|央行|财政|医保局|议事|调控/.test(all)) return 'civic';
+    if (/commercial_bank|comm_bank|fund_pool|mutual_pool|audit_court|building-2|商业银行|统筹基金|互助池|审计/.test(all)) return 'bank';
+    if (/labor_factory|firm_hub|compute_pool|lab_cluster|factory|cpu|server|工业|制造|企业|算力|集群/.test(all)) return 'factory';
+    if (/goods_market|commerce_square|brand_plaza|pharmacy|store|shopping-bag|receipt|市场|商品|药房|商圈|医药结算/.test(all)) return 'market';
+    if (/stock_exchange|exchange|algo_feed|viral_pool|creator_studio|trending-up|flame|sparkles|证券|交易所|算法|流量|创作/.test(all)) return 'exchange';
+    return 'cottages';
+  }
+
+  function createAgentWalkState(st, zones) {
+    const seed = fnv1a(st.id || 'ag');
+    return {
+      x: st.x,
+      y: st.y,
+      tx: st.x,
+      ty: st.y,
+      homeX: st.x,
+      homeY: st.y,
+      strollX: st.x,
+      strollY: st.y,
+      zone: st.zone || (zones && zones[0] ? zones[0].id : ''),
+      waypoints: [],
+      moving: false,
+      facing: seed % 2 === 0 ? 1 : -1,
+      walkPhase: (seed % 100) * 0.06,
+      strollTimer: 1.8 + (seed % 32) * 0.14,
+      chatCooldown: 2.5 + (seed % 40) * 0.15,
+    };
+  }
+
+  function buildRoadWaypoints(x0, y0, x1, y1, zones) {
+    // Walk down/up to the sunlit boulevard (ROAD_Y), stroll along avenue/boulevard to target X, then enter target patio
+    const pts = [];
+    const startIsTop = y0 < ROAD_Y;
+    const endIsTop = y1 < ROAD_Y;
+    const startDoorY = startIsTop ? BOULEVARD_TOP_DOOR_Y : BOULEVARD_BOT_DOOR_Y;
+    const endDoorY = endIsTop ? BOULEVARD_TOP_DOOR_Y : BOULEVARD_BOT_DOOR_Y;
+
+    // Pick nearest vertical avenue crossing if staying on far side, otherwise straight to central boulevard
+    if (Math.abs(x1 - x0) > 60) {
+      // Find closest door center X on start lot
+      let sDoorX = x0;
+      let eDoorX = x1;
+      for (const z of zones || []) {
+        if (x0 >= z.x && x0 <= z.x + z.w && y0 >= z.y - 10 && y0 <= z.y + z.h + 15) sDoorX = z.x + z.w / 2;
+        if (x1 >= z.x && x1 <= z.x + z.w && y1 >= z.y - 10 && y1 <= z.y + z.h + 15) eDoorX = z.x + z.w / 2;
+      }
+      pts.push({ x: sDoorX, y: startDoorY });
+      // Walk along horizontal boulevard (avoid central fountain basin at x=510, y=303)
+      const laneY = (startIsTop || y0 < ROAD_Y) ? ROAD_Y - 18 : ROAD_Y + 18;
+      pts.push({ x: sDoorX, y: laneY });
+      const crossCenter = (Math.min(sDoorX, eDoorX) < 470 && Math.max(sDoorX, eDoorX) > 550);
+      if (crossCenter) {
+        // Curve cleanly above or below central fountain rim in the actual travel direction
+        const goingRight = eDoorX >= sDoorX;
+        const detourY = laneY < ROAD_Y ? 264 : 342;
+        const midLaneY = laneY < ROAD_Y ? 285 : 321;
+        pts.push({ x: goingRight ? 422 : 598, y: midLaneY });
+        pts.push({ x: 510, y: detourY });
+        pts.push({ x: goingRight ? 598 : 422, y: midLaneY });
+      }
+      pts.push({ x: eDoorX, y: laneY });
+      pts.push({ x: eDoorX, y: endDoorY });
+    } else {
+      pts.push({ x: (x0 + x1) / 2, y: ROAD_Y - (startIsTop ? 16 : -16) });
+    }
+    pts.push({ x: x1, y: y1 });
+    return pts;
+  }
+
   function resizeTownCanvas() {
     const c = document.getElementById('v17TownCanvas');
     const stage = document.getElementById('v17CanvasStage');
@@ -1853,8 +2147,8 @@
     V17.mw.ctx = c.getContext('2d');
     const dpr = Math.min(2.5, window.devicePixelRatio || 1);
     const w = stage.clientWidth;
-    const h = Math.max(430, Math.round(w * (LOGIC_H / LOGIC_W)));
-    stage.style.height = Math.min(540, h) + 'px';
+    const h = Math.max(500, Math.round(w * (LOGIC_H / LOGIC_W)));
+    stage.style.height = Math.min(680, h) + 'px';
     const fh = stage.clientHeight || h;
     c.width = Math.round(w * dpr);
     c.height = Math.round(fh * dpr);
@@ -1885,7 +2179,11 @@
     }
     if (!c._v17Bound) {
       c.addEventListener('mousemove', onCanvasMove);
-      c.addEventListener('mouseleave', () => { V17.mw.hoveredZoneId = null; V17.mw.hoveredAgentId = null; });
+      c.addEventListener('mouseleave', () => {
+        V17.mw.hoveredZoneId = null;
+        V17.mw.hoveredAgentId = null;
+        hideAgentHoverCard();
+      });
       c.addEventListener('click', onCanvasClick);
       c._v17Bound = true;
     }
@@ -1915,20 +2213,30 @@
     if (!tr || !tk) return;
     const pt = clientToLogic(ev);
     let hitAg = null;
-    let bestD = 26;
+    let bestD = 25;
     tk.agent_states.forEach((st) => {
       const rp = V17.mw.agentRenderPos[st.id] || st;
-      const d = Math.hypot(pt.x - rp.x, pt.y - (rp.y - 10));
+      // Generous hit circle around the chibi body & head
+      const d = Math.hypot(pt.x - rp.x, pt.y - (rp.y - 17));
       if (d < bestD) { bestD = d; hitAg = st.id; }
     });
     V17.mw.hoveredAgentId = hitAg;
     let hitZ = null;
+    // Allow building cutaway hover when hovering roof/house OR lot (even while hovering a citizen in its yard!)
     for (const z of tr.zones || []) {
-      if (pt.x >= z.x && pt.x <= z.x + z.w && pt.y >= z.y && pt.y <= z.y + z.h) { hitZ = z.id; break; }
+      if (pt.x >= z.x && pt.x <= z.x + z.w && pt.y >= z.y - 12 && pt.y <= z.y + z.h + 18) {
+        hitZ = z.id;
+        break;
+      }
     }
-    V17.mw.hoveredZoneId = hitZ;
+    V17.mw.hoveredZoneId = hitAg ? null : hitZ;
     if (V17.mw.canvasEl) {
       V17.mw.canvasEl.style.cursor = hitAg ? 'pointer' : (hitZ ? 'zoom-in' : 'default');
+    }
+    if (hitAg) {
+      updateAgentHoverCard();
+    } else {
+      hideAgentHoverCard();
     }
   }
 
@@ -1937,43 +2245,1158 @@
     if (!tk) return;
     const pt = clientToLogic(ev);
     let hitAg = null;
-    let bestD = 28;
+    let bestD = 26;
     tk.agent_states.forEach((st) => {
       const rp = V17.mw.agentRenderPos[st.id] || st;
-      const d = Math.hypot(pt.x - rp.x, pt.y - (rp.y - 10));
+      const d = Math.hypot(pt.x - rp.x, pt.y - (rp.y - 17));
       if (d < bestD) { bestD = d; hitAg = st.id; }
     });
     if (hitAg) selectAgent(hitAg, true);
   }
 
-  function drawRoundedRect(ctx, x, y, w, h, r) {
-    ctx.beginPath();
-    ctx.moveTo(x + r, y);
-    ctx.lineTo(x + w - r, y);
-    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
-    ctx.lineTo(x + w, y + h - r);
-    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-    ctx.lineTo(x + r, y + h);
-    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
-    ctx.lineTo(x, y + r);
-    ctx.quadraticCurveTo(x, y, x + r, y);
-    ctx.closePath();
+  /* ==================== FLOATING GAME HOVER MIND & OUTPUT CARD ==================== */
+  function hideAgentHoverCard() {
+    const el = document.getElementById('v17AgentHoverCard');
+    if (el && !el.hidden) el.hidden = true;
+    V17.mw.lastHoverKey = '';
   }
 
-  function drawPixelTree(ctx, x, y, sway) {
-    ctx.fillStyle = 'rgba(15,23,42,0.08)';
-    ctx.beginPath(); ctx.ellipse(x, y + 6, 11, 4, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#92400e';
-    ctx.fillRect(x - 2, y - 5, 4, 11);
+  function updateAgentHoverCard() {
+    const el = document.getElementById('v17AgentHoverCard');
+    const stage = document.getElementById('v17CanvasStage');
+    const tr = V17.mw.trace;
+    const tk = getCurrentTickObj();
+    const aid = V17.mw.hoveredAgentId;
+    if (!el || !stage || !tr || !tk || !aid) {
+      hideAgentHoverCard();
+      return;
+    }
+    const ag = tr.agents.find((x) => x.id === aid);
+    const st = tk.agent_states.find((x) => x.id === aid);
+    if (!ag || !st) {
+      hideAgentHoverCard();
+      return;
+    }
+
+    const takeover = V17.mw.takeovers[getTakeoverKey(ag.id)];
+    const langTag = isZh() ? 'zh' : 'en';
+    const key = `${tr.trace_id}|${V17.mw.tick}|${aid}|${langTag}|${takeover ? takeover.key : ''}`;
+    if (V17.mw.lastHoverKey !== key) {
+      V17.mw.lastHoverKey = key;
+      const p = ag.persona || {};
+      const isS2 = st.cog === 'S2';
+      const cash = Number(st.cash || 0) + (takeover ? takeover.deltaCash : 0);
+      const roleStr = (() => {
+        const r = bi(ag.role_zh, ag.role_en);
+        const occ = bi(p.occupation_zh || '', p.occupation_en || '');
+        return occ && occ !== r ? `${r} · ${occ}` : r;
+      })();
+      const thought = bi(st.thought_zh || '', st.thought_en || '') || bi('正在观察市场与邻里信号，等待下一步机会。', 'Scanning market & neighborhood signals.');
+      const speech = bi(st.speech_zh || '', st.speech_en || '') || bi('保持当前策略观察。', 'Holding current stance.');
+      const rawProbs = takeover ? takeover.probs : (st.probs || []);
+      const topProbs = rawProbs.slice().sort((a, b) => (b.p || 0) - (a.p || 0)).slice(0, 3);
+      const topActionRaw = takeover && topProbs[0]
+        ? (isZh() ? topProbs[0].label_zh : topProbs[0].label_en)
+        : (st.action || (topProbs[0] ? (topProbs[0].action || topProbs[0].label_en || topProbs[0].label_zh) : ''));
+      const actionLabel = formatActionLabel(topActionRaw);
+      const probRows = topProbs.map((pr, idx) => {
+        const pLbl = formatActionLabel(isZh() ? (pr.label_zh || pr.action || pr.label_en) : (pr.label_en || pr.action || pr.label_zh));
+        const pct = Math.round(clamp(Number(pr.p || 0), 0, 1) * 100);
+        const fill = idx === 0
+          ? 'linear-gradient(90deg,#10b981,#059669)'
+          : idx === 1
+          ? 'linear-gradient(90deg,#3b82f6,#6366f1)'
+          : '#94a3b8';
+        return `
+          <div class="v17-hc-prob-row">
+            <span class="v17-hc-prob-lbl" title="${esc(pLbl)}">${esc(pLbl)}</span>
+            <span class="v17-hc-prob-track"><span class="v17-hc-prob-fill" style="display:block;width:${pct}%;background:${fill};"></span></span>
+            <span class="v17-hc-prob-pct">${pct}%</span>
+          </div>
+        `;
+      }).join('');
+
+      el.innerHTML = `
+        <div class="v17-hc-head">
+          <div class="v17-hc-portrait"><canvas id="v17HoverPortrait" width="36" height="44"></canvas></div>
+          <div class="v17-hc-meta">
+            <div class="v17-hc-name-row">
+              <span class="v17-hc-name">${esc(bi(ag.name_zh, ag.name_en))}</span>
+              <span class="v17-hc-cog ${isS2 ? 's2' : 's1'}">${isS2 ? bi('S2 慢思考', 'S2 Slow') : bi('S1 快思考', 'S1 Fast')}</span>
+            </div>
+            <div class="v17-hc-role">${esc(roleStr)}</div>
+            <div class="v17-hc-statline">
+              <span>¥${Math.round(cash).toLocaleString()}</span>
+              <span>·</span>
+              <span class="${st.employed !== false ? 'v17-hc-status-ok' : 'v17-hc-status-off'}">${st.employed !== false ? bi('在岗', 'Active') : bi('待业', 'Idle')}</span>
+              <span>·</span>
+              <span>#${st.wealth_rank || '—'}</span>
+            </div>
+          </div>
+        </div>
+        <div class="v17-hc-box thought">
+          <div class="v17-hc-sec-title"><span>💭 ${bi('此刻在想什么', 'Inner Thought')}</span><span>${Math.round((st.s2_prob || 0) * 100)}% S2</span></div>
+          <div class="v17-hc-text">${esc(thought)}</div>
+        </div>
+        <div class="v17-hc-box output">
+          <div class="v17-hc-sec-title">
+            <span>💬 ${bi('输出了什么', 'Action & Output')}</span>
+            <span class="v17-hc-action-tag" title="${esc(actionLabel)}">${esc(actionLabel)}</span>
+          </div>
+          <div class="v17-hc-quote">“${esc(speech)}”</div>
+          ${probRows ? `<div class="v17-hc-probs">${probRows}</div>` : ''}
+        </div>
+        <div class="v17-hc-foot">🖱 ${bi('点击锁定该市民：查看完整记忆 / 1v1 访谈 / 玩家接管决策', 'Click to lock: Full Memory / 1-on-1 Interview / Take Over')}</div>
+      `;
+      paintAvatarCanvas(el.querySelector('#v17HoverPortrait'), ag.archetype, ag.color, 0, ag.id);
+    }
+
+    el.hidden = false;
+    // Smart edge-aware positioning inside .v17-canvas-stage so card NEVER clips!
+    const rp = V17.mw.agentRenderPos[aid] || st;
+    const sx = _canvasTransform.ox + rp.x * _canvasTransform.scale;
+    const sy = _canvasTransform.oy + rp.y * _canvasTransform.scale;
+    const sw = stage.clientWidth || 720;
+    const sh = stage.clientHeight || 520;
+    const cw = el.offsetWidth || 318;
+    const ch = el.offsetHeight || 220;
+    const pad = 10;
+
+    // Prefer right side of citizen, flip left if near right edge
+    let left = sx + 28;
+    if (left + cw + pad > sw) {
+      left = sx - cw - 28;
+    }
+    left = clamp(left, pad, Math.max(pad, sw - cw - pad));
+
+    // Prefer aligned slightly above head, flip/clamp vertically inside stage
+    let top = sy - ch * 0.62 - 20;
+    if (top < pad) {
+      top = Math.min(sh - ch - pad, sy + 20);
+    }
+    top = clamp(top, pad, Math.max(pad, sh - ch - pad));
+
+    el.style.transform = `translate3d(${Math.round(left)}px, ${Math.round(top)}px, 0)`;
+  }
+
+  /* ==================== CACHED STATIC SUNLIT VILLAGE TERRAIN ==================== */
+  function getStaticTerrainCanvas() {
+    if (_terrainCacheCanvas) return _terrainCacheCanvas;
+    const c = document.createElement('canvas');
+    c.width = LOGIC_W;
+    c.height = LOGIC_H;
+    const ctx = c.getContext('2d');
+    const rng = makeRng(772026);
+
+    // 1. Warm Sunlit 16x16 Pixel Grass Tiles (Stardew meadow feel!)
+    const tile = 16;
+    for (let y = 0; y < LOGIC_H; y += tile) {
+      for (let x = 0; x < LOGIC_W; x += tile) {
+        const checker = ((x / tile) + (y / tile)) & 1;
+        ctx.fillStyle = checker ? '#add780' : '#b8df8b';
+        ctx.fillRect(x, y, tile, tile);
+        // Subtle pixel grass blade texture
+        const r = rng();
+        if (r < 0.34) {
+          ctx.fillStyle = '#9ac86b';
+          ctx.fillRect(x + 3 + Math.floor(rng() * 8), y + 4 + Math.floor(rng() * 7), 2, 3);
+          ctx.fillRect(x + 5 + Math.floor(rng() * 7), y + 5 + Math.floor(rng() * 7), 2, 2);
+        } else if (r > 0.78) {
+          ctx.fillStyle = '#c8e99e';
+          ctx.fillRect(x + 4 + Math.floor(rng() * 8), y + 3 + Math.floor(rng() * 8), 2, 2);
+        }
+      }
+    }
+
+    // Lush darker border foliage grass along top & bottom edges
+    ctx.fillStyle = 'rgba(83,140,62,0.18)';
+    ctx.fillRect(0, 0, LOGIC_W, 18);
+    ctx.fillRect(0, LOGIC_H - 18, LOGIC_W, 18);
+
+    // 2. Winding Eastern Pixel Brook + Two Cozy Duck Ponds
+    const drawWaterOval = (cx, cy, rx, ry) => {
+      ctx.fillStyle = '#e6d5b2'; // warm sandy shore
+      ctx.beginPath(); ctx.ellipse(cx, cy, rx + 5, ry + 5, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#539eb5'; // deeper bank edge
+      ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#73c5dc'; // sunlit sky-blue pond water
+      ctx.beginPath(); ctx.ellipse(cx - 1, cy - 1, rx - 3, ry - 3, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,0.22)';
+      ctx.beginPath(); ctx.ellipse(cx - rx * 0.25, cy - ry * 0.28, rx * 0.35, ry * 0.22, 0, 0, Math.PI * 2); ctx.fill();
+    };
+    // Continuous brook bed along far right (x=974..1020)
+    ctx.fillStyle = '#e6d5b2';
+    ctx.fillRect(973, 0, 47, LOGIC_H);
+    ctx.fillStyle = '#539eb5';
+    ctx.fillRect(978, 0, 42, LOGIC_H);
+    ctx.fillStyle = '#73c5dc';
+    ctx.fillRect(982, 0, 38, LOGIC_H);
+    // Two wider cozy duck pond coves (north & south of bridge!)
+    drawWaterOval(994, 184, 24, 52);
+    drawWaterOval(994, 426, 24, 54);
+    // Tiny lily pads + pink lotus blossoms
+    const pads = [[986, 162], [998, 206], [988, 404], [1002, 448], [986, 462]];
+    pads.forEach(([px, py], i) => {
+      ctx.fillStyle = '#22c55e';
+      ctx.fillRect(px - 5, py - 4, 10, 7);
+      ctx.fillStyle = '#15803d';
+      ctx.fillRect(px + 1, py - 1, 4, 2); // notch
+      if (i % 2 === 0) {
+        ctx.fillStyle = '#f9a8d4';
+        ctx.fillRect(px - 2, py - 3, 4, 3);
+        ctx.fillStyle = '#fef08a';
+        ctx.fillRect(px - 1, py - 2, 2, 1);
+      }
+    });
+    // Cattail reeds along brook shore
+    [[975, 134], [974, 232], [974, 370], [975, 488]].forEach(([rx, ry]) => {
+      ctx.fillStyle = '#4d7c0f';
+      ctx.fillRect(rx, ry - 12, 2, 14);
+      ctx.fillRect(rx + 4, ry - 9, 2, 11);
+      ctx.fillStyle = '#78350f';
+      ctx.fillRect(rx - 1, ry - 14, 4, 5);
+    });
+
+    // 3. Paved Cream/Sandstone Cobblestone Roads & Sidewalk Curbs
+    const drawCobbleStrip = (x, y, w, h, horiz) => {
+      // Curb border shadow
+      ctx.fillStyle = '#9aa86f';
+      ctx.fillRect(x - 2, y - 2, w + 4, h + 4);
+      ctx.fillStyle = '#cfc2a6';
+      ctx.fillRect(x, y, w, h);
+      // Warm cream cobblestone fill
+      const pad = 4;
+      ctx.fillStyle = '#e8dec8';
+      ctx.fillRect(x + (horiz ? 0 : pad), y + (horiz ? pad : 0), w - (horiz ? 0 : pad * 2), h - (horiz ? pad * 2 : 0));
+      // Individual staggered cobble stones
+      const stepX = 16;
+      const stepY = 12;
+      for (let cy = y + (horiz ? pad + 2 : 2); cy < y + h - (horiz ? pad + 4 : 4); cy += stepY) {
+        const shift = ((Math.floor(cy / stepY)) % 2) * 8;
+        for (let cx = x + (horiz ? 4 : pad + 2) + shift; cx < x + w - (horiz ? 6 : pad + 6); cx += stepX) {
+          ctx.fillStyle = rng() > 0.45 ? '#f2ead9' : '#dfd3b8';
+          ctx.fillRect(cx, cy, 11, 7);
+          ctx.fillStyle = 'rgba(130,115,86,0.18)';
+          ctx.fillRect(cx, cy + 6, 11, 1);
+        }
+      }
+    };
+
+    // Main East-West Boulevard (runs straight to the wooden bridge!)
+    drawCobbleStrip(0, 272, 976, 62, true);
+    // Two North-South Side Avenues
+    drawCobbleStrip(326, 0, 44, LOGIC_H, false);
+    drawCobbleStrip(650, 0, 44, LOGIC_H, false);
+
+    // Clear intersection seam slightly & add crisp crosswalk stripes
+    const drawCrosswalk = (ix, iy) => {
+      ctx.fillStyle = '#e8dec8';
+      ctx.fillRect(ix, iy, 44, 62);
+      ctx.fillStyle = '#fbf7ec';
+      for (let sy = iy + 9; sy < iy + 54; sy += 10) {
+        ctx.fillRect(ix + 6, sy, 32, 5);
+      }
+      ctx.fillStyle = 'rgba(120,104,78,0.16)';
+      for (let sy = iy + 14; sy < iy + 59; sy += 10) {
+        ctx.fillRect(ix + 6, sy, 32, 1);
+      }
+    };
+    drawCrosswalk(326, 272);
+    drawCrosswalk(650, 272);
+
+    // Wooden arched footbridge over the eastern brook!
+    ctx.fillStyle = 'rgba(30,41,59,0.22)';
+    ctx.fillRect(969, 275, 51, 64);
+    ctx.fillStyle = '#8b5e34';
+    ctx.fillRect(968, 271, 52, 64);
+    for (let bx = 971; bx < 1018; bx += 7) {
+      ctx.fillStyle = (bx % 2 === 0) ? '#b68653' : '#a67646';
+      ctx.fillRect(bx, 275, 6, 56);
+    }
+    // Bridge side railings & posts
+    ctx.fillStyle = '#6f4722';
+    ctx.fillRect(966, 269, 54, 5);
+    ctx.fillRect(966, 332, 54, 5);
+    [968, 985, 1002, 1016].forEach((px) => {
+      ctx.fillStyle = '#5c3818';
+      ctx.fillRect(px, 266, 4, 8);
+      ctx.fillRect(px, 329, 4, 8);
+    });
+
+    // 4. Central Octagonal Town Square Plaza around the Fountain
+    ctx.fillStyle = '#cfc2a6';
+    drawRoundedRect(ctx, 418, 252, 184, 102, 26); ctx.fill();
+    ctx.fillStyle = '#f2ead9';
+    drawRoundedRect(ctx, 424, 258, 172, 90, 22); ctx.fill();
+    ctx.strokeStyle = '#d7cbb2';
+    ctx.lineWidth = 2;
+    drawRoundedRect(ctx, 434, 266, 152, 74, 18); ctx.stroke();
+    // Diamond plaza inlays
+    for (let px = 442; px <= 574; px += 22) {
+      for (let py = 272; py <= 332; py += 20) {
+        if (Math.hypot(px - 510, py - 303) > 36) {
+          ctx.fillStyle = ((px + py) % 44 === 0) ? '#e5d9c0' : '#f7f1e3';
+          ctx.fillRect(px - 3, py - 3, 6, 6);
+        }
+      }
+    }
+
+    // 5. Stepping stone paths connecting EVERY building lot door directly to the boulevard!
+    TOWN_SLOTS.forEach((slot, i) => {
+      const cx = slot.x + slot.w / 2;
+      const isTop = i < 3;
+      if (isTop) {
+        for (let sy = slot.y + slot.h - 2; sy < 274; sy += 11) {
+          ctx.fillStyle = '#cfc2a6';
+          ctx.fillRect(cx - 18, sy, 36, 9);
+          ctx.fillStyle = '#efe7d6';
+          ctx.fillRect(cx - 16, sy + 1, 14, 6);
+          ctx.fillRect(cx + 2, sy + 1, 14, 6);
+        }
+      } else {
+        for (let sy = 334; sy < slot.y + 8; sy += 11) {
+          ctx.fillStyle = '#cfc2a6';
+          ctx.fillRect(cx - 18, sy, 36, 9);
+          ctx.fillStyle = '#efe7d6';
+          ctx.fillRect(cx - 16, sy + 1, 14, 6);
+          ctx.fillRect(cx + 2, sy + 1, 14, 6);
+        }
+      }
+      // Subtle warm front patio foundation pad under every lot
+      ctx.fillStyle = 'rgba(130, 148, 92, 0.22)';
+      drawRoundedRect(ctx, slot.x + 2, slot.y + 132, slot.w - 4, 76, 12); ctx.fill();
+      ctx.fillStyle = isTop ? '#ede4d2' : '#ece4d5';
+      drawRoundedRect(ctx, slot.x + 8, slot.y + 135, slot.w - 16, 66, 10); ctx.fill();
+      ctx.strokeStyle = 'rgba(154, 134, 98, 0.28)';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      // Subtle patio flagstone grid
+      ctx.fillStyle = 'rgba(195, 179, 146, 0.28)';
+      for (let gx = slot.x + 18; gx < slot.x + slot.w - 18; gx += 24) {
+        ctx.fillRect(gx, slot.y + 138, 1, 60);
+      }
+      for (let gy = slot.y + 154; gy < slot.y + 196; gy += 22) {
+        ctx.fillRect(slot.x + 12, gy, slot.w - 24, 1);
+      }
+    });
+
+    // 6. Wooden Garden Fences & Pixel Wildflowers framing town borders
+    const drawFenceH = (fx, fy, fw) => {
+      ctx.fillStyle = '#8b6239';
+      ctx.fillRect(fx, fy + 3, fw, 2);
+      ctx.fillRect(fx, fy + 8, fw, 2);
+      for (let x = fx; x <= fx + fw; x += 12) {
+        ctx.fillStyle = '#6f4b28';
+        ctx.fillRect(x, fy, 4, 12);
+        ctx.fillStyle = '#c29463';
+        ctx.fillRect(x + 1, fy + 1, 2, 10);
+      }
+    };
+    drawFenceH(62, 14, 110);
+    drawFenceH(786, 14, 110);
+    drawFenceH(62, 602, 100);
+    drawFenceH(802, 602, 100);
+
+    // Scatter charming pixel wildflowers & pebbles on grass borders
+    const flowerPalette = ['#f9a8d4', '#fde047', '#ffffff', '#bae6fd', '#fda4af'];
+    const flowerSpots = [
+      [18, 60], [32, 120], [16, 180], [28, 240], [18, 376], [36, 444], [22, 520],
+      [348, 42], [336, 152], [352, 214], [336, 396], [354, 492], [344, 560],
+      [672, 38], [662, 162], [678, 224], [660, 412], [678, 502], [666, 564],
+      [148, 252], [278, 256], [730, 254], [898, 250], [134, 346], [282, 348],
+      [744, 348], [912, 346], [462, 600], [568, 602], [234, 604], [748, 604],
+    ];
+    flowerSpots.forEach(([fx, fy], idx) => {
+      const col = flowerPalette[idx % flowerPalette.length];
+      ctx.fillStyle = '#4d7c0f';
+      ctx.fillRect(fx, fy + 3, 2, 3);
+      ctx.fillStyle = col;
+      ctx.fillRect(fx - 2, fy, 2, 2);
+      ctx.fillRect(fx + 2, fy, 2, 2);
+      ctx.fillRect(fx, fy - 2, 2, 2);
+      ctx.fillStyle = '#facc15';
+      ctx.fillRect(fx, fy, 2, 2);
+    });
+
+    // Small decorative river pebbles near road & shore
+    [[960, 120], [964, 246], [962, 360], [964, 496], [220, 266], [836, 338]].forEach(([sx, sy]) => {
+      ctx.fillStyle = '#9ca3af';
+      ctx.fillRect(sx, sy, 5, 3);
+      ctx.fillStyle = '#d1d5db';
+      ctx.fillRect(sx + 1, sy, 3, 2);
+    });
+
+    _terrainCacheCanvas = c;
+    return c;
+  }
+
+  /* ==================== COZY PIXEL PROPS (TREES, BENCH, LAMP, FOUNTAIN) ==================== */
+  function drawPixelTree(ctx, x, y, sway, isSakura = false, scale = 1) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(scale, scale);
+    // Soft ground shadow
+    ctx.fillStyle = 'rgba(28, 54, 22, 0.20)';
+    ctx.beginPath(); ctx.ellipse(1, 7, 15, 5.5, 0, 0, Math.PI * 2); ctx.fill();
+    // Textured trunk
+    ctx.fillStyle = '#5b3a21';
+    ctx.fillRect(-4, -8, 8, 15);
+    ctx.fillStyle = '#7c5030';
+    ctx.fillRect(-2, -7, 4, 13);
+
     const sx = sway * 1.4;
-    ctx.fillStyle = '#4ade80';
-    ctx.fillRect(x - 10 + sx, y - 18, 20, 14);
-    ctx.fillStyle = '#22c55e';
-    ctx.fillRect(x - 8 + sx, y - 24, 16, 10);
-    ctx.fillStyle = '#86efac';
-    ctx.fillRect(x - 6 + sx, y - 22, 6, 4);
+    const cDark = isSakura ? '#db2777' : '#2f8545';
+    const cMid  = isSakura ? '#f472b6' : '#47ad58';
+    const cTop  = isSakura ? '#fbcfe8' : '#7ad671';
+    const cHi   = isSakura ? '#fdf2f8' : '#aef09b';
+    // Dark bottom canopy silhouette
+    ctx.fillStyle = cDark;
+    ctx.fillRect(-14 + sx * 0.6, -20, 28, 14);
+    ctx.fillRect(-12 + sx * 0.8, -26, 24, 10);
+    // Mid lush foliage clusters
+    ctx.fillStyle = cMid;
+    ctx.fillRect(-13 + sx * 0.7, -23, 26, 13);
+    ctx.fillRect(-10 + sx, -29, 20, 10);
+    // Sunlit crown highlights
+    ctx.fillStyle = cTop;
+    ctx.fillRect(-9 + sx, -28, 15, 7);
+    ctx.fillRect(-12 + sx * 0.8, -20, 8, 5);
+    ctx.fillStyle = cHi;
+    ctx.fillRect(-7 + sx, -27, 6, 3);
+    ctx.fillRect(2 + sx * 0.8, -24, 4, 3);
+    ctx.restore();
   }
 
+  function drawParkBench(ctx, x, y) {
+    ctx.fillStyle = 'rgba(30,41,59,0.18)';
+    ctx.fillRect(x - 15, y + 6, 30, 4);
+    ctx.fillStyle = '#334155'; // iron legs
+    ctx.fillRect(x - 13, y, 3, 8);
+    ctx.fillRect(x + 10, y, 3, 8);
+    ctx.fillStyle = '#92400e'; // backrest
+    ctx.fillRect(x - 15, y - 8, 30, 5);
+    ctx.fillStyle = '#b45309'; // seat slats
+    ctx.fillRect(x - 15, y - 1, 30, 4);
+    ctx.fillStyle = '#d97706'; // top sheen
+    ctx.fillRect(x - 14, y - 7, 28, 2);
+    ctx.fillRect(x - 14, y - 1, 28, 1);
+  }
+
+  function drawLamppost(ctx, x, y, t) {
+    ctx.fillStyle = 'rgba(30,41,59,0.16)';
+    ctx.beginPath(); ctx.ellipse(x, y + 2, 6, 2.5, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#1e293b';
+    ctx.fillRect(x - 2, y - 24, 4, 26);
+    ctx.fillRect(x - 4, y - 2, 8, 4);
+    ctx.fillStyle = '#475569';
+    ctx.fillRect(x - 5, y - 28, 10, 5);
+    // Warm flickering vintage globe
+    const glow = 0.24 + Math.sin(t * 2.5 + x) * 0.04;
+    ctx.fillStyle = `rgba(253, 224, 71, ${glow})`;
+    ctx.beginPath(); ctx.arc(x, y - 24, 14, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#fef08a';
+    ctx.fillRect(x - 3, y - 26, 6, 5);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(x - 1, y - 25, 2, 2);
+  }
+
+  function drawPlanter(ctx, x, y, hue) {
+    ctx.fillStyle = 'rgba(30,41,59,0.16)';
+    ctx.fillRect(x - 10, y + 5, 20, 4);
+    ctx.fillStyle = '#b45309';
+    ctx.fillRect(x - 9, y - 2, 18, 9);
+    ctx.fillStyle = '#d97706';
+    ctx.fillRect(x - 10, y - 4, 20, 3);
+    ctx.fillStyle = '#22c55e';
+    ctx.fillRect(x - 8, y - 9, 16, 6);
+    const cols = hue === 0 ? ['#f43f5e', '#fda4af'] : ['#f59e0b', '#fef08a'];
+    ctx.fillStyle = cols[0];
+    ctx.fillRect(x - 6, y - 10, 4, 4);
+    ctx.fillRect(x + 2, y - 11, 4, 4);
+    ctx.fillStyle = cols[1];
+    ctx.fillRect(x - 2, y - 9, 3, 3);
+  }
+
+  function drawTownFountain(ctx, fx, fy, t) {
+    // Stone octagonal shadow & base rim
+    ctx.fillStyle = 'rgba(15,23,42,0.18)';
+    ctx.beginPath(); ctx.ellipse(fx + 1, fy + 5, 34, 21, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#94a3b8';
+    ctx.beginPath(); ctx.ellipse(fx, fy + 2, 33, 20, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#e2e8f0';
+    ctx.beginPath(); ctx.ellipse(fx, fy, 31, 18, 0, 0, Math.PI * 2); ctx.fill();
+    // Sparkling pixel blue water basin
+    ctx.fillStyle = '#38bdf8';
+    ctx.beginPath(); ctx.ellipse(fx, fy + 1, 25, 13.5, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#7dd3fc';
+    ctx.beginPath(); ctx.ellipse(fx - 2, fy - 1, 20, 9.5, 0, 0, Math.PI * 2); ctx.fill();
+
+    // Expanding water ripples
+    for (let i = 0; i < 2; i++) {
+      const rp = ((t * 14 + i * 9) % 18);
+      ctx.strokeStyle = `rgba(255,255,255,${Math.max(0, 0.85 - rp / 20)})`;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.ellipse(fx, fy + 1, 5 + rp * 1.0, 2.5 + rp * 0.55, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    // Central carved pedestal
+    ctx.fillStyle = '#cbd5e1';
+    ctx.fillRect(fx - 6, fy - 15, 12, 16);
+    ctx.fillStyle = '#f8fafc';
+    ctx.fillRect(fx - 4, fy - 14, 5, 14);
+    ctx.fillStyle = '#94a3b8';
+    ctx.fillRect(fx - 9, fy - 17, 18, 4);
+    // Animated arching pixel water jets!
+    const jetH = 8 + Math.sin(t * 7.5) * 2.5;
+    ctx.fillStyle = '#e0f2fe';
+    ctx.fillRect(fx - 2, fy - 17 - jetH, 4, jetH);
+    const drop = (t * 22) % 12;
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(fx - 5 - drop * 0.9, fy - 20 + drop * 1.4, 3, 3);
+    ctx.fillRect(fx + 2 + drop * 0.9, fy - 20 + drop * 1.4, 3, 3);
+    ctx.fillRect(fx - 1, fy - 22 - Math.sin(t * 9) * 3, 2, 3);
+  }
+
+  function drawSwimmingDuck(ctx, cx, cy, t, phase) {
+    const dx = cx + Math.cos(t * 0.65 + phase) * 8;
+    const dy = cy + Math.sin(t * 0.8 + phase) * 14;
+    const dir = Math.sin(t * 0.65 + phase) < 0 ? 1 : -1;
+    // Water ripple behind duck
+    ctx.strokeStyle = 'rgba(255,255,255,0.55)';
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.ellipse(dx, dy + 2, 6, 3, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.save();
+    ctx.translate(Math.round(dx), Math.round(dy));
+    ctx.scale(dir, 1);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(-4, -2, 8, 4);
+    ctx.fillRect(1, -5, 4, 4);
+    ctx.fillStyle = '#fef08a';
+    ctx.fillRect(-2, -1, 4, 2);
+    ctx.fillStyle = '#f97316';
+    ctx.fillRect(4, -3, 3, 2);
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(3, -4, 1, 1);
+    ctx.restore();
+  }
+
+  /* ==================== 6 HANDCRAFTED 2.5D PIXEL BUILDINGS + CUTAWAYS ==================== */
+  function drawBuildingInterior(ctx, style, bx, by, bw, bh, z, t) {
+    ctx.save();
+    drawRoundedRect(ctx, bx + 2, by + 18, bw - 4, bh - 20, 4);
+    ctx.clip();
+
+    if (style === 'civic' || style === 'bank') {
+      // Checkered ivory & slate marble floor
+      for (let fy = by + 18; fy < by + bh; fy += 16) {
+        for (let fx = bx; fx < bx + bw; fx += 16) {
+          ctx.fillStyle = (((fx + fy) / 16) & 1) ? '#f1f5f9' : '#e2e8f0';
+          ctx.fillRect(fx, fy, 16, 16);
+        }
+      }
+      // Red carpet runner (civic) or emerald runner (bank)
+      ctx.fillStyle = style === 'civic' ? '#dc2626' : '#059669';
+      ctx.fillRect(bx + bw / 2 - 18, by + 40, 36, bh - 42);
+      ctx.fillStyle = '#facc15';
+      ctx.fillRect(bx + bw / 2 - 15, by + 42, 2, bh - 46);
+      ctx.fillRect(bx + bw / 2 + 13, by + 42, 2, bh - 46);
+      // Executive horseshoe desk / teller counter
+      ctx.fillStyle = '#78350f';
+      ctx.fillRect(bx + 36, by + 56, 56, 16);
+      ctx.fillRect(bx + bw - 92, by + 56, 56, 16);
+      ctx.fillStyle = '#15803d'; // green bankers lamp pad
+      ctx.fillRect(bx + 54, by + 58, 12, 8);
+      if (style === 'bank') {
+        // Gleaming circular golden bank vault door on back wall!
+        ctx.fillStyle = '#334155';
+        ctx.fillRect(bx + bw / 2 - 22, by + 22, 44, 24);
+        ctx.fillStyle = '#fbbf24';
+        ctx.beginPath(); ctx.arc(bx + bw / 2, by + 34, 11, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#92400e';
+        ctx.beginPath(); ctx.arc(bx + bw / 2, by + 34, 6, 0, Math.PI * 2); ctx.fill();
+      }
+    } else if (style === 'factory') {
+      // Weathered concrete floor + yellow safety stripes
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fillRect(bx, by + 18, bw, bh);
+      ctx.fillStyle = '#eab308';
+      ctx.fillRect(bx + 12, by + 98, bw - 24, 4);
+      // Animated conveyor belt with moving crates
+      ctx.fillStyle = '#475569';
+      ctx.fillRect(bx + 26, by + 62, bw - 52, 18);
+      ctx.fillStyle = '#1e293b';
+      for (let rx = 0; rx < bw - 56; rx += 16) {
+        const off = (t * 24 + rx) % (bw - 56);
+        ctx.fillRect(bx + 28 + off, by + 64, 10, 14);
+        if (rx % 32 === 0) {
+          ctx.fillStyle = '#d97706';
+          ctx.fillRect(bx + 30 + off, by + 66, 8, 10);
+          ctx.fillStyle = '#1e293b';
+        }
+      }
+      // Control console + stacked pallets
+      ctx.fillStyle = '#0f766e';
+      ctx.fillRect(bx + 22, by + 32, 34, 18);
+      ctx.fillStyle = '#4ade80';
+      ctx.fillRect(bx + 26, by + 36, 8, 6);
+    } else if (style === 'market') {
+      // Warm honey-oak wooden floor
+      ctx.fillStyle = '#e7c99b';
+      ctx.fillRect(bx, by + 18, bw, bh);
+      ctx.fillStyle = 'rgba(120,70,25,0.18)';
+      for (let fy = by + 26; fy < by + bh; fy += 10) ctx.fillRect(bx, fy, bw, 1);
+      // Stocked colorful display shelves & checkout counter
+      ctx.fillStyle = '#78350f';
+      ctx.fillRect(bx + 22, by + 36, 62, 16);
+      ctx.fillRect(bx + bw - 84, by + 36, 62, 16);
+      ctx.fillStyle = '#ef4444'; ctx.fillRect(bx + 26, by + 38, 10, 8);
+      ctx.fillStyle = '#facc15'; ctx.fillRect(bx + 42, by + 38, 10, 8);
+      ctx.fillStyle = '#22c55e'; ctx.fillRect(bx + 58, by + 38, 10, 8);
+      ctx.fillStyle = '#3b82f6'; ctx.fillRect(bx + bw - 78, by + 38, 12, 8);
+      ctx.fillStyle = '#a855f7'; ctx.fillRect(bx + bw - 58, by + 38, 12, 8);
+      // Checkout counter
+      ctx.fillStyle = '#92400e';
+      ctx.fillRect(bx + bw / 2 - 28, by + 76, 56, 16);
+      ctx.fillStyle = '#334155';
+      ctx.fillRect(bx + bw / 2 - 8, by + 72, 14, 10);
+    } else if (style === 'exchange') {
+      // Dark navy trading floor with glowing multi-monitor desks
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(bx, by + 18, bw, bh);
+      ctx.fillStyle = '#334155';
+      for (let gx = bx; gx < bx + bw; gx += 20) ctx.fillRect(gx, by + 18, 1, bh);
+      [[30, 44], [bw - 94, 44], [bw / 2 - 32, 74]].forEach(([dx, dy]) => {
+        ctx.fillStyle = '#475569';
+        ctx.fillRect(bx + dx, by + dy, 64, 18);
+        ctx.fillStyle = Math.sin(t * 4 + dx) > 0 ? '#22c55e' : '#ef4444';
+        ctx.fillRect(bx + dx + 8, by + dy + 3, 14, 7);
+        ctx.fillStyle = '#38bdf8';
+        ctx.fillRect(bx + dx + 26, by + dy + 3, 14, 7);
+        ctx.fillStyle = '#a78bfa';
+        ctx.fillRect(bx + dx + 44, by + dy + 3, 12, 7);
+      });
+    } else if (style === 'hospital') {
+      // Clean sunlit sky-blue clinical tile floor
+      ctx.fillStyle = '#f0f9ff';
+      ctx.fillRect(bx, by + 18, bw, bh);
+      ctx.strokeStyle = 'rgba(14,165,233,0.18)';
+      for (let gx = bx; gx < bx + bw; gx += 18) { ctx.beginPath(); ctx.moveTo(gx, by + 18); ctx.lineTo(gx, by + bh); ctx.stroke(); }
+      // 3 cozy hospital beds with pillows & blankets
+      [26, 92, 158].forEach((ox) => {
+        ctx.fillStyle = '#94a3b8';
+        ctx.fillRect(bx + ox, by + 40, 44, 24);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(bx + ox + 2, by + 42, 40, 20);
+        ctx.fillStyle = '#2dd4bf';
+        ctx.fillRect(bx + ox + 2, by + 50, 40, 12);
+        ctx.fillStyle = '#e0f2fe';
+        ctx.fillRect(bx + ox + 6, by + 43, 12, 6);
+      });
+      // Nurse reception desk
+      ctx.fillStyle = '#0d9488';
+      ctx.fillRect(bx + bw / 2 - 36, by + 84, 72, 16);
+    } else {
+      // Cozy Cottage Honey-Wood Floors + Round Rugs + Beds + Dining Table
+      ctx.fillStyle = '#ebd0a4';
+      ctx.fillRect(bx, by + 18, bw, bh);
+      ctx.fillStyle = 'rgba(146,98,42,0.16)';
+      for (let fy = by + 26; fy < by + bh; fy += 10) ctx.fillRect(bx, fy, bw, 1);
+      // 3 room rugs & beds
+      ctx.fillStyle = '#f43f5e';
+      ctx.beginPath(); ctx.ellipse(bx + 42, by + 76, 18, 11, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#3b82f6';
+      ctx.beginPath(); ctx.ellipse(bx + bw / 2, by + 72, 22, 12, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#f59e0b';
+      ctx.beginPath(); ctx.ellipse(bx + bw - 42, by + 76, 18, 11, 0, 0, Math.PI * 2); ctx.fill();
+      // Little beds & dining table
+      ctx.fillStyle = '#78350f';
+      ctx.fillRect(bx + 18, by + 34, 24, 18);
+      ctx.fillStyle = '#fecdd3'; ctx.fillRect(bx + 20, by + 40, 20, 10);
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(bx + 22, by + 35, 16, 5);
+      ctx.fillStyle = '#92400e';
+      ctx.fillRect(bx + bw / 2 - 14, by + 65, 28, 14);
+      ctx.fillStyle = '#78350f';
+      ctx.fillRect(bx + bw - 42, by + 34, 24, 18);
+      ctx.fillStyle = '#fde68a'; ctx.fillRect(bx + bw - 40, by + 40, 20, 10);
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(bx + bw - 38, by + 35, 16, 5);
+    }
+
+    ctx.restore();
+    // Crisp interior wall frame when cutaway revealed
+    ctx.strokeStyle = '#6b4c2f';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(bx + 2, by + 18, bw - 4, bh - 20);
+  }
+
+  function drawBuildingExterior(ctx, style, bx, by, bw, bh, z, t, roofAlpha, kpis) {
+    ctx.save();
+    ctx.globalAlpha = roofAlpha;
+
+    const drawDoor = (dx, dy, dw, dh, col = '#5c3418') => {
+      ctx.fillStyle = '#3b200f';
+      ctx.fillRect(dx - 2, dy - 2, dw + 4, dh + 2);
+      ctx.fillStyle = col;
+      ctx.fillRect(dx, dy, dw, dh);
+      ctx.fillStyle = '#facc15';
+      ctx.fillRect(dx + dw - 6, dy + dh / 2, 3, 3);
+    };
+    const drawWin = (wx, wy, ww, wh, glow = '#fef3c7') => {
+      ctx.fillStyle = '#475569';
+      ctx.fillRect(wx - 2, wy - 2, ww + 4, wh + 4);
+      ctx.fillStyle = glow;
+      ctx.fillRect(wx, wy, ww, wh);
+      ctx.fillStyle = 'rgba(255,255,255,0.6)';
+      ctx.fillRect(wx + 1, wy + 1, ww / 3, wh / 2 - 1);
+      ctx.fillStyle = '#64748b';
+      ctx.fillRect(wx, wy + wh / 2 - 1, ww, 2);
+      ctx.fillRect(wx + ww / 2 - 1, wy, 2, wh);
+    };
+
+    if (style === 'civic') {
+      // Grand Neoclassical Marble Civic Hall
+      ctx.fillStyle = '#dfd5be'; // side depth shade
+      ctx.fillRect(bx + bw - 14, by + 40, 14, bh - 40);
+      ctx.fillStyle = '#f8f3e6'; // marble facade
+      ctx.fillRect(bx + 8, by + 40, bw - 22, bh - 40);
+      // Horizontal cornice trim
+      ctx.fillStyle = '#c8baa0';
+      ctx.fillRect(bx + 4, by + 38, bw - 8, 6);
+      // Grand front stone stairs
+      ctx.fillStyle = '#cfc2a6';
+      ctx.fillRect(bx + 54, by + bh - 8, bw - 108, 10);
+      ctx.fillStyle = '#ebe3d0';
+      ctx.fillRect(bx + 62, by + bh - 12, bw - 124, 6);
+      // Mahogany double door & flanking windows
+      drawDoor(bx + bw / 2 - 18, by + bh - 42, 36, 30, '#6d311c');
+      ctx.fillStyle = '#3b200f';
+      ctx.fillRect(bx + bw / 2 - 1, by + bh - 42, 2, 30);
+      drawWin(bx + 26, by + 62, 22, 28, '#fef3c7');
+      drawWin(bx + bw - 54, by + 62, 22, 28, '#fef3c7');
+      // 4 sculpted white marble pillars
+      [62, 90, bw - 102, bw - 74].forEach((px) => {
+        ctx.fillStyle = '#e7dfd0';
+        ctx.fillRect(bx + px, by + 44, 12, bh - 56);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(bx + px + 2, by + 46, 5, bh - 60);
+        ctx.fillStyle = '#d6cab2';
+        ctx.fillRect(bx + px - 2, by + 44, 16, 5);
+        ctx.fillRect(bx + px - 2, by + bh - 15, 16, 4);
+      });
+      // Triangular pediment roof with slate-blue/terracotta trim
+      const rCol = z.id.includes('gov') || z.id.includes('health') || z.id.includes('town') ? '#b45309' : '#2e4a7d';
+      const rHi  = z.id.includes('gov') || z.id.includes('health') || z.id.includes('town') ? '#d97706' : '#4065a4';
+      ctx.fillStyle = rCol;
+      ctx.beginPath();
+      ctx.moveTo(bx - 4, by + 42);
+      ctx.lineTo(bx + bw / 2, by - 4);
+      ctx.lineTo(bx + bw + 4, by + 42);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = rHi;
+      ctx.beginPath();
+      ctx.moveTo(bx + 12, by + 36);
+      ctx.lineTo(bx + bw / 2, by + 4);
+      ctx.lineTo(bx + bw - 12, by + 36);
+      ctx.closePath();
+      ctx.fill();
+      // Cream inner pediment gable + golden coin/scales crest
+      ctx.fillStyle = '#f8f3e6';
+      ctx.beginPath();
+      ctx.moveTo(bx + 26, by + 36);
+      ctx.lineTo(bx + bw / 2, by + 11);
+      ctx.lineTo(bx + bw - 26, by + 36);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#f59e0b';
+      ctx.beginPath(); ctx.arc(bx + bw / 2, by + 26, 7, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fef08a';
+      ctx.fillRect(bx + bw / 2 - 2, by + 22, 4, 8);
+      // Fluttering rooftop pixel flag!
+      const fx = bx + bw / 2;
+      ctx.fillStyle = '#475569';
+      ctx.fillRect(fx - 1, by - 22, 2, 20);
+      const wave = Math.round(Math.sin(t * 5) * 1.5);
+      ctx.fillStyle = '#dc2626';
+      ctx.fillRect(fx + 1, by - 21, 14, 9);
+      ctx.fillRect(fx + 15, by - 20 + wave, 4, 7);
+      ctx.fillStyle = '#facc15';
+      ctx.fillRect(fx + 4, by - 18, 4, 3);
+    } else if (style === 'factory') {
+      const isCompute = /compute|lab|算力|集群/.test(`${z.id} ${z.label_zh}`);
+      // Tall brick smokestack (drawn before roof trim!)
+      ctx.fillStyle = isCompute ? '#334155' : '#8f3926';
+      ctx.fillRect(bx + bw - 38, by - 18, 22, 62);
+      ctx.fillStyle = isCompute ? '#475569' : '#b4533c';
+      ctx.fillRect(bx + bw - 35, by - 16, 10, 58);
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(bx + bw - 40, by - 20, 26, 5);
+      // Red-brick / tech-slate workshop walls
+      ctx.fillStyle = isCompute ? '#1e3a5f' : '#9c4330';
+      ctx.fillRect(bx + bw - 12, by + 36, 12, bh - 36);
+      ctx.fillStyle = isCompute ? '#334155' : '#b8543d';
+      ctx.fillRect(bx + 4, by + 36, bw - 16, bh - 36);
+      // Pixel brick courses
+      if (!isCompute) {
+        ctx.fillStyle = 'rgba(255,235,215,0.16)';
+        for (let ry = by + 44; ry < by + bh - 6; ry += 10) {
+          for (let rx = bx + 8 + ((ry % 20 === 0) ? 8 : 0); rx < bx + bw - 22; rx += 22) {
+            ctx.fillRect(rx, ry, 14, 3);
+          }
+        }
+      } else {
+        // Blinking blue server LEDs
+        for (let lx = bx + 20; lx < bx + bw - 36; lx += 22) {
+          ctx.fillStyle = (Math.floor(t * 4 + lx) % 2 === 0) ? '#38bdf8' : '#22c55e';
+          ctx.fillRect(lx, by + 48, 8, 4);
+        }
+      }
+      // Classic sawtooth industrial pitched roof with skylights
+      for (let i = 0; i < 3; i++) {
+        const sx = bx + i * 74;
+        ctx.fillStyle = isCompute ? '#0f172a' : '#3e5463';
+        ctx.beginPath();
+        ctx.moveTo(sx, by + 38);
+        ctx.lineTo(sx + 54, by + 8);
+        ctx.lineTo(sx + 74, by + 38);
+        ctx.closePath();
+        ctx.fill();
+        // Skylight stripe
+        ctx.fillStyle = isCompute ? '#38bdf8' : '#93c5fd';
+        ctx.beginPath();
+        ctx.moveTo(sx + 54, by + 11);
+        ctx.lineTo(sx + 68, by + 34);
+        ctx.lineTo(sx + 57, by + 34);
+        ctx.closePath();
+        ctx.fill();
+      }
+      // Arched industrial windows + steel loading bay
+      drawWin(bx + 18, by + 62, 34, 30, '#fde68a');
+      drawWin(bx + bw - 68, by + 62, 34, 30, '#fde68a');
+      drawDoor(bx + 80, by + bh - 46, 54, 46, '#475569');
+      // Roller shutter lines
+      ctx.fillStyle = '#334155';
+      for (let sy = by + bh - 40; sy < by + bh; sy += 6) ctx.fillRect(bx + 82, sy, 50, 2);
+      // Outside stacked shipping crates!
+      ctx.fillStyle = '#b45309'; ctx.fillRect(bx + 142, by + bh - 18, 18, 18);
+      ctx.fillStyle = '#d97706'; ctx.fillRect(bx + 144, by + bh - 16, 14, 14);
+      ctx.fillStyle = '#78350f'; ctx.fillRect(bx + 143, by + bh - 10, 16, 2);
+      ctx.fillStyle = '#92400e'; ctx.fillRect(bx + 162, by + bh - 13, 14, 13);
+      // Spinning brass gear emblem above loading bay!
+      ctx.save();
+      ctx.translate(bx + 107, by + 49);
+      ctx.rotate(t * 1.4);
+      ctx.fillStyle = '#f59e0b';
+      for (let g = 0; g < 6; g++) {
+        ctx.rotate(Math.PI / 3);
+        ctx.fillRect(-2, -10, 4, 20);
+      }
+      ctx.beginPath(); ctx.arc(0, 0, 7, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#78350f';
+      ctx.beginPath(); ctx.arc(0, 0, 3, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    } else if (style === 'market') {
+      const isPharm = /pharm|药/.test(`${z.id} ${z.label_zh}`);
+      // Warm cream stucco walls + timber beam accents
+      ctx.fillStyle = '#e6d8bd';
+      ctx.fillRect(bx + bw - 12, by + 42, 12, bh - 42);
+      ctx.fillStyle = '#fbf3e2';
+      ctx.fillRect(bx + 6, by + 42, bw - 18, bh - 42);
+      ctx.fillStyle = '#7c4e2a';
+      ctx.fillRect(bx + 6, by + 42, 6, bh - 42);
+      ctx.fillRect(bx + bw - 18, by + 42, 6, bh - 42);
+      // Pitched terracotta clay-tile roof
+      ctx.fillStyle = isPharm ? '#065f46' : '#b84f34';
+      ctx.beginPath();
+      ctx.moveTo(bx - 6, by + 44);
+      ctx.lineTo(bx + 16, by + 4);
+      ctx.lineTo(bx + bw - 16, by + 4);
+      ctx.lineTo(bx + bw + 6, by + 44);
+      ctx.closePath();
+      ctx.fill();
+      // Tile course highlights
+      ctx.fillStyle = isPharm ? 'rgba(110,231,183,0.22)' : 'rgba(255,214,170,0.24)';
+      for (let ty = by + 12; ty < by + 40; ty += 8) {
+        ctx.fillRect(bx + 14, ty, bw - 28, 3);
+      }
+      // Cute center dormer window on roof
+      ctx.fillStyle = '#fbf3e2';
+      ctx.fillRect(bx + bw / 2 - 14, by + 12, 28, 18);
+      drawWin(bx + bw / 2 - 8, by + 15, 16, 12, '#fef08a');
+      // Striped scalloped fabric awning!
+      const stripeCol = isPharm ? '#059669' : '#dc2626';
+      for (let ax = bx + 12; ax < bx + bw - 20; ax += 14) {
+        const isOdd = Math.floor((ax - bx) / 14) % 2 === 0;
+        ctx.fillStyle = isOdd ? stripeCol : '#fffaf0';
+        ctx.fillRect(ax, by + 54, 14, 15);
+        ctx.beginPath(); ctx.arc(ax + 7, by + 69, 7, 0, Math.PI); ctx.fill();
+      }
+      // Glowing display shopfront windows & glass door
+      drawWin(bx + 22, by + 76, 56, 32, '#fef3c7');
+      drawWin(bx + bw - 82, by + 76, 56, 32, '#fef3c7');
+      drawDoor(bx + bw / 2 - 15, by + 78, 30, 44, '#8b5e34');
+      ctx.fillStyle = '#fde68a';
+      ctx.fillRect(bx + bw / 2 - 10, by + 84, 20, 18);
+      // Outside wooden produce crates (apples, oranges, greens!)
+      [[24, ['#ef4444', '#f97316']], [52, ['#22c55e', '#facc15']], [bw - 64, ['#a855f7', '#fb7185']]].forEach(([ox, cols]) => {
+        ctx.fillStyle = '#92400e';
+        ctx.fillRect(bx + ox, by + bh - 14, 22, 13);
+        ctx.fillStyle = '#b45309';
+        ctx.fillRect(bx + ox + 2, by + bh - 12, 18, 9);
+        ctx.fillStyle = cols[0]; ctx.fillRect(bx + ox + 3, by + bh - 16, 6, 5);
+        ctx.fillStyle = cols[1]; ctx.fillRect(bx + ox + 11, by + bh - 16, 6, 5);
+      });
+      // Hanging wooden shop signboard
+      const sw = Math.sin(t * 2.2) * 1.4;
+      ctx.fillStyle = '#475569'; ctx.fillRect(bx + 2, by + 60, 10, 2);
+      ctx.fillStyle = '#fef3c7'; ctx.fillRect(bx - 1 + sw, by + 62, 12, 12);
+      ctx.strokeStyle = '#92400e'; ctx.lineWidth = 1.2; ctx.strokeRect(bx - 1 + sw, by + 62, 12, 12);
+      ctx.fillStyle = isPharm ? '#059669' : '#dc2626';
+      ctx.fillRect(bx + 3 + sw, by + 66, 4, 4);
+    } else if (style === 'exchange') {
+      const isMedia = /creator|algo|viral|studio|feed|算法|流量|创作/.test(`${z.id} ${z.label_zh}`);
+      // Sleek Art-Deco Slate-Blue / Violet Financial Tower
+      ctx.fillStyle = isMedia ? '#4c1d95' : '#1e3a5f';
+      ctx.fillRect(bx + bw - 14, by + 30, 14, bh - 30);
+      ctx.fillStyle = isMedia ? '#6d28d9' : '#334e6f';
+      ctx.fillRect(bx + 8, by + 30, bw - 22, bh - 30);
+      // Stepped Art-Deco tiered roof crown
+      ctx.fillStyle = isMedia ? '#3b0764' : '#0f2540';
+      ctx.fillRect(bx + 2, by + 22, bw - 4, 12);
+      ctx.fillRect(bx + 36, by + 8, bw - 72, 16);
+      ctx.fillRect(bx + 76, by - 4, bw - 152, 14);
+      // Blinking antenna spire
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillRect(bx + bw / 2 - 1, by - 18, 2, 16);
+      ctx.fillStyle = Math.sin(t * 6) > 0 ? '#ef4444' : '#fca5a5';
+      ctx.beginPath(); ctx.arc(bx + bw / 2, by - 18, 3, 0, Math.PI * 2); ctx.fill();
+      // Tall arched illuminated glass windows
+      [24, 58, bw - 82, bw - 48].forEach((wx) => {
+        ctx.fillStyle = isMedia ? '#ddd6fe' : '#bae6fd';
+        ctx.fillRect(bx + wx, by + 40, 22, 46);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(bx + wx + 3, by + 43, 5, 38);
+      });
+      // Revolving glass doors + bronze bull/sparkle badge
+      drawDoor(bx + bw / 2 - 20, by + bh - 36, 40, 36, '#0f172a');
+      ctx.fillStyle = '#38bdf8';
+      ctx.fillRect(bx + bw / 2 - 15, by + bh - 31, 13, 28);
+      ctx.fillRect(bx + bw / 2 + 2, by + bh - 31, 13, 28);
+
+      // LIVE scrolling LED ticker bar across facade!
+      const lx = bx + 14, ly = by + 72, lw = bw - 34, lh = 17;
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(lx, ly, lw, lh);
+      ctx.strokeStyle = isMedia ? '#ec4899' : '#38bdf8';
+      ctx.lineWidth = 1.2;
+      ctx.strokeRect(lx, ly, lw, lh);
+      ctx.save();
+      ctx.beginPath(); ctx.rect(lx + 2, ly + 1, lw - 4, lh - 2); ctx.clip();
+      const eq = kpis && (kpis.stock_price_index ?? kpis.equity ?? kpis.reach);
+      const rate = kpis && (kpis.policy_rate_pct ?? kpis.rumor);
+      const tickerText = isMedia
+        ? `🔥 HOT #1  REACH ${eq ?? 420}   K6 POOL ▲   DEBUNK ${kpis?.debunk ?? 68}%    `
+        : `STOCK ▲ ${eq ?? 393}   RATE ${rate ?? 5.10}%   K3 CALL AUCTION   GDP ▲    `;
+      ctx.font = '700 10px "JetBrains Mono", monospace';
+      ctx.fillStyle = isMedia ? '#f9a8d4' : '#4ade80';
+      ctx.textBaseline = 'middle';
+      const tw = ctx.measureText(tickerText).width || 240;
+      const scrollX = -((t * 36) % tw);
+      ctx.fillText(tickerText, lx + 4 + scrollX, ly + lh / 2 + 0.5);
+      ctx.fillText(tickerText, lx + 4 + scrollX + tw, ly + lh / 2 + 0.5);
+      ctx.restore();
+    } else if (style === 'bank') {
+      // Dignified Emerald-Green Hipped-Roof Bank
+      ctx.fillStyle = '#d6c8ad';
+      ctx.fillRect(bx + bw - 14, by + 40, 14, bh - 40);
+      ctx.fillStyle = '#f2e8d4'; // warm sandstone facade
+      ctx.fillRect(bx + 8, by + 40, bw - 22, bh - 40);
+      // Hipped emerald roof
+      ctx.fillStyle = '#065f46';
+      ctx.beginPath();
+      ctx.moveTo(bx - 4, by + 42);
+      ctx.lineTo(bx + 28, by + 4);
+      ctx.lineTo(bx + bw - 28, by + 4);
+      ctx.lineTo(bx + bw + 4, by + 42);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#059669';
+      ctx.beginPath();
+      ctx.moveTo(bx + 8, by + 36);
+      ctx.lineTo(bx + 34, by + 9);
+      ctx.lineTo(bx + bw - 34, by + 9);
+      ctx.lineTo(bx + bw - 8, by + 36);
+      ctx.closePath();
+      ctx.fill();
+      // Brass crest bar on roof
+      ctx.fillStyle = '#fbbf24';
+      ctx.fillRect(bx + 32, by + 6, bw - 64, 4);
+      // Tall arched windows + golden vault entrance
+      drawWin(bx + 24, by + 58, 28, 36, '#d1fae5');
+      drawWin(bx + bw - 56, by + 58, 28, 36, '#d1fae5');
+      // Gold-framed vault doorway
+      ctx.fillStyle = '#064e3b';
+      ctx.fillRect(bx + bw / 2 - 22, by + bh - 44, 44, 44);
+      ctx.fillStyle = '#f59e0b';
+      ctx.fillRect(bx + bw / 2 - 18, by + bh - 40, 36, 40);
+      ctx.fillStyle = '#065f46';
+      ctx.fillRect(bx + bw / 2 - 14, by + bh - 36, 28, 36);
+      ctx.fillStyle = '#fde047';
+      ctx.beginPath(); ctx.arc(bx + bw / 2, by + bh - 18, 7, 0, Math.PI * 2); ctx.fill();
+      // Manicured round pixel topiary bushes in terracotta pots!
+      [bx + 62, bx + bw - 62].forEach((tx) => {
+        ctx.fillStyle = '#b45309'; ctx.fillRect(tx - 6, by + bh - 12, 12, 11);
+        ctx.fillStyle = '#15803d'; ctx.beginPath(); ctx.arc(tx, by + bh - 20, 10, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#4ade80'; ctx.beginPath(); ctx.arc(tx - 2, by + bh - 23, 5, 0, Math.PI * 2); ctx.fill();
+      });
+    } else if (style === 'hospital') {
+      // Crisp White & Red-Cross Hospital + Ambulance Bay
+      ctx.fillStyle = '#d1e5ec';
+      ctx.fillRect(bx + bw - 14, by + 32, 14, bh - 32);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(bx + 8, by + 32, bw - 22, bh - 32);
+      // Soft teal medical stripe
+      ctx.fillStyle = '#0d9488';
+      ctx.fillRect(bx + 8, by + 32, bw - 22, 9);
+      ctx.fillRect(bx + 8, by + bh - 14, bw - 22, 6);
+      // Flat parapet roof with central Red-Cross sign tower!
+      ctx.fillStyle = '#e2e8f0';
+      ctx.fillRect(bx + 4, by + 18, bw - 8, 16);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(bx + bw / 2 - 22, by - 4, 44, 30);
+      ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1.5; ctx.strokeRect(bx + bw / 2 - 22, by - 4, 44, 30);
+      // Bright RED CROSS emblem!
+      ctx.fillStyle = '#e11d48';
+      ctx.fillRect(bx + bw / 2 - 4, by + 2, 8, 18);
+      ctx.fillRect(bx + bw / 2 - 9, by + 7, 18, 8);
+      // Clinical windows
+      [22, 54, bw - 82, bw - 50].forEach((wx) => drawWin(bx + wx, by + 56, 22, 22, '#bae6fd'));
+      // Glass sliding doors under drop-off canopy
+      ctx.fillStyle = '#0f766e';
+      ctx.fillRect(bx + bw / 2 - 26, by + 74, 52, 8);
+      drawDoor(bx + bw / 2 - 18, by + 82, 36, 40, '#e0f2fe');
+      ctx.fillStyle = '#0284c7';
+      ctx.fillRect(bx + bw / 2 - 1, by + 82, 2, 40);
+      // Cute tiny white pixel ambulance parked at right bay!
+      const ax = bx + bw - 48, ay = by + bh - 16;
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(ax, ay - 6, 36, 18);
+      ctx.fillStyle = '#38bdf8'; ctx.fillRect(ax + 24, ay - 3, 9, 8);
+      ctx.fillStyle = '#e11d48'; ctx.fillRect(ax + 9, ay - 3, 4, 10); ctx.fillRect(ax + 6, ay, 10, 4);
+      ctx.fillStyle = Math.sin(t * 10) > 0 ? '#ef4444' : '#3b82f6';
+      ctx.fillRect(ax + 16, ay - 10, 6, 4); // siren light!
+      ctx.fillStyle = '#1e293b';
+      ctx.beginPath(); ctx.arc(ax + 8, ay + 12, 4, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(ax + 28, ay + 12, 4, 0, Math.PI * 2); ctx.fill();
+    } else {
+      // Charming CLUSTER OF 3 COZY PIXEL COTTAGES! (Stardew Valley vibe!)
+      const drawCottage = (cx, cy, cw, ch, roofCol, roofHi, wallCol, chimneyLeft = false) => {
+        // Little smoking chimney
+        const chx = chimneyLeft ? cx + 10 : cx + cw - 18;
+        ctx.fillStyle = '#8b4535';
+        ctx.fillRect(chx, cy - 12, 8, 22);
+        ctx.fillStyle = '#5c2c22';
+        ctx.fillRect(chx - 1, cy - 14, 10, 3);
+        // Cottage wall
+        ctx.fillStyle = wallCol;
+        ctx.fillRect(cx + 4, cy + 28, cw - 8, ch - 28);
+        ctx.fillStyle = 'rgba(0,0,0,0.08)';
+        ctx.fillRect(cx + cw - 10, cy + 28, 6, ch - 28);
+        // Cozy cottage door + glowing amber window + flower box!
+        drawDoor(cx + cw / 2 - 8, cy + ch - 24, 16, 24, '#7c4e2a');
+        drawWin(cx + 9, cy + ch - 28, 12, 12, '#fef08a');
+        ctx.fillStyle = '#f43f5e'; ctx.fillRect(cx + 9, cy + ch - 15, 12, 3);
+        // Pitched gable roof
+        ctx.fillStyle = roofCol;
+        ctx.beginPath();
+        ctx.moveTo(cx - 3, cy + 30);
+        ctx.lineTo(cx + cw / 2, cy - 2);
+        ctx.lineTo(cx + cw + 3, cy + 30);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = roofHi;
+        ctx.beginPath();
+        ctx.moveTo(cx + 4, cy + 26);
+        ctx.lineTo(cx + cw / 2, cy + 4);
+        ctx.lineTo(cx + cw / 2 + 10, cy + 26);
+        ctx.closePath();
+        ctx.fill();
+        // Cute attic round window
+        ctx.fillStyle = '#fef3c7';
+        ctx.beginPath(); ctx.arc(cx + cw / 2, cy + 16, 5, 0, Math.PI * 2); ctx.fill();
+      };
+      // Left cottage (warm terracotta), Right cottage (honey-amber), Center cottage (sky-blue slightly taller!)
+      drawCottage(bx + 6,  by + 30, 68, 86, '#b84f34', '#d96b43', '#fbf3e2', true);
+      drawCottage(bx + 162, by + 30, 68, 86, '#c27803', '#f59e0b', '#fef9e7', false);
+      drawCottage(bx + 76, by + 16, 84, 102, '#1d4ed8', '#3b82f6', '#f8fafc', false);
+
+      // Cute white wooden picket fence corners + tiny red mailbox!
+      ctx.fillStyle = '#f8fafc';
+      [bx + 4, bx + 12, bx + 20, bx + 206, bx + 214, bx + 222].forEach((fx) => {
+        ctx.fillRect(fx, by + bh - 12, 4, 12);
+      });
+      ctx.fillStyle = '#e2e8f0';
+      ctx.fillRect(bx + 2, by + bh - 9, 26, 2);
+      ctx.fillRect(bx + 204, by + bh - 9, 26, 2);
+      // Red mailbox beside center cottage!
+      ctx.fillStyle = '#475569'; ctx.fillRect(bx + 69, by + bh - 14, 2, 14);
+      ctx.fillStyle = '#dc2626'; ctx.fillRect(bx + 66, by + bh - 20, 9, 7);
+      ctx.fillStyle = '#facc15'; ctx.fillRect(bx + 73, by + bh - 23, 2, 4);
+      // If it's a plaza/discussion zone, also show a cute wooden community noticeboard
+      if (/plaza|discussion|media|广场|宣导|辩论/.test(`${z.id} ${z.label_zh}`)) {
+        ctx.fillStyle = '#78350f'; ctx.fillRect(bx + 148, by + bh - 14, 3, 14);
+        ctx.fillStyle = '#d97706'; ctx.fillRect(bx + 139, by + bh - 24, 22, 12);
+        ctx.fillStyle = '#ffffff'; ctx.fillRect(bx + 142, by + bh - 22, 6, 7);
+        ctx.fillStyle = '#fde047'; ctx.fillRect(bx + 151, by + bh - 22, 7, 5);
+      }
+    }
+
+    ctx.restore();
+  }
+
+  function drawBuildingSignplate(ctx, z, occ, hovered) {
+    const label = bi(z.label_zh, z.label_en);
+    const shortLbl = label.length > 10 ? label.slice(0, 9) + '…' : label;
+    const cx = z.x + z.w / 2;
+    const sy = z.y + z.h + 3; // sits cleanly on grass margin beneath patio, clear of shoes & roof!
+    ctx.font = '700 11.5px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
+    const textW = ctx.measureText(shortLbl).width;
+    const badgeW = 34;
+    const pw = Math.min(z.w - 16, Math.max(120, textW + badgeW + 24));
+    const ph = 21;
+    const px = cx - pw / 2;
+
+    // Tiny shadow + RPG wooden/parchment plaque
+    ctx.fillStyle = 'rgba(30,20,10,0.24)';
+    drawRoundedRect(ctx, px + 1, sy + 2, pw, ph, 7); ctx.fill();
+    ctx.fillStyle = hovered ? '#fffbeb' : '#fef9eb';
+    drawRoundedRect(ctx, px, sy, pw, ph, 7); ctx.fill();
+    ctx.strokeStyle = hovered ? '#d97706' : '#7c5832';
+    ctx.lineWidth = hovered ? 2.2 : 1.6;
+    ctx.stroke();
+    // Brass corner rivets
+    ctx.fillStyle = '#c28d42';
+    ctx.fillRect(px + 3, sy + 3, 2, 2);
+    ctx.fillRect(px + pw - 5, sy + 3, 2, 2);
+    ctx.fillRect(px + 3, sy + ph - 5, 2, 2);
+    ctx.fillRect(px + pw - 5, sy + ph - 5, 2, 2);
+
+    ctx.fillStyle = '#2c1e0f';
+    ctx.textBaseline = 'middle';
+    ctx.textAlign = 'left';
+    ctx.fillText(shortLbl, px + 10, sy + ph / 2 + 0.5);
+
+    // Live headcount pill inside signplate
+    const bx = px + pw - badgeW - 6;
+    ctx.fillStyle = hovered ? '#fef3c7' : 'rgba(124,88,50,0.14)';
+    drawRoundedRect(ctx, bx, sy + 4, badgeW, 14, 7); ctx.fill();
+    ctx.font = '700 9.5px "JetBrains Mono", monospace';
+    ctx.fillStyle = hovered ? '#b45309' : '#4a351d';
+    ctx.textAlign = 'center';
+    ctx.fillText(`●${occ}`, bx + badgeW / 2, sy + ph / 2 + 0.5);
+    ctx.textAlign = 'left';
+  }
+
+  /* ==================== MAIN ANIMATED FRAME RENDERER ==================== */
   function drawTownFrame(dt) {
     const c = V17.mw.canvasEl;
     const ctx = V17.mw.ctx;
@@ -1985,12 +3408,13 @@
     dt = safeDt;
     if (!Number.isFinite(V17.mw.time) || V17.mw.time < 0) V17.mw.time = 0;
     V17.mw.time += safeDt;
+    const T = V17.mw.time;
     if (V17.mw.flashTimer > 0) V17.mw.flashTimer = Math.max(0, V17.mw.flashTimer - dt);
 
     // Auto-play progression
     if (V17.mw.playing) {
       V17.mw.playAcc += dt * V17.mw.speed;
-      if (V17.mw.playAcc >= 1.7) {
+      if (V17.mw.playAcc >= 2.1) {
         V17.mw.playAcc = 0;
         if (V17.mw.tick < tr.ticks.length - 1) {
           V17.mw.tick += 1;
@@ -2008,167 +3432,105 @@
     const cw = c.width / dpr;
     const ch = c.height / dpr;
 
-    // Meadow backdrop fill
-    const bgGrad = ctx.createLinearGradient(0, 0, cw, ch);
-    bgGrad.addColorStop(0, '#eef7ee');
-    bgGrad.addColorStop(0.5, '#e7f4f0');
-    bgGrad.addColorStop(1, '#eaf2fa');
-    ctx.fillStyle = bgGrad;
+    // Lush sunlit meadow outer letterbox fill (seamless with canvas terrain!)
+    ctx.fillStyle = '#add780';
     ctx.fillRect(0, 0, cw, ch);
 
     ctx.translate(_canvasTransform.ox, _canvasTransform.oy);
     ctx.scale(_canvasTransform.scale, _canvasTransform.scale);
 
-    // Subtle pastel pixel grass grid & tiny flower tufts
-    ctx.fillStyle = 'rgba(34,197,94,0.06)';
-    for (let gx = 20; gx < LOGIC_W; gx += 40) {
-      for (let gy = 20; gy < LOGIC_H; gy += 40) {
-        ctx.fillRect(gx, gy, 4, 4);
-      }
+    // 1. Blit cached sunlit village terrain (grass tiles, cobble roads, bridge, pond, plaza, wildflowers)
+    ctx.drawImage(getStaticTerrainCanvas(), 0, 0);
+
+    // 2. Animated water shimmer + swimming pixel ducks!
+    for (let i = 0; i < 6; i++) {
+      const sy = ((i * 105 + T * 18) % LOGIC_H);
+      ctx.fillStyle = 'rgba(255,255,255,0.42)';
+      ctx.fillRect(988 + (i % 2) * 12, sy, 8, 2);
     }
-    const flowers = [[24, 240], [326, 232], [634, 224], [932, 248], [312, 520], [646, 514], [140, 260], [820, 256]];
-    flowers.forEach(([fx, fy], idx) => {
-      ctx.fillStyle = idx % 2 === 0 ? '#fbcfe8' : '#fef08a';
-      ctx.fillRect(fx, fy, 4, 4);
-      ctx.fillStyle = '#4ade80';
-      ctx.fillRect(fx + 1, fy + 4, 2, 3);
-    });
+    drawSwimmingDuck(ctx, 994, 184, T, 0.2);
+    drawSwimmingDuck(ctx, 994, 426, T, 2.5);
 
-    // Sunlit cobblestone road network
-    ctx.fillStyle = '#ede8de';
-    drawRoundedRect(ctx, 30, 240, 900, 62, 18); ctx.fill();
-    drawRoundedRect(ctx, 308, 28, 46, 504, 14); ctx.fill();
-    drawRoundedRect(ctx, 606, 28, 46, 504, 14); ctx.fill();
+    // 3. Central Sparkling Town Fountain, Park Benches & Planters
+    drawPlanter(ctx, 434, 268, 0);
+    drawPlanter(ctx, 586, 268, 1);
+    drawPlanter(ctx, 434, 340, 1);
+    drawPlanter(ctx, 586, 340, 0);
+    drawParkBench(ctx, 456, 303);
+    drawParkBench(ctx, 564, 303);
+    drawTownFountain(ctx, 510, 303, T);
 
-    // Central plaza rounded square
-    ctx.fillStyle = '#f3eee5';
-    drawRoundedRect(ctx, 412, 226, 136, 90, 22); ctx.fill();
-    ctx.strokeStyle = 'rgba(148,163,184,0.32)';
-    ctx.lineWidth = 2;
-    ctx.stroke();
-
-    // Cobble dots
-    ctx.fillStyle = 'rgba(148,163,184,0.22)';
-    for (let rx = 50; rx < 920; rx += 26) {
-      ctx.fillRect(rx, 256, 8, 4);
-      ctx.fillRect(rx + 10, 278, 8, 4);
-    }
-
-    // Mini animated town fountain in plaza center
-    const fx = 480, fy = 271;
-    ctx.fillStyle = '#cbd5e1';
-    ctx.beginPath(); ctx.ellipse(fx, fy, 26, 16, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#7dd3fc';
-    ctx.beginPath(); ctx.ellipse(fx, fy, 20, 12, 0, 0, Math.PI * 2); ctx.fill();
-    const ripple = (V17.mw.time * 16) % 14;
-    ctx.strokeStyle = `rgba(255,255,255,${0.85 - ripple / 18})`;
-    ctx.lineWidth = 1.5;
-    ctx.beginPath(); ctx.ellipse(fx, fy, 4 + ripple, 2.5 + ripple * 0.55, 0, 0, Math.PI * 2); ctx.stroke();
-
-    // Decorative pixel trees
-    const trees = [
-      [20, 96], [20, 396], [330, 130], [630, 132], [330, 430], [630, 428],
-      [940, 108], [940, 412], [186, 232], [774, 232], [186, 316], [774, 316],
-    ];
-    trees.forEach(([tx, ty], i) => {
-      const sway = REDUCED ? 0 : Math.sin(V17.mw.time * 1.6 + i * 1.1);
-      drawPixelTree(ctx, tx, ty, sway);
-    });
-
-    // Draw 6 Semantic Buildings with Hover X-Ray Cutaway
+    // 4. Spawn & update gentle factory steam + cottage chimney smoke puffs!
+    const zones = tr.zones || [];
     const zoneOcc = {};
     tk.agent_states.forEach((st) => { zoneOcc[st.zone] = (zoneOcc[st.zone] || 0) + 1; });
 
-    (tr.zones || []).forEach((z) => {
+    if (!REDUCED && Math.random() < dt * 7.5) {
+      zones.forEach((z) => {
+        const style = classifyBuildingStyle(z);
+        const bx = z.x + 14;
+        const by = z.y + 12;
+        const bw = 236;
+        if (style === 'factory' && Math.random() < 0.65) {
+          V17.mw.smokePuffs.push({ x: bx + bw - 27, y: by - 22, vx: 6 + Math.random() * 6, vy: -18 - Math.random() * 8, r: 4.5, life: 0, max: 2.2, col: '#f1f5f9' });
+        } else if (style === 'cottages' && Math.random() < 0.35) {
+          const chX = Math.random() < 0.5 ? bx + 20 : bx + 216;
+          V17.mw.smokePuffs.push({ x: chX, y: by + 16, vx: 4 + Math.random() * 4, vy: -12 - Math.random() * 5, r: 3.2, life: 0, max: 1.9, col: '#ffffff' });
+        }
+      });
+    }
+    V17.mw.smokePuffs = V17.mw.smokePuffs.filter((pf) => {
+      pf.life += dt;
+      pf.x += pf.vx * dt;
+      pf.y += pf.vy * dt;
+      pf.r += dt * 3.8;
+      return pf.life < pf.max;
+    });
+
+    // 5. Render 6 Architectural Pixel-Art Buildings (interior ALWAYS beneath, roof fades smoothly on hover!)
+    zones.forEach((z) => {
+      const style = classifyBuildingStyle(z);
       const targetCut = V17.mw.hoveredZoneId === z.id ? 1 : 0;
       const curCut = V17.mw.zoneCutaway[z.id] ?? 0;
-      const nextCut = lerp(curCut, targetCut, Math.min(1, dt * 8));
+      const nextCut = lerp(curCut, targetCut, Math.min(1, dt * 10));
       V17.mw.zoneCutaway[z.id] = nextCut;
 
-      // Ground shadow
-      ctx.fillStyle = 'rgba(15,23,42,0.085)';
-      drawRoundedRect(ctx, z.x + 5, z.y + 8, z.w, z.h, 16);
-      ctx.fill();
+      const bx = z.x + 14;
+      const by = z.y + 12;
+      const bw = 236;
+      const bh = 122;
 
-      // Interior Floor (always rendered underneath roof)
-      ctx.fillStyle = 'rgba(255,255,255,0.92)';
-      drawRoundedRect(ctx, z.x, z.y, z.w, z.h, 15);
-      ctx.fill();
-      ctx.strokeStyle = nextCut > 0.15 ? z.color : 'rgba(15,23,42,0.12)';
-      ctx.lineWidth = nextCut > 0.15 ? 2.2 : 1.2;
-      ctx.stroke();
+      // Ground drop shadow
+      ctx.fillStyle = 'rgba(26, 48, 22, 0.22)';
+      drawRoundedRect(ctx, bx + 6, by + 16, bw + 2, bh - 6, 8); ctx.fill();
 
-      // Interior Parquet / Tile Grid
-      ctx.save();
-      drawRoundedRect(ctx, z.x + 3, z.y + 38, z.w - 6, z.h - 42, 11);
-      ctx.clip();
-      ctx.fillStyle = '#f8fafc';
-      ctx.fillRect(z.x, z.y + 38, z.w, z.h - 38);
-      ctx.strokeStyle = 'rgba(148,163,184,0.18)';
-      ctx.lineWidth = 1;
-      for (let ix = z.x; ix < z.x + z.w; ix += 24) {
-        ctx.beginPath(); ctx.moveTo(ix, z.y + 38); ctx.lineTo(ix, z.y + z.h); ctx.stroke();
-      }
-      for (let iy = z.y + 38; iy < z.y + z.h; iy += 24) {
-        ctx.beginPath(); ctx.moveTo(z.x, iy); ctx.lineTo(z.x + z.w, iy); ctx.stroke();
-      }
-      // Subtle pixel desks/furniture in X-ray view
-      ctx.fillStyle = 'rgba(203,213,225,0.52)';
-      ctx.fillRect(z.x + 18, z.y + 58, 28, 12);
-      ctx.fillRect(z.x + z.w - 46, z.y + 58, 28, 12);
-      ctx.fillRect(z.x + z.w / 2 - 20, z.y + z.h - 24, 40, 10);
-      ctx.restore();
+      // Interior Floor + Furniture (always rendered so roof fade smoothly unveils it!)
+      drawBuildingInterior(ctx, style, bx, by, bw, bh, z, T);
 
-      // Roof / Facade Banner (fades gently when X-Ray cutaway active!)
-      const roofAlpha = 1 - nextCut * 0.62;
-      ctx.save();
-      ctx.globalAlpha = roofAlpha;
-      const rGrad = ctx.createLinearGradient(z.x, z.y, z.x, z.y + 38);
-      rGrad.addColorStop(0, z.color);
-      rGrad.addColorStop(1, z.roof || z.color);
-      ctx.fillStyle = rGrad;
-      drawRoundedRect(ctx, z.x, z.y, z.w, 38, 14);
-      ctx.fill();
-      ctx.fillRect(z.x, z.y + 24, z.w, 14);
-      // Translucent frosted roof sheen
-      if (nextCut < 0.9) {
-        ctx.fillStyle = 'rgba(255,255,255,0.12)';
-        ctx.fillRect(z.x + 10, z.y + 5, z.w - 20, 5);
-      }
-      ctx.restore();
+      // Exterior Building & Pitched Roof (fades alpha 1.0 -> 0.14 on hover!)
+      const roofAlpha = 1 - nextCut * 0.86;
+      drawBuildingExterior(ctx, style, bx, by, bw, bh, z, T, roofAlpha, tk.kpis);
 
-      // Crisp Building Title + Occupancy Pill (always readable!)
-      ctx.font = '700 12.5px -apple-system, BlinkMacSystemFont, "Inter", "PingFang SC", sans-serif';
-      ctx.fillStyle = nextCut > 0.55 ? '#10233f' : '#ffffff';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(`${mapZoneIcon(z.icon)} ${bi(z.label_zh, z.label_en)}`, z.x + 12, z.y + 19);
-
-      const occ = zoneOcc[z.id] || 0;
-      const pillTxt = `${occ}`;
-      ctx.fillStyle = nextCut > 0.55 ? 'rgba(37,99,235,0.12)' : 'rgba(255,255,255,0.24)';
-      drawRoundedRect(ctx, z.x + z.w - 34, z.y + 10, 24, 18, 9); ctx.fill();
-      ctx.font = '700 10.5px "JetBrains Mono", monospace';
-      ctx.fillStyle = nextCut > 0.55 ? '#1d4ed8' : '#ffffff';
-      ctx.textAlign = 'center';
-      ctx.fillText(pillTxt, z.x + z.w - 22, z.y + 19.5);
-      ctx.textAlign = 'left';
-
-      // Active Kernel Pills inside X-Ray header
-      if (nextCut > 0.08 && z.kernels && z.kernels.length) {
+      // Subtle glowing outline + active kernel tags when cutaway revealed!
+      if (nextCut > 0.08) {
         ctx.save();
-        ctx.globalAlpha = clamp(nextCut * 1.3, 0, 1);
-        let kx = z.x + 10;
-        z.kernels.forEach((k) => {
-          const kw = 36;
-          ctx.fillStyle = 'rgba(124,58,237,0.12)';
-          drawRoundedRect(ctx, kx, z.y + 44, kw, 16, 6); ctx.fill();
-          ctx.strokeStyle = 'rgba(124,58,237,0.34)';
-          ctx.lineWidth = 1;
+        ctx.globalAlpha = clamp(nextCut * 1.25, 0, 1);
+        ctx.strokeStyle = '#d97706';
+        ctx.lineWidth = 2.4;
+        ctx.strokeRect(bx + 1, by + 17, bw - 2, bh - 18);
+        let kx = bx + 10;
+        (z.kernels || []).forEach((k) => {
+          const kw = Math.max(38, k.length * 7 + 14);
+          ctx.fillStyle = 'rgba(255,255,255,0.92)';
+          drawRoundedRect(ctx, kx, by + 23, kw, 16, 6); ctx.fill();
+          ctx.strokeStyle = '#7c3aed';
+          ctx.lineWidth = 1.2;
           ctx.stroke();
           ctx.font = '700 9.5px "JetBrains Mono", monospace';
-          ctx.fillStyle = '#6d28d9';
+          ctx.fillStyle = '#5b21b6';
           ctx.textAlign = 'center';
-          ctx.fillText(k, kx + kw / 2, z.y + 52.5);
+          ctx.textBaseline = 'middle';
+          ctx.fillText(k, kx + kw / 2, by + 31.5);
           ctx.textAlign = 'left';
           kx += kw + 5;
         });
@@ -2176,80 +3538,182 @@
       }
     });
 
-    // Update & gather smooth citizen render positions
+    // Draw smoke puffs rising above chimneys/smokestacks
+    V17.mw.smokePuffs.forEach((pf) => {
+      const a = Math.max(0, 1 - pf.life / pf.max) * 0.78;
+      ctx.save();
+      ctx.globalAlpha = a;
+      ctx.fillStyle = pf.col;
+      ctx.fillRect(Math.round(pf.x - pf.r), Math.round(pf.y - pf.r * 0.8), Math.round(pf.r * 2), Math.round(pf.r * 1.6));
+      ctx.restore();
+    });
+
+    // 6. Swaying Pixel Oak & Sakura Trees on grass meadows/strips (never blocking paved roads!)
+    const trees = [
+      // Lush left meadow forest edge
+      [25, 62, false, 1.02], [25, 146, true, 0.92], [25, 224, false, 0.88],
+      [25, 408, false, 1.0], [25, 494, true, 0.95], [25, 578, false, 0.9],
+      // Ornamental trees framing boulevard grass strips outside signplates & stepping stones
+      [78, 259, true, 0.72], [292, 259, false, 0.72],
+      [402, 259, false, 0.72], [616, 259, true, 0.72],
+      [726, 259, true, 0.72], [940, 259, false, 0.72],
+      [78, 355, false, 0.72], [292, 355, true, 0.72],
+      [402, 355, true, 0.72], [616, 355, false, 0.72],
+      [726, 355, false, 0.72], [940, 355, true, 0.72],
+    ];
+    trees.forEach(([tx, ty, sak, sc], i) => {
+      const sway = REDUCED ? 0 : Math.sin(T * 1.6 + i * 1.3);
+      drawPixelTree(ctx, tx, ty, sway, sak, sc);
+    });
+    // Vintage glowing lampposts on grassy avenue corners outside the paved curbs
+    [[316, 268], [380, 268], [640, 268], [704, 268], [316, 344], [380, 344], [640, 344], [704, 344]].forEach(([lx, ly]) => {
+      drawLamppost(ctx, lx, ly, T);
+    });
+
+    // 7. Living Town AI Movement: Road Waypointing + Gentle Courtyard Strolling + Neighbor Chats!
+    const zoneById = new Map(zones.map((z) => [z.id, z]));
     const posMap = {};
     tk.agent_states.forEach((st) => {
       if (!V17.mw.agentRenderPos[st.id]) {
-        V17.mw.agentRenderPos[st.id] = { x: st.x, y: st.y, tx: st.x, ty: st.y, moving: false };
+        V17.mw.agentRenderPos[st.id] = createAgentWalkState(st, zones);
       }
       const rp = V17.mw.agentRenderPos[st.id];
-      const dx = rp.tx - rp.x;
-      const dy = rp.ty - rp.y;
-      const dist = Math.hypot(dx, dy);
-      if (dist > 1.5 && !REDUCED) {
-        rp.x = lerp(rp.x, rp.tx, Math.min(1, dt * 4.5));
-        rp.y = lerp(rp.y, rp.ty, Math.min(1, dt * 4.5));
-        rp.moving = true;
+      const z = zoneById.get(rp.zone || st.zone);
+
+      if (!REDUCED) {
+        if (rp.waypoints && rp.waypoints.length > 0) {
+          const wp = rp.waypoints[0];
+          const dx = wp.x - rp.x;
+          const dy = wp.y - rp.y;
+          const d = Math.hypot(dx, dy);
+          const spd = 128;
+          if (d <= Math.max(3, spd * dt)) {
+            rp.x = wp.x;
+            rp.y = wp.y;
+            rp.waypoints.shift();
+          } else {
+            rp.x += (dx / d) * spd * dt;
+            rp.y += (dy / d) * spd * dt;
+            if (Math.abs(dx) > 0.5) rp.facing = dx < 0 ? -1 : 1;
+            rp.moving = true;
+            rp.walkPhase += dt * 11;
+          }
+        } else {
+          // Gentle strolling around the sunlit courtyard/patio while dwelling on a tick!
+          const dx = rp.strollX - rp.x;
+          const dy = rp.strollY - rp.y;
+          const d = Math.hypot(dx, dy);
+          if (d > 2.2) {
+            const spd = 28;
+            rp.x += (dx / d) * Math.min(d, spd * dt);
+            rp.y += (dy / d) * Math.min(d, spd * dt);
+            if (Math.abs(dx) > 0.4) rp.facing = dx < 0 ? -1 : 1;
+            rp.moving = true;
+            rp.walkPhase += dt * 6.5;
+          } else {
+            rp.moving = false;
+            rp.strollTimer -= dt;
+            if (rp.strollTimer <= 0 && z && st.id !== V17.mw.hoveredAgentId) {
+              rp.strollTimer = 2.6 + Math.random() * 3.8;
+              const jx = (Math.random() - 0.5) * 44;
+              const jy = (Math.random() - 0.5) * 18;
+              rp.strollX = clamp(rp.tx + jx, z.x + 22, z.x + z.w - 22);
+              rp.strollY = clamp(rp.ty + jy, z.y + YARD_TOP_OFFSET + 8, z.y + z.h - 6);
+            }
+          }
+        }
+        rp.chatCooldown -= dt;
       } else {
-        rp.x = rp.tx;
-        rp.y = rp.ty;
+        rp.x = st.x;
+        rp.y = st.y;
         rp.moving = false;
       }
       posMap[st.id] = rp;
     });
 
-    // Draw Animated Ledger & Policy Arcs
+    // Spawn occasional tiny floating neighbor chat / coin popups when two paused citizens stand nearby!
+    if (!REDUCED && V17.mw.chatPopups.length < 4 && Math.random() < dt * 1.4) {
+      const list = tk.agent_states;
+      if (list.length >= 2) {
+        const i = Math.floor(Math.random() * list.length);
+        const s1 = list[i];
+        const r1 = posMap[s1.id];
+        if (r1 && !r1.moving && r1.chatCooldown <= 0) {
+          const mate = list.find((s2) => s2.id !== s1.id && posMap[s2.id] && !posMap[s2.id].moving && Math.hypot(posMap[s2.id].x - r1.x, posMap[s2.id].y - r1.y) < 48);
+          if (mate) {
+            r1.chatCooldown = 5.5 + Math.random() * 4;
+            const iconPool = ['💬', '🪙', '✨', '💡'];
+            const icon = s1.cog === 'S2' ? '💡' : iconPool[Math.floor(Math.random() * 3)];
+            V17.mw.chatPopups.push({ x: r1.x, y: r1.y - 38, icon, life: 0, max: 1.9 });
+          }
+        }
+      }
+    }
+    V17.mw.chatPopups = V17.mw.chatPopups.filter((cp) => {
+      cp.life += dt;
+      cp.y -= 14 * dt;
+      return cp.life < cp.max;
+    });
+
+    // 8. Animated Ledger & Policy Arcs (dotted curved paths + glowing traveling beads!)
     (tk.arcs || []).forEach((arc, idx) => {
       const a = posMap[arc.from];
       const b = posMap[arc.to];
       if (!a || !b) return;
       const mx = (a.x + b.x) / 2;
-      const my = (a.y + b.y) / 2 - 44 - (idx % 2) * 18;
+      const my = (a.y + b.y) / 2 - 44 - (idx % 2) * 16;
       ctx.save();
       ctx.strokeStyle = arc.color || '#2563eb';
-      ctx.globalAlpha = 0.42;
+      ctx.globalAlpha = 0.44;
       ctx.lineWidth = 2;
       ctx.setLineDash([5, 5]);
       ctx.beginPath();
-      ctx.moveTo(a.x, a.y - 12);
-      ctx.quadraticCurveTo(mx, my, b.x, b.y - 12);
+      ctx.moveTo(a.x, a.y - 16);
+      ctx.quadraticCurveTo(mx, my, b.x, b.y - 16);
       ctx.stroke();
       ctx.setLineDash([]);
 
-      // Moving bead particle
-      const t = ((V17.mw.time * 0.55 + idx * 0.27) % 1);
-      const inv = 1 - t;
-      const px = inv * inv * a.x + 2 * inv * t * mx + t * t * b.x;
-      const py = inv * inv * (a.y - 12) + 2 * inv * t * my + t * t * (b.y - 12);
-      ctx.globalAlpha = 0.95;
+      // Traveling glowing orb bead
+      const prog = ((T * 0.52 + idx * 0.27) % 1);
+      const inv = 1 - prog;
+      const bx = inv * inv * a.x + 2 * inv * prog * mx + prog * prog * b.x;
+      const by = inv * inv * (a.y - 16) + 2 * inv * prog * my + prog * prog * (b.y - 16);
+      ctx.globalAlpha = 0.96;
       ctx.fillStyle = arc.color || '#2563eb';
-      ctx.beginPath(); ctx.arc(px, py, 4.5, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(bx, by, 5, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = '#ffffff';
-      ctx.beginPath(); ctx.arc(px, py, 2, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(bx, by, 2.2, 0, Math.PI * 2); ctx.fill();
 
-      // Tiny pill label near arc apex (first 3 arcs only to prevent clutter)
+      // Compact pill tag near arc apex (first 3 arcs only to keep town airy)
       if (idx < 3 && arc.label) {
         const lx = 0.25 * a.x + 0.5 * mx + 0.25 * b.x;
-        const ly = 0.25 * (a.y - 12) + 0.5 * my + 0.25 * (b.y - 12);
-        ctx.font = '600 9.5px "PingFang SC", -apple-system, sans-serif';
-        const tw = ctx.measureText(arc.label).width + 10;
-        ctx.fillStyle = 'rgba(255,255,255,0.9)';
-        drawRoundedRect(ctx, lx - tw / 2, ly - 8, tw, 15, 7); ctx.fill();
+        const ly = 0.25 * (a.y - 16) + 0.5 * my + 0.25 * (b.y - 16);
+        const iconPfx = arc.kind === 'money' ? '🪙 ' : arc.kind === 'policy' ? '📢 ' : arc.kind === 'equity' ? '⚡ ' : '💬 ';
+        const lbl = `${iconPfx}${arc.label}`;
+        ctx.font = '700 9.5px "PingFang SC", -apple-system, sans-serif';
+        const tw = ctx.measureText(lbl).width + 12;
+        ctx.fillStyle = 'rgba(255,252,245,0.94)';
+        drawRoundedRect(ctx, lx - tw / 2, ly - 8.5, tw, 17, 8); ctx.fill();
         ctx.strokeStyle = arc.color || '#2563eb';
-        ctx.globalAlpha = 0.72;
-        ctx.lineWidth = 1;
+        ctx.globalAlpha = 0.78;
+        ctx.lineWidth = 1.2;
         ctx.stroke();
         ctx.globalAlpha = 1;
         ctx.fillStyle = arc.color || '#2563eb';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(arc.label, lx, ly - 0.5);
+        ctx.fillText(lbl, lx, ly);
         ctx.textAlign = 'left';
       }
       ctx.restore();
     });
 
-    // Sort citizens by Y for natural overlap depth
+    // 9. Draw Building RPG Wooden Signplates cleanly below courtyards (under citizen feet layer!)
+    zones.forEach((z) => {
+      drawBuildingSignplate(ctx, z, zoneOcc[z.id] || 0, V17.mw.hoveredZoneId === z.id);
+    });
+
+    // 10. Draw Oversized Crisp Chibi Pixel Citizens (Y-sorted for natural RPG overlap!)
     const sortedStates = tk.agent_states.slice().sort((u, v) => (posMap[u.id]?.y || 0) - (posMap[v.id]?.y || 0));
     sortedStates.forEach((st) => {
       const ag = tr.agents.find((x) => x.id === st.id);
@@ -2258,82 +3722,123 @@
       const isSel = ag.id === V17.mw.selectedAgentId;
       const isHov = ag.id === V17.mw.hoveredAgentId;
       const isS2 = st.cog === 'S2';
-      const bob = rp.moving && !REDUCED ? Math.abs(Math.sin(V17.mw.time * 12)) * 3.5 : (Math.sin(V17.mw.time * 2.2 + (ag.id.charCodeAt(1) || 0)) * 0.8);
-      const frame = rp.moving && Math.floor(V17.mw.time * 8) % 2 === 1 ? 1 : 0;
+      const idHash = fnv1a(ag.id);
+      const bob = rp.moving && !REDUCED
+        ? Math.abs(Math.sin(rp.walkPhase)) * 3.8
+        : Math.sin(T * 2.4 + (idHash % 7)) * 0.7;
+      const frame = rp.moving ? (Math.floor(rp.walkPhase * 0.9) % 4) : 0;
+      const blink = !REDUCED && ((T + (idHash % 5) * 0.7) % 4.3) > 4.14;
 
-      // Ground shadow
-      ctx.fillStyle = 'rgba(15,23,42,0.16)';
-      ctx.beginPath(); ctx.ellipse(rp.x, rp.y + 3, isSel ? 12 : 9, 4, 0, 0, Math.PI * 2); ctx.fill();
+      // Ground contact shadow
+      ctx.fillStyle = 'rgba(20, 35, 18, 0.28)';
+      ctx.beginPath(); ctx.ellipse(rp.x, rp.y + 2, isHov || isSel ? 13 : 10.5, 4.2, 0, 0, Math.PI * 2); ctx.fill();
 
-      // Cognitive Mode Halo (S1 Cyan vs S2 Violet Pulsing Double Ring)
+      // Cognitive Mode Foot Aura (S1 cyan vs S2 pulsing violet-gold)
       if (isS2) {
-        const pulse = REDUCED ? 0 : Math.sin(V17.mw.time * 4.2 + ag.id.length) * 2.4;
-        ctx.strokeStyle = 'rgba(124,58,237,0.68)';
-        ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.ellipse(rp.x, rp.y + 1, 14 + pulse, 7 + pulse * 0.35, 0, 0, Math.PI * 2); ctx.stroke();
-        // Orbiting deliberation bead
-        const ang = V17.mw.time * 2.8 + (ag.id.charCodeAt(2) || 0);
-        ctx.fillStyle = '#7c3aed';
-        ctx.beginPath(); ctx.arc(rp.x + Math.cos(ang) * 15, rp.y - 11 + Math.sin(ang) * 5, 2.2, 0, Math.PI * 2); ctx.fill();
+        const pulse = REDUCED ? 0 : Math.sin(T * 4.5 + (idHash % 5)) * 2.2;
+        ctx.strokeStyle = 'rgba(124, 58, 237, 0.76)';
+        ctx.lineWidth = 2.0;
+        ctx.beginPath(); ctx.ellipse(rp.x, rp.y + 1, 14 + pulse, 6.2 + pulse * 0.28, 0, 0, Math.PI * 2); ctx.stroke();
+        // Tiny golden pixel lightbulb gently floating when S2 slow thinking!
+        if (!isHov) {
+          const ly = rp.y - 43 - bob + Math.sin(T * 3.5 + idHash) * 1.8;
+          ctx.fillStyle = '#fef08a';
+          ctx.fillRect(Math.round(rp.x + 8), Math.round(ly), 5, 5);
+          ctx.fillStyle = '#f59e0b';
+          ctx.fillRect(Math.round(rp.x + 9), Math.round(ly + 5), 3, 2);
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(Math.round(rp.x + 9), Math.round(ly + 1), 2, 2);
+        }
       } else {
-        ctx.strokeStyle = 'rgba(6,182,212,0.52)';
+        ctx.strokeStyle = 'rgba(6, 182, 212, 0.62)';
         ctx.lineWidth = 1.6;
-        ctx.beginPath(); ctx.ellipse(rp.x, rp.y + 1, 11.5, 5.5, 0, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(rp.x, rp.y + 1, 12, 5.2, 0, 0, Math.PI * 2); ctx.stroke();
       }
 
-      // Selection Ring & Jump Flash
-      if (isSel || (V17.mw.flashAgentId === ag.id && V17.mw.flashTimer > 0)) {
-        const fl = V17.mw.flashAgentId === ag.id ? V17.mw.flashTimer * 10 : 0;
+      // HOVER Golden Target Reticle & Bouncing Pointer Arrow ▼
+      if (isHov) {
+        const hp = Math.sin(T * 7) * 1.6;
+        ctx.strokeStyle = '#f59e0b';
+        ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.ellipse(rp.x, rp.y + 1, 18 + hp * 0.5, 8.2 + hp * 0.25, 0, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = '#fbbf24';
+        ctx.strokeStyle = '#78350f';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(rp.x, rp.y - 43 - bob + hp);
+        ctx.lineTo(rp.x - 6, rp.y - 52 - bob + hp);
+        ctx.lineTo(rp.x + 6, rp.y - 52 - bob + hp);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      } else if (isSel || (V17.mw.flashAgentId === ag.id && V17.mw.flashTimer > 0)) {
+        const fl = V17.mw.flashAgentId === ag.id ? V17.mw.flashTimer * 9 : 0;
         ctx.strokeStyle = '#2563eb';
         ctx.lineWidth = 2.6;
-        ctx.beginPath(); ctx.ellipse(rp.x, rp.y + 1, 17 + fl * 0.6, 8.5 + fl * 0.3, 0, 0, Math.PI * 2); ctx.stroke();
-        // Floating pointer triangle above head
+        ctx.beginPath(); ctx.ellipse(rp.x, rp.y + 1, 16.5 + fl * 0.5, 7.6 + fl * 0.25, 0, 0, Math.PI * 2); ctx.stroke();
         ctx.fillStyle = '#2563eb';
         ctx.beginPath();
-        ctx.moveTo(rp.x, rp.y - 36 - bob);
-        ctx.lineTo(rp.x - 4.5, rp.y - 42 - bob);
-        ctx.lineTo(rp.x + 4.5, rp.y - 42 - bob);
+        ctx.moveTo(rp.x, rp.y - 42 - bob);
+        ctx.lineTo(rp.x - 5, rp.y - 49 - bob);
+        ctx.lineTo(rp.x + 5, rp.y - 49 - bob);
         ctx.closePath();
         ctx.fill();
       }
 
-      // Draw Crisp Pixel-Art Sprite
-      const sp = getPixelSprite(ag.archetype, ag.color, frame);
-      const scale = isSel ? 2.15 : (isHov ? 2.1 : 1.9);
-      const dw = 12 * scale;
-      const dh = 16 * scale;
+      // Draw Crisp Chibi 14x18 Sprite (scaled 2.0x - 2.25x = ~28x36px - 32x40px!)
+      const sp = getPixelSprite(ag.archetype, ag.color, frame, ag.id, blink);
+      const scale = isHov ? 2.28 : (isSel ? 2.18 : 1.98);
+      const dw = Math.round(14 * scale);
+      const dh = Math.round(18 * scale);
       ctx.save();
       ctx.imageSmoothingEnabled = false;
-      ctx.drawImage(sp, Math.round(rp.x - dw / 2), Math.round(rp.y - dh + 3 - bob), Math.round(dw), Math.round(dh));
+      ctx.translate(Math.round(rp.x), Math.round(rp.y + 3 - bob));
+      ctx.scale(rp.facing || 1, 1);
+      ctx.drawImage(sp, Math.round(-dw / 2), Math.round(-dh), dw, dh);
       ctx.restore();
 
-      // Tiny Nameplate under selected or hovered
+      // Tiny crisp nameplate pill under hovered or selected citizen
       if (isSel || isHov) {
         const nm = bi(ag.name_zh, ag.name_en);
-        ctx.font = '700 10px "PingFang SC", -apple-system, sans-serif';
-        const nw = ctx.measureText(nm).width + 10;
-        ctx.fillStyle = 'rgba(16,35,63,0.88)';
-        drawRoundedRect(ctx, rp.x - nw / 2, rp.y + 6, nw, 15, 7); ctx.fill();
+        ctx.font = '700 10.5px "PingFang SC", -apple-system, sans-serif';
+        const nw = ctx.measureText(nm).width + 12;
+        ctx.fillStyle = isHov ? 'rgba(120, 53, 15, 0.94)' : 'rgba(16, 35, 63, 0.90)';
+        drawRoundedRect(ctx, rp.x - nw / 2, rp.y + 7, nw, 16, 8); ctx.fill();
+        ctx.strokeStyle = isHov ? '#fbbf24' : 'rgba(255,255,255,0.4)';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
         ctx.fillStyle = '#ffffff';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(nm, rp.x, rp.y + 13.5);
+        ctx.fillText(nm, rp.x, rp.y + 15);
         ctx.textAlign = 'left';
       }
     });
 
-    // Smart Non-Overlapping Frosted Micro Speech Bubbles
+    // 11. Floating tiny neighbor chat / coin popups
+    V17.mw.chatPopups.forEach((cp) => {
+      const a = Math.max(0, 1 - cp.life / cp.max);
+      ctx.save();
+      ctx.globalAlpha = a;
+      ctx.font = '13px "Apple Color Emoji", "Segoe UI Emoji", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(cp.icon, cp.x, cp.y);
+      ctx.textAlign = 'left';
+      ctx.restore();
+    });
+
+    // 12. Compact, non-cluttered speech bubbles (max 2-3 talkers, skipping hovered agent so Hover Card dominates cleanly!)
     if (V17.mw.showBubbles) {
+      const hovId = V17.mw.hoveredAgentId;
       const selId = V17.mw.selectedAgentId;
       const chosenIds = new Set();
-      if (selId) chosenIds.add(selId);
-      const safeTime = Number.isFinite(V17.mw.time) && V17.mw.time >= 0 ? V17.mw.time : 0;
-      const cycleShift = Math.floor(safeTime / 4.2);
-      const candidates = (tk.agent_states || []).filter((st) => st && st.id && st.id !== selId);
-      // Prioritize S2 or arc actors
+      if (selId && selId !== hovId) chosenIds.add(selId);
+      const safeTime = Number.isFinite(T) && T >= 0 ? T : 0;
+      const cycleShift = Math.floor(safeTime / 4.5);
+      const candidates = (tk.agent_states || []).filter((st) => st && st.id && st.id !== selId && st.id !== hovId);
       candidates.sort((a, b) => (b.cog === 'S2' ? 1 : 0) - (a.cog === 'S2' ? 1 : 0));
       if (candidates.length > 0) {
-        for (let i = 0; i < candidates.length && chosenIds.size < 4; i++) {
+        for (let i = 0; i < candidates.length && chosenIds.size < 3; i++) {
           const idx = ((i + cycleShift) % candidates.length + candidates.length) % candidates.length;
           const pick = candidates[idx];
           if (pick && pick.id) chosenIds.add(pick.id);
@@ -2341,41 +3846,54 @@
       }
 
       const placedBoxes = [];
-      ctx.font = '550 10.5px "PingFang SC", -apple-system, sans-serif';
+      ctx.font = '600 10px "PingFang SC", -apple-system, sans-serif';
       [...chosenIds].forEach((aid) => {
         const st = tk.agent_states.find((x) => x.id === aid);
         const rp = posMap[aid];
         if (!st || !rp) return;
         const raw = bi(st.speech_zh, st.speech_en) || '';
-        const text = raw.length > 15 ? raw.slice(0, 14) + '…' : raw;
+        const text = raw.length > 13 ? raw.slice(0, 12) + '…' : raw;
         if (!text) return;
-        const bw = Math.min(182, Math.max(66, ctx.measureText(text).width + 16));
-        const bh = 22;
-        let bx = clamp(rp.x - bw / 2, 10, LOGIC_W - bw - 10);
-        let by = clamp(rp.y - 58, 12, LOGIC_H - bh - 12);
-        // Simple collision nudge
+        const bw = Math.min(162, Math.max(60, ctx.measureText(text).width + 14));
+        const bh = 20;
+        let bx = clamp(rp.x - bw / 2, 8, LOGIC_W - bw - 8);
+        let by = clamp(rp.y - 60, 10, LOGIC_H - bh - 10);
         for (const box of placedBoxes) {
           const ox = bx < box.x + box.w + 6 && bx + bw + 6 > box.x;
           const oy = by < box.y + box.h + 4 && by + bh + 4 > box.y;
-          if (ox && oy) by = Math.max(12, box.y - bh - 6);
+          if (ox && oy) by = Math.max(10, box.y - bh - 6);
         }
         placedBoxes.push({ x: bx, y: by, w: bw, h: bh });
 
         const isSel = aid === selId;
-        ctx.fillStyle = isSel ? 'rgba(255,255,255,0.97)' : 'rgba(255,255,255,0.88)';
-        drawRoundedRect(ctx, bx, by, bw, bh, 9); ctx.fill();
-        ctx.strokeStyle = isSel ? 'rgba(37,99,235,0.55)' : 'rgba(15,23,42,0.14)';
-        ctx.lineWidth = isSel ? 1.5 : 1;
+        ctx.fillStyle = isSel ? 'rgba(255,253,246,0.97)' : 'rgba(255,253,246,0.88)';
+        drawRoundedRect(ctx, bx, by, bw, bh, 8); ctx.fill();
+        ctx.strokeStyle = isSel ? '#2563eb' : 'rgba(124,88,50,0.34)';
+        ctx.lineWidth = isSel ? 1.5 : 1.1;
         ctx.stroke();
-        ctx.fillStyle = '#10233f';
+        // Tiny speech tail
+        ctx.fillStyle = isSel ? 'rgba(255,253,246,0.97)' : 'rgba(255,253,246,0.88)';
+        ctx.beginPath();
+        ctx.moveTo(clamp(rp.x - 4, bx + 6, bx + bw - 10), by + bh - 1);
+        ctx.lineTo(clamp(rp.x, bx + 10, bx + bw - 6), by + bh + 5);
+        ctx.lineTo(clamp(rp.x + 4, bx + 14, bx + bw - 4), by + bh - 1);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = '#1e293b';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(text, bx + bw / 2, by + bh / 2);
+        ctx.fillText(text, bx + bw / 2, by + bh / 2 + 0.5);
         ctx.textAlign = 'left';
       });
     }
 
     ctx.restore();
+
+    // Keep floating Hover Mind Card locked smoothly onto moving citizen!
+    if (V17.mw.hoveredAgentId) {
+      updateAgentHoverCard();
+    }
   }
 
   function mwLoop(ts) {
@@ -3181,7 +4699,7 @@
     `;
 
     if (focused) {
-      paintAvatarCanvas(root.querySelector('#v17PpInspAvatar'), focused.role_archetype, (AGIL_META[focused.agil_domain] || AGIL_META.A).color, 0);
+      paintAvatarCanvas(root.querySelector('#v17PpInspAvatar'), focused.role_archetype, (AGIL_META[focused.agil_domain] || AGIL_META.A).color, 0, focused.persona_id);
     }
     bindPersonaEvents(root, pageRows, totalPages);
   }
@@ -3405,11 +4923,13 @@
   }
 
   function onLangChange() {
+    V17.mw.lastHoverKey = '';
     if (['microworld', 'schema', 'personas'].includes(V17.activeTab)) {
       renderCurrentTab();
       if (V17.activeTab === 'microworld') {
         mountTownCanvas();
         drawTownFrame(0);
+        if (V17.mw.hoveredAgentId) updateAgentHoverCard();
         ensureMwLoop();
       }
     }
