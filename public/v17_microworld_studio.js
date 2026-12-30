@@ -1029,6 +1029,10 @@
       processScope: 'tick', // 'tick' | 'all'
       hoveredZoneId: null,
       hoveredAgentId: null,
+      zoomedZoneId: null,
+      interiorPage: 0,
+      interiorAgentPos: {},
+      circleEditorOpen: false,
       feedOpen: true,
       activeSheet: null, // null | 'roster' | 'dialogues' | 'analytics'
       dossierOpen: false,
@@ -2008,6 +2012,36 @@
     return String(val);
   }
 
+  function assignDynamicTownSlots(zones, rawIcons) {
+    if (!Array.isArray(zones) || !zones.length) return;
+    const n = zones.length;
+    zones.forEach((z, idx) => {
+      if (rawIcons && rawIcons[idx] !== undefined) z._rawIcon = rawIcons[idx];
+      else if (!z._rawIcon) z._rawIcon = String(z.icon || 'home');
+      z.icon = mapZoneIcon(z._rawIcon || z.icon);
+      if (n <= 6) {
+        const slotMap = {
+          1: [1],
+          2: [0, 2],
+          3: [0, 1, 2],
+          4: [0, 2, 3, 5],
+          5: [0, 1, 2, 3, 5],
+          6: [0, 1, 2, 3, 4, 5],
+        };
+        const sIdx = (slotMap[n] || [0, 1, 2, 3, 4, 5])[idx % 6];
+        const slot = TOWN_SLOTS[sIdx];
+        z.x = slot.x; z.y = slot.y; z.w = slot.w; z.h = slot.h;
+      } else {
+        const col = idx % 4;
+        const row = Math.floor(idx / 4) % 2;
+        z.x = 22 + col * 246;
+        z.y = row === 0 ? 28 : 366;
+        z.w = 224;
+        z.h = 206;
+      }
+    });
+  }
+
   function normalizeTrace(rawTrace) {
     // Remap zones cleanly into the 6 architectural town lots (1020x620) and place citizens in sunlit front courtyards
     if (!rawTrace || !Array.isArray(rawTrace.zones) || !rawTrace.zones.length) return rawTrace;
@@ -2040,18 +2074,7 @@
         z.icon = mapZoneIcon(z.icon);
       });
     } else {
-      const maxX = Math.max(1, ...t.zones.map((z) => (z.x || 0) + (z.w || 0)));
-      const maxY = Math.max(1, ...t.zones.map((z) => (z.y || 0) + (z.h || 0)));
-      const sx = maxX <= 1.2 ? 912 : maxX <= 105 ? 9.12 : 912 / maxX;
-      const sy = maxY <= 1.2 ? 546 : maxY <= 105 ? 5.46 : 546 / maxY;
-      t.zones.forEach((z, idx) => {
-        z._rawIcon = rawIcons[idx];
-        z.icon = mapZoneIcon(z.icon);
-        z.x = Math.round(54 + (z.x || 0) * sx);
-        z.y = Math.round(28 + (z.y || 0) * sy);
-        z.w = Math.round((z.w || 180) * sx);
-        z.h = Math.round((z.h || 140) * sy);
-      });
+      assignDynamicTownSlots(t.zones, rawIcons);
     }
 
     // Separate any institutions out of human agents so town sprites remain 100% human!
@@ -2197,6 +2220,10 @@
     V17.mw.chatPopups = [];
     V17.mw.hoveredAgentId = null;
     V17.mw.hoveredZoneId = null;
+    V17.mw.zoomedZoneId = null;
+    V17.mw.interiorPage = 0;
+    V17.mw.interiorAgentPos = {};
+    V17.mw.circleEditorOpen = false;
     V17.mw.lastHoverKey = '';
     V17.mw.apiMode = raw ? 'live' : 'local';
   }
@@ -2596,8 +2623,8 @@
         </div>
         ${V17.mw.player.active ? `<div class="v21-key-hint" title="${bi('右键或 Alt+点击地面也可以走过去', 'Right-click or Alt+click ground to walk')}">${ic('compass', 11)}<span>${bi('WASD 移动 · 回车发言 · 右键行走', 'WASD Move · Enter Chat · R-Click Walk')}</span></div>` : ''}
 
-        <!-- HUD 1: Top-Left Liquid Glass — World Clock & Rolling NumberFlow Vitals -->
-        <div class="v20-liquid-glass v20-hud-tl">
+        <!-- HUD 1: Top-Left Liquid Glass — World Clock & Rolling NumberFlow Vitals (Hidden cleanly while zoomed inside a room) -->
+        ${!V17.mw.zoomedZoneId ? `<div class="v20-liquid-glass v20-hud-tl">` : `<div class="v20-liquid-glass v20-hud-tl" style="display:none;">`}
           <div class="v20-hud-tl-row">
             <select class="v20-scen-select" id="v20ScenSelect" aria-label="${bi('切换场景', 'Scenario')}">
               ${scenarios.map((s) => `<option value="${s.id}" ${V17.mw.scenarioId === s.id ? 'selected' : ''}>${esc(bi(s.zh, s.en))}</option>`).join('')}
@@ -2637,7 +2664,7 @@
         </div>
 
         <!-- HUD 2: Top-Right Liquid Glass — Collapsible Live World Event Feed -->
-        ${!V17.mw.dossierOpen ? `
+        ${(!V17.mw.dossierOpen && !V17.mw.zoomedZoneId) ? `
           <aside class="v20-liquid-glass v20-hud-tr ${V17.mw.feedOpen ? '' : 'is-collapsed'}" id="v20EventFeed">
             <div class="v20-feed-head">
               <span class="v20-feed-title">${ic('bolt', 13)}<span>${bi(`第 ${V17.mw.tick + 1} 期世界事件`, `Tick ${V17.mw.tick + 1} Events`)}</span></span>
@@ -2673,10 +2700,19 @@
         <!-- Bottom-Left Live Speech & Megaphone Broadcast Bar (v21.0) -->
         ${renderPlayerChatHudHtml()}
 
+        <!-- v26.0 Building Interior Zoom-In Game HUD Bar -->
+        ${renderInteriorHudHtml(tr, tk)}
+
+        <!-- v26.0 Custom Social-Circle Houses Editor Popover -->
+        ${renderCircleHousesEditorHtml(tr, tk)}
+
         <!-- HUD 3: Bottom-Center Liquid Glass God-Mode Dock -->
         <nav class="v20-liquid-glass v20-hud-dock" aria-label="God-Mode Controls">
           <button type="button" class="v20-dock-btn is-player ${V17.mw.player.active || V17.mw.player.creatorOpen ? 'active' : ''}" data-v21-pl="toggle-creator" title="${bi('创建像素化身进入模拟世界行走与对话', 'Join world as a playable pixel avatar')}">
             ${ic('user', 13)}<span>${V17.mw.player.active ? bi('化身在场', 'In World') : bi('化身入场', 'Join World')}</span>
+          </button>
+          <button type="button" class="v20-dock-btn ${V17.mw.circleEditorOpen ? 'active' : ''}" data-v26-mw="toggle-circle-editor" title="${bi('自定义地图上每个社会圈层房子的名称、风格或新增圈层', 'Rename or add custom social-circle houses on the map')}">
+            ${ic('layers', 13)}<span>${bi('自定义圈层房子', 'Circle Houses')}</span>
           </button>
           <button type="button" class="v20-dock-btn is-shock ${V17.mw.shockOpen ? 'active' : ''}" data-v17-act="toggle-shock-pop">
             ${ic('bolt', 13)}<span>${bi('投放冲击', 'Shock')}</span>
@@ -2918,6 +2954,9 @@
     if (plNameInp) plNameInp.addEventListener('input', () => { V17.mw.player.name = plNameInp.value; });
     const plRoleInp = root.querySelector('#v21PlRoleInp');
     if (plRoleInp) plRoleInp.addEventListener('input', () => { V17.mw.player.role = plRoleInp.value; });
+
+    // v26.0 Building Interior Zoom & Custom Social-Circle Houses bindings
+    bindV26InteriorAndCircleEvents(root);
     const plSpawnSel = root.querySelector('#v21PlSpawn');
     if (plSpawnSel) plSpawnSel.addEventListener('change', () => { V17.mw.player.spawnZoneId = plSpawnSel.value; });
 
@@ -4347,6 +4386,20 @@
     const tk = getCurrentTickObj();
     if (!tr || !tk) return;
     const pt = clientToLogic(ev);
+    if (V17.mw.zoomedZoneId) {
+      let hitAg = null;
+      let bestD = 38;
+      Object.entries(V17.mw.interiorAgentPos || {}).forEach(([aid, rp]) => {
+        const d = Math.hypot(pt.x - rp.x, pt.y - (rp.y - 20));
+        if (d < bestD) { bestD = d; hitAg = aid; }
+      });
+      V17.mw.hoveredAgentId = hitAg;
+      V17.mw.hoveredZoneId = null;
+      if (V17.mw.canvasEl) V17.mw.canvasEl.style.cursor = hitAg ? 'pointer' : 'default';
+      if (hitAg) updateAgentHoverCard();
+      else hideAgentHoverCard();
+      return;
+    }
     const { visibleStates } = getVisibleStageInfo(tr, tk);
     let hitAg = null;
     let bestD = 25;
@@ -4380,6 +4433,27 @@
     const tk = getCurrentTickObj();
     if (!tr || !tk) return;
     const pt = clientToLogic(ev);
+    if (V17.mw.zoomedZoneId) {
+      let hitAg = null;
+      let bestD = 40;
+      Object.entries(V17.mw.interiorAgentPos || {}).forEach(([aid, rp]) => {
+        const d = Math.hypot(pt.x - rp.x, pt.y - (rp.y - 20));
+        if (d < bestD) { bestD = d; hitAg = aid; }
+      });
+      if (hitAg) {
+        V17.mw.inspTab = 'mind';
+        V17.mw.dossierOpen = true;
+        V17.mw.activeSheet = null;
+        selectAgent(hitAg, true);
+        const slide = document.getElementById('v20DossierSlide');
+        if (slide) slide.classList.add('is-open');
+      } else if (V17.mw.dossierOpen) {
+        V17.mw.dossierOpen = false;
+        const slide = document.getElementById('v20DossierSlide');
+        if (slide) slide.classList.remove('is-open');
+      }
+      return;
+    }
     if (V17.mw.player.active && (ev.altKey || ev.shiftKey)) {
       V17.mw.player.tx = clamp(pt.x, 34, 956);
       V17.mw.player.ty = clamp(pt.y, 52, LOGIC_H - 18);
@@ -4388,7 +4462,7 @@
     }
     const { visibleStates } = getVisibleStageInfo(tr, tk);
     let hitAg = null;
-    let bestD = 26;
+    let bestD = 24;
     visibleStates.forEach((st) => {
       const rp = V17.mw.agentRenderPos[st.id] || st;
       const d = Math.hypot(pt.x - rp.x, pt.y - (rp.y - 17));
@@ -4401,7 +4475,28 @@
       selectAgent(hitAg, true);
       const slide = document.getElementById('v20DossierSlide');
       if (slide) slide.classList.add('is-open');
-    } else if (V17.mw.dossierOpen) {
+      return;
+    }
+    // Check building click -> smoothly zoom inside that social-circle house!
+    let hitZ = null;
+    for (const z of tr.zones || []) {
+      if (pt.x >= z.x && pt.x <= z.x + z.w && pt.y >= z.y - 12 && pt.y <= z.y + z.h + 18) {
+        hitZ = z.id;
+        break;
+      }
+    }
+    if (hitZ) {
+      V17.mw.zoomedZoneId = hitZ;
+      V17.mw.interiorPage = 0;
+      V17.mw.hoveredZoneId = null;
+      V17.mw.hoveredAgentId = null;
+      V17.mw.dossierOpen = false;
+      V17.mw.activeSheet = null;
+      hideAgentHoverCard();
+      renderMicroWorld();
+      return;
+    }
+    if (V17.mw.dossierOpen) {
       V17.mw.dossierOpen = false;
       const slide = document.getElementById('v20DossierSlide');
       if (slide) slide.classList.remove('is-open');
@@ -4531,7 +4626,7 @@
 
     el.hidden = false;
     // Smart edge-aware positioning inside .v17-canvas-stage so card NEVER clips!
-    const rp = V17.mw.agentRenderPos[aid] || st;
+    const rp = (V17.mw.zoomedZoneId && V17.mw.interiorAgentPos && V17.mw.interiorAgentPos[aid]) || V17.mw.agentRenderPos[aid] || st;
     const sx = _canvasTransform.ox + rp.x * _canvasTransform.scale;
     const sy = _canvasTransform.oy + rp.y * _canvasTransform.scale;
     const sw = stage.clientWidth || 720;
@@ -5653,11 +5748,20 @@
     const ch = c.height / dpr;
 
     // Soft Miyazaki sage-meadow outer fill (seamless with canvas terrain!)
-    ctx.fillStyle = '#C9DAB8';
+    const zoomedZone = V17.mw.zoomedZoneId
+      ? (tr.zones || []).find((z) => z.id === V17.mw.zoomedZoneId)
+      : null;
+    ctx.fillStyle = zoomedZone ? '#EAE4D8' : '#C9DAB8';
     ctx.fillRect(0, 0, cw, ch);
 
     ctx.translate(_canvasTransform.ox, _canvasTransform.oy);
     ctx.scale(_canvasTransform.scale, _canvasTransform.scale);
+
+    if (zoomedZone) {
+      drawZoneInteriorFrame(ctx, tr, tk, zoomedZone, T);
+      ctx.restore();
+      return;
+    }
 
     // 1. Blit cached sunlit village terrain (grass tiles, cobble roads, bridge, pond, plaza, wildflowers)
     ctx.drawImage(getStaticTerrainCanvas(), 0, 0);
@@ -6049,8 +6153,32 @@
     zones.forEach((z) => {
       const zStat = tk.zone_stats && tk.zone_stats[z.id];
       const totalOcc = zStat && zStat.count_total != null ? zStat.count_total : (zoneOcc[z.id] || 0);
-      drawBuildingLandmarkBadge(ctx, z, zStat, V17.mw.hoveredZoneId === z.id);
-      drawBuildingSignplate(ctx, z, totalOcc, V17.mw.hoveredZoneId === z.id);
+      const isHovZ = V17.mw.hoveredZoneId === z.id;
+      drawBuildingLandmarkBadge(ctx, z, zStat, isHovZ);
+      drawBuildingSignplate(ctx, z, totalOcc, isHovZ);
+      if (isHovZ) {
+        ctx.save();
+        ctx.strokeStyle = '#1D4ED8';
+        ctx.lineWidth = 2.4;
+        ctx.setLineDash([6, 4]);
+        drawRoundedRect(ctx, z.x - 4, z.y - 4, z.w + 8, z.h + 8, 12);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        const hintTxt = bi(`点击进入室内 · 共 ${totalOcc} 人`, `Click to Enter · ${totalOcc} agents`);
+        ctx.font = '700 10.5px "PingFang SC", -apple-system, sans-serif';
+        const hw = ctx.measureText(hintTxt).width + 20;
+        const hx = clamp(z.x + z.w / 2 - hw / 2, 10, LOGIC_W - hw - 10);
+        const hy = Math.max(8, z.y + z.h * 0.44);
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.90)';
+        drawRoundedRect(ctx, hx, hy, hw, 24, 12);
+        ctx.fill();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(hintTxt, hx + hw / 2, hy + 12.5);
+        ctx.textAlign = 'left';
+        ctx.restore();
+      }
     });
 
     // 10. Draw Crisp Chibi Pixel Humans + Playable Avatar (Y-sorted for natural RPG overlap!)
@@ -6428,6 +6556,460 @@
     if (V17.mw.hoveredAgentId) {
       updateAgentHoverCard();
     }
+  }
+
+  /* ==================== v26.0 BUILDING INTERIOR ZOOM-IN & CUSTOM SOCIAL-CIRCLE HOUSES ==================== */
+  const V26_INTERIOR_PAGE_SIZE = 16;
+  const V26_CIRCLE_THEMES = [
+    { icon: 'home',           zh: '社区住宅', en: 'Residential',   color: '#0F766E', roof: '#115E59' },
+    { icon: 'trending-up',    zh: '金融交易', en: 'Trading Hall',  color: '#1D4ED8', roof: '#1E3A8A' },
+    { icon: 'landmark',       zh: '政务议事', en: 'Civic Hall',    color: '#B45309', roof: '#92400E' },
+    { icon: 'hospital',       zh: '医疗诊所', en: 'Clinic',        color: '#0D9488', roof: '#0F766E' },
+    { icon: 'store',          zh: '商圈市集', en: 'Market / Café', color: '#BE123C', roof: '#881337' },
+    { icon: 'message-circle', zh: '线上广场', en: 'Public Square', color: '#0369A1', roof: '#075985' },
+  ];
+
+  function getZoneAllAgentsForTick(tr, tk, zoneId) {
+    if (!tr || !tk || !zoneId) return [];
+    const byId = new Map();
+    const spotSet = new Set(tr.spotlight_ids || []);
+    (tk.agent_states || []).forEach((st) => {
+      if (st && st.zone === zoneId) byId.set(st.id, st);
+    });
+    (tk.roster_states || []).forEach((st) => {
+      if (st && st.zone === zoneId && !byId.has(st.id)) {
+        byId.set(st.id, Object.assign({ _fromRoster: true }, st));
+      }
+    });
+    const list = Array.from(byId.values());
+    list.sort((a, b) => {
+      const score = (x) =>
+        (spotSet.has(x.id) ? 4 : 0) +
+        (x.cot_reasoning_zh || x.llm_backed ? 3 : 0) +
+        (x.cog === 'S2' ? 2 : 0) +
+        (String(x.thought_zh || x.speech_zh || '').length > 6 ? 1 : 0);
+      return score(b) - score(a);
+    });
+    return list;
+  }
+
+  function drawZoneInteriorFrame(ctx, tr, tk, zone, T) {
+    const rawIcon = String(zone._rawIcon || zone.icon || 'home').toLowerCase();
+    const isFinance = /trending|exchange|bank|股|金融|银行/.test(`${rawIcon} ${zone.id} ${zone.label_zh}`);
+    const isClinic = /hosp|steth|med|医|诊所|药/.test(`${rawIcon} ${zone.id} ${zone.label_zh}`);
+    const isCivic = /land|vote|audit|gov|政|物业|议事|央行/.test(`${rawIcon} ${zone.id} ${zone.label_zh}`);
+    const isMarket = /store|shop|cafe|商|市集|店|消费/.test(`${rawIcon} ${zone.id} ${zone.label_zh}`);
+
+    // 1. Warm architectural interior shell (Editorial Glacial + Stardew Cozy Room)
+    const wallBg = isClinic ? '#ECFDF5' : isFinance ? '#EFF6FF' : isCivic ? '#F8FAFC' : isMarket ? '#FFFBEB' : '#FAF7F0';
+    const floorA = isClinic ? '#E2F2EE' : isFinance ? '#E6EDF7' : isCivic ? '#EAECEF' : '#EFE5D3';
+    const floorB = isClinic ? '#D7EAE5' : isFinance ? '#DCE5F2' : isCivic ? '#E1E5EA' : '#E7DAC2';
+
+    // Outer architectural frame
+    ctx.fillStyle = '#0F172A';
+    drawRoundedRect(ctx, 18, 18, LOGIC_W - 36, LOGIC_H - 36, 18);
+    ctx.fill();
+    ctx.fillStyle = wallBg;
+    drawRoundedRect(ctx, 24, 24, LOGIC_W - 48, LOGIC_H - 48, 14);
+    ctx.fill();
+
+    // Upper interior back wall + wainscot molding
+    const wallBottom = 118;
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.04)';
+    ctx.fillRect(24, 24, LOGIC_W - 48, wallBottom - 24);
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.12)';
+    ctx.fillRect(24, wallBottom, LOGIC_W - 48, 3);
+
+    // Sunlit architectural floor tiles / warm planks
+    const tileW = 64, tileH = 44;
+    for (let y = wallBottom + 3; y < LOGIC_H - 28; y += tileH) {
+      for (let x = 24; x < LOGIC_W - 24; x += tileW) {
+        const alt = ((Math.floor(x / tileW) + Math.floor(y / tileH)) % 2) === 0;
+        ctx.fillStyle = alt ? floorA : floorB;
+        ctx.fillRect(x, y, Math.min(tileW, LOGIC_W - 24 - x), Math.min(tileH, LOGIC_H - 24 - y));
+      }
+    }
+    ctx.strokeStyle = 'rgba(15, 23, 42, 0.04)';
+    ctx.lineWidth = 1;
+    for (let y = wallBottom + 3; y < LOGIC_H - 28; y += tileH) {
+      ctx.beginPath(); ctx.moveTo(24, y); ctx.lineTo(LOGIC_W - 24, y); ctx.stroke();
+    }
+
+    // Panoramic sunlit upper windows along back wall
+    [76, 224, 676, 824].forEach((wx) => {
+      ctx.fillStyle = '#DBEAFE';
+      drawRoundedRect(ctx, wx, 40, 110, 58, 6); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,0.45)';
+      ctx.fillRect(wx + 8, 46, 36, 46);
+      ctx.strokeStyle = '#64748B';
+      ctx.lineWidth = 2;
+      drawRoundedRect(ctx, wx, 40, 110, 58, 6); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(wx + 55, 40); ctx.lineTo(wx + 55, 98);
+      ctx.moveTo(wx, 69); ctx.lineTo(wx + 110, 69);
+      ctx.stroke();
+    });
+
+    // Center wall chalkboard / live circle telemetry board
+    const zStat = tk.zone_stats && tk.zone_stats[zone.id];
+    ctx.fillStyle = '#0F172A';
+    drawRoundedRect(ctx, 366, 36, 288, 66, 8); ctx.fill();
+    ctx.strokeStyle = zone.color || '#1D4ED8';
+    ctx.lineWidth = 2;
+    drawRoundedRect(ctx, 366, 36, 288, 66, 8); ctx.stroke();
+    ctx.fillStyle = '#F8FAFC';
+    ctx.font = '700 13px "PingFang SC", -apple-system, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(`${zone.icon || '◈'}  ${bi(zone.label_zh, zone.label_en)}`, 510, 57);
+    ctx.fillStyle = '#93C5FD';
+    ctx.font = '600 10.5px "JetBrains Mono", "PingFang SC", monospace';
+    const badgeLine = zStat ? bi(zStat.landmark_badge_zh || '', zStat.landmark_badge_en || '') : '';
+    ctx.fillText(badgeLine || `${(zone.kernels || ['K8']).join(' · ')}`, 510, 80);
+    ctx.textAlign = 'left';
+
+    // Subtle themed interior furniture rugs & tables (4 airy clusters matching the 4x4 citizen seating!)
+    const tables = [
+      { x: 118, y: 215, w: 158, h: 48 },
+      { x: 432, y: 215, w: 158, h: 48 },
+      { x: 746, y: 215, w: 158, h: 48 },
+      { x: 118, y: 425, w: 158, h: 48 },
+      { x: 432, y: 425, w: 158, h: 48 },
+      { x: 746, y: 425, w: 158, h: 48 },
+    ];
+    tables.forEach((tb) => {
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.06)';
+      drawRoundedRect(ctx, tb.x - 16, tb.y - 12, tb.w + 32, tb.h + 24, 14); ctx.fill();
+      ctx.fillStyle = isFinance ? '#CBD5E1' : isClinic ? '#D1FAE5' : '#D6B892';
+      drawRoundedRect(ctx, tb.x, tb.y, tb.w, tb.h, 8); ctx.fill();
+      ctx.strokeStyle = 'rgba(15, 23, 42, 0.14)';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      // Tiny desk details (monitors / teacups / notebooks)
+      ctx.fillStyle = isFinance ? '#1E293B' : '#FFFFFF';
+      ctx.fillRect(tb.x + 22, tb.y + 12, 22, 13);
+      ctx.fillRect(tb.x + tb.w - 44, tb.y + 12, 22, 13);
+      if (isFinance) {
+        ctx.fillStyle = '#38BDF8';
+        ctx.fillRect(tb.x + 24, tb.y + 14, 18, 9);
+        ctx.fillRect(tb.x + tb.w - 42, tb.y + 14, 18, 9);
+      }
+    });
+
+    // Potted corner plants for cozy life
+    [[50, 142], [968, 142], [50, 560], [968, 560]].forEach(([px, py]) => {
+      ctx.fillStyle = '#B45309';
+      drawRoundedRect(ctx, px - 8, py - 4, 16, 12, 3); ctx.fill();
+      ctx.fillStyle = '#0F766E';
+      ctx.beginPath(); ctx.arc(px, py - 10, 11, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#10B981';
+      ctx.beginPath(); ctx.arc(px - 4, py - 14, 6, 0, Math.PI * 2); ctx.fill();
+    });
+
+    // 2. Render spaciously arranged enlarged citizens + crisp readable thought cards!
+    const allInZone = getZoneAllAgentsForTick(tr, tk, zone.id);
+    const totalPages = Math.max(1, Math.ceil(allInZone.length / V26_INTERIOR_PAGE_SIZE));
+    if (V17.mw.interiorPage >= totalPages) V17.mw.interiorPage = Math.max(0, totalPages - 1);
+    const pageAgents = allInZone.slice(
+      V17.mw.interiorPage * V26_INTERIOR_PAGE_SIZE,
+      (V17.mw.interiorPage + 1) * V26_INTERIOR_PAGE_SIZE
+    );
+    const intPos = {};
+
+    if (!pageAgents.length) {
+      ctx.fillStyle = '#64748B';
+      ctx.font = '600 14px "PingFang SC", -apple-system, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(bi('当前时间步该圈层房间暂无在场居民（可切换时间步或等待市民走入）', 'No citizens in this circle room at this tick'), LOGIC_W / 2, LOGIC_H / 2);
+      ctx.textAlign = 'left';
+      V17.mw.interiorAgentPos = intPos;
+      return;
+    }
+
+    const cols = 4;
+    const rows = Math.ceil(pageAgents.length / cols);
+    const startX = 148;
+    const colGap = 240;
+    const startY = rows <= 2 ? 250 : 196;
+    const rowGap = rows <= 2 ? 195 : 106;
+
+    pageAgents.forEach((st, idx) => {
+      const ag = getAgentById(tr, st.id) || {
+        id: st.id,
+        name_zh: st.id,
+        name_en: st.id,
+        role_zh: '市民',
+        role_en: 'Citizen',
+        archetype: 'citizen',
+        color: '#1D4ED8',
+      };
+      const col = idx % cols;
+      const row = Math.floor(idx / cols);
+      const idHash = fnv1a(ag.id);
+      const jitterX = ((idHash % 17) - 8) * 1.1;
+      const jitterY = (((idHash >> 4) % 11) - 5) * 0.9;
+      const ax = clamp(startX + col * colGap + jitterX, 92, LOGIC_W - 92);
+      const ay = clamp(startY + row * rowGap + jitterY, 175, LOGIC_H - 64);
+      intPos[ag.id] = { x: ax, y: ay, st };
+
+      const isHov = V17.mw.hoveredAgentId === ag.id;
+      const isSel = V17.mw.selectedAgentId === ag.id;
+      const isS2 = st.cog === 'S2';
+      const bob = !REDUCED ? Math.sin(T * 2.6 + (idHash % 7)) * 1.3 : 0;
+      const blink = !REDUCED && ((T + (idHash % 5) * 0.7) % 4.3) > 4.14;
+
+      // Ground shadow + S1/S2 cognitive ring
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.22)';
+      ctx.beginPath(); ctx.ellipse(ax, ay + 2, 15, 5.2, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = isHov ? '#1D4ED8' : (isS2 ? 'rgba(180, 83, 9, 0.80)' : 'rgba(15, 118, 110, 0.58)');
+      ctx.lineWidth = isHov || isSel ? 2.6 : 1.8;
+      ctx.beginPath(); ctx.ellipse(ax, ay + 1, isHov ? 20 : 16, isHov ? 8.2 : 6.5, 0, 0, Math.PI * 2); ctx.stroke();
+
+      // Enlarged 2.35x crisp chibi pixel sprite
+      const sp = getPixelSprite(ag.archetype, ag.color, 0, ag.id, blink);
+      const sc = isHov ? 2.55 : 2.32;
+      const dw = Math.round(14 * sc);
+      const dh = Math.round(18 * sc);
+      ctx.save();
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(sp, Math.round(ax - dw / 2), Math.round(ay + 3 - bob - dh), dw, dh);
+      ctx.restore();
+
+      // Name + S1/S2 pill below feet
+      const nm = `${bi(ag.name_zh, ag.name_en)} · ${isS2 ? 'S2' : 'S1'}`;
+      ctx.font = '700 10px "PingFang SC", -apple-system, sans-serif';
+      const nw = ctx.measureText(nm).width + 14;
+      ctx.fillStyle = isHov || isSel ? '#0F172A' : 'rgba(255, 255, 255, 0.94)';
+      drawRoundedRect(ctx, ax - nw / 2, ay + 8, nw, 17, 8.5); ctx.fill();
+      ctx.strokeStyle = isS2 ? 'rgba(180, 83, 9, 0.45)' : 'rgba(15, 23, 42, 0.14)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.fillStyle = isHov || isSel ? '#FFFFFF' : '#0F172A';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(nm, ax, ay + 16.5);
+
+      // Crisp live thought/speech mini-card right above head!
+      const rawTxt = String(bi(st.thought_zh || st.speech_zh || st.action || '', st.thought_en || st.speech_en || st.action || '')).trim();
+      const shortTxt = rawTxt.length > 15 ? rawTxt.slice(0, 14) + '…' : (rawTxt || bi('审慎观察中…', 'Observing…'));
+      ctx.font = '600 10px "PingFang SC", -apple-system, sans-serif';
+      const bw = Math.min(208, Math.max(88, ctx.measureText(shortTxt).width + 24));
+      const bh = 24;
+      const bx = clamp(ax - bw / 2, 32, LOGIC_W - bw - 32);
+      const by = clamp(ay - dh - 30 - bob, 114, LOGIC_H - 96);
+      ctx.fillStyle = isHov ? '#FFFFFF' : 'rgba(255, 255, 255, 0.94)';
+      drawRoundedRect(ctx, bx, by, bw, bh, 9); ctx.fill();
+      ctx.strokeStyle = isHov ? '#1D4ED8' : (isS2 ? 'rgba(180, 83, 9, 0.50)' : 'rgba(15, 23, 42, 0.16)');
+      ctx.lineWidth = isHov ? 1.8 : 1.1;
+      ctx.stroke();
+      // S1/S2 dot
+      ctx.fillStyle = isS2 ? '#B45309' : '#0F766E';
+      ctx.beginPath(); ctx.arc(bx + 10, by + bh / 2, 3, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#0F172A';
+      ctx.textAlign = 'left';
+      ctx.fillText(shortTxt, bx + 18, by + bh / 2 + 0.5);
+    });
+
+    V17.mw.interiorAgentPos = intPos;
+  }
+
+  function renderInteriorHudHtml(tr, tk) {
+    if (!V17.mw.zoomedZoneId || !tr || !tk) return '';
+    const z = (tr.zones || []).find((x) => x.id === V17.mw.zoomedZoneId);
+    if (!z) return '';
+    const allInZone = getZoneAllAgentsForTick(tr, tk, z.id);
+    const total = allInZone.length;
+    const s2Cnt = allInZone.filter((s) => s.cog === 'S2').length;
+    const s2Pct = total ? Math.round((s2Cnt / total) * 100) : 0;
+    const totalPages = Math.max(1, Math.ceil(total / V26_INTERIOR_PAGE_SIZE));
+    const curPage = Math.min(V17.mw.interiorPage, totalPages - 1);
+    const startIdx = curPage * V26_INTERIOR_PAGE_SIZE + 1;
+    const endIdx = Math.min(total, (curPage + 1) * V26_INTERIOR_PAGE_SIZE);
+    return `
+      <div class="v20-liquid-glass v26-interior-hud" id="v26InteriorHud">
+        <button type="button" class="v20-btn sm v20-btn-ink" data-v26-mw="exit-interior">
+          ${ic('prev', 13)}<span>${bi('返回全镇俯瞰', 'Back to Town')}</span>
+        </button>
+        <div class="v26-interior-meta">
+          <strong class="v26-interior-title">${esc(bi(z.label_zh, z.label_en))}</strong>
+          <span class="v26-interior-stat">${bi(`室内共 ${total} 人 · S2 慢思考 ${s2Pct}%`, `${total} inside · S2 ${s2Pct}%`)}</span>
+        </div>
+        ${total > V26_INTERIOR_PAGE_SIZE ? `
+          <div class="v26-interior-pager">
+            <button type="button" class="v20-btn sm icon" data-v26-mw="int-prev" ${curPage <= 0 ? 'disabled' : ''}>${ic('prev', 12)}</button>
+            <span class="v17-mono">${startIdx}–${endIdx} / ${total}</span>
+            <button type="button" class="v20-btn sm icon" data-v26-mw="int-next" ${curPage >= totalPages - 1 ? 'disabled' : ''}>${ic('next', 12)}</button>
+          </div>
+        ` : ''}
+        <button type="button" class="v20-btn sm" data-v26-mw="open-circle-editor">
+          <span>${bi('✎ 重命名圈层房子', '✎ Rename Circle')}</span>
+        </button>
+      </div>
+    `;
+  }
+
+  function renderCircleHousesEditorHtml(tr, tk) {
+    if (!V17.mw.circleEditorOpen || !tr) return '';
+    const zones = tr.zones || [];
+    return `
+      <div class="v20-liquid-glass v26-circle-editor" id="v26CircleEditor" role="dialog" aria-label="${bi('自定义社会圈层房子', 'Customize Circle Houses')}">
+        <div class="v26-ce-head">
+          <div>
+            <strong>${bi('自定义社会圈层房子', 'Customize Social-Circle Houses')}</strong>
+            <div class="v26-ce-sub">${bi('地图上的每栋房子代表一个社会圈层——可直接改名、换外观、新增圈层，或点进室内细看每个人想法。', 'Each house represents a social circle—rename, restyle, add circles, or click to enter its room.')}</div>
+          </div>
+          <button type="button" class="v20-btn sm icon ghost" data-v26-mw="close-circle-editor">${ic('close', 13)}</button>
+        </div>
+        <div class="v26-ce-list">
+          ${zones.map((z, idx) => {
+            const cnt = getZoneAllAgentsForTick(tr, tk, z.id).length;
+            const curRaw = String(z._rawIcon || 'home');
+            return `
+              <div class="v26-ce-row">
+                <span class="v26-ce-dot" style="background:${esc(z.color || '#1D4ED8')};"></span>
+                <input type="text" class="v20-input v26-ce-name" data-v26-z-name="${idx}" value="${esc(bi(z.label_zh, z.label_en))}" placeholder="${bi('圈层房子名称', 'Circle house name')}"/>
+                <select class="v20-select v26-ce-style" data-v26-z-style="${idx}">
+                  ${V26_CIRCLE_THEMES.map((th) => `<option value="${esc(th.icon)}" ${curRaw === th.icon ? 'selected' : ''}>${esc(bi(th.zh, th.en))}</option>`).join('')}
+                </select>
+                <button type="button" class="v20-btn sm" data-v26-z-enter="${esc(z.id)}" title="${bi('进入该圈层室内', 'Enter room')}">${bi(`进入 (${cnt}人)`, `Enter (${cnt})`)}</button>
+              </div>
+            `;
+          }).join('')}
+        </div>
+        <div class="v26-ce-foot">
+          <button type="button" class="v20-btn sm v20-btn-ink" data-v26-mw="add-circle-house" ${zones.length >= 8 ? 'disabled' : ''}>
+            ${icPlus(12)}<span>${zones.length >= 8 ? bi('已达 8 个圈层上限', 'Max 8 circles') : bi('新增自定义圈层房子', 'Add Custom Circle House')}</span>
+          </button>
+          <span class="v17-mono" style="font-size:11px;color:var(--v20-subtle);">${zones.length} / 8 ${bi('圈层', 'circles')}</span>
+        </div>
+      </div>
+    `;
+  }
+
+  let _v26EscBound = false;
+  function bindV26InteriorAndCircleEvents(root) {
+    if (!_v26EscBound) {
+      document.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Escape' && V17.activeTab === 'microworld') {
+          if (V17.mw.circleEditorOpen) {
+            V17.mw.circleEditorOpen = false;
+            renderMicroWorld();
+          } else if (V17.mw.zoomedZoneId) {
+            V17.mw.zoomedZoneId = null;
+            V17.mw.hoveredAgentId = null;
+            hideAgentHoverCard();
+            renderMicroWorld();
+          }
+        }
+      });
+      _v26EscBound = true;
+    }
+    const tr = V17.mw.trace;
+    if (!tr) return;
+    root.querySelectorAll('[data-v26-mw]').forEach((b) => {
+      b.addEventListener('click', () => {
+        const a = b.dataset.v26Mw;
+        if (a === 'exit-interior') {
+          V17.mw.zoomedZoneId = null;
+          V17.mw.hoveredAgentId = null;
+          hideAgentHoverCard();
+          renderMicroWorld();
+        } else if (a === 'int-prev') {
+          V17.mw.interiorPage = Math.max(0, V17.mw.interiorPage - 1);
+          renderMicroWorld();
+        } else if (a === 'int-next') {
+          V17.mw.interiorPage += 1;
+          renderMicroWorld();
+        } else if (a === 'toggle-circle-editor') {
+          V17.mw.circleEditorOpen = !V17.mw.circleEditorOpen;
+          V17.mw.shockOpen = false;
+          renderMicroWorld();
+        } else if (a === 'open-circle-editor') {
+          V17.mw.circleEditorOpen = true;
+          renderMicroWorld();
+        } else if (a === 'close-circle-editor') {
+          V17.mw.circleEditorOpen = false;
+          renderMicroWorld();
+        } else if (a === 'add-circle-house') {
+          const zones = tr.zones || [];
+          if (zones.length >= 8) return;
+          const th = V26_CIRCLE_THEMES[zones.length % V26_CIRCLE_THEMES.length];
+          const zid = `custom_circle_${Date.now().toString(36).slice(-4)}`;
+          const lbl = bi(`自定义圈层 ${zones.length + 1}`, `Custom Circle ${zones.length + 1}`);
+          zones.push({
+            id: zid,
+            label_zh: lbl,
+            label_en: lbl,
+            color: th.color,
+            roof: th.roof,
+            icon: mapZoneIcon(th.icon),
+            _rawIcon: th.icon,
+            kernels: ['K8', 'Custom'],
+            is_custom_circle: true,
+          });
+          assignDynamicTownSlots(zones);
+          // Invite ~15% of citizens across ticks into the newly created circle house so it's immediately alive!
+          (tr.ticks || []).forEach((tk) => {
+            let moved = 0;
+            (tk.agent_states || []).forEach((st, si) => {
+              if (si % Math.max(3, zones.length) === 0 && moved < 6) {
+                st.zone = zid;
+                moved += 1;
+              }
+            });
+            if (!tk.zone_stats) tk.zone_stats = {};
+            tk.zone_stats[zid] = {
+              count_total: moved,
+              count_spotlight: moved,
+              landmark_badge_zh: `自定义圈层 · ${moved} 人`,
+              landmark_badge_en: `Custom Circle · ${moved}`,
+              active_kernels: ['K8'],
+            };
+          });
+          V17.mw.agentRenderPos = {};
+          renderMicroWorld();
+          showToast(bi(`已新增圈层房子「${lbl}」，点击即可进入室内观测`, `Added circle house "${lbl}"`));
+        }
+      });
+    });
+
+    root.querySelectorAll('[data-v26-z-name]').forEach((inp) => {
+      inp.addEventListener('input', () => {
+        const z = (tr.zones || [])[Number(inp.dataset.v26ZName)];
+        if (!z) return;
+        const v = inp.value.trim();
+        if (v) {
+          z.label_zh = v;
+          z.label_en = v;
+          const tEl = root.querySelector('.v26-interior-title');
+          if (tEl && V17.mw.zoomedZoneId === z.id) tEl.textContent = v;
+        }
+      });
+    });
+
+    root.querySelectorAll('[data-v26-z-style]').forEach((sel) => {
+      sel.addEventListener('change', () => {
+        const z = (tr.zones || [])[Number(sel.dataset.v26ZStyle)];
+        const th = V26_CIRCLE_THEMES.find((x) => x.icon === sel.value);
+        if (!z || !th) return;
+        z._rawIcon = th.icon;
+        z.icon = mapZoneIcon(th.icon);
+        z.color = th.color;
+        z.roof = th.roof;
+        renderMicroWorld();
+      });
+    });
+
+    root.querySelectorAll('[data-v26-z-enter]').forEach((b) => {
+      b.addEventListener('click', () => {
+        V17.mw.zoomedZoneId = b.dataset.v26ZEnter;
+        V17.mw.interiorPage = 0;
+        V17.mw.circleEditorOpen = false;
+        V17.mw.dossierOpen = false;
+        hideAgentHoverCard();
+        renderMicroWorld();
+      });
+    });
   }
 
   function mwLoop(ts) {
@@ -8503,6 +9085,23 @@
             <button type="button" class="v20-btn sm ghost" data-v17-sc-act="toggle-json">
               ${ic('code', 13)}<span>${V17.sc.jsonExpanded ? bi('收起编译 JSON', 'Hide Compiled JSON') : bi('查看编译 JSON', 'Inspect Compiled JSON')}</span>
             </button>
+            <div class="v26-guide-wrap">
+              <button type="button" class="v20-btn sm ghost" data-v17-sc-act="toggle-guide-menu" title="${bi('导出完整的社会原语设计理念与科研人员逐步填写手册，可直接发给协作者或导师', 'Export complete SocietyIR primitive design & step-by-step handbook')}">
+                ${ic('download', 13)}<span>${bi('导出原语设计说明', 'Export Design Guide')}</span>
+              </button>
+              ${V17.sc.guideMenuOpen ? `
+                <div class="v26-guide-menu" role="menu">
+                  <a class="v26-guide-item" href="/data/SocietyIR_Primitive_Design_Guide_2026.html" download="SocietyIR_社会原语设计与填写手册_2026.html" target="_blank">
+                    <strong>${bi('精美排版手册 (.html · 可直接打印 PDF)', 'Print-Ready Handbook (.html / PDF)')}</strong>
+                    <span>${bi('含理论背书、5 步字段速查、K1–K14 释义与真机 T4 案例，离线可打开', 'Theory, 5-step schema table, K1–K14 & real GPU case study')}</span>
+                  </a>
+                  <a class="v26-guide-item" href="/data/SocietyIR_Primitive_Design_Guide_2026.md" download="SocietyIR_社会原语设计与填写手册_2026.md">
+                    <strong>${bi('完整 Markdown 原文 (.md)', 'Full Markdown Source (.md)')}</strong>
+                    <span>${bi('适合直接导入飞书 / Notion / GitHub 或论文附录', 'Ideal for Notion, GitHub, or paper supplementary appendix')}</span>
+                  </a>
+                </div>
+              ` : ''}
+            </div>
             <span class="v17-mono" style="font-size:11px;color:var(--v20-subtle);">SocietyIR v${esc(V17.sc.formValues.ir_version || '1.3')}</span>
           </div>
           <button type="button" class="v20-btn v20-btn-ink" style="height:38px;padding:0 20px;font-size:13px;" id="v20RunSchemaBtn" data-v17-sc-act="run-sim" ${V17.sc.running ? 'disabled' : ''}>
@@ -8970,6 +9569,7 @@
         const act = b.dataset.v17ScAct;
         if (act === 'nl-compile') triggerV20NlCompile(root);
         else if (act === 'toggle-json') { V17.sc.jsonExpanded = !V17.sc.jsonExpanded; renderSchemaStudio(); }
+        else if (act === 'toggle-guide-menu') { V17.sc.guideMenuOpen = !V17.sc.guideMenuOpen; renderSchemaStudio(); }
         else if (act === 'dl-json') {
           const wid = getByPath(V17.sc.formValues, 'metadata.world_id') || 'custom_world';
           downloadFile(`${wid}.societyir.json`, JSON.stringify(V17.sc.formValues, null, 2), 'application/json');

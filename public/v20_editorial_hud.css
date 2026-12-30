@@ -4644,3 +4644,152 @@ body.v20-sorting-active * {
 .v24-mech-tip-custom .v24-mech-tip-lbl {
   color: #0F766E;
 }
+
+/* ==================== v26.0 SIM WORLD INTERIOR ZOOM, CUSTOM CIRCLE HOUSES & HANDBOOK EXPORT ==================== */
+.v26-interior-hud {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 26;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  max-width: calc(100% - 28px);
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}
+.v26-interior-meta {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 0 4px;
+}
+.v26-interior-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--v20-ink);
+}
+.v26-interior-stat {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--v20-muted);
+}
+.v26-interior-pager {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding-left: 8px;
+  border-left: 1px solid var(--v20-line);
+  font-size: 11px;
+  color: var(--v20-ink-2);
+}
+
+.v26-circle-editor {
+  position: absolute;
+  bottom: 72px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 32;
+  width: min(640px, calc(100% - 32px));
+  padding: 16px 18px;
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.v26-ce-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.v26-ce-head strong {
+  font-size: 14px;
+  color: var(--v20-ink);
+}
+.v26-ce-sub {
+  font-size: 11.5px;
+  color: var(--v20-muted);
+  margin-top: 3px;
+  line-height: 1.45;
+}
+.v26-ce-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  max-height: 248px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+.v26-ce-row {
+  display: grid;
+  grid-template-columns: 10px minmax(0, 1fr) 120px auto;
+  align-items: center;
+  gap: 8px;
+}
+.v26-ce-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+}
+.v26-ce-name {
+  height: 31px !important;
+  font-size: 12.5px !important;
+}
+.v26-ce-style {
+  height: 31px !important;
+  font-size: 12px !important;
+}
+.v26-ce-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 8px;
+  border-top: 1px solid var(--v20-line);
+}
+
+.v26-guide-wrap {
+  position: relative;
+  display: inline-flex;
+}
+.v26-guide-menu {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 8px);
+  z-index: 40;
+  width: 310px;
+  background: #FFFFFF;
+  border: 1px solid var(--v20-line-strong);
+  border-radius: 12px;
+  padding: 6px;
+  box-shadow: 0 14px 36px rgba(15, 23, 42, 0.14);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.v26-guide-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  text-decoration: none;
+  color: var(--v20-ink);
+  transition: background-color 140ms ease;
+}
+.v26-guide-item:hover {
+  background: var(--v20-cobalt-soft);
+}
+.v26-guide-item strong {
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--v20-ink);
+}
+.v26-guide-item span {
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--v20-muted);
+}
