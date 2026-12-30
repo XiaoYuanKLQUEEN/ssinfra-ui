@@ -1249,109 +1249,198 @@
     });
   }
 
+  function isViewActive(name) {
+    if (V17.activeTab === name) return true;
+    const el = document.getElementById(`view-${name}`);
+    return !!(el && el.classList.contains('active'));
+  }
+
+  function isStaticHostingEnv() {
+    try {
+      const h = (window.location && window.location.hostname) || '';
+      return h.endsWith('.pages.dev') || h.endsWith('.github.io') || h.endsWith('.netlify.app') || h.endsWith('.vercel.app');
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function hydrateStaticPersonaBundle(raw, isFast = false) {
+    if (!raw || typeof raw !== 'object') return false;
+    if (typeof raw.format === 'string' && raw.format.startsWith('columnar_v') && Array.isArray(raw.columns) && Array.isArray(raw.rows)) {
+      const cols = raw.columns.map(String);
+      const colIdx = {};
+      cols.forEach((c, i) => { colIdx[c] = i; });
+      V17.pp.staticColumnar = { columns: cols, rows: raw.rows, colIdx, isFast: !!isFast };
+      const firstSlice = raw.rows.slice(0, V17.pp.pageSize || 25).map((r) => decodePersonaRow(cols, r));
+      cachePersonaRecords(firstSlice);
+      V17.personaPool = {
+        format: raw.format,
+        metadata: raw.metadata || {},
+        facet_groups: raw.facet_groups || [],
+        schema_columns: raw.schema_columns || [],
+        summary_stats: raw.summary_stats || {},
+        citations: raw.citations || [],
+        total_all: raw.rows.length,
+        personas: firstSlice,
+      };
+      return true;
+    }
+    const decoded = decodePersonaBundle(raw);
+    cachePersonaRecords(decoded.slice(0, 60));
+    V17.personaPool = Object.assign({}, raw, { personas: decoded, total_all: decoded.length });
+    return true;
+  }
+
+  function scheduleFullStaticPersonaUpgrade() {
+    if (V17.pp._fullStaticStarted || V17.pp.serverMode) return;
+    V17.pp._fullStaticStarted = true;
+    const kick = async () => {
+      try {
+        const res = await fetch('/data/persona_pool.json');
+        if (!res.ok || V17.pp.serverMode) return;
+        const raw = await res.json();
+        if (V17.pp.serverMode) return;
+        if (hydrateStaticPersonaBundle(raw, false)) {
+          V17.pp._fullStaticLoaded = true;
+          const activeEl = document.activeElement;
+          const typingInSearch = activeEl && activeEl.id === 'v17PpSearch';
+          if (isViewActive('personas') && !typingInSearch) {
+            renderPersonaPool();
+          }
+        }
+      } catch (_) {
+        // Keep fast slice active cleanly
+      }
+    };
+    if (typeof window.requestIdleCallback === 'function') {
+      window.requestIdleCallback(() => { kick(); }, { timeout: 1400 });
+    } else {
+      setTimeout(kick, 700);
+    }
+  }
+
   async function loadAllData() {
     if (V17.dataLoaded || V17.dataLoading) return;
     V17.dataLoading = true;
-    try {
-      const page1Url = `${API_PERSONAS}?dataset_id=${encodeURIComponent(BUILTIN_DATASET_ID)}&page=1&page_size=${V17.pp.pageSize || 25}&sort_by=pid&sort_dir=asc`;
-      const [scRes, ppApiRes, trRes, dsRes] = await Promise.allSettled([
-        fetch('/data/schema_catalog.json'),
-        fetch(page1Url),
-        fetch('/data/demo_traces.json'),
-        fetch(API_PERSONDB_DATASETS),
-      ]);
-      if (scRes.status === 'fulfilled' && scRes.value.ok) {
-        V17.schemaCatalog = await scRes.value.json();
-        initSchemaState();
-        if (V17.sc.pendingGtTemplate) {
-          const pending = V17.sc.pendingGtTemplate;
-          V17.sc.pendingGtTemplate = null;
-          applyGroundTruthTemplateState(pending.gt, pending.activeBs);
-        }
-      }
-      if (trRes.status === 'fulfilled' && trRes.value.ok) {
-        const dt = await trRes.value.json();
-        if (dt && dt.traces) {
-          V17.demoTraces = dt.traces;
-          if (window.V23_OBSERVABLES && typeof window.V23_OBSERVABLES.registerRun === 'function') {
-            Object.keys(dt.traces).forEach((pid) => {
-              window.V23_OBSERVABLES.registerRun(dt.traces[pid], { presetId: pid });
-            });
+    const staticOnly = isStaticHostingEnv();
+
+    // Pipeline 1: Schema Catalog (450 KB) — independent, non-blocking
+    const pSchema = (async () => {
+      try {
+        const scRes = await fetch('/data/schema_catalog.json');
+        if (scRes.ok) {
+          V17.schemaCatalog = await scRes.json();
+          initSchemaState();
+          if (V17.sc.pendingGtTemplate) {
+            const pending = V17.sc.pendingGtTemplate;
+            V17.sc.pendingGtTemplate = null;
+            applyGroundTruthTemplateState(pending.gt, pending.activeBs);
           }
+          if (isViewActive('schema') || isViewActive('studio')) renderSchemaStudio();
         }
-      }
-      if (dsRes.status === 'fulfilled' && dsRes.value.ok) {
-        const dsJson = await dsRes.value.json();
-        if (dsJson && Array.isArray(dsJson.datasets)) {
-          V17.pp.datasets = dsJson.datasets;
-          if (Array.isArray(dsJson.calibration_report)) V17.pp.metaCalibration = dsJson.calibration_report;
-          if (Array.isArray(dsJson.database_benchmarks)) V17.pp.metaBenchmarks = dsJson.database_benchmarks;
-          if (dsJson.provenance_statement_zh) V17.pp.metaProvZh = dsJson.provenance_statement_zh;
-          if (dsJson.provenance_statement_en) V17.pp.metaProvEn = dsJson.provenance_statement_en;
-        }
-      }
+      } catch (_) {}
+    })();
+
+    // Pipeline 2: PersonDB — INSTANT (<300ms via local API OR 137KB gzip persona_pool_fast.json!)
+    // Never waits behind 6.27 MB demo_traces.json!
+    const pPersonas = (async () => {
       let apiLoaded = false;
-      if (ppApiRes.status === 'fulfilled' && ppApiRes.value.ok) {
-        const pJson = await ppApiRes.value.json();
-        if (pJson && pJson.ok && Array.isArray(pJson.personas)) {
-          apiLoaded = true;
-          V17.pp.serverMode = true;
-          V17.pp.serverPageRows = pJson.personas;
-          V17.pp.serverTotalAll = Number(pJson.total_all || pJson.personas.length || 0);
-          V17.pp.serverTotalFiltered = Number(pJson.total_filtered ?? pJson.total_all ?? pJson.personas.length ?? 0);
-          V17.pp.serverTotalPages = Math.max(1, Number(pJson.total_pages || 1));
-          V17.pp.page = Number(pJson.page || 1);
-          V17.pp.serverMeta = {
-            metadata: pJson.metadata || {},
-            facet_groups: pJson.facet_groups || [],
-            schema_columns: pJson.schema_columns || [],
-          };
-          cachePersonaRecords(pJson.personas);
-          V17.personaPool = {
-            format: 'paginated_api',
-            metadata: pJson.metadata || {},
-            facet_groups: pJson.facet_groups || [],
-            schema_columns: pJson.schema_columns || [],
-            total_all: V17.pp.serverTotalAll,
-            personas: pJson.personas,
-          };
-        }
-      }
-      if (!apiLoaded) {
-        // Static fallback (e.g., Cloudflare Pages): fetch bundle & decode columnar_v4 lazily per page
+      if (!staticOnly) {
         try {
-          const ppRes = await fetch('/data/persona_pool.json');
-          if (ppRes.ok) {
-            const raw = await ppRes.json();
-            if (raw && typeof raw.format === 'string' && raw.format.startsWith('columnar_v') && Array.isArray(raw.columns) && Array.isArray(raw.rows)) {
-              const cols = raw.columns.map(String);
-              const colIdx = {};
-              cols.forEach((c, i) => { colIdx[c] = i; });
-              V17.pp.staticColumnar = { columns: cols, rows: raw.rows, colIdx };
-              const firstSlice = raw.rows.slice(0, V17.pp.pageSize || 25).map((r) => decodePersonaRow(cols, r));
-              cachePersonaRecords(firstSlice);
-              V17.personaPool = {
-                format: raw.format,
-                metadata: raw.metadata || {},
-                facet_groups: raw.facet_groups || [],
-                schema_columns: raw.schema_columns || [],
-                summary_stats: raw.summary_stats || {},
-                citations: raw.citations || [],
-                total_all: raw.rows.length,
-                personas: firstSlice,
-              };
-            } else if (raw) {
-              const decoded = decodePersonaBundle(raw);
-              cachePersonaRecords(decoded.slice(0, 60));
-              V17.personaPool = Object.assign({}, raw, { personas: decoded, total_all: decoded.length });
+          const page1Url = `${API_PERSONAS}?dataset_id=${encodeURIComponent(BUILTIN_DATASET_ID)}&page=1&page_size=${V17.pp.pageSize || 25}&sort_by=pid&sort_dir=asc`;
+          const [ppApiRes, dsRes] = await Promise.allSettled([
+            fetch(page1Url),
+            fetch(API_PERSONDB_DATASETS),
+          ]);
+          if (dsRes.status === 'fulfilled' && dsRes.value.ok) {
+            const dsJson = await dsRes.value.json();
+            if (dsJson && Array.isArray(dsJson.datasets)) {
+              V17.pp.datasets = dsJson.datasets;
+              if (Array.isArray(dsJson.calibration_report)) V17.pp.metaCalibration = dsJson.calibration_report;
+              if (Array.isArray(dsJson.database_benchmarks)) V17.pp.metaBenchmarks = dsJson.database_benchmarks;
+              if (dsJson.provenance_statement_zh) V17.pp.metaProvZh = dsJson.provenance_statement_zh;
+              if (dsJson.provenance_statement_en) V17.pp.metaProvEn = dsJson.provenance_statement_en;
             }
           }
-        } catch (_) {
-          // Leave fallback empty cleanly
+          if (ppApiRes.status === 'fulfilled' && ppApiRes.value.ok) {
+            const pJson = await ppApiRes.value.json();
+            if (pJson && pJson.ok && Array.isArray(pJson.personas)) {
+              apiLoaded = true;
+              V17.pp.serverMode = true;
+              V17.pp.serverPageRows = pJson.personas;
+              V17.pp.serverTotalAll = Number(pJson.total_all || pJson.personas.length || 0);
+              V17.pp.serverTotalFiltered = Number(pJson.total_filtered ?? pJson.total_all ?? pJson.personas.length ?? 0);
+              V17.pp.serverTotalPages = Math.max(1, Number(pJson.total_pages || 1));
+              V17.pp.page = Number(pJson.page || 1);
+              V17.pp.serverMeta = {
+                metadata: pJson.metadata || {},
+                facet_groups: pJson.facet_groups || [],
+                schema_columns: pJson.schema_columns || [],
+              };
+              cachePersonaRecords(pJson.personas);
+              V17.personaPool = {
+                format: 'paginated_api',
+                metadata: pJson.metadata || {},
+                facet_groups: pJson.facet_groups || [],
+                schema_columns: pJson.schema_columns || [],
+                total_all: V17.pp.serverTotalAll,
+                personas: pJson.personas,
+              };
+            }
+          }
+        } catch (_) {}
+      }
+      if (!apiLoaded) {
+        // Two-tier progressive static loading (Cloudflare Pages):
+        // Step A: Load 557 KB (~137 KB gzip) 60-row 31-province instant slice immediately
+        let fastOk = false;
+        try {
+          const fastRes = await fetch('/data/persona_pool_fast.json');
+          if (fastRes.ok) {
+            const fastRaw = await fastRes.json();
+            fastOk = hydrateStaticPersonaBundle(fastRaw, true);
+          }
+        } catch (_) {}
+        if (fastOk) {
+          if (isViewActive('personas')) renderPersonaPool();
+          // Step B: Silently upgrade to full 1,500-row slice in background without blocking UI
+          scheduleFullStaticPersonaUpgrade();
+        } else {
+          // Direct fallback if fast slice unavailable
+          try {
+            const ppRes = await fetch('/data/persona_pool.json');
+            if (ppRes.ok) {
+              const raw = await ppRes.json();
+              hydrateStaticPersonaBundle(raw, false);
+            }
+          } catch (_) {}
         }
       }
-    } catch (_) {
-      // Fallbacks remain active cleanly
+      if (isViewActive('personas')) renderPersonaPool();
+    })();
+
+    // Pipeline 3: Demo Traces (6.27 MB) — runs independently, never blocks PersonDB or Schema
+    const pTraces = (async () => {
+      try {
+        const trRes = await fetch('/data/demo_traces.json');
+        if (trRes.ok) {
+          const dt = await trRes.json();
+          if (dt && dt.traces) {
+            V17.demoTraces = dt.traces;
+            if (window.V23_OBSERVABLES && typeof window.V23_OBSERVABLES.registerRun === 'function') {
+              Object.keys(dt.traces).forEach((pid) => {
+                window.V23_OBSERVABLES.registerRun(dt.traces[pid], { presetId: pid });
+              });
+            }
+          }
+        }
+      } catch (_) {}
+      ensureMicroWorldTrace(V17.mw.scenarioId);
+      if (isViewActive('microworld') || isViewActive('results')) renderMicroWorld();
+    })();
+
+    try {
+      await Promise.allSettled([pSchema, pPersonas, pTraces]);
     } finally {
       V17.dataLoading = false;
       V17.dataLoaded = true;
@@ -10482,8 +10571,8 @@
             <p class="v20-pp-sub">${bi(`内置 ssinfra 自主构建的「SSInfra-CN-Personas-2026（v5.0 · 借鉴 NVIDIA Nemotron-Personas 架构 · 填补中文开源空白）」——非第三方下载或爬取；在 6 视角叙事画像与技能/兴趣/职业目标范式上，集成全国 31 省（GB/T 2260）、20 门类行业（GB/T 4754-2017）、${Number(meta.unique_households || 6104).toLocaleString()} 户家庭与大五 OCEAN/前景理论先验，严格通过 33/33 项 NBS 2025（2026发布）与 NHSA 2025 官方边际校准，并支持一键上传自有授权 CSV/JSON 数据集。`, `Built-in self-curated SSInfra-CN-Personas-2026 (v5.0 · Aligned with NVIDIA Nemotron-Personas · Filling the Chinese Open-Source Gap) — NOT downloaded or scraped. Pairs 6-angle narrative personas & structured skills/hobbies/career goals with 31 provinces (GB/T 2260), 20 industries (GB/T 4754-2017), ${Number(meta.unique_households || 6104).toLocaleString()} households, OCEAN & Prospect Theory priors, and 33/33 NBS 2025 & NHSA 2025 calibration — plus 1-click licensed CSV/JSON upload.`)}</p>
           </div>
           <div class="v20-pp-stats-inline">
-            <span><strong>${Number(totalAll || 10000).toLocaleString()}</strong>${bi('人', 'rows')}</span>
-            ${isBuiltin ? `<span><strong>${Number(meta.unique_households || 6104).toLocaleString()}</strong>${bi('户', 'HH')}</span><span><strong>31</strong>${bi('省', 'prov')}</span><span><strong>${meta.facet_group_count || 9}</strong>${bi('切面', 'facets')}</span><span><strong>${meta.field_count || 129}</strong>${bi('字段', 'cols')}</span>` : ''}
+            <span><strong>${Number(isBuiltin ? (meta.total_personas || totalAll || 10000) : totalAll).toLocaleString()}</strong>${bi('人', 'rows')}</span>
+            ${isBuiltin ? `<span><strong>${Number(meta.unique_households || 6088).toLocaleString()}</strong>${bi('户', 'HH')}</span><span><strong>31</strong>${bi('省', 'prov')}</span><span><strong>${meta.facet_group_count || 10}</strong>${bi('切面', 'facets')}</span><span><strong>${meta.field_count || 135}</strong>${bi('字段', 'cols')}</span>` : ''}
           </div>
         </header>
 
