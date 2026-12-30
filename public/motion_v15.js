@@ -2134,6 +2134,8 @@
     let selectedGt = 'GT-7';
     let activeBs = new Set(['B3', 'B11']);
     let isOpen = false;
+    let lastTriggerEl = null;
+    let delegateBound = false;
 
     function ensureDom() {
       if (document.getElementById('v15StudioDrawer')) return;
@@ -2154,9 +2156,18 @@
       document.body.appendChild(dr);
     }
 
-    function render() {
+    function render(opts = {}) {
       const dr = document.getElementById('v15StudioDrawer');
       if (!dr) return;
+      const preserveScroll = opts.preserveScroll !== false;
+      const prevBodyEl = dr.querySelector('.v15-dr-body');
+      const prevGtListEl = dr.querySelector('.v15-gt-list');
+      const prevDiffEl = dr.querySelector('.v15-diff-box');
+      const savedBodyScroll = preserveScroll && prevBodyEl ? prevBodyEl.scrollTop : 0;
+      const savedGtListScroll = preserveScroll && prevGtListEl ? prevGtListEl.scrollTop : 0;
+      const savedDiffScroll = preserveScroll && prevDiffEl ? prevDiffEl.scrollTop : 0;
+      const focusRestoreAttr = opts.focusSelector || null;
+
       const zh = isZh();
       dr.setAttribute('aria-label', zh ? 'SocietyIR v1.1 实证规律与策略库' : 'SocietyIR v1.1 Ground-Truth & Strategy Library');
       const gt = GT_TEMPLATES.find(x => x.id === selectedGt) || GT_TEMPLATES[0];
@@ -2227,13 +2238,31 @@
         </div>
       `;
 
+      // Restore scroll positions synchronously so clicking GT-1..8 / B1..13 never jumps to top
+      if (preserveScroll) {
+        const nextBodyEl = dr.querySelector('.v15-dr-body');
+        const nextGtListEl = dr.querySelector('.v15-gt-list');
+        const nextDiffEl = dr.querySelector('.v15-diff-box');
+        if (nextBodyEl) nextBodyEl.scrollTop = savedBodyScroll;
+        if (nextGtListEl) nextGtListEl.scrollTop = savedGtListScroll;
+        if (nextDiffEl) nextDiffEl.scrollTop = savedDiffScroll;
+      }
+
+      if (focusRestoreAttr) {
+        const restoreEl = dr.querySelector(focusRestoreAttr);
+        if (restoreEl) {
+          try { restoreEl.focus({ preventScroll: true }); } catch (_) {}
+        }
+      }
+
       dr.querySelector('#v15DrCloseBtn')?.addEventListener('click', close);
       dr.querySelectorAll('[data-gt-id]').forEach(btn => {
         btn.addEventListener('click', () => {
-          selectedGt = btn.getAttribute('data-gt-id');
+          const gid = btn.getAttribute('data-gt-id');
+          selectedGt = gid;
           const found = GT_TEMPLATES.find(x => x.id === selectedGt);
           if (found) activeBs = new Set(found.presets);
-          render();
+          render({ preserveScroll: true, focusSelector: `[data-gt-id="${gid}"]` });
         });
       });
       dr.querySelectorAll('[data-b-id]').forEach(btn => {
@@ -2244,7 +2273,7 @@
           } else {
             activeBs.add(id);
           }
-          render();
+          render({ preserveScroll: true, focusSelector: `[data-b-id="${id}"]` });
         });
       });
       dr.querySelector('#v15DrExportBtn')?.addEventListener('click', () => {
@@ -2257,49 +2286,81 @@
         }
       });
       dr.querySelector('#v15DrApplyBtn')?.addEventListener('click', () => {
+        const bList = Array.from(activeBs);
         if (window.STATE) window.STATE.v15SocietyIRPatch = diffSpec;
-        if (window.SSINFRA_V14 && typeof window.SSINFRA_V14.jumpWithPrompt === 'function') {
-          window.SSINFRA_V14.jumpWithPrompt('', gt.scenarioId);
-        }
+
         const briefEl = document.getElementById('stScenarioBrief');
         if (briefEl) {
           briefEl.value = zh
-            ? `[SocietyIR v1.1 · ${gt.id} · ${Array.from(activeBs).join('+')}] ${gt.zh}：${gt.lawZh}`
-            : `[SocietyIR v1.1 · ${gt.id} · ${Array.from(activeBs).join('+')}] ${gt.en}: ${gt.lawEn}`;
+            ? `[SocietyIR v1.1 · ${gt.id} · ${bList.join('+')}] ${gt.zh}：${gt.lawZh}`
+            : `[SocietyIR v1.1 · ${gt.id} · ${bList.join('+')}] ${gt.en}: ${gt.lawEn}`;
         }
-        if (typeof window.showToast === 'function') {
-          window.showToast(zh ? `已载入 ${gt.id} 实验草稿（含 ${Array.from(activeBs).join(' + ')} 策略补丁）` : `Loaded ${gt.id} draft (${Array.from(activeBs).join(' + ')} patch)`);
+
+        let loadedIntoV17 = false;
+        if (window.SSINFRA_V17 && typeof window.SSINFRA_V17.loadGroundTruthTemplate === 'function') {
+          loadedIntoV17 = !!window.SSINFRA_V17.loadGroundTruthTemplate(gt, bList);
+        } else if (window.SSINFRA_V14 && typeof window.SSINFRA_V14.jumpWithPrompt === 'function') {
+          window.SSINFRA_V14.jumpWithPrompt('', gt.scenarioId);
         }
-        close();
+
+        if (!loadedIntoV17 && typeof window.showToast === 'function') {
+          window.showToast(zh ? `已载入 ${gt.id} 实验草稿（含 ${bList.join(' + ')} 策略补丁）` : `Loaded ${gt.id} draft (${bList.join(' + ')} patch)`);
+        }
+        close({ skipFocusRestore: loadedIntoV17 });
       });
     }
 
     function open() {
       ensureDom();
+      const activeEl = document.activeElement;
+      if (activeEl && activeEl !== document.body && !document.getElementById('v15StudioDrawer')?.contains(activeEl)) {
+        lastTriggerEl = activeEl;
+      }
       isOpen = true;
       const dr = document.getElementById('v15StudioDrawer');
       if (dr) dr.inert = false;
-      render();
+      render({ preserveScroll: false });
       document.getElementById('v15DrawerBackdrop')?.classList.add('open');
       dr?.classList.add('open');
-      setTimeout(() => document.getElementById('v15DrCloseBtn')?.focus(), 40);
+      setTimeout(() => {
+        if (!isOpen) return;
+        try { document.getElementById('v15DrCloseBtn')?.focus({ preventScroll: true }); } catch (_) {}
+      }, 40);
     }
 
-    function close() {
+    function close(opts = {}) {
       isOpen = false;
       const dr = document.getElementById('v15StudioDrawer');
+      if (dr && dr.contains(document.activeElement)) {
+        try { document.activeElement.blur(); } catch (_) {}
+      }
       document.getElementById('v15DrawerBackdrop')?.classList.remove('open');
       dr?.classList.remove('open');
       if (dr) dr.inert = true;
-      document.getElementById('v15OpenStrategyDrawerBtn')?.focus();
+      if (!opts || !opts.skipFocusRestore) {
+        const candidates = [lastTriggerEl, document.getElementById('v15OpenStrategyDrawerBtn'), document.getElementById('v14BtnV15Laws')];
+        for (const el of candidates) {
+          if (el && el.isConnected && el.offsetParent !== null) {
+            try { el.focus({ preventScroll: true }); } catch (_) {}
+            break;
+          }
+        }
+      }
     }
 
     function init() {
-      const btn = document.getElementById('v15OpenStrategyDrawerBtn');
-      if (btn) btn.addEventListener('click', open);
-      document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && isOpen) close();
-      });
+      if (!delegateBound) {
+        delegateBound = true;
+        document.addEventListener('click', (e) => {
+          const trigger = e.target && e.target.closest ? e.target.closest('#v15OpenStrategyDrawerBtn') : null;
+          if (!trigger) return;
+          e.preventDefault();
+          open();
+        });
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && isOpen) close();
+        });
+      }
     }
 
     return {

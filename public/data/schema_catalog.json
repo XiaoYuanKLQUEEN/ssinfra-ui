@@ -229,15 +229,15 @@
         {
           "path": "metadata.description",
           "key": "description",
-          "label_zh": "自然语言世界目标",
-          "label_en": "Natural-Language World Goal",
+          "label_zh": "自然语言世界目标（决定重点观测的核心曲线）",
+          "label_en": "World Goal & Core Curves to Observe",
           "required": false,
           "type": "textarea",
           "default": "",
-          "placeholder_zh": "例如：观察 120 名居民在谣言出现后第 4 天官方辟谣前的信任演化轨迹。",
-          "placeholder_en": "e.g., Observe trust erosion among 120 residents after a rumor emerges and before an official debunk.",
-          "help_zh": "选填：用自然语言补充研究问题、场景背景或关注的现象。",
-          "help_en": "Optional: free-form research question or scenario goal."
+          "placeholder_zh": "例：重点观测「政策/事件触发后第 1–12 期不同圈层的采纳率与信任度演化曲线」，以及「加息/辟谣冲击出现后的拐点变化」…",
+          "placeholder_en": "e.g., Focus on adoption and trust evolution curves across circles from ticks 1–12, plus inflection points after a policy hike or debunk…",
+          "help_zh": "请认真填写！你在这里写下的研究目标，将直接决定系统为你重点追踪和绘制的核心演化曲线与对照指标（例如：观望人群转向采纳的比例曲线、加息后就业率与股指走势、谣言辟谣前后的信任回升曲线）。",
+          "help_en": "Write carefully: your goal directly determines which headline evolution curves and comparison indicators the platform tracks and plots for your study."
         }
       ]
     },
@@ -263,8 +263,8 @@
           "enum": [
             {
               "value": "china_census_cfps_10000",
-              "label_zh": "内置 · 中国七普/NBS 2024 万人基准库 (10,000 人)",
-              "label_en": "Built-in · China 7th Census / NBS 2024 Benchmark (10,000)"
+              "label_zh": "内置 · ssinfra 自建中国全切面合成人口基准库（2026 版 · NBS 2025 · 10,000 人）",
+              "label_en": "Built-in · ssinfra China Full-Facet Synthetic PersonDB (2026 Ed. · NBS 2025 · 10,000)"
             },
             {
               "value": "external_file",
@@ -272,10 +272,10 @@
               "label_en": "Upload External CSV/JSON PersonDB"
             }
           ],
-          "help_zh": "必填：选择内置 · 中国七普/NBS 2024 万人基准库 (10,000 人) 或上传自有 CSV/JSON 人口文件。",
-          "help_en": "Required: use the built-in China 7th Census / NBS 2024 10,000-person benchmark DB or upload an external CSV/JSON file.",
-          "fill_guide_zh": "选择内置 · 中国七普/NBS 2024 万人基准库 (10,000 人)，或上传自有 CSV/JSON 人口表。",
-          "fill_guide_en": "Use the built-in China 7th Census / NBS 2024 10,000-person benchmark DB or upload your own CSV/JSON file."
+          "help_zh": "必填：选择内置 · ssinfra 自建中国全切面合成人口基准库（2026 版，NBS 2025 统计公报），或上传自有 CSV/JSON 人口文件。",
+          "help_en": "Required: use the built-in ssinfra 2026 Edition China full-facet synthetic benchmark (NBS 2025 Communiqué, 10,000 people) or upload an external CSV/JSON file.",
+          "fill_guide_zh": "选择内置 · ssinfra 自建中国全切面合成人口基准库（2026 版，NBS 2025 统计公报），或上传自有 CSV/JSON 人口表。",
+          "fill_guide_en": "Use the built-in ssinfra 2026 Edition China full-facet synthetic benchmark (NBS 2025 Communiqué, 10,000 people) or upload your own CSV/JSON file."
         },
         {
           "path": "population.persondb_source.sample_size",
@@ -1655,11 +1655,11 @@
               "key": "description",
               "label_zh": "实验研究说明",
               "label_en": "Description",
-              "plain_name_zh": "实验想研究什么（背景说明）",
-              "plain_name_en": "Research Question Summary",
-              "fill_guide_zh": "用一两句话说明你想测试的政策、假设或社会现象，不填也会使用默认说明。",
-              "fill_guide_en": "Write one or two sentences describing the scenario and policy question you are testing.",
-              "example_val": "比较加息 100 个基点前后 13 个月的股指、就业和家庭储蓄变化。",
+              "plain_name_zh": "自然语言世界目标（决定重点观测的核心曲线）",
+              "plain_name_en": "World Goal & Core Curves to Observe",
+              "fill_guide_zh": "请认真填写！你在这里写下的研究目标，将直接决定系统为你重点追踪和绘制的核心演化曲线与对照指标（例如：观望人群转向采纳的比例曲线、加息后就业率与股指走势、谣言辟谣前后的信任回升曲线）。",
+              "fill_guide_en": "Write carefully: your goal directly determines which headline evolution curves and comparison indicators the platform tracks and plots for your study.",
+              "example_val": "重点观测「政策/事件触发后第 1–12 期不同圈层的采纳率与信任度演化曲线」，以及「加息/辟谣冲击出现后的拐点变化」。",
               "type": "string",
               "required": false,
               "has_default": true,

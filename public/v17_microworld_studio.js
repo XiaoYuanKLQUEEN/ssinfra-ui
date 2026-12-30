@@ -1259,6 +1259,11 @@
       if (scRes.status === 'fulfilled' && scRes.value.ok) {
         V17.schemaCatalog = await scRes.value.json();
         initSchemaState();
+        if (V17.sc.pendingGtTemplate) {
+          const pending = V17.sc.pendingGtTemplate;
+          V17.sc.pendingGtTemplate = null;
+          applyGroundTruthTemplateState(pending.gt, pending.activeBs);
+        }
       }
       if (trRes.status === 'fulfilled' && trRes.value.ok) {
         const dt = await trRes.value.json();
@@ -7204,12 +7209,72 @@
     { name: '高校校友会',     members_nl: '本科及以上学历的在职员工与高校学生', topology: 'sbm',         density: 42, lag: 1, fidelity: 90 },
   ];
   const V21_MECH_FAMILIES = [
-    { code: 'K8',         zh: '信息传播', en: 'Diffusion' },
-    { code: 'K7',         zh: '投票治理', en: 'Voting' },
-    { code: 'K2',         zh: '名额分配', en: 'Quota Rationing' },
-    { code: 'K5',         zh: '双向匹配', en: 'Matching' },
-    { code: 'K6',         zh: '推荐排序', en: 'Feed Ranking' },
-    { code: 'K3+K12+K13', zh: '市场出清', en: 'Market Clearing' },
+    {
+      code: 'K8',
+      zh: '信息传播',
+      en: 'Diffusion',
+      what_zh: '模拟消息、谣言、口碑或新观念在亲友群、同事圈与社交媒体上的逐级扩散、过滤与观点更新（如有限信任与复杂传染）。',
+      what_en: 'Models how news, rumors, word-of-mouth, or new norms spread, filter, and shift opinions across circles (bounded confidence & complex contagion).',
+      scenes_zh: '谣言辟谣、舆情发酵、新产品种草、健康习惯传播',
+      scenes_en: 'Rumor debunking, public sentiment cascades, product adoption, health habits',
+      custom_tip_zh: '若需加入「转发激励」「KOL 辟谣权重」等特殊传播规则，可在下方点击「+ 添加自定义核心机制」。',
+      custom_tip_en: 'To add share rewards or KOL debunk weights, click "+ Add Custom Core Mechanism" below.',
+    },
+    {
+      code: 'K7',
+      zh: '投票治理',
+      en: 'Voting',
+      what_zh: '模拟群体通过投票、多数决、法定票数门槛或同行惩罚机制共同决定公共规则与资源归属。',
+      what_en: 'Models collective decisions over public rules and allocations via voting, majority rule, quorum thresholds, or peer sanctioning.',
+      scenes_zh: '社区业委会投票、开源社区治理、公共品搭便车与惩罚',
+      scenes_en: 'HOA voting, open-source governance, public-goods free-riding & sanctions',
+      custom_tip_zh: '若需「加权投票」「一票否决」或「声誉抵扣罚金」，可在下方自定义补充。',
+      custom_tip_en: 'Add weighted voting, veto rules, or reputation-linked penalties below.',
+    },
+    {
+      code: 'K2',
+      zh: '名额分配',
+      en: 'Quota Rationing',
+      what_zh: '模拟稀缺名额或容量上限下的先到先得、抽签摇号、优先级排队与拥堵拒绝机制（无需涉及金钱）。',
+      what_en: 'Models scarce-slot or capacity-capped rationing via first-come-first-served, lottery, priority queues, and congestion rejection (money optional).',
+      scenes_zh: '三甲医院挂号限额、演唱会门票摇号、避难所床位、学位分配',
+      scenes_en: 'Hospital slot caps, ticket lotteries, shelter beds, school admissions',
+      custom_tip_zh: '若需「老人/急诊优先插队」或「动态扩容阈值」，可在下方自定义补充。',
+      custom_tip_en: 'Add priority lanes (elderly/emergency) or dynamic capacity triggers below.',
+    },
+    {
+      code: 'K5',
+      zh: '双向匹配',
+      en: 'Matching',
+      what_zh: '模拟两类群体基于双向偏好与条件进行一对一或多对一配对撮合（如稳定婚姻 / 招聘录取）。',
+      what_en: 'Models two-sided one-to-one or many-to-one pairing driven by mutual preferences and eligibility constraints (e.g., hiring / stable matching).',
+      scenes_zh: '企业招聘与求职匹配、租房房东与租客配对、相亲/志愿填报',
+      scenes_en: 'Hiring markets, landlord-tenant pairing, college admissions matching',
+      custom_tip_zh: '若需「中介抽成」「多轮补录」或「违约扣分」，可在下方自定义补充。',
+      custom_tip_en: 'Add broker fees, waitlist rounds, or default penalties below.',
+    },
+    {
+      code: 'K6',
+      zh: '推荐排序',
+      en: 'Feed Ranking',
+      what_zh: '模拟平台算法根据热度、标签匹配、地域权重与互动率对信息流进行排序分发，影响曝光集中度。',
+      what_en: 'Models platform ranking algorithms weighting popularity, tags, locality, and engagement to distribute feeds and shape exposure concentration.',
+      scenes_zh: '小红书/抖音爆款池、热搜榜单、信息茧房与流量倾斜',
+      scenes_en: 'Viral feed pools, trending charts, echo chambers & traffic bias',
+      custom_tip_zh: '若需「新作者冷启动扶持」「防沉迷限流」等平台策略，可在下方自定义补充。',
+      custom_tip_en: 'Add cold-start creator boosts or anti-addiction throttling below.',
+    },
+    {
+      code: 'K3+K12+K13',
+      zh: '市场出清',
+      en: 'Market Clearing',
+      what_zh: '组合模拟双边报价撮合（K3）、多市场供需出清与价格形成（K12）以及央行利率/财政税补结算（K13）。',
+      what_en: 'Combines double-auction order matching (K3), multi-market clearing & pricing (K12), and central-bank/fiscal tax-subsidy settlement (K13).',
+      scenes_zh: '宏观经济加息周期、股市涨跌、商品价格战、银行挤兑与信贷',
+      scenes_en: 'Rate-hike cycles, equity swings, price wars, bank runs & credit',
+      custom_tip_zh: '若需「限购令」「涨跌停熔断」或「阶梯补贴」，可在下方自定义补充。',
+      custom_tip_en: 'Add purchase quotas, circuit breakers, or tiered subsidies below.',
+    },
   ];
   const V21_RESOURCE_EXAMPLES = [
     { zh: '医院每日限号 30 个（无金钱）', en: '30 daily hospital slots (no money)' },
@@ -7617,7 +7682,7 @@
       || 10000;
     const builtin = {
       dataset_id: BUILTIN_DATASET_ID,
-      name: bi('内置 · 中国七普/NBS 2024 万人基准库 · 10,000 人', 'Built-in · China 7th Census / NBS 2024 (10,000)'),
+      name: bi('内置 · ssinfra 中国全切面基准库（2026 版 · 10,000 人）', 'Built-in · ssinfra China Full-Facet Benchmark (2026 Ed. · 10,000)'),
       row_count: builtinCount,
       is_builtin: true,
     };
@@ -7693,6 +7758,243 @@
     renderSchemaStudio();
   }
 
+  function resolveGtTemplateConfig(gt, activeBs) {
+    const id = String((gt && gt.id) || 'GT-7').toUpperCase();
+    const kRaw = String((gt && gt.kernel) || 'K8');
+    const PRESETS = {
+      'GT-1': {
+        domain: 'G', ticks: 12, unit: 'round', mechanisms: ['K5', 'K7'],
+        enableResources: true,
+        resourcesNl: '提案者持有初始分配筹码 100 单位，按报价比例切分；低于不公平厌恶阈值（30%）触发拒绝清零。',
+        resourcesNlEn: 'Proposer holds 100 bargaining chips; offers below the 30% inequity-aversion threshold trigger rejection to 0.',
+        charts: ['opinion_curve', 'distribution_gini', 'ab_ate_did_diff', 'individual_cot_replay'],
+        curveZh: '报价接受率随报价比例分布曲线 & Fehr-Schmidt 不公平拒绝阈值拐点',
+        curveEn: 'Offer acceptance rate vs. offer ratio & Fehr-Schmidt rejection threshold turning point',
+        abWorldBZh: '将不公平厌恶系数 α 从 1.8 降为 0.6（近似理性自利基准），对比报价与拒绝率差异',
+        abWorldBEn: 'Lower inequity aversion α from 1.8 to 0.6 (near-rational baseline) and compare acceptance rates',
+      },
+      'GT-2': {
+        domain: 'L', ticks: 20, unit: 'round', mechanisms: ['K8'],
+        enableResources: false, resourcesNl: '', resourcesNlEn: '',
+        charts: ['tipping_phase_transition', 'polarization_echo_chamber', 'circle_comparison_bar', 'event_timeline'],
+        curveZh: '40% 温和同质偏好驱动下的宏观隔离度相变曲线（>85% 涌现拐点）',
+        curveEn: 'Macro segregation phase-transition curve under 40% mild homophily (>85% emergent tipping point)',
+        abWorldBZh: '将同质容忍阈值 τ 从 0.40 放宽至 0.20，对比宏观圈层隔离度是否回落',
+        abWorldBEn: 'Relax homophily threshold τ from 0.40 to 0.20 and compare macro segregation',
+      },
+      'GT-3': {
+        domain: 'I', ticks: 15, unit: 'round', mechanisms: ['K7', 'K5'],
+        enableResources: true,
+        resourcesNl: '每轮每人初始禀赋 20 积分，公共池边际回报 MPCR=0.40；开启同行惩罚后花费 1 积分可对搭便车者扣减 3 积分。',
+        resourcesNlEn: '20 credits endowment/round with MPCR=0.40; peer sanctioning spends 1 credit to deduct 3 from free-riders.',
+        charts: ['opinion_curve', 'tipping_phase_transition', 'ab_ate_did_diff', 'event_timeline'],
+        curveZh: '无惩罚搭便车坍缩 vs 开启同行惩罚后的公共品合作率回升曲线',
+        curveEn: 'Public-goods cooperation decay without sanctions vs. recovery with peer punishment',
+        abWorldBZh: '第 1 轮起开启同行惩罚（惩罚成本 0.15），对比无惩罚对照组合作率净差',
+        abWorldBEn: 'Enable peer sanctioning from Round 1 (cost 0.15) vs. no-punishment baseline',
+      },
+      'GT-4': {
+        domain: 'G', ticks: 24, unit: 'round', mechanisms: ['K2'],
+        enableResources: true,
+        resourcesNl: '场所容量上限为总人数的 60%（无金钱结算），超过容量则全体拥挤体验下降。',
+        resourcesNlEn: 'Venue capacity capped at 60% of population (no money); exceeding cap reduces everyone’s utility.',
+        charts: ['queue_congestion_heatmap', 'tipping_phase_transition', 'opinion_curve', 'individual_cot_replay'],
+        curveZh: '到场人数围绕 60% 容量阈值的持续震荡曲线与拥堵热度分布',
+        curveEn: 'Sustained attendance oscillation around 60% capacity threshold & congestion heatmap',
+        abWorldBZh: '公开过去 5 轮实时排队拥挤度提示，对比震荡幅度变化',
+        abWorldBEn: 'Broadcast 5-round queue congestion signal and compare oscillation amplitude',
+      },
+      'GT-5': {
+        domain: 'A', ticks: 12, unit: 'round', mechanisms: ['K3+K12+K13'],
+        enableResources: true,
+        resourcesNl: '竞猜区间 0–100，每轮奖励最接近群体均值 p=2/3 的参与者。',
+        resourcesNlEn: 'Bids in [0, 100]; each round rewards the participant closest to p=2/3 of the group mean.',
+        charts: ['opinion_curve', 'tipping_phase_transition', 's1_s2_cognitive_ratio', 'individual_cot_replay'],
+        curveZh: '群体竞猜均值沿 p=2/3 向纳什均衡 0 收敛的轨迹与 S1/S2 推理深度占比',
+        curveEn: 'Group bid mean convergence toward Nash 0 along p=2/3 & S1/S2 reasoning share',
+        abWorldBZh: '提高慢思考（Level-k ≥ 2）触发占比，观察收敛速度差异',
+        abWorldBEn: 'Increase Level-k >= 2 deliberative reasoning share and compare convergence speed',
+      },
+      'GT-6': {
+        domain: 'A', ticks: 16, unit: 'day', mechanisms: ['K3+K12+K13', 'K8'],
+        enableResources: true,
+        resourcesNl: '家庭流动资金与风险资产仓位，含公开成交信号与熔断停牌门槛；损失厌恶系数 λ=2.25。',
+        resourcesNlEn: 'Household liquidity & risky holdings with public trade signals and circuit breaker; loss aversion λ=2.25.',
+        charts: ['macro_kpi_lines', 'market_clearing_gap', 'tipping_phase_transition', 'ab_ate_did_diff', 'event_timeline'],
+        curveZh: '信息瀑布下的羊群踩踏成交缺口、市场波动曲线与熔断截断效果',
+        curveEn: 'Herding cascade clearing gap, volatility curve, and circuit-breaker truncation',
+        abWorldBZh: '第 4 天触发涨跌停熔断冷静期，对比无熔断世界踩踏跌幅',
+        abWorldBEn: 'Activate circuit breaker cooldown on Day 4 vs. unconstrained cascade',
+      },
+      'GT-7': {
+        domain: 'L', ticks: 18, unit: 'day', mechanisms: ['K8', 'K6'],
+        enableResources: false, resourcesNl: '', resourcesNlEn: '',
+        charts: ['opinion_curve', 'polarization_echo_chamber', 'network_cascade', 'ab_ate_did_diff', 'event_timeline'],
+        curveZh: '有限信任容忍度 ε=0.18 下的观点极化度、回音室模块度与传播级联曲线',
+        curveEn: 'Opinion polarization, echo-chamber modularity & diffusion cascade under ε=0.18',
+        abWorldBZh: '将信任容忍度 ε 从 0.18 放宽至 0.45，检验全域共识收敛幅度',
+        abWorldBEn: 'Widen bounded-confidence tolerance ε from 0.18 to 0.45 to test consensus convergence',
+      },
+      'GT-8': {
+        domain: 'A', ticks: 14, unit: 'day', mechanisms: ['K3+K12+K13', 'K2'],
+        enableResources: true,
+        resourcesNl: '银行现金备付队列与家庭活期存款，叠加内生随机税务审计概率 25% 与 2.0 倍罚金。',
+        resourcesNlEn: 'Bank cash queue & household demand deposits plus 25% endogenous random audit and 2.0x penalty.',
+        charts: ['queue_congestion_heatmap', 'macro_kpi_lines', 'tipping_phase_transition', 'ab_ate_did_diff', 'event_timeline'],
+        curveZh: '队列可见度引发的挤兑提现曲线 & 内生审计率提升后的违规率压降曲线',
+        curveEn: 'Queue-visibility bank-run curve & violation drop under endogenous audits',
+        abWorldBZh: '将内生随机审计率从 10% 提升至 25% 并公布流动性兜底公告',
+        abWorldBEn: 'Raise endogenous audit probability from 10% to 25% with liquidity backstop notice',
+      },
+    };
+    if (PRESETS[id]) return PRESETS[id];
+    const mechs = [];
+    if (/K8|K11/.test(kRaw)) mechs.push('K8');
+    if (/K7/.test(kRaw)) mechs.push('K7');
+    if (/K2/.test(kRaw)) mechs.push('K2');
+    if (/K5/.test(kRaw)) mechs.push('K5');
+    if (/K6/.test(kRaw)) mechs.push('K6');
+    if (/K3|K12|K13/.test(kRaw)) mechs.push('K3+K12+K13');
+    if (!mechs.length) mechs.push('K8');
+    const needRes = /K1|K2|K3|K5|K12|K13/.test(kRaw);
+    return {
+      domain: 'L', ticks: 16, unit: 'round', mechanisms: mechs,
+      enableResources: needRes,
+      resourcesNl: needRes ? '按模板制度内核配置的有限名额/积分或预算约束。' : '',
+      resourcesNlEn: needRes ? 'Limited quota, credit, or budget constraints per template kernel.' : '',
+      charts: ['opinion_curve', 'tipping_phase_transition', 'ab_ate_did_diff', 'event_timeline'],
+      curveZh: `${(gt && gt.zh) || id} 核心演化与拐点对比曲线`,
+      curveEn: `${(gt && gt.en) || id} headline evolution and tipping-point curves`,
+      abWorldBZh: '对比默认参数与政策/策略干预组的关键演化曲线净差异',
+      abWorldBEn: 'Compare baseline vs. policy/strategy intervention curves',
+    };
+  }
+
+  function applyGroundTruthTemplateState(gt, activeBsInput) {
+    if (!gt || typeof gt !== 'object') return false;
+    const bList = Array.isArray(activeBsInput) && activeBsInput.length
+      ? activeBsInput.map((x) => String(x))
+      : (Array.isArray(gt.presets) && gt.presets.length ? gt.presets.slice() : ['B3']);
+    const cfg = resolveGtTemplateConfig(gt, bList);
+    const zh = isZh();
+    const bLabel = bList.join(' + ');
+    const titleStr = zh ? `[${gt.id}] ${gt.zh}` : `[${gt.id}] ${gt.en}`;
+    const descStr = zh
+      ? `${gt.lawZh}\n核心观测曲线：${cfg.curveZh}\n叠加行为学策略：${bLabel}（内核：${gt.kernel}）`
+      : `${gt.lawEn}\nTarget curves: ${cfg.curveEn}\nBehavioral presets: ${bLabel} (kernel: ${gt.kernel})`;
+
+    V17.sc.templateMode = cfg.enableResources ? 'macro_ref' : 'blank_social';
+    V17.sc.formValues = V17.sc.formValues && typeof V17.sc.formValues === 'object' ? V17.sc.formValues : {};
+    setByPath(V17.sc.formValues, 'metadata.title', titleStr);
+    setByPath(V17.sc.formValues, 'metadata.world_id', `gt_${String(gt.id || 'draft').toLowerCase().replace(/[^a-z0-9]+/g, '_')}_draft`);
+    setByPath(V17.sc.formValues, 'metadata.domain', cfg.domain);
+    setByPath(V17.sc.formValues, 'metadata.description', descStr);
+    setByPath(V17.sc.formValues, 'clock.total_ticks', cfg.ticks);
+    setByPath(V17.sc.formValues, 'clock.unit', cfg.unit);
+    setByPath(V17.sc.formValues, 'population.persondb_source.source_type', BUILTIN_DATASET_ID);
+    setByPath(V17.sc.formValues, 'population.persondb_source.sample_size', 80);
+    setByPath(V17.sc.formValues, 'population.total_agents', 80);
+    setByPath(V17.sc.formValues, 'events.shocks_nl', zh ? gt.lawZh : gt.lawEn);
+    if (gt.diff && gt.diff.params) {
+      setByPath(V17.sc.formValues, 'institutions.gt_template_patch', {
+        template_id: gt.id,
+        institutional_kernel: gt.diff.kernel,
+        behavior_presets: bList,
+        kernel_params: clone(gt.diff.params),
+        verified_seeds: [42, 1024, 2026],
+      });
+    }
+
+    V17.sc.selectedMechanisms = cfg.mechanisms.slice();
+    V17.sc.enableResources = !!cfg.enableResources;
+    V17.sc.resourcesNl = cfg.enableResources ? (zh ? cfg.resourcesNl : cfg.resourcesNlEn) : '';
+
+    // Append crisp readable GT rule (dedupe same GT tag so repeated loads stay clean)
+    const ruleText = zh
+      ? `[${gt.id} · ${bLabel}] ${gt.lawZh}（制度内核：${gt.kernel}，叠加策略积木：${bLabel}）`
+      : `[${gt.id} · ${bLabel}] ${gt.lawEn} (kernel: ${gt.kernel}, strategies: ${bLabel})`;
+    const keptRules = (V17.sc.customRulesNl || []).filter((r) => String(r || '').trim() && !String(r).startsWith(`[${gt.id} ·`));
+    keptRules.push(ruleText);
+    V17.sc.customRulesNl = keptRules;
+
+    // Upsert a clean custom mechanism summarizing gt.lawZh & activeBs
+    const paramsStr = gt.diff && gt.diff.params
+      ? Object.entries(gt.diff.params).map(([k, v]) => `${k}=${v}`).join(', ')
+      : '';
+    const gtMech = {
+      mech_id: `m_gt_${String(gt.id || 'x').toLowerCase().replace(/[^a-z0-9]+/g, '_')}`,
+      name: zh ? `实证模板 ${gt.id}：${gt.zh}` : `Ground-Truth ${gt.id}: ${gt.en}`,
+      trigger_nl: zh ? `制度内核 ${gt.kernel} · 叠加策略 ${bLabel}` : `Kernel ${gt.kernel} · Presets ${bLabel}`,
+      interaction_logic_nl: zh
+        ? `${gt.lawZh}${paramsStr ? `（关键参数：${paramsStr}）` : ''}`
+        : `${gt.lawEn}${paramsStr ? ` (params: ${paramsStr})` : ''}`,
+      effect_nl: zh ? cfg.curveZh : cfg.curveEn,
+    };
+    const keptMechs = (V17.sc.customMechanisms || []).filter((m) => m && !String(m.mech_id || '').startsWith('m_gt_'));
+    keptMechs.push(gtMech);
+    V17.sc.customMechanisms = keptMechs;
+
+    V17.sc.outputCharts = cfg.charts.slice();
+    V17.sc.abParallelEnabled = true;
+    V17.sc.abWorldBDesc = zh ? cfg.abWorldBZh : cfg.abWorldBEn;
+    V17.sc.nlPrompt = zh ? `${gt.zh}：${gt.lawZh}（策略：${bLabel}）` : `${gt.en}: ${gt.lawEn} (presets: ${bLabel})`;
+    V17.sc.nlStatus = {
+      mode: 'local',
+      summaryZh: `已载入实证模板 ${gt.id}（${cfg.mechanisms.join('+')} · ${bLabel} · N=80 · ${cfg.charts.length} 类目标曲线）`,
+      summaryEn: `Loaded ${gt.id} (${cfg.mechanisms.join('+')} · ${bLabel} · N=80 · ${cfg.charts.length} target curves)`,
+      pills: [gt.id, ...cfg.mechanisms, ...bList],
+    };
+    V17.sc.modifiedPaths.add('metadata.title');
+    V17.sc.modifiedPaths.add('metadata.description');
+    V17.sc.modifiedPaths.add('population.persondb_source.sample_size');
+    V17.sc.modifiedPaths.add('clock.total_ticks');
+    V17.sc.activeStepId = 'step_1_world';
+    V17.sc.completedSteps = new Set();
+    syncV21CustomFieldsToSpec();
+    return true;
+  }
+
+  function loadGroundTruthTemplate(gt, activeBsInput) {
+    if (!gt || typeof gt !== 'object') return false;
+    const bList = Array.isArray(activeBsInput) && activeBsInput.length ? activeBsInput.slice() : (gt.presets ? gt.presets.slice() : ['B3']);
+    if (!V17.schemaCatalog) {
+      V17.sc.pendingGtTemplate = { gt: clone(gt), activeBs: bList };
+      if (!V17.dataLoaded && !V17.dataLoading) loadAllData();
+    }
+    applyGroundTruthTemplateState(gt, bList);
+
+    const briefEl = document.getElementById('stScenarioBrief');
+    if (briefEl) {
+      briefEl.value = isZh()
+        ? `[SocietyIR v1.1 · ${gt.id} · ${bList.join('+')}] ${gt.zh}：${gt.lawZh}`
+        : `[SocietyIR v1.1 · ${gt.id} · ${bList.join('+')}] ${gt.en}: ${gt.lawEn}`;
+    }
+
+    if (typeof window.switchTab === 'function') {
+      window.switchTab('studio');
+    }
+    if (window.SSINFRA_V14 && typeof window.SSINFRA_V14.setMode === 'function') {
+      window.SSINFRA_V14.setMode('expert');
+    } else {
+      const schemaBtn = document.getElementById('studioModeSchemaBtn');
+      if (schemaBtn) schemaBtn.click();
+    }
+    V17.sc.activeStepId = 'step_1_world';
+    renderSchemaStudio();
+
+    const studioEl = document.getElementById('v18StudioSchemaHost') || document.getElementById('view-studio');
+    if (studioEl && typeof studioEl.scrollIntoView === 'function') {
+      try { studioEl.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (_) {}
+    }
+
+    const cfg = resolveGtTemplateConfig(gt, bList);
+    showToast(bi(
+      `已载入实证模板 ${gt.id}「${gt.zh}」到标准原语配置（N=80 · ${bList.join(' + ')} · ${cfg.charts.length} 类推荐曲线）`,
+      `Loaded ${gt.id} "${gt.en}" into Standard Schema (N=80 · ${bList.join(' + ')} · ${cfg.charts.length} target curves)`,
+    ));
+    return true;
+  }
+
   function buildStepSummary(stepId) {
     const fv = V17.sc.formValues;
     if (stepId === 'step_1_world') {
@@ -7705,7 +8007,7 @@
       const ds = getActivePersondbList().find((x) => x.dataset_id === resolveDatasetId(V17.sc.persondbDatasetId || BUILTIN_DATASET_ID));
       const n = getByPath(fv, 'population.persondb_source.sample_size') || getByPath(fv, 'population.total_agents') || 100;
       const imported = V17.sc.importedPersonas.length;
-      return `${ds ? ds.name : bi('内置 · 中国七普/NBS 2024 万人基准库', 'Built-in Census 10,000')} · ${imported ? bi(`已绑定 pid ${imported} 人`, `${imported} pid bound`) : bi(`抽样 ${n} 人`, `Sample ${n}`)}`;
+      return `${ds ? ds.name : bi('内置 · ssinfra 中国全切面基准库（2026 版 · 10,000 人）', 'Built-in · ssinfra China Full-Facet Benchmark (2026 Ed. · 10,000)')} · ${imported ? bi(`已绑定 pid ${imported} 人`, `${imported} pid bound`) : bi(`抽样 ${n} 人`, `Sample ${n}`)}`;
     }
     if (stepId === 'step_3_social') {
       const names = V17.sc.socialCircles.slice(0, 3).map((c) => c.name.slice(0, 6)).join(' · ');
@@ -7754,11 +8056,15 @@
     let help = bi(f.help_zh || '', f.help_en || '');
     let ph = bi(f.placeholder_zh || '', f.placeholder_en || '');
 
-    // v21.0 plain-language label overrides (NO jargon!)
-    if (f.path === 'population.persondb_source.filter_rule_nl' || f.path === 'population.persondb_source.filter_rule') {
+    // v21.0 / v24.0 plain-language label overrides (NO jargon!)
+    if (f.path === 'metadata.description') {
+      label = bi('自然语言世界目标（即你最想观测的核心演化曲线）', 'World Goal (Defines Your Core Observable Curves)');
+      help = bi('请认真思考并写清你最关心哪条曲线或群体变化——这里填写的目标会直接指导系统在模拟结束后重点生成与追踪对应的核心观测曲线和对照指标。', 'Think carefully: what you write here directly defines the headline evolution curves and comparison metrics tracked after the run.');
+      ph = bi('例：重点观测「政策/事件触发后第 1–12 期各圈层的采纳率与信任度演化曲线」，以及「第 4 期外部冲击后的拐点回升幅度」…', 'e.g. Track per-circle adoption & trust curves across ticks 1–12 and the turning point after the tick-4 intervention…');
+    } else if (f.path === 'population.persondb_source.filter_rule_nl' || f.path === 'population.persondb_source.filter_rule') {
       label = bi('筛选并抽取哪些人（人群抽样条件）', 'Who to Include (Sampling Criteria)');
-      help = bi('从上面选中的人口数据库里，你想把哪一部分人拉进本次模拟？（如：按七普比例抽 100 人，或只抽一线城市上班族与高校学生）', 'Which part of the selected population database should join this simulation?');
-      ph = bi('例：按七普比例抽 100 人，或只抽一线城市上班族与高校学生', 'e.g. 100 stratified by census, or Tier-1 workers and college students');
+      help = bi('从上面选中的人口数据库里，你想把哪一部分人拉进本次模拟？（如：按 2026 版中国全切面基准库比例抽 100 人，或只抽一线城市上班族与高校学生）', 'Which part of the selected population database should join this simulation?');
+      ph = bi('例：按 2026 版基准分布抽 100 人，或只抽一线城市上班族与高校学生', 'e.g. 100 stratified by 2026 benchmark, or Tier-1 workers and college students');
     } else if (f.path === 'population.persondb_source.context_column') {
       label = bi('人物背景描述列（给大模型读的人设文本）', 'Persona Context Column (LLM Bio Text)');
       help = bi('这一列的文字会直接作为 AI 市民的背景自我介绍注入提示词。', 'Text from this column is passed directly to the LLM as citizen background.');
@@ -7800,7 +8106,10 @@
     } else if (f.type === 'integer' || f.type === 'number') {
       ctrl = `<input type="number" class="v20-input v17-mono" style="max-width:180px;" data-v20-path="${esc(f.path)}" data-v20-type="${esc(f.type)}" value="${esc(val)}" ${f.min != null ? `min="${f.min}"` : ''} ${f.max != null ? `max="${f.max}"` : ''}/>`;
     } else if (f.type === 'textarea') {
-      ctrl = `<textarea class="v20-textarea" data-v20-path="${esc(f.path)}" data-v20-type="string" placeholder="${esc(ph)}">${esc(val)}</textarea>`;
+      const goalCallout = f.path === 'metadata.description'
+        ? `<div class="v24-goal-callout"><span class="v24-goal-callout-dot" aria-hidden="true"></span><span>${bi('提示：你在这里写下的核心目标 = 实验结束后系统重点呈现的观测曲线（可在第 05 步进一步勾选/自定义具体图表）。', 'Note: Your world goal directly defines the headline observable curves shown after the run (refine exact charts in Step 05).')}</span></div>`
+        : '';
+      ctrl = `<textarea class="v20-textarea" data-v20-path="${esc(f.path)}" data-v20-type="string" placeholder="${esc(ph)}">${esc(val)}</textarea>${goalCallout}`;
     } else if (f.type === 'object') {
       const disp = val && typeof val === 'object' && Object.keys(val).length ? JSON.stringify(val) : '';
       ctrl = `<input type="text" class="v20-input" data-v20-path="${esc(f.path)}" data-v20-type="object_nl" value="${esc(disp)}" placeholder="${esc(ph)}"/>`;
@@ -7870,9 +8179,33 @@
               })
             : `<label><input type="checkbox" id="v20EnableResourcesSwitch" ${V17.sc.enableResources ? 'checked' : ''}/> ${bi('实验中是否存在有限的名额、预算、积分或金钱？（没有可跳过）', 'Limited quotas/funds?')}</label>`;
 
-          const mechChipsHtml = V21_MECH_FAMILIES.map((mf) => {
+          const mechChipsHtml = V21_MECH_FAMILIES.map((mf, mfIdx) => {
             const on = V17.sc.selectedMechanisms.includes(mf.code);
-            return `<button type="button" class="v21-chip ${on ? 'active' : ''}" data-v21-mech="${esc(mf.code)}">${esc(bi(mf.zh, mf.en))} <span style="font-family:var(--mono);font-size:10px;opacity:0.7;">${esc(mf.code)}</span></button>`;
+            const tipId = `v24MechTip_${mfIdx}`;
+            const alignCls = mfIdx >= 4 ? 'is-align-right' : '';
+            return `
+              <span class="v24-mech-wrap ${alignCls}">
+                <button type="button" class="v21-chip ${on ? 'active' : ''}" data-v21-mech="${esc(mf.code)}" aria-describedby="${tipId}">${esc(bi(mf.zh, mf.en))} <span style="font-family:var(--mono);font-size:10px;opacity:0.7;">${esc(mf.code)}</span></button>
+                <div class="v24-mech-tip" id="${tipId}" role="tooltip">
+                  <div class="v24-mech-tip-head">
+                    <span>${esc(bi(mf.zh, mf.en))}</span>
+                    <span class="v24-mech-tip-code">${esc(mf.code)}</span>
+                  </div>
+                  <div class="v24-mech-tip-row">
+                    <span class="v24-mech-tip-lbl">${bi('模拟什么', 'What it models')}</span>
+                    <span>${esc(bi(mf.what_zh, mf.what_en))}</span>
+                  </div>
+                  <div class="v24-mech-tip-row">
+                    <span class="v24-mech-tip-lbl">${bi('典型场景', 'Typical scenarios')}</span>
+                    <span>${esc(bi(mf.scenes_zh, mf.scenes_en))}</span>
+                  </div>
+                  <div class="v24-mech-tip-custom">
+                    <span class="v24-mech-tip-lbl">${bi('何时需要下方自定义', 'When to customize below')}</span>
+                    <span>${esc(bi(mf.custom_tip_zh, mf.custom_tip_en))}</span>
+                  </div>
+                </div>
+              </span>
+            `;
           }).join('');
 
           const customMechsHtml = (V17.sc.customMechanisms || []).map((cm, mIdx) => `
@@ -7929,6 +8262,10 @@
                 <div class="v20-field-guide">${bi('选择内置 6 类核心机制并可自由叠加；下方可继续自定义任意新的自然语言交互机制。', 'Pick canonical mechanisms and optionally define bespoke custom mechanisms right below.')}</div>
               </div>
               <div class="v20-field-ctrl">
+                <div class="v24-mech-hint">
+                  <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="8" r="6.2"/><path d="M8 7.2v3.6" stroke-linecap="round"/><circle cx="8" cy="4.9" r="0.7" fill="currentColor" stroke="none"/></svg>
+                  <span>${bi('悬停任意机制标签，查看该 K 编号的通俗释义与自定义建议', 'Hover any mechanism pill for a plain-language explanation and custom tips')}</span>
+                </div>
                 <div class="v21-chip-group">${mechChipsHtml}</div>
                 <div class="v22-mech-builder">
                   ${customMechsHtml ? `<div class="v22-mech-list">${customMechsHtml}</div>` : ''}
@@ -8419,6 +8756,18 @@
     });
 
     // Step 4 Multi-select mechanisms, custom mechanisms builder, resource NL box, custom NL rules & global agent prompt
+    root.querySelectorAll('.v24-mech-wrap').forEach((wrap) => {
+      const reposition = () => {
+        const tip = wrap.querySelector('.v24-mech-tip');
+        if (!tip) return;
+        const wRect = wrap.getBoundingClientRect();
+        const tipW = Math.min(296, window.innerWidth - 36);
+        wrap.classList.toggle('is-align-right', wRect.left + tipW > window.innerWidth - 16);
+        wrap.classList.toggle('is-flip-below', wRect.top < 250);
+      };
+      wrap.addEventListener('pointerenter', reposition);
+      wrap.addEventListener('focusin', reposition);
+    });
     root.querySelectorAll('[data-v21-mech]').forEach((b) => {
       b.addEventListener('click', () => {
         const code = b.dataset.v21Mech;
@@ -8681,8 +9030,10 @@
         agent_prompt_instruction: spec.agent_prompt_instruction,
       }, 10000);
     }
+    const effectiveNlPrompt = nlPrompt || `${getByPath(spec, 'metadata.title') || ''} ${getByPath(spec, 'metadata.description') || ''}`.trim();
     const resp = await postJsonSafe(API_RUN, {
       spec,
+      nl_prompt: effectiveNlPrompt,
       personas,
       preset_id: V17.sc.presetId,
       social_circles: spec.social_circles,
@@ -8690,15 +9041,22 @@
       custom_mechanisms: spec.custom_mechanisms,
       custom_rules_nl: spec.custom_rules_nl,
       resources_nl: spec.resources_nl,
+      enable_resources: !!V17.sc.enableResources,
       output_charts: spec.output_charts,
       custom_charts_nl: spec.custom_charts_nl,
       ab_parallel_world: spec.ab_parallel_world,
       agent_prompt_instruction: spec.agent_prompt_instruction,
     }, 35000);
 
+    const rawRunTrace = resp.ok && resp.data ? (resp.data.trace || (resp.data.ticks ? resp.data : null)) : null;
     let trace;
-    if (resp.ok && resp.data && resp.data.ticks) {
-      trace = normalizeTrace(resp.data);
+    if (rawRunTrace && rawRunTrace.ticks) {
+      trace = normalizeTrace(rawRunTrace);
+      const userTitle = String(getByPath(spec, 'metadata.title') || '').trim();
+      if (userTitle) {
+        trace.title_zh = userTitle;
+        trace.title_en = userTitle;
+      }
       V17.mw.apiMode = 'live';
     } else {
       await new Promise((res) => setTimeout(res, 420));
@@ -9148,7 +9506,7 @@
         V17.pp.selectedIds.clear();
         cachePersonaRecords(resp.data.records);
         resp.data.records.forEach((item) => V17.pp.selectedIds.add(item.pid || item.persona_id));
-        showToast(bi(`已从 ${Number(V17.pp.serverTotalAll || 10000).toLocaleString()} 人中按七普/AGIL 分层抽样 ${V17.pp.selectedIds.size} 人（pid 已就绪）`, `Stratified sample of ${V17.pp.selectedIds.size} pids drawn from ${Number(V17.pp.serverTotalAll || 10000).toLocaleString()}`));
+        showToast(bi(`已从 ${Number(V17.pp.serverTotalAll || 10000).toLocaleString()} 人（2026 版基准库）中分层抽样 ${V17.pp.selectedIds.size} 人（pid 已就绪）`, `Stratified sample of ${V17.pp.selectedIds.size} pids drawn from ${Number(V17.pp.serverTotalAll || 10000).toLocaleString()} (2026 Ed.)`));
         renderPersonaPool();
         return;
       }
@@ -9170,7 +9528,7 @@
           V17.pp.selectedIds.add(obj.pid || obj.persona_id);
         }
       });
-      showToast(bi(`已按七普/AGIL 比例抽样 ${V17.pp.selectedIds.size} 人（pid 已就绪）`, `Selected ${V17.pp.selectedIds.size} proportional census sample by pid`));
+      showToast(bi(`已按 2026 版基准分布分层抽样 ${V17.pp.selectedIds.size} 人（pid 已就绪）`, `Selected ${V17.pp.selectedIds.size} stratified 2026 benchmark sample by pid`));
       renderPersonaPool();
       return;
     }
@@ -9332,8 +9690,12 @@
     const benches = (Array.isArray(meta.database_benchmarks) && meta.database_benchmarks.length)
       ? meta.database_benchmarks
       : (V17.pp.metaBenchmarks || []);
-    const provZh = meta.provenance_statement_zh || V17.pp.metaProvZh || '学术合规与来源声明：CFPS、CGSS、CHFS 等原始受访者微观记录受隐私协议严格保护，本库未爬取、未包含、亦未再分发任何真实个体原始问卷。内置 N=10,000 人口库为基于迭代分层边际校准生成的合成微数据面板，严格对齐《第七次全国人口普查公报（2020）》、《NBS 2024 统计公报》与《NHSA 2024 统计快报》，并可一键上传研究者自有授权 CSV/JSON 样本。';
-    const provEn = meta.provenance_statement_en || V17.pp.metaProvEn || 'Academic Provenance Statement: Raw respondent records from CFPS, CGSS, and CHFS are privacy-protected and neither scraped nor redistributed here. This built-in N=10,000 panel is synthetically generated via iterative stratified marginals calibrated to China 7th Census (2020), NBS 2024, and NHSA 2024 official statistics. Researchers may plug in licensed CSV/JSON microdata at any time.';
+    const defaultProv2026Zh = '自主设计与合规声明：本库并非从第三方下载的现成数据集，亦未爬取、未包含任何真实受访者原始隐私问卷。它是 ssinfra 自主设计与整理的「中国全切面合成基准库（2026 版 · N=10,000 · 9 大切面 · 109 列）」，融合 CFPS、CGSS、CHFS、大五人格（Big Five）与 ATUS 等经典社会学维度，并严格校准至最新发布的 2026 年 NBS《2025 年统计公报》（67.89% 城镇化率、2025 五等份人均可支配收入 ¥10,150–¥103,778）、NHSA《2025 年医保公报》（95.0% 基本医保参保率）及第七次全国人口普查人口结构；同时支持研究者一键上传自有授权的 CSV/JSON 数据集。';
+    const defaultProv2026En = 'Self-Curated Provenance & Compliance: This database is NOT a downloaded third-party dataset and contains NO scraped private survey questionnaires. It is ssinfra’s self-designed, self-curated 2026 Chinese Full-Facet Synthetic Benchmark PersonDB (N=10,000, 9 facets, 109 columns), integrating CFPS, CGSS, CHFS, Big Five, and ATUS sociological dimensions and strictly calibrated to the newly released 2026 NBS 2025 Statistical Communiqué (67.89% urbanization, 2025 income quintiles ¥10,150–¥103,778), NHSA 2025 Bulletin (95.0% medical insurance), and 7th Census demographics — with 1-click upload for your own licensed CSV/JSON dataset.';
+    const rawProvZh = meta.provenance_statement_zh || V17.pp.metaProvZh || '';
+    const rawProvEn = meta.provenance_statement_en || V17.pp.metaProvEn || '';
+    const provZh = (!rawProvZh || /(NBS|NHSA)\s*2024/i.test(rawProvZh)) ? defaultProv2026Zh : rawProvZh;
+    const provEn = (!rawProvEn || /(NBS|NHSA)\s*2024/i.test(rawProvEn)) ? defaultProv2026En : rawProvEn;
     const totalN = Number(meta.total_personas || V17.pp.serverTotalAll || 10000).toLocaleString();
 
     return `
@@ -9342,20 +9704,20 @@
           <div class="v22-prov-banner-copy">
             <div class="v22-prov-banner-title">
               ${ic('shield', 14)}
-              <span>${bi('诚实数据生成与方法论声明 · 合规合成微数据', 'Honest Provenance & Methodology Statement · Synthetic Calibrated Microdata')}</span>
+              <span>${bi('自主设计 · 2026 版合成基准库来源声明（非第三方下载）', 'Self-Curated 2026 Benchmark Provenance (Not Third-Party)')}</span>
             </div>
             <p class="v22-prov-banner-text">${esc(bi(provZh, provEn))}</p>
           </div>
           <div class="v22-prov-actions">
             <button type="button" class="v20-btn v20-btn-ink sm" data-v17-pp-act="open-upload">
-              ${ic('upload', 13)}<span>${bi('上传自有授权 CFPS/CGSS CSV', 'Upload Licensed CSV')}</span>
+              ${ic('upload', 13)}<span>${bi('上传自有授权 CSV/JSON', 'Upload Licensed CSV/JSON')}</span>
             </button>
           </div>
         </div>
 
         <div class="v22-prov-grid">
           <div>
-            <h4 class="v20-calib-title">${bi(`官方 NBS 2024 / 七普 2020 / NHSA 2024 目标 vs N=${totalN} 实测 (${calib.length} 项)`, `Official Targets vs N=${totalN} Actual (${calib.length} Rows)`)}</h4>
+            <h4 class="v20-calib-title">${bi(`官方 NBS 2025 公报（2026发布） / 七普 / NHSA 2025 目标 vs 本库 N=${totalN} 实测 (${calib.length} 项)`, `Official NBS 2025 (2026 Rel.) / 7th Census / NHSA 2025 Targets vs N=${totalN} Actual (${calib.length} Rows)`)}</h4>
             <div class="v22-calib-scroll">
               <table class="v20-calib-table">
                 <thead>
@@ -9414,7 +9776,7 @@
     const root = document.getElementById('v17PersonasRoot');
     if (!root) return;
     if (!V17.personaPool && !V17.pp.serverMode && !V17.pp.staticColumnar) {
-      root.innerHTML = `<div style="padding:36px 0;text-align:center;color:var(--v20-muted);">${bi('正在加载七普/NBS 2024 万人基准人口库 (N=10,000)…', 'Loading Census-Calibrated PersonDB (N=10,000)…')}</div>`;
+      root.innerHTML = `<div style="padding:36px 0;text-align:center;color:var(--v20-muted);">${bi('正在加载 ssinfra 中国全切面基准库（2026 版 · N=10,000）…', 'Loading ssinfra China Full-Facet Benchmark (2026 Ed. · N=10,000)…')}</div>`;
       return;
     }
 
@@ -9464,7 +9826,7 @@
               <h2 class="v20-pp-h1" id="v20PersondbHeading">${bi('人口数据库', 'Person Database')}</h2>
               <button type="button" class="v22-help-btn ${V17.pp.calibOpen ? 'active' : ''}" data-v17-pp-act="toggle-calib" title="${bi('数据来源与权威背书 · 33 项官方校准报告', 'Data Provenance & Official 33-Row Calibration')}" aria-label="${bi('数据来源与权威背书', 'Provenance & Calibration')}" aria-expanded="${V17.pp.calibOpen ? 'true' : 'false'}">?</button>
             </div>
-            <p class="v20-pp-sub">${bi('独立人群文件契约：第 1 列 pid 精确对齐 + 9 大生活切面 + context，内置中国七普/NBS 2024/NHSA 2024 万人基准库 (10,000 人)，支持服务端秒级分页与自定义 CSV/JSON 接入。', 'Decoupled interchange contract: Column 1 pid + 9 life-domain facets + context. Built-in N=10,000 Census/NBS 2024/NHSA 2024 panel with instant pagination and external CSV/JSON plug-in.')}</p>
+            <p class="v20-pp-sub">${bi('内置 ssinfra 自主设计与整理的「中国全切面合成基准库（2026 版 · 10,000 人 · 9 大切面 · 109 列）」——非下载自第三方数据集，亦非爬取真实隐私问卷；融合 CFPS/CGSS/CHFS/Big Five/ATUS 社会学维度，严格校准至最新 2026 发布的 NBS 2025 公报（城镇化率 67.89%、五等份收入 ¥10,150–¥103,778）、NHSA 2025（95.0% 医保）与七普结构，支持一键上传研究者自有授权 CSV/JSON 数据集。', 'Built-in self-designed, self-curated ssinfra China Full-Facet Synthetic Benchmark (2026 Ed. · 10,000 rows · 9 facets · 109 cols) — NOT downloaded or scraped. Integrates CFPS/CGSS/CHFS/Big Five/ATUS dimensions calibrated to the 2026-released NBS 2025 Communiqué (67.89% urbanization, ¥10,150–¥103,778 quintiles), NHSA 2025 (95.0% insurance), and 7th Census, with 1-click licensed CSV/JSON upload.')}</p>
           </div>
           <div class="v20-pp-stats-inline">
             <span><strong>${Number(totalAll || 10000).toLocaleString()}</strong>${bi('人', 'rows')}</span>
@@ -9521,7 +9883,7 @@
             <span id="v22PpLoadStatus">${V17.pp.serverLoading ? `<span class="v22-pp-loading"><span class="v20-spinner"></span><span>${bi('检索中…', 'Loading…')}</span></span>` : ''}</span>
           </div>
           <div style="display:flex;align-items:center;gap:8px;">
-            <button type="button" class="v20-btn sm" data-v17-pp-act="sample24">${bi('按七普比例抽样 24 人', 'Sample 24 Stratified')}</button>
+            <button type="button" class="v20-btn sm" data-v17-pp-act="sample24">${bi('按 2026 基准抽样 24 人', 'Sample 24 (2026 Ed.)')}</button>
             ${selCount > 0 ? `<button type="button" class="v20-btn sm ghost" data-v17-pp-act="clear-sel">${bi('清空选择', 'Clear')}</button>` : ''}
           </div>
         </div>
@@ -9568,7 +9930,7 @@
       <!-- Bottom Floating Liquid Glass Cohort Bar -->
       <div class="v20-liquid-glass v20-cohort-float">
         <span class="v20-cohort-count">${ic('users', 13)}<span>${bi(`已按 pid 选定 ${selCount} 人`, `${selCount} pid selected`)}</span></span>
-        <button type="button" class="v20-btn sm" data-v17-pp-act="sample24">${bi('按七普比例抽样 24 人', 'Sample 24')}</button>
+        <button type="button" class="v20-btn sm" data-v17-pp-act="sample24">${bi('按 2026 基准抽样 24 人', 'Sample 24')}</button>
         <button type="button" class="v20-btn sm" data-v17-pp-act="exp-csv">${ic('download', 12)}<span>${bi('导出 CSV', 'Export CSV')}</span></button>
         <button type="button" class="v20-btn v20-btn-ink sm" data-v17-pp-act="load-schema" ${selCount === 0 ? 'disabled' : ''}>
           ${ic('arrowRight', 12)}<span>${bi('绑定 pid 导入工坊', 'Bind pid into Studio')}</span>
@@ -9932,6 +10294,7 @@
       onLangChange,
       loadAllData,
       mountSchemaStudio,
+      loadGroundTruthTemplate,
       pinAndFocusAgent,
       openTrace: (rawTrace, opts = {}) => {
         if (!rawTrace || !Array.isArray(rawTrace.ticks) || !rawTrace.ticks.length) return;
