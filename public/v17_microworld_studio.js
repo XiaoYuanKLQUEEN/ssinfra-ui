@@ -1262,7 +1262,14 @@
       }
       if (trRes.status === 'fulfilled' && trRes.value.ok) {
         const dt = await trRes.value.json();
-        if (dt && dt.traces) V17.demoTraces = dt.traces;
+        if (dt && dt.traces) {
+          V17.demoTraces = dt.traces;
+          if (window.V23_OBSERVABLES && typeof window.V23_OBSERVABLES.registerRun === 'function') {
+            Object.keys(dt.traces).forEach((pid) => {
+              window.V23_OBSERVABLES.registerRun(dt.traces[pid], { presetId: pid });
+            });
+          }
+        }
       }
       if (dsRes.status === 'fulfilled' && dsRes.value.ok) {
         const dsJson = await dsRes.value.json();
@@ -3250,6 +3257,13 @@
         V17.mw.inspTab = 'events';
         V17.mw.selectedAgentId = (trace.spotlight_ids && trace.spotlight_ids[0]) || (trace.agents[0] && trace.agents[0].id);
         V17.mw.agentRenderPos = {};
+        if (window.V23_OBSERVABLES && typeof window.V23_OBSERVABLES.registerRun === 'function') {
+          window.V23_OBSERVABLES.registerRun(trace, {
+            source: 'custom',
+            presetId: 'custom',
+            select: true,
+          });
+        }
         renderMicroWorld();
         showToast(bi(`已将「${trace.title_zh}」投射为模拟世界与事件`, `Projected "${trace.title_en}" into simulation world!`));
       });
@@ -3305,6 +3319,16 @@
       x: 510, y: 268, vy: -22,
       text: meta.zh, color: '#B45309', life: 0, maxLife: 2.3,
     });
+    if (window.V23_OBSERVABLES && typeof window.V23_OBSERVABLES.registerRun === 'function') {
+      window.V23_OBSERVABLES.registerRun(branched, {
+        source: 'branch',
+        presetId: V17.mw.scenarioId || 'branch',
+        titleZh: `${tr.title_zh} · ${meta.zh} @T${tick}`,
+        titleEn: `${tr.title_en} · ${meta.en} @T${tick}`,
+        counterfactualTrace: baseline,
+        select: false,
+      });
+    }
     renderMicroWorld();
     showToast(bi(`已生成平行世界 B 分支 @Tick ${tick}，可点击顶部标签随时切回 A 世界基线`, `Parallel World B created @T${tick}. Click chip to toggle World A.`));
   }
@@ -8703,6 +8727,16 @@
     V17.mw.playing = true;
     V17.mw.selectedAgentId = trace.agents && trace.agents[0] ? trace.agents[0].id : null;
     V17.mw.agentRenderPos = {};
+    if (window.V23_OBSERVABLES && typeof window.V23_OBSERVABLES.registerRun === 'function') {
+      window.V23_OBSERVABLES.registerRun(trace, {
+        source: 'custom',
+        presetId: 'custom',
+        output_charts: clone(spec.output_charts || []),
+        custom_charts_nl: clone(spec.custom_charts_nl || []),
+        counterfactual_branch: clone(getByPath(spec, 'evaluation.counterfactual_branch') || spec.ab_parallel_world || null),
+        select: true,
+      });
+    }
     renderSchemaStudio();
     if (typeof window.switchTab === 'function') window.switchTab('microworld');
     else renderMicroWorld();
@@ -9899,6 +9933,24 @@
       loadAllData,
       mountSchemaStudio,
       pinAndFocusAgent,
+      openTrace: (rawTrace, opts = {}) => {
+        if (!rawTrace || !Array.isArray(rawTrace.ticks) || !rawTrace.ticks.length) return;
+        const t = normalizeTrace(rawTrace);
+        V17.mw.trace = t;
+        V17.mw.baselineTrace = opts.baselineTrace ? normalizeTrace(opts.baselineTrace) : clone(t);
+        V17.mw.branchLabel = opts.branchLabel || null;
+        V17.mw.isCustomRun = !!opts.isCustom;
+        V17.mw.scenarioId = opts.scenarioId || t.preset_id || 'custom';
+        V17.mw.tick = 0;
+        V17.mw.playing = false;
+        V17.mw.observableCap = Number(t.observable_cap_default) || 18;
+        V17.mw.pinnedIds = new Set();
+        V17.mw.selectedAgentId = (t.spotlight_ids && t.spotlight_ids[0]) || (t.agents && t.agents[0] ? t.agents[0].id : null);
+        V17.mw.agentRenderPos = {};
+        if (typeof window.switchResultsSubTab === 'function') window.switchResultsSubTab('microworld');
+        else if (typeof window.switchTab === 'function') window.switchTab('microworld');
+        else renderMicroWorld();
+      },
       focusMicroWorld: () => { if (window.enterConsole) window.enterConsole('microworld'); },
       focusSchema: () => { if (window.enterConsole) window.enterConsole('schema'); },
       focusPersonas: () => { if (window.enterConsole) window.enterConsole('personas'); },
