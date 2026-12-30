@@ -45,7 +45,7 @@
   }
   function decodePersonaBundle(bundle) {
     if (!bundle || typeof bundle !== 'object') return [];
-    if (bundle.format === 'columnar_v4' && Array.isArray(bundle.columns) && Array.isArray(bundle.rows)) {
+    if (typeof bundle.format === 'string' && bundle.format.startsWith('columnar_v') && Array.isArray(bundle.columns) && Array.isArray(bundle.rows)) {
       const cols = bundle.columns.map(String);
       return bundle.rows.map((row) => decodePersonaRow(cols, row));
     }
@@ -1323,7 +1323,7 @@
           const ppRes = await fetch('/data/persona_pool.json');
           if (ppRes.ok) {
             const raw = await ppRes.json();
-            if (raw && raw.format === 'columnar_v4' && Array.isArray(raw.columns) && Array.isArray(raw.rows)) {
+            if (raw && typeof raw.format === 'string' && raw.format.startsWith('columnar_v') && Array.isArray(raw.columns) && Array.isArray(raw.rows)) {
               const cols = raw.columns.map(String);
               const colIdx = {};
               cols.forEach((c, i) => { colIdx[c] = i; });
@@ -1331,7 +1331,7 @@
               const firstSlice = raw.rows.slice(0, V17.pp.pageSize || 25).map((r) => decodePersonaRow(cols, r));
               cachePersonaRecords(firstSlice);
               V17.personaPool = {
-                format: 'columnar_v4',
+                format: raw.format,
                 metadata: raw.metadata || {},
                 facet_groups: raw.facet_groups || [],
                 schema_columns: raw.schema_columns || [],
@@ -9852,7 +9852,7 @@
         try {
           if (fmt === 'json') {
             const j = JSON.parse(content);
-            const arr = (j && typeof j === 'object' && j.format === 'columnar_v4')
+            const arr = (j && typeof j === 'object' && typeof j.format === 'string' && j.format.startsWith('columnar_v'))
               ? decodePersonaBundle(j)
               : (Array.isArray(j) ? j : (Array.isArray(j.personas) ? j.personas : (Array.isArray(j.records) ? j.records : [])));
             if (!arr.length || !arr[0].pid) throw new Error(bi('JSON 记录必须包含 pid 主键字段', 'JSON records must include a "pid" key'));
@@ -9995,8 +9995,15 @@
     const iRegEn = colIdx.province_region_en;
     const iHukZh = colIdx.hukou_type_zh;
     const iHukEn = colIdx.hukou_type_en;
-    const qCols = ['pid', 'context_zh', 'name_zh', 'name_en', 'city_zh', 'province_region_zh', 'hukou_type_zh', 'occupation_zh', 'social_insurance_zh', 'civic_value_stance_zh']
-      .map((k) => colIdx[k]).filter((idx) => idx != null);
+    const qCols = [
+      'pid', 'context_zh', 'name_zh', 'name_en',
+      'province_zh', 'province_en', 'province_code_gb2260',
+      'city_zh', 'city_en', 'province_region_zh', 'hukou_type_zh',
+      'gb4754_industry_code', 'gb4754_industry_zh', 'gb4754_industry_en',
+      'occupation_zh', 'occupation_en', 'cultural_background_zh',
+      'skills_and_expertise_zh', 'hobbies_and_interests_zh', 'career_goals_and_ambitions_zh',
+      'persona_general_zh', 'social_insurance_zh', 'civic_value_stance_zh',
+    ].map((k) => colIdx[k]).filter((idx) => idx != null);
 
     let matched;
     if (!agilFilter && !cityFilter && !regFilter && !hukouFilter && !q) {
@@ -10065,8 +10072,16 @@
       if (!q) return true;
       return [
         p.pid, p.context, p.context_zh, p.context_en,
-        p.persona_id, p.household_id, p.name_zh, p.name_en, p.city_zh, p.city_en,
-        p.province_region_zh, p.hukou_type_zh, p.social_insurance_zh, p.civic_value_stance_zh,
+        p.persona_id, p.household_id, p.name_zh, p.name_en,
+        p.province_zh, p.province_en, p.province_code_gb2260,
+        p.city_zh, p.city_en, p.province_region_zh, p.hukou_type_zh,
+        p.gb4754_industry_code, p.gb4754_industry_zh, p.gb4754_industry_en,
+        p.cultural_background_zh, p.cultural_background_en,
+        p.skills_and_expertise_zh, p.skills_and_expertise_en,
+        p.hobbies_and_interests_zh, p.hobbies_and_interests_en,
+        p.career_goals_and_ambitions_zh, p.career_goals_and_ambitions_en,
+        p.persona_general_zh, p.persona_professional_zh,
+        p.social_insurance_zh, p.civic_value_stance_zh,
         p.digital_literacy_zh, p.mobility_commute_zh,
         p.occupation_zh, p.occupation_en, p.family_role_zh, p.family_role_en,
         p.school_status_zh, p.major_background_zh, p.work_pressure_zh, p.work_pressure_en,
@@ -10254,7 +10269,10 @@
       return `${chkTd}${pidTd}<td style="white-space:nowrap;"><strong>${esc(bi(p.name_zh, p.name_en))}</strong></td><td style="white-space:nowrap;">${esc(bi(p.education_zh || p.education, p.education))}</td><td style="min-width:140px;">${esc(bi(p.school_status_zh, p.school_status_en))}</td><td style="min-width:140px;">${esc(bi(p.major_background_zh, p.major_background_en))}</td><td style="min-width:200px;max-width:300px;">${esc(bi(p.info_learning_habit_zh, p.info_learning_habit_en))}</td>`;
     }
     if (tab === 'work') {
-      return `${chkTd}${pidTd}<td style="white-space:nowrap;"><strong>${esc(bi(p.name_zh, p.name_en))}</strong></td><td style="white-space:nowrap;">${esc(bi(p.employment_status_zh, p.employment_status_en))}</td><td style="min-width:120px;">${esc(bi(p.work_sector_zh, p.work_sector_en))}</td><td style="min-width:140px;"><strong>${esc(bi(p.occupation_zh, p.occupation_en))}</strong></td><td style="white-space:nowrap;">${esc(bi(p.work_schedule_zh, p.work_schedule_en))}</td><td style="min-width:180px;max-width:260px;color:var(--v20-muted);">${esc(bi(p.work_pressure_zh, p.work_pressure_en))}</td>`;
+      const indTag = p.gb4754_industry_zh
+        ? `<div class="v28-cell-subtag" title="${esc(bi(p.gb4754_industry_zh, p.gb4754_industry_en || p.gb4754_industry_zh))}">${p.gb4754_industry_code ? `<span class="v28-code-dot">${esc(p.gb4754_industry_code)}</span>` : ''}${esc(bi(p.gb4754_industry_zh, p.gb4754_industry_en || p.gb4754_industry_zh))}</div>`
+        : '';
+      return `${chkTd}${pidTd}<td style="white-space:nowrap;"><strong>${esc(bi(p.name_zh, p.name_en))}</strong></td><td style="white-space:nowrap;">${esc(bi(p.employment_status_zh, p.employment_status_en))}</td><td style="min-width:120px;">${esc(bi(p.work_sector_zh, p.work_sector_en))}</td><td style="min-width:155px;"><strong>${esc(bi(p.occupation_zh, p.occupation_en))}</strong>${indTag}</td><td style="white-space:nowrap;">${esc(bi(p.work_schedule_zh, p.work_schedule_en))}</td><td style="min-width:180px;max-width:260px;color:var(--v20-muted);">${esc(bi(p.work_pressure_zh, p.work_pressure_en))}</td>`;
     }
     if (tab === 'finance') {
       return `${chkTd}${pidTd}<td style="white-space:nowrap;"><strong>${esc(bi(p.name_zh, p.name_en))}</strong></td><td class="v17-mono" style="white-space:nowrap;">¥${Number(p.monthly_income_cny || 0).toLocaleString()}</td><td class="v17-mono" style="white-space:nowrap;">¥${Number(p.liquid_savings_cny || 0).toLocaleString()}</td><td class="v17-mono" style="white-space:nowrap;color:${p.debt_cny > 0 ? 'var(--v20-red)' : 'var(--v20-muted)'};">¥${Number(p.debt_cny || 0).toLocaleString()}</td><td style="min-width:130px;">${esc(bi(p.consumption_style_zh, p.consumption_style_en))}</td><td style="min-width:130px;">${esc(bi(p.investment_habit_zh, p.investment_habit_en))}</td>`;
@@ -10279,7 +10297,17 @@
     const ctxOv = bi(p.context_zh || p.context || '', p.context_en || p.context || '');
     const regTxt = bi(p.province_region_zh || '—', p.province_region_en || '—');
     const hukTxt = bi(p.hukou_type_zh || '—', p.hukou_type_en || '—');
-    return `${chkTd}${pidTd}${nameTd}<td style="white-space:nowrap;min-width:170px;">${p.age} · ${esc(regTxt)} · <span style="color:var(--v20-muted);">${esc(hukTxt)}</span></td><td style="white-space:nowrap;min-width:130px;">${esc(bi(p.education_zh || p.education, p.education))} · ${esc(bi(p.city_zh || p.city_tier, p.city_en || p.city_tier))}</td><td style="min-width:130px;">${esc(bi(p.occupation_zh, p.occupation_en))}</td><td class="v17-mono" style="white-space:nowrap;">¥${Number(p.monthly_income_cny || 0).toLocaleString()}</td><td style="max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11.5px;color:var(--v20-muted);" title="${esc(ctxOv)}">${esc(ctxOv)}</td>`;
+    const provLabel = bi(p.province_zh || '', p.province_en || p.province_zh || '');
+    const cityLabel = bi(p.city_zh || p.city_tier, p.city_en || p.city_tier);
+    const locTxt = provLabel
+      ? (cityLabel && provLabel.replace(/[省市自治区回族维吾尔壮族特别行政区]+$/g, '') !== cityLabel.replace(/[市县区]+$/g, '')
+        ? `${provLabel} · ${cityLabel}`
+        : provLabel)
+      : cityLabel;
+    const indSub = p.gb4754_industry_zh
+      ? `<div class="v28-cell-subtag" title="GB/T 4754-2017: ${esc(bi(p.gb4754_industry_zh, p.gb4754_industry_en || p.gb4754_industry_zh))}">${p.gb4754_industry_code ? `<span class="v28-code-dot">${esc(p.gb4754_industry_code)}</span>` : ''}${esc(bi(p.gb4754_industry_zh, p.gb4754_industry_en || p.gb4754_industry_zh))}</div>`
+      : '';
+    return `${chkTd}${pidTd}${nameTd}<td style="white-space:nowrap;min-width:170px;">${p.age} · ${esc(regTxt)} · <span style="color:var(--v20-muted);">${esc(hukTxt)}</span></td><td style="white-space:nowrap;min-width:155px;">${esc(bi(p.education_zh || p.education, p.education))} · <span class="v28-loc-tag">${esc(locTxt)}</span></td><td style="min-width:150px;"><div>${esc(bi(p.occupation_zh, p.occupation_en))}</div>${indSub}</td><td class="v17-mono" style="white-space:nowrap;">¥${Number(p.monthly_income_cny || 0).toLocaleString()}</td><td style="max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11.5px;color:var(--v20-muted);" title="${esc(ctxOv)}">${esc(ctxOv)}</td>`;
   }
 
   function renderCalibrationDrawerHtml() {
@@ -10290,8 +10318,10 @@
     const benches = (Array.isArray(meta.database_benchmarks) && meta.database_benchmarks.length)
       ? meta.database_benchmarks
       : (V17.pp.metaBenchmarks || []);
-    const defaultProv2026Zh = '自主设计与合规声明：本库并非从第三方下载的现成数据集，亦未爬取、未包含任何真实受访者原始隐私问卷。它是 ssinfra 自主设计与整理的「中国全切面合成基准库（2026 版 · N=10,000 · 9 大切面 · 109 列）」，融合 CFPS、CGSS、CHFS、大五人格（Big Five）与 ATUS 等经典社会学维度，并严格校准至最新发布的 2026 年 NBS《2025 年统计公报》（67.89% 城镇化率、2025 五等份人均可支配收入 ¥10,150–¥103,778）、NHSA《2025 年医保公报》（95.0% 基本医保参保率）及第七次全国人口普查人口结构；同时支持研究者一键上传自有授权的 CSV/JSON 数据集。';
-    const defaultProv2026En = 'Self-Curated Provenance & Compliance: This database is NOT a downloaded third-party dataset and contains NO scraped private survey questionnaires. It is ssinfra’s self-designed, self-curated 2026 Chinese Full-Facet Synthetic Benchmark PersonDB (N=10,000, 9 facets, 109 columns), integrating CFPS, CGSS, CHFS, Big Five, and ATUS sociological dimensions and strictly calibrated to the newly released 2026 NBS 2025 Statistical Communiqué (67.89% urbanization, 2025 income quintiles ¥10,150–¥103,778), NHSA 2025 Bulletin (95.0% medical insurance), and 7th Census demographics — with 1-click upload for your own licensed CSV/JSON dataset.';
+    const fieldCount = Number(meta.field_count || 129);
+    const hhCount = Number(meta.unique_households || 6104).toLocaleString();
+    const defaultProv2026Zh = `自主设计与合规声明：SSInfra-CN-Personas-2026（v5.0 · 借鉴 NVIDIA Nemotron-Personas 架构 · 填补中文开源空白）并非从第三方下载的现成数据集，亦未爬取、未包含任何真实受访者原始隐私问卷。它是 ssinfra 自主设计与整理的「中国全切面合成基准库（N=10,000 · ${hhCount} 户 · 9 大切面 · ${fieldCount} 列）」，在吸收 NVIDIA Nemotron-Personas 6 视角叙事画像与结构化技能/兴趣/职业目标组织范式的基础上，结合中国 31 省（GB/T 2260）与 20 门类国民经济行业（GB/T 4754-2017）、CFPS/CGSS/CHFS/Big Five/ATUS 框架，严格完成 33/33 项 NBS 2025（2026发布）与 NHSA 2025 官方边际校准；同时支持研究者一键上传自有授权的 CSV/JSON 数据集。`;
+    const defaultProv2026En = `Self-Curated Provenance & Compliance: SSInfra-CN-Personas-2026 (v5.0 · Aligned with NVIDIA Nemotron-Personas · Filling the Chinese Open-Source Gap) is NOT a downloaded third-party dump and contains NO scraped personal survey microdata. Curated by ssinfra (N=10,000 · ${hhCount} households · 9 facets · ${fieldCount} cols), it adopts NVIDIA Nemotron-Personas' 6-angle multi-sphere narrative personas & structured skills/hobbies/career-goals architecture and elevates it for China with 31 provinces (GB/T 2260), 20 national industries (GB/T 4754-2017), 33/33 NBS 2025 & NHSA 2025 calibration, multi-member households, and OCEAN + Prospect Theory priors — plus 1-click licensed CSV/JSON upload.`;
     const rawProvZh = meta.provenance_statement_zh || V17.pp.metaProvZh || '';
     const rawProvEn = meta.provenance_statement_en || V17.pp.metaProvEn || '';
     const provZh = (!rawProvZh || /(NBS|NHSA)\s*2024/i.test(rawProvZh)) ? defaultProv2026Zh : rawProvZh;
@@ -10304,7 +10334,7 @@
           <div class="v22-prov-banner-copy">
             <div class="v22-prov-banner-title">
               ${ic('shield', 14)}
-              <span>${bi('自主设计 · 2026 版合成基准库来源声明（非第三方下载）', 'Self-Curated 2026 Benchmark Provenance (Not Third-Party)')}</span>
+              <span>${bi('SSInfra-CN-Personas-2026 (v5.0 · 借鉴 NVIDIA Nemotron-Personas 架构 · 填补中文开源空白)', 'SSInfra-CN-Personas-2026 (v5.0 · NVIDIA Nemotron-Personas Aligned · Filling the Chinese Open-Source Gap)')}</span>
             </div>
             <p class="v22-prov-banner-text">${esc(bi(provZh, provEn))}</p>
           </div>
@@ -10312,6 +10342,28 @@
             <button type="button" class="v20-btn v20-btn-ink sm" data-v17-pp-act="open-upload">
               ${ic('upload', 13)}<span>${bi('上传自有授权 CSV/JSON', 'Upload Licensed CSV/JSON')}</span>
             </button>
+          </div>
+        </div>
+
+        <div class="v28-nemotron-strip">
+          <div class="v28-nemotron-col">
+            <div class="v28-nemotron-eyebrow">${bi('范式对齐 · NVIDIA Nemotron-Personas 组织架构', 'ARCHITECTURE ALIGNED · NVIDIA NEMOTRON-PERSONAS')}</div>
+            <div class="v28-nemotron-pills">
+              <span>${bi('6 视角生活叙事画像', '6 Multi-Angle Narrative Personas')}</span>
+              <span>${bi('结构化技能 / 兴趣 / 职业目标', 'Structured Skills · Hobbies · Career Goals')}</span>
+              <span>${bi('官方普查概率图模型 PGM', 'Official Census PGM Grounding')}</span>
+              <span>${bi('HuggingFace Dataset Card 规范', 'HuggingFace Dataset Card Spec')}</span>
+            </div>
+          </div>
+          <div class="v28-nemotron-col is-elevated">
+            <div class="v28-nemotron-eyebrow">${bi('面向中国社会科学全面跃升 · 填补中文开源空白', 'CHINA-NATIVE ELEVATION · FILLING THE OPEN-SOURCE GAP')}</div>
+            <div class="v28-nemotron-pills">
+              <span>${bi('31 省区市 (GB/T 2260)', '31 Provinces (GB/T 2260)')}</span>
+              <span>${bi('20 门类行业 (GB/T 4754-2017)', '20 Industries (GB/T 4754-2017)')}</span>
+              <span>${bi('33/33 NBS 2025 & NHSA 2025 校准', '33/33 NBS 2025 & NHSA 2025 Calibrated')}</span>
+              <span>${bi(`${hhCount} 户多成员家庭联结`, `${hhCount} Multi-Member Households`)}</span>
+              <span>${bi('大五 OCEAN & 前景理论先验', 'OCEAN & Prospect Theory Priors')}</span>
+            </div>
           </div>
         </div>
 
@@ -10424,13 +10476,14 @@
           <div>
             <div class="v22-heading-row">
               <h2 class="v20-pp-h1" id="v20PersondbHeading">${bi('人口数据库', 'Person Database')}</h2>
-              <button type="button" class="v22-help-btn ${V17.pp.calibOpen ? 'active' : ''}" data-v17-pp-act="toggle-calib" title="${bi('数据来源与权威背书 · 33 项官方校准报告', 'Data Provenance & Official 33-Row Calibration')}" aria-label="${bi('数据来源与权威背书', 'Provenance & Calibration')}" aria-expanded="${V17.pp.calibOpen ? 'true' : 'false'}">?</button>
+              <span class="v28-pp-version-badge" title="${esc(bi('SSInfra-CN-Personas-2026 v5.0 · 借鉴 NVIDIA Nemotron-Personas 架构 · 31 省 GB/T 2260 · 20 行业 GB/T 4754-2017 · 6 视角叙事画像', 'SSInfra-CN-Personas-2026 v5.0 · Aligned with NVIDIA Nemotron-Personas · 31 Provinces GB/T 2260 · 20 Industries GB/T 4754-2017 · 6-Angle Narratives'))}">SSInfra-CN-Personas-2026 · v5.0 · ${bi('Nemotron-Personas 对齐', 'Nemotron-Personas Aligned')}</span>
+              <button type="button" class="v22-help-btn ${V17.pp.calibOpen ? 'active' : ''}" data-v17-pp-act="toggle-calib" title="${bi('数据来源与权威背书 · Nemotron 架构对照 & 33 项官方校准报告', 'Data Provenance · Nemotron Alignment & Official 33-Row Calibration')}" aria-label="${bi('数据来源与权威背书', 'Provenance & Calibration')}" aria-expanded="${V17.pp.calibOpen ? 'true' : 'false'}">?</button>
             </div>
-            <p class="v20-pp-sub">${bi('内置 ssinfra 自主设计与整理的「中国全切面合成基准库（2026 版 · 10,000 人 · 9 大切面 · 109 列）」——非下载自第三方数据集，亦非爬取真实隐私问卷；融合 CFPS/CGSS/CHFS/Big Five/ATUS 社会学维度，严格校准至最新 2026 发布的 NBS 2025 公报（城镇化率 67.89%、五等份收入 ¥10,150–¥103,778）、NHSA 2025（95.0% 医保）与七普结构，支持一键上传研究者自有授权 CSV/JSON 数据集。', 'Built-in self-designed, self-curated ssinfra China Full-Facet Synthetic Benchmark (2026 Ed. · 10,000 rows · 9 facets · 109 cols) — NOT downloaded or scraped. Integrates CFPS/CGSS/CHFS/Big Five/ATUS dimensions calibrated to the 2026-released NBS 2025 Communiqué (67.89% urbanization, ¥10,150–¥103,778 quintiles), NHSA 2025 (95.0% insurance), and 7th Census, with 1-click licensed CSV/JSON upload.')}</p>
+            <p class="v20-pp-sub">${bi(`内置 ssinfra 自主构建的「SSInfra-CN-Personas-2026（v5.0 · 借鉴 NVIDIA Nemotron-Personas 架构 · 填补中文开源空白）」——非第三方下载或爬取；在 6 视角叙事画像与技能/兴趣/职业目标范式上，集成全国 31 省（GB/T 2260）、20 门类行业（GB/T 4754-2017）、${Number(meta.unique_households || 6104).toLocaleString()} 户家庭与大五 OCEAN/前景理论先验，严格通过 33/33 项 NBS 2025（2026发布）与 NHSA 2025 官方边际校准，并支持一键上传自有授权 CSV/JSON 数据集。`, `Built-in self-curated SSInfra-CN-Personas-2026 (v5.0 · Aligned with NVIDIA Nemotron-Personas · Filling the Chinese Open-Source Gap) — NOT downloaded or scraped. Pairs 6-angle narrative personas & structured skills/hobbies/career goals with 31 provinces (GB/T 2260), 20 industries (GB/T 4754-2017), ${Number(meta.unique_households || 6104).toLocaleString()} households, OCEAN & Prospect Theory priors, and 33/33 NBS 2025 & NHSA 2025 calibration — plus 1-click licensed CSV/JSON upload.`)}</p>
           </div>
           <div class="v20-pp-stats-inline">
             <span><strong>${Number(totalAll || 10000).toLocaleString()}</strong>${bi('人', 'rows')}</span>
-            ${isBuiltin ? `<span><strong>${Number(meta.unique_households || 6126).toLocaleString()}</strong>${bi('户', 'HH')}</span><span><strong>${meta.facet_group_count || 9}</strong>${bi('切面', 'facets')}</span><span><strong>${meta.field_count || 109}</strong>${bi('字段', 'cols')}</span>` : ''}
+            ${isBuiltin ? `<span><strong>${Number(meta.unique_households || 6104).toLocaleString()}</strong>${bi('户', 'HH')}</span><span><strong>31</strong>${bi('省', 'prov')}</span><span><strong>${meta.facet_group_count || 9}</strong>${bi('切面', 'facets')}</span><span><strong>${meta.field_count || 129}</strong>${bi('字段', 'cols')}</span>` : ''}
           </div>
         </header>
 
@@ -10463,7 +10516,7 @@
         <!-- Calm Search & Sociological Filter Row -->
         <div class="v20-pp-filters">
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-            <input class="v20-input" id="v17PpSearch" value="${esc(V17.pp.search)}" placeholder="${bi('搜索 pid / 姓名 / 城市 / 职业 / 户籍 / 医保…', 'Search pid / name / city / job / hukou…')}" style="width:250px;height:32px;"/>
+            <input class="v20-input" id="v17PpSearch" value="${esc(V17.pp.search)}" placeholder="${bi('搜索 pid / 姓名 / 省份 / 城市 / 行业 / 职业 / 户籍…', 'Search pid / name / province / city / industry / job…')}" style="width:272px;height:32px;"/>
             ${isBuiltin ? `
               <select class="v20-select" id="v17PpAgilSel" style="width:108px;height:32px;">
                 <option value="ALL">${bi('全部域', 'All AGIL')}</option>
@@ -10576,6 +10629,68 @@
     ];
     const cesd = Number(p.mental_distress_cesd ?? 0);
     const cesdCol = cesd >= 10 ? 'var(--v20-red)' : (cesd >= 6 ? 'var(--v20-amber)' : 'var(--v20-forest)');
+    const provLabel = bi(p.province_zh || '', p.province_en || p.province_zh || '');
+    const cityLabel = bi(p.city_zh || '', p.city_en || p.city_zh || '');
+    const drawerLoc = provLabel
+      ? (cityLabel && provLabel.replace(/[省市自治区回族维吾尔壮族特别行政区]+$/g, '') !== cityLabel.replace(/[市县区]+$/g, '')
+        ? `${provLabel} · ${cityLabel}`
+        : provLabel)
+      : (p.province_region_zh ? bi(p.province_region_zh, p.province_region_en || p.province_region_zh) : cityLabel);
+
+    const narrativeSpheres = [
+      { key: 'general', zh: '综合生活画像', en: 'General Persona', txt: bi(p.persona_general_zh || '', p.persona_general_en || p.persona_general_zh || '') },
+      { key: 'professional', zh: '职业发展画像', en: 'Professional', txt: bi(p.persona_professional_zh || '', p.persona_professional_en || p.persona_professional_zh || '') },
+      { key: 'family_social', zh: '家庭与社会关系', en: 'Family & Social', txt: bi(p.persona_family_social_zh || '', p.persona_family_social_en || p.persona_family_social_zh || '') },
+      { key: 'consumption_finance', zh: '消费与财务决策', en: 'Consumption & Finance', txt: bi(p.persona_consumption_finance_zh || '', p.persona_consumption_finance_en || p.persona_consumption_finance_zh || '') },
+      { key: 'digital_media', zh: '数字媒介习惯', en: 'Digital & Media', txt: bi(p.persona_digital_media_zh || '', p.persona_digital_media_en || p.persona_digital_media_zh || '') },
+      { key: 'lifestyle_wellness', zh: '健康与生活方式', en: 'Lifestyle & Wellness', txt: bi(p.persona_lifestyle_wellness_zh || '', p.persona_lifestyle_wellness_en || p.persona_lifestyle_wellness_zh || '') },
+    ].filter((s) => String(s.txt || '').trim());
+
+    const skillsTxt = bi(p.skills_and_expertise_zh || '', p.skills_and_expertise_en || p.skills_and_expertise_zh || '');
+    const hobbiesTxt = bi(p.hobbies_and_interests_zh || '', p.hobbies_and_interests_en || p.hobbies_and_interests_zh || '');
+    const goalsTxt = bi(p.career_goals_and_ambitions_zh || '', p.career_goals_and_ambitions_en || p.career_goals_and_ambitions_zh || '');
+    const cultureTxt = bi(p.cultural_background_zh || '', p.cultural_background_en || p.cultural_background_zh || '');
+    const indTxt = bi(p.gb4754_industry_zh || '', p.gb4754_industry_en || p.gb4754_industry_zh || '');
+    const hasNemotronBlock = Boolean(
+      narrativeSpheres.length || skillsTxt || hobbiesTxt || goalsTxt || provLabel || indTxt || cultureTxt
+    );
+    const nemotronTags = [
+      provLabel ? `<span class="v28-nemotron-tag is-geo"><strong>GB/T 2260</strong> ${esc(provLabel)}${p.province_code_gb2260 ? ` (${esc(p.province_code_gb2260)})` : ''}</span>` : '',
+      indTxt ? `<span class="v28-nemotron-tag is-ind"><strong>GB/T 4754</strong> ${p.gb4754_industry_code ? `${esc(p.gb4754_industry_code)} · ` : ''}${esc(indTxt)}</span>` : '',
+      cultureTxt ? `<span class="v28-nemotron-tag is-cult"><strong>${bi('文化背景', 'Culture')}</strong> ${esc(cultureTxt)}</span>` : '',
+    ].filter(Boolean).join('');
+
+    const nemotronTraits = [
+      skillsTxt ? { lbl: bi('技能与专长', 'Skills & Expertise'), txt: skillsTxt } : null,
+      hobbiesTxt ? { lbl: bi('兴趣与爱好', 'Hobbies & Interests'), txt: hobbiesTxt } : null,
+      goalsTxt ? { lbl: bi('职业目标与愿景', 'Career Goals & Ambitions'), txt: goalsTxt } : null,
+    ].filter(Boolean);
+
+    const nemotronSectionHtml = hasNemotronBlock ? `
+      <section class="v28-nemotron-drawer-sec">
+        <div class="v28-nemotron-sec-head">
+          <h4>${bi('Nemotron 对齐 · 6 视角叙事画像与能力目标', 'Nemotron-Aligned · 6-Angle Narratives & Goals')}</h4>
+          <span class="v28-nemotron-ver">v5.0</span>
+        </div>
+        ${nemotronTags ? `<div class="v28-nemotron-tags">${nemotronTags}</div>` : ''}
+        ${nemotronTraits.length ? `
+          <div class="v28-nemotron-traits">
+            ${nemotronTraits.map((t) => `<div class="v28-nemotron-trait"><span>${esc(t.lbl)}</span><p>${esc(t.txt)}</p></div>`).join('')}
+          </div>
+        ` : ''}
+        ${narrativeSpheres.length ? `
+          <div class="v28-nemotron-grid">
+            ${narrativeSpheres.map((s) => `
+              <div class="v28-nemotron-card">
+                <div class="v28-nemotron-card-lbl">${esc(bi(s.zh, s.en))}</div>
+                <p>${esc(s.txt)}</p>
+              </div>
+            `).join('')}
+          </div>
+        ` : ''}
+      </section>
+    ` : '';
+
     return `
       <div class="v18-drawer-backdrop" id="v18PpDrawerBg">
         <aside class="v20-liquid-glass v18-dossier-drawer" role="dialog" aria-modal="true" aria-label="${esc(pid)}" style="background:rgba(255,255,255,0.92);backdrop-filter:blur(24px);">
@@ -10587,7 +10702,7 @@
                 <span class="v17-pill mono slate" style="height:20px;font-size:10px;">${esc(pid)}</span>
                 ${p.household_id ? `<span class="v17-pill mono slate" style="height:20px;font-size:10px;">${esc(p.household_id)}</span>` : ''}
               </div>
-              <div style="font-size:12px;color:var(--v20-muted);margin-top:3px;">${esc(bi(p.occupation_zh || '', p.occupation_en || ''))}${p.province_region_zh ? ` · ${esc(bi(p.province_region_zh, p.province_region_en || p.province_region_zh))}` : (p.city_zh ? ` · ${esc(bi(p.city_zh, p.city_en || p.city_zh))}` : '')}</div>
+              <div style="font-size:12px;color:var(--v20-muted);margin-top:3px;">${esc(bi(p.occupation_zh || '', p.occupation_en || ''))}${drawerLoc ? ` · ${esc(drawerLoc)}` : ''}</div>
             </div>
             <button type="button" class="v20-btn sm icon ghost" data-v17-pp-act="close-insp" aria-label="Close">${ic('close', 14)}</button>
           </div>
@@ -10602,9 +10717,11 @@
 
             ${ctxText ? `<div style="padding:10px 12px;border-radius:8px;background:rgba(15,23,42,0.04);border:1px solid var(--v20-line);font-family:var(--mono);font-size:11px;line-height:1.55;color:var(--v20-ink);word-break:break-word;">${esc(ctxText)}</div>` : ''}
 
+            ${nemotronSectionHtml}
+
             ${isBuiltinDataset(V17.pp.activeDatasetId) ? `
               <div class="v18-dossier-grid">
-                <section class="v18-dossier-sec"><h4>1. ${bi('基础人口', 'Identity')}</h4><dl><dt>${bi('年龄/性别/婚姻', 'Age/Sex')}</dt><dd>${p.age} · ${esc(p.gender)} · ${esc(bi(p.marital_status_zh, p.marital_status_en))}</dd><dt>${bi('区域/城市', 'Region/City')}</dt><dd>${esc(bi(p.province_region_zh || '—', p.province_region_en || '—'))} · ${esc(bi(p.city_zh, p.city_en))}</dd><dt>${bi('户籍类型', 'Hukou')}</dt><dd>${esc(bi(p.hukou_type_zh || '—', p.hukou_type_en || '—'))}</dd></dl></section>
+                <section class="v18-dossier-sec"><h4>1. ${bi('基础人口', 'Identity')}</h4><dl><dt>${bi('年龄/性别/婚姻', 'Age/Sex')}</dt><dd>${p.age} · ${esc(p.gender)} · ${esc(bi(p.marital_status_zh, p.marital_status_en))}</dd><dt>${bi('省区/城市', 'Province/City')}</dt><dd>${esc(drawerLoc || '—')}${p.province_region_zh ? ` <span style="color:var(--v20-subtle);">(${esc(bi(p.province_region_zh, p.province_region_en || p.province_region_zh))})</span>` : ''}</dd><dt>${bi('户籍类型', 'Hukou')}</dt><dd>${esc(bi(p.hukou_type_zh || '—', p.hukou_type_en || '—'))}</dd></dl></section>
                 <section class="v18-dossier-sec"><h4>2. ${bi('家庭', 'Family')}</h4><dl><dt>${bi('户号/角色', 'HH/Role')}</dt><dd>${esc(p.household_id || '—')} · ${esc(bi(p.family_role_zh, p.family_role_en))}</dd><dt>${bi('住房', 'Housing')}</dt><dd>${esc(bi(p.housing_status_zh, p.housing_status_en))}</dd></dl>
                   ${householdMembers.length ? `<div class="v18-coresidents"><span class="v18-cr-lbl">${bi('同户成员：', 'Co-residents:')}</span><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:5px;">${householdMembers.map((m) => `<button type="button" class="v20-actor-chip" data-v17-pinsp="${esc(m.pid || m.persona_id)}">${esc(bi(m.name_zh, m.name_en))} · ${esc(m.pid || m.persona_id)}</button>`).join('')}</div></div>` : ''}
                 </section>

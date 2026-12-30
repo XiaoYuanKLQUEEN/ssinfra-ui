@@ -586,6 +586,7 @@
     activeChartFilter: new Set(CHART_IDS),
     zoneWindow: 'all', // 'all' | 'pre' | 'post'
     distMode: 'auto', // 'auto' | 'gini' | 'emotion'
+    focusedKpiCard: null, // 'macro:<key>' | 's2' | 'gini' | 'emotion' | null
     langObserver: null,
     tableOpen: false,
     lastHoverFn: new Map(),
@@ -665,14 +666,58 @@
     S.selectedAbKpiKey = pickDefaultAbKpi(run.trace, kpiInfo.primary.length ? kpiInfo.primary : kpiInfo.all);
     S.zoneWindow = 'all';
     S.distMode = 'auto';
+    S.focusedKpiCard = null;
     if (run.counterfactualTrace || (run.counterfactualBranch && run.counterfactualBranch.enabled)) {
       S.abOverlayEnabled = true;
     }
   }
 
-  function selectRun(runId) {
+  function focusElementWithPulse(primarySelector, extraSelectors = []) {
+    if (!isBrowser) return;
+    const rootEl = document.getElementById('v23ObservablesRoot') || document;
+    const primary = typeof primarySelector === 'string' ? rootEl.querySelector(primarySelector) : primarySelector;
+    if (primary && typeof primary.scrollIntoView === 'function') {
+      try {
+        primary.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } catch (_) {
+        primary.scrollIntoView(true);
+      }
+    }
+    const targets = [];
+    if (primary) targets.push(primary);
+    (extraSelectors || []).forEach((sel) => {
+      const el = typeof sel === 'string' ? rootEl.querySelector(sel) : sel;
+      if (el && !targets.includes(el)) targets.push(el);
+    });
+    targets.forEach((el) => {
+      el.classList.remove('v23-focus-pulse');
+      void el.offsetWidth;
+      el.classList.add('v23-focus-pulse');
+      if (el._v23PulseTimer) clearTimeout(el._v23PulseTimer);
+      el._v23PulseTimer = setTimeout(() => {
+        el.classList.remove('v23-focus-pulse');
+        el._v23PulseTimer = null;
+      }, 1150);
+    });
+  }
+
+  function selectRun(runId, opts = {}) {
     selectRunInternal(runId);
     render();
+    if (opts && opts.focusObservables && isBrowser) {
+      const run = getSelectedRun();
+      const rootEl = document.getElementById('v23ObservablesRoot');
+      const kpiCount = (rootEl && rootEl.querySelectorAll('.v23-kpi-card').length) || (run ? getTraceKpiDefs(run.trace).primary.length : 6);
+      requestAnimationFrame(() => {
+        focusElementWithPulse('#v23ActiveBanner', ['.v23-kpi-strip']);
+      });
+      if (run && typeof window.showToast === 'function') {
+        window.showToast(bi(
+          `正在观测「${run.titleZh}」的 ${kpiCount} 项核心社会指标 · 已定位至图表区`,
+          `Observing ${kpiCount} core social metrics for "${run.titleEn}" · Scrolled to charts`
+        ));
+      }
+    }
   }
 
   function getSelectedRun() {
@@ -1297,6 +1342,7 @@
     const t0 = ticks[0] || {};
     const tL = ticks[ticks.length - 1] || {};
     const shockIdxs = ticks.map((tk, i) => (tk && tk.shock ? i : -1)).filter((i) => i >= 0);
+    const focusHint = bi('点击聚焦曲线 →', 'Click to focus chart →');
 
     const cards = summary.kpiInfo.primary.slice(0, 4).map((d, idx) => {
       const vals = ticks.map((tk) => (tk.kpis ? safeNum(tk.kpis[d.key], null) : null));
@@ -1304,7 +1350,8 @@
       const v1 = tL.kpis ? tL.kpis[d.key] : null;
       const dl = fmtDelta(v0, v1, d.unit);
       const col = SERIES_COLORS[idx % SERIES_COLORS.length];
-      return `<div class="v23-kpi-card">
+      const isFocused = S.focusedKpiCard ? S.focusedKpiCard === `macro:${d.key}` : (S.selectedKpiKey === d.key);
+      return `<div class="v23-kpi-card is-clickable ${isFocused ? 'is-focused' : ''}" role="button" tabindex="0" data-v23-kpi-card="macro" data-v23-kpi-key="${esc(d.key)}" title="${esc(bi(`点击聚焦「${d.label_zh}」演化曲线`, `Focus "${d.label_en}" trajectory chart`))}">
         <div class="v23-kpi-head">
           <span class="v23-kpi-label">${esc(bi(d.label_zh, d.label_en))}</span>
           <span class="v23-kpi-delta is-${dl.dir}">${esc(dl.text)}</span>
@@ -1313,13 +1360,15 @@
         <div class="v23-kpi-foot">
           <span>${esc(fmtVal(v0, d, true))} → ${esc(fmtVal(v1, d, true))}</span>
           ${buildSparkline(vals, col, shockIdxs)}
+          <span class="v23-kpi-hint">${focusHint}</span>
         </div>
       </div>`;
     });
 
     // System 2 activation card
     const s2Vals = summary.cog.rows.map((r) => r.s2Pct);
-    cards.push(`<div class="v23-kpi-card">
+    const isS2Focused = S.focusedKpiCard === 's2';
+    cards.push(`<div class="v23-kpi-card is-clickable ${isS2Focused ? 'is-focused' : ''}" role="button" tabindex="0" data-v23-kpi-card="s2" title="${esc(bi('点击聚焦快慢思考（S1 / S2）认知演化图', 'Focus Dual-System (S1/S2) cognition chart'))}">
       <div class="v23-kpi-head">
         <span class="v23-kpi-label">${bi('System 2 慢思考唤醒率', 'S2 Deliberation Rate')}</span>
         <span class="v23-kpi-delta is-neutral">${bi(`峰值 T${summary.cog.peakTick}`, `Pk T${summary.cog.peakTick}`)}</span>
@@ -1328,6 +1377,7 @@
       <div class="v23-kpi-foot">
         <span>${bi(`最高 ${summary.cog.peakS2Pct.toFixed(1)}%`, `Max ${summary.cog.peakS2Pct.toFixed(1)}%`)}</span>
         ${buildSparkline(s2Vals, '#0F172A', shockIdxs)}
+        <span class="v23-kpi-hint">${focusHint}</span>
       </div>
     </div>`);
 
@@ -1339,7 +1389,8 @@
       });
       const gd = summary.giniL.gini - summary.gini0.gini;
       const gs = gd >= 0 ? '+' : '';
-      cards.push(`<div class="v23-kpi-card">
+      const isGiniFocused = S.focusedKpiCard === 'gini';
+      cards.push(`<div class="v23-kpi-card is-clickable ${isGiniFocused ? 'is-focused' : ''}" role="button" tabindex="0" data-v23-kpi-card="gini" title="${esc(bi('点击聚焦财富洛伦兹曲线与基尼系数图', 'Focus Lorenz curve & Gini inequality chart'))}">
         <div class="v23-kpi-head">
           <span class="v23-kpi-label">${bi('基尼系数 (Gini)', 'Gini Inequality')}</span>
           <span class="v23-kpi-delta ${gd > 0.01 ? 'is-down' : 'is-flat'}">${gs}${gd.toFixed(3)}</span>
@@ -1348,12 +1399,14 @@
         <div class="v23-kpi-foot">
           <span>${summary.gini0.gini.toFixed(3)} → ${summary.giniL.gini.toFixed(3)}</span>
           ${buildSparkline(gVals, '#0F766E', shockIdxs)}
+          <span class="v23-kpi-hint">${focusHint}</span>
         </div>
       </div>`);
     } else if (summary.emo.hasData) {
       const sVals = summary.emo.rows.map((r) => r.meanStress);
       const topE = summary.emo.topEmotions[0];
-      cards.push(`<div class="v23-kpi-card">
+      const isEmoFocused = S.focusedKpiCard === 'emotion';
+      cards.push(`<div class="v23-kpi-card is-clickable ${isEmoFocused ? 'is-focused' : ''}" role="button" tabindex="0" data-v23-kpi-card="emotion" title="${esc(bi('点击聚焦群体情绪与认知压力演化图', 'Focus collective emotion & stress chart'))}">
         <div class="v23-kpi-head">
           <span class="v23-kpi-label">${bi('群体平均压力指数', 'Mean Stress Level')}</span>
           <span class="v23-kpi-delta is-neutral">${bi(`峰值 T${summary.emo.peakTick}`, `Pk T${summary.emo.peakTick}`)}</span>
@@ -1362,6 +1415,7 @@
         <div class="v23-kpi-foot">
           <span>${topE ? esc(bi(topE.zh, topE.en)) : bi('情绪强度', 'Intensity')}</span>
           ${buildSparkline(sVals, '#B91C1C', shockIdxs)}
+          <span class="v23-kpi-hint">${focusHint}</span>
         </div>
       </div>`);
     }
@@ -1519,7 +1573,7 @@
         <td class="v23-run-outcome">${esc(buildOutcomeSnippet(r, rs))}</td>
         <td>${verifHtml}</td>
         <td class="v23-run-actions" onclick="event.stopPropagation()">
-          <button type="button" class="v20-btn sm ${isAct ? 'active' : ''}" data-v23-select-run="${esc(r.id)}">${I.eye()}<span>${bi('观测指标', 'Observe')}</span></button>
+          <button type="button" class="v20-btn sm ${isAct ? 'active' : ''}" data-v23-select-run="${esc(r.id)}">${I.eye()}<span>${isAct ? bi('正在观测 ↓', 'Observing ↓') : bi('观测指标', 'Observe')}</span></button>
           <button type="button" class="v20-btn sm" data-v23-replay="${esc(r.id)}">${I.play()}<span>${bi('在模拟世界回放', 'Replay')}</span></button>
           <button type="button" class="v20-btn sm icon" title="${bi('导出指标 CSV', 'Export CSV')}" data-v23-export-csv="${esc(r.id)}">${I.dl()}</button>
           <button type="button" class="v20-btn sm ghost" title="${bi('导出完整 JSON', 'Export JSON')}" data-v23-export-json="${esc(r.id)}">JSON</button>
@@ -1550,7 +1604,7 @@
 
     const cardsHtml = [];
     if (showChart('macro_kpi_lines')) {
-      cardsHtml.push(`<article class="v23-chart-card">
+      cardsHtml.push(`<article class="v23-chart-card" data-v23-chart-card="macro_kpi_lines">
         <div class="v23-chart-head">
           <div>
             <h3>${bi('宏观核心观测指标演化曲线', 'Core Observable Metric Trajectory')}</h3>
@@ -1563,7 +1617,7 @@
       </article>`);
     }
     if (showChart('ab_ate_did_diff')) {
-      cardsHtml.push(`<article class="v23-chart-card">
+      cardsHtml.push(`<article class="v23-chart-card" data-v23-chart-card="ab_ate_did_diff">
         <div class="v23-chart-head">
           <div>
             <h3>${bi('平行世界 A / B 干预净效应对照', 'Parallel World A vs B Net Effect')}</h3>
@@ -1576,7 +1630,7 @@
       </article>`);
     }
     if (showChart('s1_s2_cognitive_ratio')) {
-      cardsHtml.push(`<article class="v23-chart-card">
+      cardsHtml.push(`<article class="v23-chart-card" data-v23-chart-card="s1_s2_cognitive_ratio">
         <div class="v23-chart-head">
           <div>
             <h3>${bi('快慢思考（S1 / S2）认知激活演化', 'Dual-System (S1 vs S2) Activation')}</h3>
@@ -1588,7 +1642,7 @@
       </article>`);
     }
     if (showChart('circle_comparison_bar')) {
-      cardsHtml.push(`<article class="v23-chart-card">
+      cardsHtml.push(`<article class="v23-chart-card" data-v23-chart-card="circle_comparison_bar">
         <div class="v23-chart-head">
           <div>
             <h3>${bi('跨圈层活跃度与微观行为分布', 'Zone Activity & Micro Action Distribution')}</h3>
@@ -1607,7 +1661,7 @@
             <button type="button" class="${!useGini ? 'active' : ''}" data-v23-dist="emotion">${bi('情绪与压力', 'Emotion / Stress')}</button>
           </div>`
         : '';
-      cardsHtml.push(`<article class="v23-chart-card">
+      cardsHtml.push(`<article class="v23-chart-card" data-v23-chart-card="distribution_gini">
         <div class="v23-chart-head">
           <div>
             <h3>${useGini ? bi('财富 / 资源洛伦兹曲线与基尼系数', 'Lorenz Curve & Gini Inequality') : bi('群体情绪与认知压力演化分布', 'Collective Emotion & Stress Timeline')}</h3>
@@ -1619,7 +1673,7 @@
       </article>`);
     }
     if (showChart('event_timeline')) {
-      cardsHtml.push(`<article class="v23-chart-card">
+      cardsHtml.push(`<article class="v23-chart-card" data-v23-chart-card="event_timeline">
         <div class="v23-chart-head">
           <div>
             <h3>${bi('经典规律验证与因果事件时间线', 'Stylized Facts & Causal Timeline')}</h3>
@@ -1666,7 +1720,7 @@
         </div>
       </section>
 
-      <section class="v23-active-banner">
+      <section class="v23-active-banner" id="v23ActiveBanner">
         <div class="v23-active-left">
           <span class="v23-active-lbl">${bi('当前观测', 'Inspecting')}</span>
           <strong>${esc(bi(run.titleZh, run.titleEn))}</strong>
@@ -1713,7 +1767,41 @@
 
   function bindEvents(rootEl, run, summary, ab) {
     rootEl.querySelectorAll('[data-v23-select-run]').forEach((el) => {
-      el.addEventListener('click', () => selectRun(el.dataset.v23SelectRun));
+      el.addEventListener('click', () => selectRun(el.dataset.v23SelectRun, { focusObservables: true }));
+    });
+    const handleKpiCardActivate = (el) => {
+      const kind = el.dataset.v23KpiCard;
+      if (kind === 'macro') {
+        const key = el.dataset.v23KpiKey;
+        if (key) {
+          S.selectedKpiKey = key;
+          S.selectedAbKpiKey = key;
+          S.focusedKpiCard = `macro:${key}`;
+        }
+        S.activeChartFilter.add('macro_kpi_lines');
+        render();
+        requestAnimationFrame(() => focusElementWithPulse('[data-v23-chart-card="macro_kpi_lines"]'));
+      } else if (kind === 's2') {
+        S.focusedKpiCard = 's2';
+        S.activeChartFilter.add('s1_s2_cognitive_ratio');
+        render();
+        requestAnimationFrame(() => focusElementWithPulse('[data-v23-chart-card="s1_s2_cognitive_ratio"]'));
+      } else if (kind === 'gini' || kind === 'emotion') {
+        S.distMode = kind;
+        S.focusedKpiCard = kind;
+        S.activeChartFilter.add('distribution_gini');
+        render();
+        requestAnimationFrame(() => focusElementWithPulse('[data-v23-chart-card="distribution_gini"]'));
+      }
+    };
+    rootEl.querySelectorAll('[data-v23-kpi-card]').forEach((el) => {
+      el.addEventListener('click', () => handleKpiCardActivate(el));
+      el.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Enter' || ev.key === ' ') {
+          ev.preventDefault();
+          handleKpiCardActivate(el);
+        }
+      });
     });
     rootEl.querySelectorAll('[data-v23-replay]').forEach((el) => {
       el.addEventListener('click', () => replayInWorld(el.dataset.v23Replay));
@@ -1727,6 +1815,7 @@
     rootEl.querySelectorAll('[data-v23-kpi]').forEach((el) => {
       el.addEventListener('click', () => {
         S.selectedKpiKey = el.dataset.v23Kpi;
+        S.focusedKpiCard = el.dataset.v23Kpi === '__normalized__' ? null : `macro:${el.dataset.v23Kpi}`;
         render();
       });
     });

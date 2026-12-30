@@ -536,6 +536,7 @@
     </div>
     <nav class="nav-links" aria-label="章节导航">
       <a href="#overview">总览</a>
+      <a href="#quickstart-good-bad">新手好坏例子</a>
       <a href="#ch1">第1章 架构哲学</a>
       <a href="#ch2">第2章 字段速查</a>
       <a href="#ch3">第3章 五步填写</a>
@@ -622,6 +623,86 @@
         <div class="k-lbl">2026 版合成人口基准库</div>
         <div class="k-sub">109 字段 · NBS/NHSA 2025 校准</div>
       </div>
+    </div>
+  </section>
+
+  <!-- BEGINNER QUICKSTART: 5-STEP GOOD VS BAD COMPARISON -->
+  <section class="doc-section" id="quickstart-good-bad">
+    <div class="sec-kicker">Beginner Quickstart · 30 秒新手避坑指南</div>
+    <h2>新手速通：5 步「✅ 好例子 vs ❌ 坏例子」红黑对照表</h2>
+    <p>第一次自定义社会模拟实验，完全不需要懂 JSON 或代码。只需记住一句万能口诀：<strong>「研究对象 + 人数与周期 + 2–3 个社会圈层 + 第几期发什么冲击 + 想看哪 3 条观测曲线 + 开启平行世界 A/B 对照」</strong>。下表逐项对比 5 步常见坏写法与推荐好写法，打印随手查阅即可 1 分钟上手。</p>
+
+    <div class="callout forest">
+      <strong>黄金心法：</strong>坏例子的共同问题是“只给了宽泛主题，没有给结构、约束和对照”；好例子则是把<strong>人群构成、关系圈层、机制上限与 A/B 平行世界</strong>说清，引擎即可直接编译出可复现、可发论文的因果仿真。
+    </div>
+
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th style="width:128px">配置步骤</th>
+            <th style="width:32%;background:#7F1D1D;">❌ 坏例子（避免这样写）</th>
+            <th style="background:#0F766E;">✅ 好例子（推荐科研写法）</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Step 1</strong><br><span class="small-cell">世界目标与观测曲线</span></td>
+            <td style="background:#FEF2F2;">
+              <strong style="color:#B91C1C;">“模拟一下医院”</strong><br>
+              <span class="small-cell">问题：没说研究什么政策、跑多少期、重点盯哪几条量化指标，引擎无法自动高亮关键演化曲线。</span>
+            </td>
+            <td style="background:#F0FDFA;">
+              <strong style="color:#0F766E;">“模拟三甲医院将门诊延长至 21 点后，急诊拥挤率、患者平均等待时长、医护过劳率三条曲线在 12 期内的变化，并与不延长门诊的平行世界 A 做对比”</strong><br>
+              <span class="small-cell">优势：时间窗口（12 期）+ 政策动作 + 3 条量化指标 + 平行对照组全部齐备。</span>
+            </td>
+          </tr>
+          <tr>
+            <td><strong>Step 2</strong><br><span class="small-cell">人口数据与抽样</span></td>
+            <td style="background:#FEF2F2;">
+              <strong style="color:#B91C1C;">“随便选 100 人”</strong><br>
+              <span class="small-cell">问题：不区分年龄、慢性病需求、通勤压力或医护身份，导致异质人群的真实政策差异被平均抹平。</span>
+            </td>
+            <td style="background:#F0FDFA;">
+              <strong style="color:#0F766E;">“从 2026 合成人口基准库分层抽取 120 人（覆盖 18–75 岁慢性病老年群体、上班族患者与医院医护三类核心画像），试点验证后再扩至 500 人”</strong><br>
+              <span class="small-cell">优势：精准对齐研究亚组，并遵循“小样本试点 → 大样本放大”的最佳实践。</span>
+            </td>
+          </tr>
+          <tr>
+            <td><strong>Step 3</strong><br><span class="small-cell">社会圈层与交流密度</span></td>
+            <td style="background:#FEF2F2;">
+              <strong style="color:#B91C1C;">“大家互相聊天”</strong><br>
+              <span class="small-cell">问题：单圈 100% 全连接在现实中几乎不存在，既看不到信息茧房，也测不出口碑跨圈桥接的滞后效应。</span>
+            </td>
+            <td style="background:#F0FDFA;">
+              <strong style="color:#0F766E;">“设 3 个异质圈层：① 患者家属群（熟人小团体 80% 密度）、② 科室医护群（小世界 55%）、③ 医院官方公众号（广播 95% 保真），跨圈桥接密度 25%”</strong><br>
+              <span class="small-cell">优势：每个圈层自动变成模拟世界里的一座房子，强关系、弱关系与广播传播路径清晰可见。</span>
+            </td>
+          </tr>
+          <tr>
+            <td><strong>Step 4</strong><br><span class="small-cell">核心交互机制与规则</span></td>
+            <td style="background:#FEF2F2;">
+              <strong style="color:#B91C1C;">“加点规则”</strong><br>
+              <span class="small-cell">问题：缺少触发条件、名额上限和奖惩反馈，AI 市民只能泛泛发言，不会产生真实排队拥堵或策略博弈。</span>
+            </td>
+            <td style="background:#F0FDFA;">
+              <strong style="color:#0F766E;">“启用排队分诊机制（K2）与 40 个夜间号源上限：第 4 期起若急诊等待超 45 分钟，轻症患者按 60% 概率分流至夜间门诊，医护连班超 2 期疲劳度 +15%”</strong><br>
+              <span class="small-cell">优势：触发阈值、有限资源上限与量化反馈明确，可直接编译为可验证的确定性制度核。</span>
+            </td>
+          </tr>
+          <tr>
+            <td><strong>Step 5</strong><br><span class="small-cell">观测图表与平行对照</span></td>
+            <td style="background:#FEF2F2;">
+              <strong style="color:#B91C1C;">“随便出个图”</strong><br>
+              <span class="small-cell">问题：不开平行世界 A/B 对照，只看单条折线无法分辨波动究竟来自政策起效还是自然演化。</span>
+            </td>
+            <td style="background:#F0FDFA;">
+              <strong style="color:#0F766E;">“固定随机种子并开启平行世界 A/B：世界 A 维持 17 点停诊，世界 B 第 4 期延至 21 点，输出急诊拥挤曲线、等待热力图、A/B 净效应（ATE/DiD）与个体思考回放”</strong><br>
+              <span class="small-cell">优势：同人、同圈、同种子控制全部混杂变量，直接输出论文级因果净效应图。</span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
     </div>
   </section>
 

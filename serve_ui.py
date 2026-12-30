@@ -81,7 +81,8 @@ except Exception as _pd_exc:  # pragma: no cover - graceful fallback when person
         return DATASET_ID_ALIASES.get(ds_id, ds_id)
 
     def decode_columnar_bundle(bundle: dict[str, Any]) -> list[dict[str, Any]]:  # type: ignore[misc]
-        if bundle.get("format") == "columnar_v4" and isinstance(bundle.get("columns"), list) and isinstance(bundle.get("rows"), list):
+        fmt = str(bundle.get("format") or "")
+        if fmt.startswith("columnar_v") and isinstance(bundle.get("columns"), list) and isinstance(bundle.get("rows"), list):
             cols = [str(c) for c in bundle["columns"]]
             return [dict(zip(cols, row)) for row in bundle["rows"] if isinstance(row, list)]
         raw_p = bundle.get("personas")
@@ -166,11 +167,28 @@ class UIProxyServer(ThreadingHTTPServer):
         return {"bundle_version": "1.0", "traces": {}}
 
     def _build_persona_caches(self, raw_bundle: dict[str, Any]) -> None:
-        records = decode_columnar_bundle(raw_bundle)
+        fmt = str(raw_bundle.get("format") or "")
+        if fmt.startswith("columnar_v") and isinstance(raw_bundle.get("columns"), list) and isinstance(raw_bundle.get("rows"), list):
+            cols = [str(c) for c in raw_bundle["columns"]]
+            records = [dict(zip(cols, row)) for row in raw_bundle["rows"] if isinstance(row, list)]
+        else:
+            records = decode_columnar_bundle(raw_bundle)
         search_keys = (
             "pid", "context", "context_zh", "context_en", "persona_id", "household_id",
             "name_zh", "name_en", "city_zh", "city_en", "city_tier", "city_tier_zh",
+            "province_zh", "province_en", "province_code_gb2260",
             "province_region_zh", "province_region_en", "hukou_type_zh", "hukou_type_en",
+            "gb4754_industry_code", "gb4754_industry_zh", "gb4754_industry_en",
+            "cultural_background_zh", "cultural_background_en",
+            "skills_and_expertise_zh", "skills_and_expertise_en",
+            "hobbies_and_interests_zh", "hobbies_and_interests_en",
+            "career_goals_and_ambitions_zh", "career_goals_and_ambitions_en",
+            "persona_general_zh", "persona_general_en",
+            "persona_professional_zh", "persona_professional_en",
+            "persona_family_social_zh", "persona_family_social_en",
+            "persona_consumption_finance_zh", "persona_consumption_finance_en",
+            "persona_digital_media_zh", "persona_digital_media_en",
+            "persona_lifestyle_wellness_zh", "persona_lifestyle_wellness_en",
             "education_zh", "occupation_zh", "occupation_en", "role_archetype",
             "social_insurance_zh", "civic_value_stance_zh", "digital_literacy_zh",
             "mobility_commute_zh", "bio_zh", "bio_en", "decision_motto_zh", "decision_motto_en",
@@ -733,6 +751,16 @@ class UIProxyHandler(BaseHTTPRequestHandler):
             )
             return True
 
+        if base.startswith("/api/personas/") and len(base) > len("/api/personas/"):
+            target_pid = urllib.parse.unquote(base[len("/api/personas/"):]).strip()
+            by_id = self.server.get_persona_by_id()
+            hit = by_id.get(target_pid)
+            if hit is None:
+                self._send_json(404, {"ok": False, "error": f"Persona not found: {target_pid}"})
+                return True
+            self._send_json(200, {"ok": True, "pid": target_pid, "persona": hit})
+            return True
+
         if base == "/api/personas":
             raw_flag = (query.get("raw") or query.get("full") or [""])[0].strip().lower()
             if raw_flag in ("1", "true", "yes"):
@@ -785,6 +813,8 @@ class UIProxyHandler(BaseHTTPRequestHandler):
             q = (query.get("q") or [""])[0].strip().lower()
             role = (query.get("role") or [""])[0].strip().lower()
             city = (query.get("city_tier") or [""])[0].strip()
+            province = (query.get("province") or [""])[0].strip().lower()
+            industry = (query.get("industry") or [""])[0].strip().lower()
             region = (query.get("region") or [""])[0].strip().lower()
             hukou = (query.get("hukou") or [""])[0].strip().lower()
             insurance = (query.get("insurance") or [""])[0].strip().lower()
@@ -814,7 +844,7 @@ class UIProxyHandler(BaseHTTPRequestHandler):
                 page_size = 25
 
             filtered: list[dict[str, Any]]
-            if not (agil or q or role or city or region or hukou or insurance or education or gender):
+            if not (agil or q or role or city or province or industry or region or hukou or insurance or education or gender):
                 filtered = records
             else:
                 filtered = []
@@ -824,6 +854,18 @@ class UIProxyHandler(BaseHTTPRequestHandler):
                     if role and role not in str(p.get("role_archetype", "")).lower():
                         continue
                     if city and str(p.get("city_tier", "")) != city:
+                        continue
+                    if province and (
+                        province not in str(p.get("province_zh", "")).lower()
+                        and province not in str(p.get("province_en", "")).lower()
+                        and province != str(p.get("province_code_gb2260", "")).lower()
+                    ):
+                        continue
+                    if industry and (
+                        industry not in str(p.get("gb4754_industry_zh", "")).lower()
+                        and industry not in str(p.get("gb4754_industry_en", "")).lower()
+                        and industry != str(p.get("gb4754_industry_code", "")).lower()
+                    ):
                         continue
                     if region and (
                         region not in str(p.get("province_region_zh", "")).lower()
